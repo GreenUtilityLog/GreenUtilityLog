@@ -5,7 +5,7 @@
 // extra one in src/lang/, and the Help and FAQ in each.
 //   node scripts/check-langs.mjs
 import { readdirSync } from "node:fs";
-import { TEXTS, CORE_LANGS, EXTRA_LANGS, LANGS, loadLang, langPack } from "../src/i18n.js";
+import { TEXTS, CORE_LANGS, EXTRA_LANGS, LANGS, loadLang, langPack, plural } from "../src/i18n.js";
 import { HELP_I18N, HELP_MAINNET } from "../src/help.js";
 
 const problems = [];
@@ -16,9 +16,24 @@ const urls = (s) => [...s.matchAll(/https?:\/\/[^\s)"'”]+/g)].map((m) => m[0].
 const lead = (s) => (/^(\p{Extended_Pictographic}️?)/u.exec(s) || [])[1] || "";
 const nonEmpty = (v) => typeof v === "string" && v.trim().length > 0;
 
+// Plural forms: "{n:one=day|other=days}" needs an "other" and a {n} that is a real
+// placeholder of the text; "day(s)" / "dag(en)" is what they replace and reads
+// unfinished on screen.
+function checkPlurals(where, s, en) {
+  for (const m of s.matchAll(/\{(\w+):([^{}]*)\}/g)) {
+    const [, k, forms] = m;
+    if (!ph(en).split(",").includes(k)) bad(`${where}: plural {${k}:…} has no {${k}} in the English text`);
+    const cats = forms.split("|").map((f) => f.split("=")[0]);
+    if (!cats.includes("other")) bad(`${where}: plural {${k}:…} has no "other=" form`);
+    for (const c of cats) if (!["zero", "one", "two", "few", "many", "other"].includes(c)) bad(`${where}: plural form "${c}" is not a plural category`);
+  }
+  if (/[\p{L}]\((s|e|en|er|ar|a|le|es|ken)\)/u.test(s.replace(/\{\w+:[^{}]*\}/g, ""))) bad(`${where}: "(s)"-style plural; use {n:one=…|other=…}`);
+}
+
 // One translated text against its English source.
 function compare(where, en, tr) {
   if (!nonEmpty(tr)) return bad(`${where}: missing`);
+  checkPlurals(where, tr, en);
   if (ph(tr) !== ph(en)) bad(`${where}: placeholders {${ph(tr)}} instead of {${ph(en)}}`);
   const ue = urls(en), ut = urls(tr);
   for (const u of ue) if (!ut.includes(u)) bad(`${where}: link ${u} is missing`);
@@ -52,6 +67,7 @@ function checkHelp(code, L, mainnet) {
 // The built-in languages.
 for (const [key, row] of Object.entries(TEXTS)) {
   if (!nonEmpty(row.en)) bad(`${key}: no English`);
+  else checkPlurals(`en ${key}`, row.en, row.en);
   for (const code of Object.keys(CORE_LANGS)) if (code !== "en") compare(`${code} ${key}`, row.en, row[code]);
 }
 for (const code of Object.keys(CORE_LANGS)) checkHelp(code, HELP_I18N[code], HELP_MAINNET[code]);
@@ -72,6 +88,12 @@ for (const code of EXTRA_LANGS) {
   for (const [key, row] of Object.entries(TEXTS)) compare(`${code} ${key}`, row.en, texts[key]);
   checkHelp(code, pack.help, pack.helpMainnet);
 }
+
+// plural() itself: the language's own rule picks the form, "other" when a form is missing.
+const P = "one=day|few=dana|other=days";
+for (const [lang, n, want] of [["en", 1, "day"], ["en", 0, "days"], ["en", 2, "days"], ["hr", 3, "dana"], ["hr", 5, "days"], ["ro", 2, "dana"], ["ro", 20, "days"], ["xx-unknown", 1, "day"]])
+  if (plural(lang, n, P) !== want) bad(`plural("${lang}", ${n}) gave "${plural(lang, n, P)}" instead of "${want}"`);
+if (plural("en", 1, "other=days") !== "days") bad(`plural without "one=" should fall back to "other"`);
 
 if (problems.length) {
   console.error(`${problems.length} problem(s) in the app's languages:\n  ` + problems.slice(0, 200).join("\n  "));

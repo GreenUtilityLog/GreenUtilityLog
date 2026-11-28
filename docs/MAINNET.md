@@ -307,8 +307,11 @@ pool" test-B3TR storten. Vul de pot met echte B3TR (mainnet-app → adminpaneel 
 rewards pool), of wacht op de wekelijkse allocatie — die komt pas als de app genoeg
 **endorsement** heeft. Doe daarna één test-uitbetaling op je eigen wallet.
 
-## Stap 8 — VeWorld app-hub (ik, jij klikt één keer)
-De aanmelding staat klaar in `brand/app-hub/`. Fork van `vechain/app-hub`, dan dien ik hem in.
+## Stap 8 — VeWorld app-hub ✅ ingediend
+Ingediend op 28-11-2026 als [vechain/app-hub#520](https://github.com/vechain/app-hub/pull/520),
+vanuit de fork `GreenUtilityLog/app-hub` (map `apps/io.github.greenutilitylog/`, gelijk aan
+`brand/app-hub/`). VeChain beoordeelt en merget; daarna staat de app in VeWorld (Discover).
+Beschrijving of logo later wijzigen: zelfde map in de fork aanpassen en een nieuwe PR openen.
 
 ---
 
