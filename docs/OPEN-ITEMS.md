@@ -47,7 +47,7 @@ Laatst bijgewerkt: 2026-11-28.
   - Bewust Engels: de Home Assistant-stappen (volgen HA's eigen menu's) en het beheerscherm (alleen eigenaar)
 - [x] Toegankelijkheid: dialogen met `role="dialog"`, focus erin, Tab blijft binnen, Escape sluit (#153)
 - [ ] Bijsnijden met het toetsenbord (pijltjestoetsen)
-- [x] Echte meervouden in 20 talen ("1 dag" / "6 dagen", Kroatisch/Roemeens met eigen vormen) via `{n:one=…|other=…}` en `Intl.PluralRules`; `check-langs` keurt "dag(en)"-teksten af. Home "Vandaag" toont 0.00 B3TR in plaats van een streepje
+- [x] Echte meervouden in 20 talen ("1 dag" / "6 dagen", Kroatisch/Roemeens met eigen vormen) via `{n:one=…|other=…}` en `Intl.PluralRules`; `check-langs` keurt "dag(en)"-teksten af. Home "Vandaag" toont 0.00 B3TR in plaats van een streepje (#233)
 - [ ] Menubalk onderin: lijn-iconen in plaats van emoji (voorstel 28-11-2026)
 - [ ] Bovenbalk rustiger: donkere modus en help naar Profiel/Instellingen (voorstel 28-11-2026, keuze eigenaar)
 
