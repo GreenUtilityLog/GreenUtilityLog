@@ -6,7 +6,7 @@
  "s_routes": "Co máš doma?",
  "s_token": "Všechny automatické cesty: získej svůj token",
  "s_a": "Cesta A — Home Assistant (jakýkoli elektroměr)",
- "s_b": "Cesta B — HomeWizard P1, bez Home Assistant",
+ "s_b": "Cesta B — HomeWizard P1, bez Home Assistant", "b_buy": "<b>Ještě nemáš HomeWizard P1?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Objednej měřič HomeWizard P1</a> — doporučující odkaz, který podporuje Green Utility Log.",
  "s_c": "Cesta C — Jiná čtečka (čtečka P1, čtecí hlava Tasmota)",
  "s_claim": "Nakonec: výplata přijde sama",
  "s_trouble": "Když něco nefunguje",

@@ -7,7 +7,7 @@
  "s_routes": "Millainen laitteisto sinulla on?",
  "s_token": "Kaikki automaattiset reitit: hae tokenisi",
  "s_a": "Reitti A — Home Assistant (mikä tahansa mittari)",
- "s_b": "Reitti B — HomeWizard P1 ilman Home Assistantia",
+ "s_b": "Reitti B — HomeWizard P1 ilman Home Assistantia", "b_buy": "<b>Eikö sinulla vielä ole HomeWizard P1:tä?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Tilaa HomeWizard P1 -mittari</a> — suosittelulinkki, joka tukee Green Utility Logia.",
  "s_c": "Reitti C — Muu lukija (P1-lukija, Tasmota-lukupää)",
  "s_claim": "Lopuksi: maksu tulee itsestään",
  "s_trouble": "Jos jokin ei toimi",

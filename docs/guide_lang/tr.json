@@ -7,7 +7,7 @@
  "s_routes": "Sende hangi düzen var?",
  "s_token": "Tüm otomatik yollar için: token'ını al",
  "s_a": "Yol A — Home Assistant (her sayaç)",
- "s_b": "Yol B — HomeWizard P1, Home Assistant olmadan",
+ "s_b": "Yol B — HomeWizard P1, Home Assistant olmadan", "b_buy": "<b>Henüz HomeWizard P1'in yok mu?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">HomeWizard P1 sayacını sipariş et</a> — Green Utility Log'u destekleyen bir tavsiye bağlantısı.",
  "s_c": "Yol C — Başka bir okuyucu (P1 okuyucu, Tasmota okuma başlığı)",
  "s_claim": "Son olarak: ödeme kendiliğinden gelir",
  "s_trouble": "Bir şey çalışmazsa",

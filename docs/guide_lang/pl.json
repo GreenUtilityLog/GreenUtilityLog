@@ -6,7 +6,7 @@
  "s_routes": "Jaką masz konfigurację?",
  "s_token": "Wszystkie drogi automatyczne: pobierz swój token",
  "s_a": "Droga A — Home Assistant (dowolny licznik)",
- "s_b": "Droga B — HomeWizard P1, bez Home Assistant",
+ "s_b": "Droga B — HomeWizard P1, bez Home Assistant", "b_buy": "<b>Nie masz jeszcze HomeWizard P1?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Zamów licznik HomeWizard P1</a> — link polecający, który wspiera Green Utility Log.",
  "s_c": "Droga C — Inny czytnik (czytnik P1, głowica odczytowa Tasmota)",
  "s_claim": "Na koniec: wypłata przychodzi sama",
  "s_trouble": "Jeśli coś nie działa",

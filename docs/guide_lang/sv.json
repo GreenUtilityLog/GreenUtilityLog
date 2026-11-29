@@ -7,7 +7,7 @@
  "s_routes": "Vilken uppsättning har du?",
  "s_token": "Alla automatiska vägar: hämta din token",
  "s_a": "Väg A — Home Assistant (alla mätare)",
- "s_b": "Väg B — HomeWizard P1, utan Home Assistant",
+ "s_b": "Väg B — HomeWizard P1, utan Home Assistant", "b_buy": "<b>Ingen HomeWizard P1 än?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Beställ HomeWizard P1-mätaren</a> — en värvningslänk som stöder Green Utility Log.",
  "s_c": "Väg C — En annan avläsare (P1-avläsare, Tasmota-läshuvud)",
  "s_claim": "Till sist: utbetalningen sker av sig själv",
  "s_trouble": "Om något inte fungerar",
