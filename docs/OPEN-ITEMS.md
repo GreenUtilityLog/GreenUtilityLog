@@ -47,6 +47,9 @@ Laatst bijgewerkt: 2026-11-29.
   - Bewust Engels: de Home Assistant-stappen (volgen HA's eigen menu's) en het beheerscherm (alleen eigenaar)
 - [x] Toegankelijkheid: dialogen met `role="dialog"`, focus erin, Tab blijft binnen, Escape sluit (#153)
 - [ ] Bijsnijden met het toetsenbord (pijltjestoetsen)
+- [x] Echte meervouden in 20 talen ("1 dag" / "6 dagen", Kroatisch/Roemeens met eigen vormen) via `{n:one=…|other=…}` en `Intl.PluralRules`; `check-langs` keurt "dag(en)"-teksten af. Home "Vandaag" toont 0.00 B3TR in plaats van een streepje (#233)
+- [ ] Menubalk onderin: lijn-iconen in plaats van emoji (voorstel 28-11-2026)
+- [ ] Bovenbalk rustiger: donkere modus en help naar Profiel/Instellingen (voorstel 28-11-2026, keuze eigenaar)
 
 ## App — code
 - [x] Voortgang en PDF tellen mislukte uitbetalingen mee; "bespaard" rekent met één dag i.p.v. de periode (#158)
@@ -120,7 +123,7 @@ Laatst bijgewerkt: 2026-11-29.
 - [x] Mainnet-stappen uit `docs/MAINNET.md` (serverwissel in Render, sleutels, `CERT_DOMAINS`, eerste week `MAX_PAYOUT_PER_SUBMISSION=1`). Route 28-11 (keuze eigenaar): geen testnet meer, geen testversie, één Upstash-database met eigen `STATE_KEY` (#226)
 - [ ] Na de eerste week: `MAX_PAYOUT_PER_SUBMISSION` weghalen in Render (dan max 4 B3TR)
 - [ ] Teamdeel (team allocation, 10–15%) instellen in VeBetterDAO — de eigenaar vond de instelling nog niet
-- [ ] VeWorld app-hub: aanmelding staat klaar in `brand/app-hub/` (MAINNET.md stap 8)
+- [ ] VeWorld app-hub: ingediend als vechain/app-hub#520 (28-11-2026, manifest + logo uit `brand/app-hub/`, validatie van de app-hub geslaagd); wacht op beoordeling en merge door VeChain
 - [x] README en `docs/TESTING.md` (nu "Aan de slag") naar mainnet: toegangsregel, max 1 de eerste week, herstel-knop, geen testnet meer (#232)
 - [x] Testers hoeven bij de livegang niets opnieuw te doen (keuze eigenaar, 20-11-2026): de huidige server wordt mainnet (uitlezers blijven daarheen sturen), testnet krijgt een nieuwe server. De mainnet-server neemt bij de eerste start meters, beginstanden, uitlezer-tokens en cloudkoppelingen over (`CARRY_OVER_KEY`); de mainnet-app neemt op de telefoon meternummer, beginstand, token, telefoon-ID en taal over. Getest op de server (met tegenproef) en in de browser (testnet → zelfde telefoon op mainnet)
 - [ ] Grant-aanvraag VeBetter Grants (x2earn-spoor)

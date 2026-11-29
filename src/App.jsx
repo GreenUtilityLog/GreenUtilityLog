@@ -2621,7 +2621,7 @@ function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
         <div style={{ ...label, color: "rgba(255,255,255,.7)" }}>{t("today.title")}</div>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginTop: 6 }}>
           <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-.5px" }}>
-            {todayB3tr > 0 ? `+${todayB3tr.toFixed(2)}` : "—"} <span style={{ fontSize: 13, fontWeight: 700 }}>B3TR</span>
+            {todayB3tr > 0 ? `+${todayB3tr.toFixed(2)}` : "0.00"} <span style={{ fontSize: 13, fontWeight: 700 }}>B3TR</span>
           </div>
           <div style={{ fontSize: 11, color: "rgba(255,255,255,.75)", textAlign: "right", lineHeight: 1.4 }}>
             {lastToday ? <>{t("today.paid", { time: new Date(subTs(lastToday)).toLocaleTimeString(getLang(), { hour: "2-digit", minute: "2-digit" }) })}<br />{lastToday.type === "eco" ? t("hist.eco") : t("today.reading")}</> : t("today.nothing")}

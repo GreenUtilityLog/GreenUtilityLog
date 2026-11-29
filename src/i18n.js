@@ -191,7 +191,7 @@ const ROWS = [
   ["home.recent", "Recent", "Recent", "Neueste", "Récent", "Reciente"],
   ["home.seeAll", "See all {n} →", "Alle {n} bekijken →", "Alle {n} ansehen →", "Voir les {n} →", "Ver las {n} →"],
   ["home.utilities", "Utilities", "Meters", "Zähler", "Compteurs", "Contadores"],
-  ["home.readingsLogged", "{n} readings logged", "{n} standen vastgelegd", "{n} Stände erfasst", "{n} relevés", "{n} lecturas"],
+  ["home.readingsLogged", "{n} {n:one=reading|other=readings} logged", "{n} {n:one=stand|other=standen} vastgelegd", "{n} {n:one=Stand|other=Stände} erfasst", "{n} {n:one=relevé|other=relevés}", "{n} {n:one=lectura|other=lecturas}"],
   ["today.title", "Today", "Vandaag", "Heute", "Aujourd'hui", "Hoy"],
   ["today.paid", "paid {time}", "betaald {time}", "ausgezahlt {time}", "payé {time}", "pagado {time}"],
   ["today.reading", "meter reading", "meterstand", "Zählerstand", "relevé", "lectura"],
@@ -328,8 +328,8 @@ const ROWS = [
   ["s.oneTariff", "⚠️ Your starting point only covers one tariff — see below", "⚠️ Je startpunt bevat maar één tarief — zie hieronder", "⚠️ Dein Startpunkt umfasst nur einen Tarif — siehe unten", "⚠️ Votre point de départ ne couvre qu'un tarif — voir ci-dessous", "⚠️ Tu punto de partida solo cubre una tarifa — mira abajo"],
   ["s.failed", "❌ Submission failed: {reason}", "❌ Insturen mislukt: {reason}", "❌ Senden fehlgeschlagen: {reason}", "❌ Envoi échoué : {reason}", "❌ Envío fallido: {reason}"],
   ["s.cancelled", "Transaction cancelled", "Transactie geannuleerd", "Transaktion abgebrochen", "Transaction annulée", "Transacción cancelada"],
-  ["s.synced", "🔄 Synced {n} offline submission(s) to {net}", "🔄 {n} offline inzending(en) verstuurd naar {net}", "🔄 {n} Offline-Einreichung(en) an {net} gesendet", "🔄 {n} envoi(s) hors ligne transmis sur {net}", "🔄 {n} envío(s) sin conexión enviados a {net}"],
-  ["s.refused", "❌ {n} offline submission(s) refused and removed from the queue:", "❌ {n} offline inzending(en) geweigerd en uit de wachtrij gehaald:", "❌ {n} Offline-Einreichung(en) abgelehnt und aus der Warteschlange entfernt:", "❌ {n} envoi(s) hors ligne refusé(s) et retiré(s) de la file :", "❌ {n} envío(s) sin conexión rechazado(s) y quitado(s) de la cola:"],
+  ["s.synced", "🔄 Synced {n} offline {n:one=submission|other=submissions} to {net}", "🔄 {n} offline {n:one=inzending|other=inzendingen} verstuurd naar {net}", "🔄 {n} Offline-{n:one=Einreichung|other=Einreichungen} an {net} gesendet", "🔄 {n} {n:one=envoi hors ligne transmis|other=envois hors ligne transmis} sur {net}", "🔄 {n} {n:one=envío sin conexión enviado|other=envíos sin conexión enviados} a {net}"],
+  ["s.refused", "❌ {n} offline {n:one=submission|other=submissions} refused and removed from the queue:", "❌ {n} offline {n:one=inzending|other=inzendingen} geweigerd en uit de wachtrij gehaald:", "❌ {n} Offline-{n:one=Einreichung|other=Einreichungen} abgelehnt und aus der Warteschlange entfernt:", "❌ {n} {n:one=envoi hors ligne refusé et retiré|other=envois hors ligne refusés et retirés} de la file :", "❌ {n} {n:one=envío sin conexión rechazado y quitado|other=envíos sin conexión rechazados y quitados} de la cola:"],
   ["s.auto.offline", "⚡ Automatic submit needs a connection — try again when online", "⚡ Automatisch insturen heeft verbinding nodig — probeer het online opnieuw", "⚡ Automatisches Senden braucht eine Verbindung — versuche es online erneut", "⚡ L'envoi automatique demande une connexion — réessayez en ligne", "⚡ El envío automático necesita conexión — inténtalo en línea"],
   ["s.auto.noMeter", "⚠️ Register your electricity meter number first", "⚠️ Registreer eerst het nummer van je elektriciteitsmeter", "⚠️ Registriere zuerst die Nummer deines Stromzählers", "⚠️ Enregistrez d'abord le numéro de votre compteur", "⚠️ Registra primero el número de tu contador"],
   ["s.auto.recorded", "📝 Automatic reading recorded — {reason}", "📝 Automatische stand vastgelegd — {reason}", "📝 Automatischer Stand erfasst — {reason}", "📝 Relevé automatique enregistré — {reason}", "📝 Lectura automática registrada — {reason}"],
@@ -353,7 +353,7 @@ const ROWS = [
   ["p.level", "Level {name}", "Niveau {name}", "Stufe {name}", "Niveau {name}", "Nivel {name}"],
   ["p.next", "Next", "Volgende", "Nächste", "Suivant", "Siguiente"],
   ["p.progressTo", "Progress to {level}", "Voortgang naar {level}", "Fortschritt zu {level}", "Progression vers {level}", "Progreso hacia {level}"],
-  ["p.daysToLevel", "{n} more days with a reading to {name} · {pct}%", "nog {n} dagen met een stand tot {name} · {pct}%", "noch {n} Tage mit Zählerstand bis {name} · {pct} %", "encore {n} jours avec un relevé jusqu'à {name} · {pct} %", "faltan {n} días con lectura para {name} · {pct} %"],
+  ["p.daysToLevel", "{n} more {n:one=day|other=days} with a reading to {name} · {pct}%", "nog {n} {n:one=dag|other=dagen} met een stand tot {name} · {pct}%", "noch {n} {n:one=Tag|other=Tage} mit Zählerstand bis {name} · {pct} %", "encore {n} {n:one=jour|other=jours} avec un relevé jusqu'à {name} · {pct} %", "{n:one=falta|other=faltan} {n} {n:one=día|other=días} con lectura para {name} · {pct} %"],
   ["p.topLevel", "Highest level reached 🎉", "Hoogste niveau bereikt 🎉", "Höchste Stufe erreicht 🎉", "Niveau maximum atteint 🎉", "Nivel máximo alcanzado 🎉"],
   ["p.rank", "Rank #{rank} of {total}", "Plek {rank} van {total}", "Platz {rank} von {total}", "Rang {rank} sur {total}", "Puesto {rank} de {total}"],
   ["p.rankLater", "Rank appears once rewards are on chain", "Je plek verschijnt zodra er beloningen op de chain staan", "Dein Platz erscheint, sobald Belohnungen auf der Chain sind", "Votre rang apparaît dès que des récompenses sont sur la chaîne", "Tu puesto aparece cuando haya recompensas en la cadena"],
@@ -366,9 +366,9 @@ const ROWS = [
   ["p.goal.20", "20-day streak", "20 dagen op rij", "20 Tage in Folge", "20 jours d'affilée", "20 días seguidos"],
   ["p.goal.top3", "Top 3", "Top 3", "Top 3", "Top 3", "Top 3"],
   ["p.goal.100", "Century club", "Honderdclub", "Hunderterclub", "Club des 100", "Club de los 100"],
-  ["p.daysToGo", "{n} day(s) to go", "nog {n} dag(en)", "noch {n} Tag(e)", "encore {n} jour(s)", "faltan {n} día(s)"],
-  ["p.placesToGo", "{n} place(s) to go", "nog {n} plek(ken)", "noch {n} Platz/Plätze", "encore {n} place(s)", "faltan {n} puesto(s)"],
-  ["p.readingsToGo", "{n} readings to go", "nog {n} standen", "noch {n} Stände", "encore {n} relevés", "faltan {n} lecturas"],
+  ["p.daysToGo", "{n} {n:one=day|other=days} to go", "nog {n} {n:one=dag|other=dagen}", "noch {n} {n:one=Tag|other=Tage}", "encore {n} {n:one=jour|other=jours}", "{n:one=falta|other=faltan} {n} {n:one=día|other=días}"],
+  ["p.placesToGo", "{n} {n:one=place|other=places} to go", "nog {n} {n:one=plek|other=plekken}", "noch {n} {n:one=Platz|other=Plätze}", "encore {n} {n:one=place|other=places}", "{n:one=falta|other=faltan} {n} {n:one=puesto|other=puestos}"],
+  ["p.readingsToGo", "{n} {n:one=reading|other=readings} to go", "nog {n} {n:one=stand|other=standen}", "noch {n} {n:one=Stand|other=Stände}", "encore {n} {n:one=relevé|other=relevés}", "{n:one=falta|other=faltan} {n} {n:one=lectura|other=lecturas}"],
   ["p.reached", "Reached ✓", "Gehaald ✓", "Erreicht ✓", "Atteint ✓", "Logrado ✓"],
   ["p.inIt", "You're in it ✓", "Je staat erin ✓", "Du bist dabei ✓", "Vous y êtes ✓", "Estás dentro ✓"],
   ["p.tab.usage", "Usage", "Verbruik", "Verbrauch", "Consommation", "Consumo"],
@@ -379,12 +379,12 @@ const ROWS = [
   ["p.more", " (top, more exist)", " (top, er zijn er meer)", " (Spitze, es gibt mehr)", " (tête, il y en a plus)", " (los primeros, hay más)"],
   ["p.noRank", "Rankings aren't available right now", "Het klassement is nu niet beschikbaar", "Die Rangliste ist gerade nicht verfügbar", "Le classement n'est pas disponible", "La clasificación no está disponible ahora"],
   ["p.onlyYou", "Only you for now — live rankings load once rewards are on chain", "Voorlopig alleen jij — het klassement laadt zodra er beloningen op de chain staan", "Vorerst nur du — die Rangliste lädt, sobald Belohnungen auf der Chain sind", "Vous seul pour l'instant — le classement se charge dès que des récompenses sont sur la chaîne", "Solo tú por ahora — la clasificación carga cuando haya recompensas en la cadena"],
-  ["p.rewards", "{n} reward(s)", "{n} beloning(en)", "{n} Belohnung(en)", "{n} récompense(s)", "{n} recompensa(s)"],
+  ["p.rewards", "{n} {n:one=reward|other=rewards}", "{n} {n:one=beloning|other=beloningen}", "{n} {n:one=Belohnung|other=Belohnungen}", "{n} {n:one=récompense|other=récompenses}", "{n} {n:one=recompensa|other=recompensas}"],
   ["p.period", "Leaderboard period", "Periode van het klassement", "Zeitraum der Rangliste", "Période du classement", "Periodo de la clasificación"],
   ["p.week", "This week", "Deze week", "Diese Woche", "Cette semaine", "Esta semana"],
   ["p.allTime", "All time", "Altijd", "Gesamt", "Depuis le début", "Desde siempre"],
   ["p.weekEmpty", "No rewards yet this week: the first one leads.", "Nog geen beloningen deze week: de eerste staat bovenaan.", "Diese Woche noch keine Belohnungen: die erste führt.", "Aucune récompense cette semaine : la première prend la tête.", "Aún no hay recompensas esta semana: la primera va en cabeza."],
-  ["p.streakN", "{n}-day streak", "{n} dagen op rij", "{n} Tage in Folge", "{n} jours d'affilée", "{n} días seguidos"],
+  ["p.streakN", "{n}-day streak", "{n} {n:one=dag|other=dagen} op rij", "{n} {n:one=Tag|other=Tage} in Folge", "{n} {n:one=jour|other=jours} d'affilée", "{n} {n:one=día seguido|other=días seguidos}"],
   ["b.early", "Early adopter", "Vroege vogel", "Früher Vogel", "Pionnier", "Pionero"],
   ["b.early.how", "first reading", "eerste stand", "erster Stand", "premier relevé", "primera lectura"],
   ["b.week", "Week warrior", "Weekstrijder", "Wochenheld", "Champion de la semaine", "Guerrero semanal"],
@@ -415,7 +415,7 @@ const ROWS = [
   ["c.co2", "CO₂ avoided", "CO₂ vermeden", "CO₂ vermieden", "CO₂ évité", "CO₂ evitado"],
   ["c.saved", "Saved", "Bespaard", "Gespart", "Économisé", "Ahorrado"],
   ["c.streak", "Streak", "Reeks", "Serie", "Série", "Racha"],
-  ["c.days", "{n} day(s)", "{n} dag(en)", "{n} Tag(e)", "{n} jour(s)", "{n} día(s)"],
+  ["c.days", "{n} {n:one=day|other=days}", "{n} {n:one=dag|other=dagen}", "{n} {n:one=Tag|other=Tage}", "{n} {n:one=jour|other=jours}", "{n} {n:one=día|other=días}"],
   ["c.noData", "No data yet", "Nog geen gegevens", "Noch keine Daten", "Pas encore de données", "Aún no hay datos"],
   ["c.noData.d", "Submit your first meter reading and your impact statistics will appear here.", "Stuur je eerste meterstand in en je impactcijfers verschijnen hier.", "Reiche deinen ersten Zählerstand ein, dann erscheinen hier deine Zahlen.", "Envoyez votre premier relevé et vos statistiques apparaîtront ici.", "Envía tu primera lectura y tus cifras aparecerán aquí."],
   ["c.usageVsTarget", "{label} — usage vs target", "{label} — verbruik t.o.v. norm", "{label} — Verbrauch vs. Ziel", "{label} — consommation vs objectif", "{label} — consumo vs objetivo"],
@@ -540,9 +540,9 @@ const ROWS = [
   ["c.energy", "Energy saved", "Energie bespaard", "Energie gespart", "Énergie économisée", "Energía ahorrada"],
   ["c.vsTarget", "vs efficiency target", "t.o.v. de norm", "ggü. dem Ziel", "vs l'objectif", "frente al objetivo"],
   ["c.totalEarned", "Total earned", "Totaal verdiend", "Insgesamt verdient", "Total gagné", "Total ganado"],
-  ["c.submissions", "{n} submission(s)", "{n} inzending(en)", "{n} Einreichung(en)", "{n} envoi(s)", "{n} envío(s)"],
+  ["c.submissions", "{n} {n:one=submission|other=submissions}", "{n} {n:one=inzending|other=inzendingen}", "{n} {n:one=Einreichung|other=Einreichungen}", "{n} {n:one=envoi|other=envois}", "{n} {n:one=envío|other=envíos}"],
   // ── calendar, history ─────────────────────────────────────────────────────
-  ["cal.streak", "🔥 {n} day(s)", "🔥 {n} dag(en)", "🔥 {n} Tag(e)", "🔥 {n} jour(s)", "🔥 {n} día(s)"],
+  ["cal.streak", "🔥 {n} {n:one=day|other=days}", "🔥 {n} {n:one=dag|other=dagen}", "🔥 {n} {n:one=Tag|other=Tage}", "🔥 {n} {n:one=jour|other=jours}", "🔥 {n} {n:one=día|other=días}"],
   ["h.title", "History", "Geschiedenis", "Verlauf", "Historique", "Historial"],
   ["h.total", "{n} total", "{n} totaal", "{n} gesamt", "{n} au total", "{n} en total"],
   ["h.all", "All", "Alles", "Alle", "Tout", "Todo"],
@@ -560,12 +560,12 @@ const ROWS = [
   // ── profile, settings ─────────────────────────────────────────────────────
   ["pr.title", "Profile", "Profiel", "Profil", "Profil", "Perfil"],
   ["pr.sub", "You on Green Utility Log", "Jij op Green Utility Log", "Du auf Green Utility Log", "Vous sur Green Utility Log", "Tú en Green Utility Log"],
-  ["pr.summary", "{amount} B3TR earned · {n} reading(s)", "{amount} B3TR verdiend · {n} stand(en)", "{amount} B3TR verdient · {n} Stand/Stände", "{amount} B3TR gagnés · {n} relevé(s)", "{amount} B3TR ganados · {n} lectura(s)"],
+  ["pr.summary", "{amount} B3TR earned · {n} {n:one=reading|other=readings}", "{amount} B3TR verdiend · {n} {n:one=stand|other=standen}", "{amount} B3TR verdient · {n} {n:one=Stand|other=Stände}", "{amount} B3TR gagnés · {n} {n:one=relevé|other=relevés}", "{amount} B3TR ganados · {n} {n:one=lectura|other=lecturas}"],
   ["pr.since", " · since {date}", " · sinds {date}", " · seit {date}", " · depuis {date}", " · desde {date}"],
   ["pr.myAccount", "My Account", "Mijn account", "Mein Konto", "Mon compte", "Mi cuenta"],
   ["pr.notConnected", "Not connected", "Niet verbonden", "Nicht verbunden", "Non connecté", "Sin conectar"],
   ["pr.history", "History", "Geschiedenis", "Verlauf", "Historique", "Historial"],
-  ["pr.history.sub", "All {n} readings and payouts", "Alle {n} standen en uitbetalingen", "Alle {n} Stände und Auszahlungen", "Les {n} relevés et paiements", "Las {n} lecturas y pagos"],
+  ["pr.history.sub", "All readings and payouts ({n})", "Alle standen en uitbetalingen ({n})", "Alle Stände und Auszahlungen ({n})", "Tous les relevés et paiements ({n})", "Todas las lecturas y pagos ({n})"],
   ["pr.history.empty", "Your readings and payouts", "Je standen en uitbetalingen", "Deine Stände und Auszahlungen", "Vos relevés et paiements", "Tus lecturas y pagos"],
   ["pr.help", "Help", "Help", "Hilfe", "Aide", "Ayuda"],
   ["pr.help.sub", "Guide, FAQ and the P1 setup", "Handleiding, vragen en P1 instellen", "Anleitung, FAQ und P1-Einrichtung", "Guide, FAQ et réglage P1", "Guía, preguntas y configuración P1"],
@@ -775,9 +775,24 @@ for (const [k, en, nl, de, fr, es] of ROWS) D[k] = { en, nl, de, fr, es };
 // For scripts/check-langs.mjs: every key with its text in each built-in language.
 export const TEXTS = D;
 
+// Plural forms: "{n:one=day|other=days}" picks the word for the number in vars.n
+// by the language's own rules (Intl.PluralRules: one, few, many, other…), so
+// "1 day" / "2 days", and Croatian "1 dan" / "2 dana". A missing form falls back
+// to "other".
+const pluralRules = {};
+export function plural(lang, n, forms) {
+  let cat = "other";
+  try { cat = (pluralRules[lang] ??= new Intl.PluralRules(lang)).select(n); } catch { /* unknown language: "other" */ }
+  const map = {};
+  for (const f of forms.split("|")) { const i = f.indexOf("="); if (i > 0) map[f.slice(0, i)] = f.slice(i + 1); }
+  return map[cat] ?? map.other ?? "";
+}
+
 export function t(key, vars) {
   const e = D[key];
   let s = e ? (e[current] ?? loaded[current]?.texts?.[key] ?? e.en) : key;
+  const lang = e && (e[current] != null || loaded[current]?.texts?.[key] != null) ? current : "en";
+  s = s.replace(/\{(\w+):([^{}]*)\}/g, (_, k, forms) => plural(lang, Number(vars?.[k]), forms));
   if (vars) s = s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? String(vars[k]) : ""));
   return s;
 }

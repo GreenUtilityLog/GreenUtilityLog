@@ -277,7 +277,7 @@ export default {
     "p.week": "Denne uge",
     "p.allTime": "I alt",
     "p.weekEmpty": "Ingen belønninger endnu i denne uge: den første fører.",
-    "p.streakN": "Stime: {n} dage",
+    "p.streakN": "Stime: {n} {n:one=dag|other=dage}",
     "b.early": "Tidlig bruger",
     "b.early.how": "første aflæsning",
     "b.week": "Ugekriger",
