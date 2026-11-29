@@ -68,7 +68,7 @@ Laatst bijgewerkt: 2026-11-29.
 - [x] Privacy: nieuwe vraag "Wat bewaren jullie over mij?" in Help (5 talen): blockchain, server, apparaatkenmerk, logins; Tesseract-taaldata komt van de eigen site, een scan praat met niemand anders (#166)
 - [x] Afhankelijkheden app: Vite 8 (bouwen 3 s i.p.v. 20 s), plugin-react 6, React 19; `ws` en `zod` via `overrides` (#163)
 - [x] `decode-uri-component` via WalletConnect: WalletConnect 2.23.10 via `overrides` gebruikt `query-string` niet meer; `npm audit` voor de app 8 hoog → 0 (#218, verving #133)
-- [ ] WalletConnect-QR na #218 testen: op een computer **Connect → Wallet Connect**, de code scannen met VeWorld, verbinden en één handtekening zetten (vanuit de testomgeving niet bereikbaar). Lukt het niet: #218 terugdraaien
+- [x] WalletConnect-QR na #218 getest door de eigenaar (29-11): verbinden en ondertekenen werken; #218 blijft
 - [ ] De WalletConnect-`overrides` in `package.json` weghalen zodra dapp-kit zelf een nieuwere WalletConnect meebrengt (2.3.3 zit nog op 2.19.2)
 - [ ] `elliptic` in de Node-polyfills (6× laag, alleen tijdens het bouwen, niet in de app)
 
