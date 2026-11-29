@@ -7,7 +7,7 @@
  "s_routes": "Ποια είναι η δική σου περίπτωση;",
  "s_token": "Για όλες τις αυτόματες διαδρομές: πάρε το token σου",
  "s_a": "Διαδρομή A — Home Assistant (οποιοσδήποτε μετρητής)",
- "s_b": "Διαδρομή B — HomeWizard P1, χωρίς Home Assistant",
+ "s_b": "Διαδρομή B — HomeWizard P1, χωρίς Home Assistant", "b_buy": "<b>Δεν έχεις ακόμη HomeWizard P1;</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Παράγγειλε τον μετρητή HomeWizard P1</a> — σύνδεσμος παραπομπής που στηρίζει το Green Utility Log.",
  "s_c": "Διαδρομή C — Άλλη συσκευή ανάγνωσης (συσκευή P1, κεφαλή ανάγνωσης Tasmota)",
  "s_claim": "Τέλος: η πληρωμή γίνεται μόνη της",
  "s_trouble": "Αν κάτι δεν δουλεύει",

@@ -7,7 +7,7 @@
  "s_routes": "Kakšno postavitev imaš?",
  "s_token": "Vse samodejne poti: pridobi svoj žeton",
  "s_a": "Pot A — Home Assistant (kateri koli števec)",
- "s_b": "Pot B — HomeWizard P1, brez Home Assistanta",
+ "s_b": "Pot B — HomeWizard P1, brez Home Assistanta", "b_buy": "<b>Še nimaš HomeWizard P1?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Naroči števec HomeWizard P1</a> — priporočilna povezava, ki podpira Green Utility Log.",
  "s_c": "Pot C — Drug čitalnik (čitalnik P1, čitalna glava Tasmota)",
  "s_claim": "Na koncu: izplačilo pride samo",
  "s_trouble": "Če kaj ne deluje",

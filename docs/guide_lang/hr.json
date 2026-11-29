@@ -7,7 +7,7 @@
  "s_routes": "Koju opremu imaš?",
  "s_token": "Svi automatski putevi: dohvati svoj token",
  "s_a": "Put A — Home Assistant (bilo koje brojilo)",
- "s_b": "Put B — HomeWizard P1, bez Home Assistanta",
+ "s_b": "Put B — HomeWizard P1, bez Home Assistanta", "b_buy": "<b>Još nemaš HomeWizard P1?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Naruči HomeWizard P1 mjerač</a> — preporučna poveznica koja podržava Green Utility Log.",
  "s_c": "Put C — Drugi čitač (P1 čitač, Tasmota glava za očitavanje)",
  "s_claim": "Na kraju: isplata stiže sama",
  "s_trouble": "Ako nešto ne radi",

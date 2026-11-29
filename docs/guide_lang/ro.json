@@ -7,7 +7,7 @@
  "s_routes": "Ce configurație ai?",
  "s_token": "Toate variantele automate: obține-ți tokenul",
  "s_a": "Varianta A — Home Assistant (orice contor)",
- "s_b": "Varianta B — HomeWizard P1, fără Home Assistant",
+ "s_b": "Varianta B — HomeWizard P1, fără Home Assistant", "b_buy": "<b>Încă nu ai un HomeWizard P1?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Comandă contorul HomeWizard P1</a> — un link de recomandare care sprijină Green Utility Log.",
  "s_c": "Varianta C — Alt cititor (cititor P1, cap de citire Tasmota)",
  "s_claim": "La final: plata vine singură",
  "s_trouble": "Dacă ceva nu merge",

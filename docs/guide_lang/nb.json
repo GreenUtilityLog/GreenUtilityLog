@@ -7,7 +7,7 @@
  "s_routes": "Hvilket oppsett har du?",
  "s_token": "Alle automatiske ruter: hent tokenet ditt",
  "s_a": "Rute A – Home Assistant (alle målere)",
- "s_b": "Rute B – HomeWizard P1, uten Home Assistant",
+ "s_b": "Rute B – HomeWizard P1, uten Home Assistant", "b_buy": "<b>Ingen HomeWizard P1 ennå?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Bestill HomeWizard P1-måleren</a> — en vervelenke som støtter Green Utility Log.",
  "s_c": "Rute C – En annen avleser (P1-avleser, Tasmota-lesehode)",
  "s_claim": "Til slutt: utbetalingen skjer av seg selv",
  "s_trouble": "Hvis noe ikke virker",

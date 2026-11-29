@@ -7,7 +7,7 @@
  "s_routes": "Каква настройка имаш?",
  "s_token": "За всички автоматични начини: вземи своя токен",
  "s_a": "Начин A — Home Assistant (всеки електромер)",
- "s_b": "Начин B — HomeWizard P1, без Home Assistant",
+ "s_b": "Начин B — HomeWizard P1, без Home Assistant", "b_buy": "<b>Още нямаш HomeWizard P1?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Поръчай уреда HomeWizard P1</a> — препоръчителна връзка, която подкрепя Green Utility Log.",
  "s_c": "Начин C — Друг четец (P1 четец, четяща глава с Tasmota)",
  "s_claim": "Накрая: плаща се само",
  "s_trouble": "Ако нещо не работи",

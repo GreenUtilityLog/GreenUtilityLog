@@ -7,7 +7,7 @@
  "s_routes": "Che configurazione hai?",
  "s_token": "Per tutte le vie automatiche: prendi il tuo token",
  "s_a": "Via A — Home Assistant (qualsiasi contatore)",
- "s_b": "Via B — HomeWizard P1, senza Home Assistant",
+ "s_b": "Via B — HomeWizard P1, senza Home Assistant", "b_buy": "<b>Non hai ancora un HomeWizard P1?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Ordina il contatore HomeWizard P1</a> — un link referral che sostiene Green Utility Log.",
  "s_c": "Via C — Un altro lettore (lettore P1, testina di lettura Tasmota)",
  "s_claim": "Infine: il pagamento arriva da solo",
  "s_trouble": "Se qualcosa non funziona",

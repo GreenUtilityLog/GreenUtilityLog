@@ -7,7 +7,7 @@
  "s_routes": "Milyen eszközöd van?",
  "s_token": "Minden automatikus útvonalhoz: kérd le a tokenedet",
  "s_a": "A útvonal — Home Assistant (bármilyen mérő)",
- "s_b": "B útvonal — HomeWizard P1, Home Assistant nélkül",
+ "s_b": "B útvonal — HomeWizard P1, Home Assistant nélkül", "b_buy": "<b>Még nincs HomeWizard P1-ed?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Rendeld meg a HomeWizard P1 mérőt</a> — ajánlói link, amely a Green Utility Logot támogatja.",
  "s_c": "C útvonal — Más leolvasó (P1-olvasó, Tasmota olvasófej)",
  "s_claim": "Végül: a kifizetés magától megtörténik",
  "s_trouble": "Ha valami nem működik",

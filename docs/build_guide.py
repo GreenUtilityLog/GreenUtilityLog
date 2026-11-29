@@ -40,6 +40,7 @@ L["en"] = dict(
   s_token="All automatic routes: get your token",
   s_a="Route A — Home Assistant (any meter)",
   s_b="Route B — HomeWizard P1, without Home Assistant",
+  b_buy="<b>No HomeWizard P1 yet?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Order the HomeWizard P1 meter</a> — a referral link that supports Green Utility Log.",
   s_c="Route C — Another P1 reader",
   s_claim="Finally: it pays by itself",
   s_trouble="If something doesn't work",
@@ -126,6 +127,7 @@ L["nl"] = dict(
   s_token="Alle automatische routes: haal je token op",
   s_a="Route A — Home Assistant (elke meter)",
   s_b="Route B — HomeWizard P1, zonder Home Assistant",
+  b_buy="<b>Nog geen HomeWizard P1?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Bestel de HomeWizard P1-meter</a> — een referral-link die Green Utility Log steunt.",
   s_c="Route C — Een andere P1-reader",
   s_claim="Tot slot: het betaalt vanzelf uit",
   s_trouble="Als er iets niet werkt",
@@ -212,6 +214,7 @@ L["de"] = dict(
   s_token="Alle automatischen Routen: Token holen",
   s_a="Route A — Home Assistant (jeder Zähler)",
   s_b="Route B — HomeWizard P1, ohne Home Assistant",
+  b_buy="<b>Noch keinen HomeWizard P1?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">HomeWizard P1-Zähler bestellen</a> — ein Empfehlungslink, der Green Utility Log unterstützt.",
   s_c="Route C — Ein anderer P1-Reader",
   s_claim="Zum Schluss: es zahlt sich von selbst aus",
   s_trouble="Wenn etwas nicht klappt",
@@ -298,6 +301,7 @@ L["fr"] = dict(
   s_token="Toutes les routes automatiques : récupérez votre jeton",
   s_a="Route A — Home Assistant (tout compteur)",
   s_b="Route B — HomeWizard P1, sans Home Assistant",
+  b_buy="<b>Pas encore de HomeWizard P1 ?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Commander le compteur HomeWizard P1</a> — un lien de parrainage qui soutient Green Utility Log.",
   s_c="Route C — Un autre lecteur P1",
   s_claim="Enfin : le paiement se fait tout seul",
   s_trouble="Si ça ne marche pas",
@@ -384,6 +388,7 @@ L["es"] = dict(
   s_token="Todas las rutas automáticas: consigue tu token",
   s_a="Ruta A — Home Assistant (cualquier contador)",
   s_b="Ruta B — HomeWizard P1, sin Home Assistant",
+  b_buy="<b>¿Aún no tienes un HomeWizard P1?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">Pide el medidor HomeWizard P1</a> — un enlace de referido que apoya a Green Utility Log.",
   s_c="Ruta C — Otro lector P1",
   s_claim="Por último: se paga solo",
   s_trouble="Si algo no funciona",
@@ -1023,7 +1028,7 @@ def render(code, d):
     r.append(f'  <h3 class="sub">{d["a1_t"]}</h3>\n  {steps(d["a1"])}')
     r.append(f'  <h3 class="sub">{d["a2_t"]}</h3>\n  {steps(d["a2"])}')
     # route B / C
-    r.append(f'  <h2>{d["s_b"]}</h2>\n  {steps(d["b"])}')
+    r.append(f'  <h2>{d["s_b"]}</h2>\n  <div class="note">{d["b_buy"]}</div>\n  {steps(d["b"])}')
     r.append(f'  <h2>{d["s_c"]}</h2>\n  <p class="lede" style="font-size:15.5px">{d["c_intro"]}</p>\n  {steps(d["c"])}')
     # route D — Powerfox: three ways in, pick one
     r.append(f'  <h2>{d["s_pf"]}</h2>\n  <p class="lede" style="font-size:15.5px">{d["pf_intro"]}</p>')
