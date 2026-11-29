@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-11-28.
+Laatst bijgewerkt: 2026-11-29.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -119,7 +119,7 @@ Laatst bijgewerkt: 2026-11-28.
 - [x] Telefoon kwijt wat hij wist (bij de livegang: dezelfde telefoon en VeWorld, toch niets overgenomen van de testnet-app): het registratiescherm biedt "Herstel mijn instellingen" aan zodra de server een meter van de wallet kent. Eén handtekening haalt meternummer, laatste stand als beginstand en het uitlezer-token terug (`/wallet/restore`; alleen voor de wallet die tekent). De app vraagt `/meter/registered` opnieuw bij 429/5xx; meternummers in hoofdletters (#229)
 - [x] Tijdlijn van de uitlezer zei "Volgende beloning mogelijk — nu" terwijl de stand wachtte op een nieuwere (20-uurgrens): de server geeft `waitsUntil`, de app toont dat tijdstip (#230)
 - [x] Pot gevuld: 500 B3TR (28-11); Render Auto-Deploy op "After CI Checks Pass"; server draait de restore- en tijdlijn-fix (e6b8eda)
-- [ ] Eerste echte uitbetaling controleren (eigen wallet, 29-11 's ochtends via de uitlezer; uitbetalen staat aan, geen pauze)
+- [x] Eerste echte uitbetaling op mainnet (29-11, eigen wallet, via de uitlezer): gelukt. 's Nachts stond de pc uit, dus de helper stuurde pas bij het aanzetten; de stand van 28-11 17:44 wachtte terecht (20-uurgrens)
 - [x] Mainnet-stappen uit `docs/MAINNET.md` (serverwissel in Render, sleutels, `CERT_DOMAINS`, eerste week `MAX_PAYOUT_PER_SUBMISSION=1`). Route 28-11 (keuze eigenaar): geen testnet meer, geen testversie, één Upstash-database met eigen `STATE_KEY` (#226)
 - [ ] Na de eerste week: `MAX_PAYOUT_PER_SUBMISSION` weghalen in Render (dan max 4 B3TR)
 - [ ] Teamdeel (team allocation, 10–15%) instellen in VeBetterDAO — de eigenaar vond de instelling nog niet
