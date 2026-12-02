@@ -28,7 +28,7 @@ const REDIS_KEY = process.env.STATE_KEY || "greenutilitylog:state";
 // `passes` is the access-pass registry (address → pass); `passesInit` records that the
 // one-time grandfathering has run, so turning REQUIRE_PASS on can't silently cut off
 // every existing tester — and can't re-grant a pass an admin has since revoked.
-const EMPTY = { cooldowns: {}, hashes: {}, meterOwners: {}, readings: {}, ecoClaims: {}, meterLinks: {}, linkReadings: {}, bans: {}, photos: {}, usedCerts: {}, seen: {}, passes: {}, passesInit: 0, passSeq: 0, flags: {}, readingAts: {}, basisFixed: {}, rebased: {}, autoPaid: {}, payLog: [], prints: [], payDays: {}, meterRegs: {}, settings: {}, powerfox: {}, tibber: {}, mojelektro: {}, photoOwed: {}, readDevices: {}, devices: {}, photoAts: {}, walletChecks: {}, payouts: {} };
+const EMPTY = { cooldowns: {}, hashes: {}, meterOwners: {}, readings: {}, ecoClaims: {}, meterLinks: {}, linkReadings: {}, bans: {}, photos: {}, usedCerts: {}, seen: {}, passes: {}, passesInit: 0, passSeq: 0, flags: {}, readingAts: {}, basisFixed: {}, rebased: {}, autoPaid: {}, payLog: [], prints: [], payDays: {}, meterRegs: {}, settings: {}, powerfox: {}, tibber: {}, mojelektro: {}, photoOwed: {}, readDevices: {}, devices: {}, photoAts: {}, walletChecks: {}, payouts: {}, progress: {}, adminSessions: {} };
 // A fresh copy each time. Spreading EMPTY copies only its top level: every
 // "empty" state then shared EMPTY's own maps, so writing to one wrote to all of
 // them — and to the next "empty" state read from Redis.
@@ -37,6 +37,15 @@ const fresh = (over = {}) => ({ ...JSON.parse(JSON.stringify(EMPTY)), ...over })
 // Cap the "seen wallets" roster so an open endpoint can't grow state without bound.
 // When exceeded we drop the least-recently-seen entries.
 const SEEN_MAX = 2000;
+// The progress per wallet (noteReading) is bounded the same way: the wallets
+// quiet the longest go first.
+function boundProgress() {
+  const keys = Object.keys(state.progress);
+  if (keys.length <= SEEN_MAX) return;
+  const when = (k) => Math.max(state.progress[k]?.last || 0, state.progress[k]?.refusal?.at || 0);
+  keys.sort((x, y) => when(x) - when(y));
+  for (const k of keys.slice(0, keys.length - SEEN_MAX)) delete state.progress[k];
+}
 // Certificates remembered as spent (about 80 bytes each), for half an hour.
 const USED_CERTS_MAX = Number(process.env.USED_CERTS_MAX || 8000);
 
@@ -88,7 +97,7 @@ let loadError = false;
 // part has been written once (the first save that touches it), and only then is it
 // dropped from STATE_KEY. During a deploy an older process may still write such a
 // field into STATE_KEY; those entries are taken over into the part (takeStrays).
-const PART_FIELDS = ["hashes", "prints", "photos", "flags", "seen", "devices", "walletChecks", "usedCerts", "payLog"];
+const PART_FIELDS = ["hashes", "prints", "photos", "flags", "seen", "devices", "walletChecks", "usedCerts", "payLog", "progress"];
 const CORE = "core";
 const isPart = (f) => PART_FIELDS.includes(f);
 const keyOf = (part) => (part === CORE ? REDIS_KEY : `${REDIS_KEY}:part:${part}`);
@@ -776,6 +785,99 @@ export const store = {
     }
     persist();
   },
+  // ── How far each wallet got ─────────────────────────────────────────────────
+  // The owner, 2 December: many wallets registered a meter and then seemed to do
+  // nothing. "No rewards yet" hid three different groups: never sent the first
+  // photo, sent it and never came back, or kept sending readings above the daily
+  // target (recorded, not paid, so nothing on chain). Kept per wallet from the
+  // moment this was added (`since`): readings recorded, how many were paid, and the
+  // last refusal a signed submission got. Bounded like the seen-roster.
+  // `first`: the reading that set a meter's starting point (pays nothing); `n`
+  // counts the readings after one, the ones that can earn.
+  noteReading: (addr, { paid = false, first = false, at = Date.now() } = {}) => {
+    const a = String(addr || "").toLowerCase();
+    if (!/^0x[0-9a-f]{40}$/.test(a)) return;
+    const prev = isMap(state.progress[a]) ? state.progress[a] : {};
+    state.progress[a] = first
+      ? { ...prev, firstPhoto: prev.firstPhoto || at, last: at }
+      : { ...prev, last: at, n: (Number(prev.n) || 0) + 1, paid: (Number(prev.paid) || 0) + (paid ? 1 : 0), lastPaid: paid ? at : (prev.lastPaid || null) };
+    if (!isMap(state.settings)) state.settings = {};
+    if (!state.settings.progressSince) state.settings.progressSince = at;
+    boundProgress();
+    persist();
+  },
+  // Only for a wallet that signed the request (the caller makes sure), so nobody
+  // can write refusals on someone else's line. The message is the one the app showed.
+  noteRefusal: (addr, msg, at = Date.now()) => {
+    const a = String(addr || "").toLowerCase();
+    if (!/^0x[0-9a-f]{40}$/.test(a)) return;
+    const text = String(msg || "").slice(0, 200);
+    if (!text) return;
+    const prev = isMap(state.progress[a]) ? state.progress[a] : {};
+    // The same refusal again within an hour changes nothing worth a save.
+    if (prev.refusal?.msg === text && at - (prev.refusal?.at || 0) < 3600000) return;
+    state.progress[a] = { ...prev, refusal: { msg: text, at } };
+    if (!isMap(state.settings)) state.settings = {};
+    if (!state.settings.progressSince) state.settings.progressSince = at;
+    boundProgress();
+    persist();
+  },
+  progressOf: (addr) => {
+    const v = state.progress[String(addr || "").toLowerCase()];
+    return isMap(v) ? v : null;
+  },
+  progressSince: () => Number(state.settings?.progressSince) || null,
+  // The steps, counted over every wallet the backend knows. Counts only: this goes
+  // into the public /health for the watchdog.
+  //   connected   — opened the app with a wallet;
+  //   registered  — typed a meter number in the app (kept on the phone until the
+  //                 first photo);
+  //   firstPhoto  — the server holds a meter for it (the first photo, the starting point);
+  //   reading     — a reading after the starting point was recorded (since `since`);
+  //   paid        — a reading was paid (since `since`).
+  funnel: () => {
+    const owners = new Set(Object.values(state.meterOwners).map((o) => String(o || "").toLowerCase()));
+    const seen = Object.entries(state.seen);
+    const progress = Object.values(state.progress).filter(isMap);
+    return {
+      connected: seen.length,
+      registered: seen.filter(([a, v]) => (v?.meters || []).length > 0 || owners.has(a)).length,
+      registeredOnly: seen.filter(([a, v]) => (v?.meters || []).length > 0 && !owners.has(a)).length,
+      firstPhoto: owners.size,
+      reading: progress.filter((p) => (Number(p.n) || 0) >= 1).length,
+      paid: progress.filter((p) => (Number(p.paid) || 0) >= 1).length,
+      refused: progress.filter((p) => p.refusal && Date.now() - (p.refusal.at || 0) < 7 * 86400000).length,
+      since: Number(state.settings?.progressSince) || null,
+    };
+  },
+
+  // ── Admin read sessions ─────────────────────────────────────────────────────
+  // The owner, 2 December: "I want to see all wallets straight away, without
+  // signing". One signature opens a session on that phone; reading the admin lists
+  // then needs no signature until it ends. Changes still need one each. Only a hash
+  // of the token is stored; at most 20 sessions, the oldest goes first.
+  addAdminSession: (hash, addr, exp) => {
+    const now = Date.now();
+    for (const [k, v] of Object.entries(state.adminSessions)) if (!isMap(v) || v.exp < now) delete state.adminSessions[k];
+    const keys = Object.keys(state.adminSessions);
+    if (keys.length >= 20) {
+      keys.sort((x, y) => (state.adminSessions[x]?.at || 0) - (state.adminSessions[y]?.at || 0));
+      for (const k of keys.slice(0, keys.length - 19)) delete state.adminSessions[k];
+    }
+    state.adminSessions[hash] = { addr: String(addr).toLowerCase(), at: now, exp };
+    persist();
+  },
+  getAdminSession: (hash) => {
+    const v = state.adminSessions[hash];
+    return isMap(v) && v.exp > Date.now() ? v : null;
+  },
+  endAdminSession: (hash) => {
+    if (!Object.prototype.hasOwnProperty.call(state.adminSessions, hash)) return false;
+    delete state.adminSessions[hash];
+    persist();
+    return true;
+  },
+
   // Everything the backend knows about, for the admin list: wallets seen by the app
   // plus any that own a meter, hold a device link, or are banned.
   listKnownWallets: () => {
@@ -790,6 +892,14 @@ export const store = {
     for (const l of Object.values(state.meterLinks)) add(l?.address, { paired: true });
     for (const a of Object.keys(state.bans)) add(a, { banned: true });
     for (const [a, list] of Object.entries(state.ecoClaims)) if (Array.isArray(list) && list.length) add(a, { hasEco: true });
+    for (const [a, p] of Object.entries(state.progress)) if (isMap(p)) add(a, { progress: { n: Number(p.n) || 0, paid: Number(p.paid) || 0, firstPhoto: p.firstPhoto || null, last: p.last || null, lastPaid: p.lastPaid || null, refusal: p.refusal || null } });
+    // When each wallet's meter last had a reading recorded (its newest meter), so a
+    // wallet from before the progress counts still shows how long it has been quiet.
+    for (const [k, owner] of Object.entries(state.meterOwners)) {
+      const at = Object.prototype.hasOwnProperty.call(state.readingAts, k) ? Number(state.readingAts[k]) || null : null;
+      const a = String(owner || "").toLowerCase();
+      if (at && at > (out.get(a)?.lastReadingAt || 0)) add(a, { lastReadingAt: at });
+    }
     return [...out.values()];
   },
 

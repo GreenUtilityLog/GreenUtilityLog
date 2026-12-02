@@ -112,6 +112,8 @@ jobs:
             "tibberLinked": (h.get("tibber") or {}).get("linked"),
             "aiPhotoCheck": h.get("aiPhotoCheck"),
             "keepAwake": h.get("keepAwake"),
+            # How far wallets get: connected → registered → first photo → reading → paid.
+            "funnel": h.get("funnel"),
           }
           print("SNAPSHOT " + json.dumps(snap))
           # Also as an annotation: readable from the public API without a login.

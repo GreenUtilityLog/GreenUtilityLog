@@ -57,7 +57,7 @@ export default {
     "reg.title.edit": "Muokkaa mittareitasi",
     "reg.title.locked": "Mittarisi",
     "reg.title.solar": "Lisää aurinkopaneelit",
-    "reg.sub.new": "Mittarin numero löytyy mittarin tarrasta tai sähkölaskusta. Kirjoita lisäksi tämän päivän lukema kilowattitunteina (kWh). Se on lähtölukemasi.",
+    "reg.sub.new": "Mittarin numero löytyy mittarin tarrasta tai sähkölaskusta. Kirjoita lisäksi tämän päivän lukema kilowattitunteina (kWh). Sen jälkeen yksi kuva mittarista asettaa lähtölukemasi.",
     "reg.sub.locked": "Rekisteröidyt mittarisi on lukittu, jotta lukemiasi ei voi peukaloida. Mittarin numeroa ja lähtölukemaa ei voi muuttaa asettamisen jälkeen.",
     "reg.sub.solar": "Tuotatko omaa sähköä? Lisää aurinkosähkömittarisi numero ja sen nykyinen syöttölukema.",
     "reg.meterNo": "Mittarin numero (mittarissa tai laskussa)",
@@ -76,8 +76,8 @@ export default {
     "reg.done.solar": "Tallenna aurinkomittari",
     "home.title": "Kojelauta",
     "home.sub": "Kestävyystilastosi",
-    "home.first.t": "📸 Kirjaa ensimmäinen lukemasi",
-    "home.first.d": "Ota kuva sähkömittaristasi — vie noin minuutin. Se asettaa lähtölukemasi; seuraavasta lukemasta alkaen jokainen kWh päivätavoitteen alle tuo B3TR-tokeneita.",
+    "home.first.t": "📸 Vielä yksi vaihe: ensimmäinen mittarikuvasi",
+    "home.first.d": "Mittarisi on rekisteröity, mutta mitään ei lasketa ennen tätä kuvaa. Se vie noin minuutin ja asettaa lähtölukemasi; seuraavasta lukemasta alkaen jokainen kWh päivätavoitteen alle tuo B3TR-tokeneita.",
     "home.first.cta": "Ota kuva mittarista →",
     "home.total": "B3TR ansaittu yhteensä",
     "home.inWallet": "Lompakossasi: {amount} B3TR · ",
@@ -666,7 +666,7 @@ export default {
       },
       {
         "t": "Rekisteröi mittarisi",
-        "d": "Syötä sähkömittarisi numero ja sen nykyinen mittarilukema (lähtölukema)."
+        "d": "Syötä sähkömittarisi numero ja sen nykyinen mittarilukema. Ota sitten yksi kuva mittarista: se asettaa lähtölukemasi."
       },
       {
         "t": "Lähetä lukema",

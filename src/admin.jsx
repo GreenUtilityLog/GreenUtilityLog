@@ -147,7 +147,7 @@ const ROLE_OPTIONS = [
   { id: "user",   label: "User" },
 ];
 
-function AccessPassPanel({ T, address, onAdminApi, onToast }) {
+function AccessPassPanel({ T, address, onAdminApi, onAdminRead = onAdminApi, onToast }) {
   const [state, setState] = useState({ status: "idle" });
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState("");
@@ -156,7 +156,7 @@ function AccessPassPanel({ T, address, onAdminApi, onToast }) {
   const load = async () => {
     setState({ status: "loading" });
     try {
-      const d = await onAdminApi("/admin/lookup", { targetWallet: address });
+      const d = await onAdminRead("/admin/lookup", { targetWallet: address });
       setState({ status: "live", pass: d.pass || null, requirePass: !!d.requirePass, access: d.access || "", kycReset: d.kycReset ?? null });
       if (ROLE_OPTIONS.some(r => r.id === d.pass?.tier)) setRole(d.pass.tier);
     } catch (e) {
@@ -395,7 +395,7 @@ function PassportPanel({ T, address, onAdminApi, onAssignSignaler, onToast }) {
   );
 }
 
-function WalletAdminActions({ T, address, meters, onAdminApi, onToast }) {
+function WalletAdminActions({ T, address, meters, onAdminApi, onAdminRead = onAdminApi, onToast }) {
   const [busy, setBusy] = useState("");
   const [vals, setVals] = useState({});         // baseline inputs per meter
   const [renameVals, setRenameVals] = useState({}); // new-number inputs per meter
@@ -427,7 +427,7 @@ function WalletAdminActions({ T, address, meters, onAdminApi, onToast }) {
         <button disabled={busy === "ban"} onClick={() => run("ban", () => onAdminApi("/admin/ban", { targetWallet: address, ban: true }), () => "🚫 Wallet blocked — it can no longer claim")} style={btn("#c0392b", "#fff", busy === "ban")}>{busy === "ban" ? "…" : "🚫 Block wallet"}</button>
         <button disabled={busy === "unban"} onClick={() => run("unban", () => onAdminApi("/admin/ban", { targetWallet: address, ban: false }), () => "✅ Wallet unblocked")} style={btn("transparent", T.textMid, busy === "unban")}>{busy === "unban" ? "…" : "Unblock"}</button>
         <button disabled={busy === "cd"} onClick={() => run("cd", () => onAdminApi("/admin/reset-cooldown", { targetWallet: address, utility: "electric" }), () => "✅ Cooldown reset")} style={btn("transparent", T.textMid, busy === "cd")}>{busy === "cd" ? "…" : "⏱️ Reset cooldown"}</button>
-        <button disabled={busy === "load"} onClick={() => run("load", () => onAdminApi("/admin/lookup", { targetWallet: address }), (d) => { setBackendMeters(d.meters || []); return `✅ ${(d.meters || []).length} meter(s) registered on backend`; })} style={btn("transparent", T.textMid, busy === "load")}>{busy === "load" ? "…" : "🔍 Load meters"}</button>
+        <button disabled={busy === "load"} onClick={() => run("load", () => onAdminRead("/admin/lookup", { targetWallet: address }), (d) => { setBackendMeters(d.meters || []); return `✅ ${(d.meters || []).length} meter(s) registered on backend`; })} style={btn("transparent", T.textMid, busy === "load")}>{busy === "load" ? "…" : "🔍 Load meters"}</button>
       </div>
 
       {shown.length === 0 && (
@@ -567,8 +567,59 @@ function SubmissionRow({ r, T, onAdminApi, onToast, archiveOn }) {
   );
 }
 
-export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDisableRewardsPool, onSetDistributionPaused, onAssignSignaler, onClaimB3TR, onAdminApi, onToast }) {
+// ── How far a wallet got ──────────────────────────────────────────────────────
+// The owner, 2 December: "No rewards yet" hid three different groups. In order:
+// opened the app only; typed a meter in on the phone but never sent the first
+// photo; sent the first photo (the starting point) and no reading since; readings
+// recorded but none below the daily target; paid. Readings and refusals are counted
+// by the server from 2 December on (progress); a wallet from before shows when its
+// meter last had a reading.
+const shortDate = (t) => (t ? new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "");
+const WEEK = 7 * 86400000;
+export const recentRefusal = (r) => !!(r.progress?.refusal?.msg && Date.now() - (r.progress.refusal.at || 0) < WEEK);
+export function stageOf(r) {
+  const p = r.progress || {};
+  if (!r.isNew) return { id: "paid", text: `💰 ${r.count} payout${r.count !== 1 ? "s" : ""} on chain${r.lastReadingAt ? ` · last reading ${shortDate(r.lastReadingAt)}` : ""} · tap to view` };
+  // Paid according to the server while the chain list doesn't have it (yet): a
+  // node that couldn't be read, or a payout still on its way.
+  if ((p.paid || 0) > 0) return { id: "paid", text: `💰 ${p.paid} paid reading${p.paid !== 1 ? "s" : ""} (server) · last ${shortDate(p.lastPaid || p.last)}` };
+  if ((p.n || 0) > 0) return { id: "reading", text: `🔁 ${p.n} reading${p.n !== 1 ? "s" : ""} after the starting point, none below the daily target yet · last ${shortDate(p.last)}` };
+  if (r.hasMeter) return { id: "started", text: `📸 Starting point set${r.lastReadingAt ? ` ${shortDate(r.lastReadingAt)}` : ""} · no reading since${r.paired ? " · reader linked" : ""}` };
+  if ((r.meters || []).length) return { id: "typed", text: `📝 Meter typed in on the phone · first photo not sent yet${r.lastSeen ? ` · last seen ${shortDate(r.lastSeen)}` : ""}` };
+  return { id: "opened", text: `👋 Opened the app · no meter yet${r.lastSeen ? ` · last seen ${shortDate(r.lastSeen)}` : ""}` };
+}
+function FunnelSummary({ T, rows }) {
+  const n = { opened: 0, typed: 0, started: 0, reading: 0, paid: 0 };
+  for (const r of rows) n[stageOf(r).id]++;
+  const refused = rows.filter(recentRefusal).length;
+  const cell = (emoji, count, label, id) => (
+    <div key={id} data-funnel={id} style={{flex:"1 1 0",minWidth:56,textAlign:"center",padding:"6px 2px"}}>
+      <div style={{fontSize:15,fontWeight:700,color:T.text}}>{emoji} {count}</div>
+      <div style={{fontSize:9.5,color:T.textSoft,lineHeight:1.3}}>{label}</div>
+    </div>
+  );
+  return (
+    <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"6px 4px",marginBottom:8}}>
+      <div style={{display:"flex",flexWrap:"wrap"}}>
+        {cell("👋", n.opened, "opened only", "opened")}
+        {cell("📝", n.typed, "no first photo", "typed")}
+        {cell("📸", n.started, "starting point only", "started")}
+        {cell("🔁", n.reading, "readings, not paid", "reading")}
+        {cell("💰", n.paid, "paid", "paid")}
+      </div>
+      {refused > 0 && <div style={{fontSize:10.5,color:"#a04000",textAlign:"center",paddingBottom:4}} data-funnel="refused">⛔ {refused} wallet{refused !== 1 ? "s" : ""} turned away in the last 7 days — see the lines below</div>}
+    </div>
+  );
+}
+
+export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDisableRewardsPool, onSetDistributionPaused, onAssignSignaler, onClaimB3TR, onAdminApi, onAdminRead, onAdminSignOut, onToast }) {
   const dlg = useDialog(onClose, "Admin");
+  // The read-only lists go through the admin session (sign once, App.jsx adminRead);
+  // without it, through a signature each time as before.
+  const readApi = onAdminRead || onAdminApi;
+  // No session on this phone yet: one tap (one signature) and the lists load by
+  // themselves from then on.
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [chain, setChain] = useState({ status: "loading", rows: [], reason: null });
   const [knownWallets, setKnownWallets] = useState(null); // backend-known wallets (not yet on-chain)
   const [loadingWallets, setLoadingWallets] = useState(false);
@@ -628,6 +679,23 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     return () => { cancelled = true; ctrl.abort(); };
   }, []);
 
+  // Every wallet the backend knows, with how far it got, as soon as the panel opens
+  // (the owner, 2 December: "I want to see all wallets straight away"). Without a
+  // session on this phone nothing is signed here: the button below does that once.
+  const loadWallets = async ({ sign = false } = {}) => {
+    if (!readApi) return;
+    setLoadingWallets(true);
+    try {
+      const d = onAdminRead ? await onAdminRead("/admin/wallets", {}, { sign }) : await onAdminApi("/admin/wallets", {});
+      setKnownWallets(d.wallets || []);
+      setNeedsSignIn(false);
+    } catch (e) {
+      if (e?.needsSession) setNeedsSignIn(true);
+      else onToast?.(`❌ ${e?.message || "could not load wallets"}`);
+    } finally { setLoadingWallets(false); }
+  };
+  useEffect(() => { if (onAdminRead) loadWallets(); }, []);
+
   // Load one wallet's full on-chain history (incl. the meter numbers it used).
   useEffect(() => {
     if (!selected) return;
@@ -651,11 +719,17 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     const seenAddrs = new Set(chain.rows.map(r => String(r.addr).toLowerCase()));
     const extra = (knownWallets || [])
       .filter(w => !seenAddrs.has(String(w.address).toLowerCase()))
-      .map(w => ({ addr: w.address, b3tr: 0, count: 0, isNew: true, meters: w.meters || [], banned: !!w.banned }))
+      .map(w => ({ addr: w.address, b3tr: 0, count: 0, isNew: true, meters: w.meters || [], banned: !!w.banned, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null }))
       .sort((a, b) => a.addr.localeCompare(b.addr));
     // Rows from the chain carry the ban state too: a blocked wallet that already
     // earned showed no BLOCKED badge.
-    return [...chain.rows.map((r) => (bannedSet.has(String(r.addr).toLowerCase()) ? { ...r, banned: true } : r)), ...extra];
+    // Rows from the chain get what the backend knows too (last reading, last refusal).
+    const known = new Map((knownWallets || []).map((w) => [String(w.address).toLowerCase(), w]));
+    const withKnown = (r) => {
+      const w = known.get(String(r.addr).toLowerCase());
+      return w ? { ...r, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null } : r;
+    };
+    return [...chain.rows.map((r) => withKnown(bannedSet.has(String(r.addr).toLowerCase()) ? { ...r, banned: true } : r)), ...extra];
   })();
 
   const q = query.trim().toLowerCase();
@@ -703,6 +777,19 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
               <div><span style={{fontSize:15,fontWeight:600,color:T.text}}>{detail.rows.length}</span> <span style={{fontSize:10.5,color:T.textSoft}}>submissions</span></div>
               <div><span style={{fontSize:15,fontWeight:600,color:T.text}}>{meters.length}</span> <span style={{fontSize:10.5,color:T.textSoft}}>meters</span></div>
             </div>
+            {(() => {
+              // How far this wallet got, and the last time it was turned away.
+              const r = allRows.find((x) => x.addr.toLowerCase() === selected.toLowerCase());
+              if (!r || !knownWallets) return null;
+              return (
+                <div style={{marginTop:10,fontSize:11,lineHeight:1.5}}>
+                  <div style={{color:T.textMid}} data-detail-stage={stageOf(r).id}>{stageOf(r).text.replace(/ · tap to view$/, "")}</div>
+                  {r.progress?.refusal?.msg && (
+                    <div style={{color:"#a04000",marginTop:4}} data-detail-refusal>⛔ Last refused {shortDate(r.progress.refusal.at)}: {r.progress.refusal.msg}</div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
 
           {/* A failed fetch used to look exactly like "this wallet has nothing" —
@@ -772,9 +859,9 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
 
           {onAdminApi
             ? <>
-                <WalletAdminActions T={T} address={selected} meters={meters} onAdminApi={onAdminApi} onToast={onToast} />
-                <FlaggedPanel T={T} address={selected} onAdminApi={onAdminApi} />
-                <AccessPassPanel T={T} address={selected} onAdminApi={onAdminApi} onToast={onToast} />
+                <WalletAdminActions T={T} address={selected} meters={meters} onAdminApi={onAdminApi} onAdminRead={readApi} onToast={onToast} />
+                <FlaggedPanel T={T} address={selected} onAdminApi={readApi} />
+                <AccessPassPanel T={T} address={selected} onAdminApi={onAdminApi} onAdminRead={readApi} onToast={onToast} />
                 <PassportPanel T={T} address={selected} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onToast={onToast} />
               </>
             : (
@@ -975,26 +1062,25 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
           style={{width:"100%",boxSizing:"border-box",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"11px 12px",fontSize:12,color:T.text,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",outline:"none",marginBottom:10}}
         />
 
-        {/* The on-chain list only has wallets that already earned. One tap pulls in
-            everyone the backend knows — testers who connected or registered a meter
-            but haven't submitted yet — so nothing has to be added by hand. */}
-        {onAdminApi && (
+        {/* The on-chain list only has wallets that already earned. Everyone the
+            backend knows is merged in when the panel opens (with an admin session on
+            this phone), each with how far it got, so nothing has to be added by hand. */}
+        {readApi && (
           <div style={{marginBottom:12}}>
-            <button
-              disabled={loadingWallets}
-              onClick={async () => {
-                setLoadingWallets(true);
-                try {
-                  const d = await onAdminApi("/admin/wallets", {});
-                  setKnownWallets(d.wallets || []);
-                  const extra = (d.wallets || []).filter(w => !chain.rows.some(r => r.addr.toLowerCase() === String(w.address).toLowerCase())).length;
-                  onToast?.(extra ? `✅ ${extra} wallet(s) without rewards added to the list` : "✅ No extra wallets — everyone already shows");
-                } catch (e) { onToast?.(`❌ ${e?.message || "could not load wallets"}`); }
-                finally { setLoadingWallets(false); }
-              }}
-              style={{width:"100%",background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:11,fontWeight:700,color:T.textMid,cursor:loadingWallets?"default":"pointer",opacity:loadingWallets?0.6:1}}>
-              {loadingWallets ? "Loading…" : knownWallets ? "🔄 Refresh all wallets" : "👥 Show all wallets (incl. no rewards yet)"}
-            </button>
+            {knownWallets && <FunnelSummary T={T} rows={allRows} />}
+            <div style={{display:"flex",gap:8}}>
+              <button
+                data-admin="wallets"
+                disabled={loadingWallets}
+                onClick={() => loadWallets({ sign: true })}
+                style={{flex:1,background:needsSignIn?(T.green5||T.bgAlt):"transparent",border:`1px solid ${needsSignIn?(T.green4||T.border):T.border}`,borderRadius:6,padding:"10px 12px",fontSize:11,fontWeight:700,color:needsSignIn?T.green3:T.textMid,cursor:loadingWallets?"default":"pointer",opacity:loadingWallets?0.6:1}}>
+                {loadingWallets ? "Loading…" : knownWallets ? "🔄 Refresh all wallets" : needsSignIn ? "🔐 Sign once — from then on all wallets load by themselves (30 days)" : "👥 Show all wallets (incl. no rewards yet)"}
+              </button>
+              {onAdminSignOut && knownWallets && (
+                <button onClick={async () => { await onAdminSignOut(); setKnownWallets(null); setNeedsSignIn(true); onToast?.("Signed out of the admin lists on this phone"); }}
+                  style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:11,fontWeight:700,color:T.textMid,cursor:"pointer",whiteSpace:"nowrap"}}>Sign out</button>
+              )}
+            </div>
           </div>
         )}
 
@@ -1025,11 +1111,14 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
                 {shortAddr(r.addr)}
                 {r.banned && <span style={{marginLeft:6,fontSize:8,fontWeight:800,color:"#c0392b"}}>BLOCKED</span>}
               </div>
-              <div style={{fontSize:10.5,color:T.textSoft}}>
-                {r.isNew
-                  ? `🆕 No rewards yet${r.meters?.length ? ` · ${r.meters.length} meter${r.meters.length !== 1 ? "s" : ""} registered` : ""} · tap to view`
-                  : `📸 ${r.count} submission${r.count !== 1 ? "s" : ""} · tap to view`}
+              <div style={{fontSize:10.5,color:T.textSoft}} data-stage={stageOf(r).id}>
+                {stageOf(r).text}
               </div>
+              {recentRefusal(r) && (
+                <div style={{fontSize:10.5,color:"#a04000",marginTop:2,lineHeight:1.4}} data-refusal>
+                  ⛔ {r.progress.refusal.msg} · {shortDate(r.progress.refusal.at)}
+                </div>
+              )}
             </div>
             <div style={{textAlign:"right"}}>
               <div className="lb-b3tr" style={r.isNew ? {color:T.textSoft} : undefined}>+{r.b3tr.toFixed(2)}</div>

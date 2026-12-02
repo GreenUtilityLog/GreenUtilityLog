@@ -1,0 +1,232 @@
+// ── How far wallets get, and an admin list readable without a signature each time ──
+// The owner, 2 December: many wallets registered a meter and then seemed to do
+// nothing, and the admin list said only "No rewards yet". The server now keeps per
+// wallet whether the first photo came in, how many readings followed, how many were
+// paid and the last refusal a signed submission got; /health counts the steps. And
+// one signed request opens an admin read session, so the lists load without
+// signing again — while every change still needs its own signature.
+
+import { test, describe, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { Certificate, Secp256k1, Address } from "@vechain/sdk-core";
+import { startServer, photo, stateWithBaseline, WALLET, OTHER } from "./helpers.mjs";
+
+let ADMIN_PRIV, ADMIN;
+async function adminCert(path, body, network = "testnet") {
+  const extra = { ...body };
+  const content = `Green Utility Log — admin\nAction: ${path}|${JSON.stringify(extra, Object.keys(extra).sort())}\nNetwork: ${network}\nTime: ${new Date().toISOString()}`;
+  const base = { purpose: "identification", payload: { type: "text", content }, domain: "test.local", timestamp: Math.floor(Date.now() / 1000), signer: ADMIN };
+  const c = Certificate.of(base); c.sign(ADMIN_PRIV);
+  const signature = typeof c.signature === "string" ? c.signature : Buffer.from(c.signature).toString("hex");
+  return { ...base, signature };
+}
+const signed = async (srv, path, body = {}) => srv.post(path, { ...body, address: ADMIN, certificate: await adminCert(path, body) });
+const submit = (srv, address, { meterNo = "E1000", reading, prevRead = 0, tag }) => srv.post("/reward", {
+  utility: "electric", meterNo, address, reading, prevRead, photo: photo(tag), photoMime: "image/jpeg",
+});
+const line = (wallets, addr) => wallets.find((w) => w.address === addr.toLowerCase());
+
+describe("how far each wallet got", () => {
+  let srv;
+  before(async () => {
+    ADMIN_PRIV = await Secp256k1.generatePrivateKey();
+    ADMIN = Address.ofPrivateKey(ADMIN_PRIV).toString();
+    srv = await startServer({
+      state: stateWithBaseline(),
+      env: { REQUIRE_PASS: "false", PASSPORT_GRANTS_ACCESS: "false", ADMIN_WALLETS: ADMIN.toLowerCase(), COOLDOWN_MS: "0" },
+    });
+    // OTHER typed a meter number in the app and never sent a photo.
+    await srv.post("/wallet/seen", { address: OTHER, meters: ["E2000"] });
+  });
+  after(async () => { await srv.stop(); });
+
+  test("/health counts a wallet that only typed its meter in as registered, not started", async () => {
+    const f = (await srv.get("/health")).body.funnel;
+    assert.ok(f, "no funnel in /health");
+    assert.equal(f.connected, 1);
+    assert.equal(f.registered, 1);
+    assert.equal(f.registeredOnly, 1);
+    assert.equal(f.firstPhoto, 1, "WALLET owns a meter from its starting point");
+    assert.equal(f.reading, 0);
+    assert.equal(f.paid, 0);
+  });
+
+  test("a paid reading counts as a reading and as paid, on the wallet's line and in /health", async () => {
+    const r = await submit(srv, WALLET, { reading: 1004, tag: "funnel-paid" });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.ok(r.body.amount > 0, JSON.stringify(r.body));
+    const f = (await srv.get("/health")).body.funnel;
+    assert.equal(f.reading, 1);
+    assert.equal(f.paid, 1);
+    assert.ok(f.since > 0);
+    const w = (await signed(srv, "/admin/wallets")).body.wallets;
+    const p = line(w, WALLET).progress;
+    assert.equal(p.n, 1);
+    assert.equal(p.paid, 1);
+    assert.ok(p.lastPaid > 0);
+    assert.ok(line(w, WALLET).lastReadingAt > 0, "when the meter last had a reading");
+  });
+
+  test("the first photo of a new meter is the starting point: noted, not counted as a reading", async () => {
+    const r = await submit(srv, OTHER, { meterNo: "E2000", reading: 500, prevRead: 500, tag: "funnel-first" });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.amount, 0);
+    const f = (await srv.get("/health")).body.funnel;
+    assert.equal(f.registeredOnly, 0, "OTHER has started now");
+    assert.equal(f.firstPhoto, 2);
+    assert.equal(f.reading, 1, "only WALLET's reading after a starting point");
+    const p = line((await signed(srv, "/admin/wallets")).body.wallets, OTHER).progress;
+    assert.ok(p.firstPhoto > 0);
+    assert.equal(p.n, 0);
+    assert.equal(p.paid, 0);
+  });
+
+  test("a refused submission is kept on the wallet's line, with the message the app showed", async () => {
+    const r = await submit(srv, WALLET, { reading: 900, tag: "funnel-backwards" });
+    assert.equal(r.status, 400, JSON.stringify(r.body));
+    const p = line((await signed(srv, "/admin/wallets")).body.wallets, WALLET).progress;
+    assert.equal(p.refusal?.msg, r.body.error);
+    assert.ok(p.refusal.at > 0);
+    assert.equal(p.n, 1, "a refusal is not a reading");
+    assert.equal((await srv.get("/health")).body.funnel.refused, 1);
+  });
+});
+
+describe("a refusal is only kept for a request whose signature checked out", () => {
+  let srv;
+  before(async () => {
+    ADMIN_PRIV = await Secp256k1.generatePrivateKey();
+    ADMIN = Address.ofPrivateKey(ADMIN_PRIV).toString();
+    srv = await startServer({
+      state: stateWithBaseline(),
+      env: { REQUIRE_CERT: "true", REQUIRE_PASS: "false", PASSPORT_GRANTS_ACCESS: "false", ADMIN_WALLETS: ADMIN.toLowerCase(), COOLDOWN_MS: "0" },
+    });
+  });
+  after(async () => { await srv.stop(); });
+
+  test("an unsigned submission in someone else's name leaves nothing on their line", async () => {
+    const r = await submit(srv, WALLET, { reading: 900, tag: "funnel-unsigned" });
+    assert.equal(r.status, 401, JSON.stringify(r.body));
+    const w = line((await signed(srv, "/admin/wallets")).body.wallets, WALLET);
+    assert.equal(w?.progress?.refusal ?? null, null);
+    assert.equal((await srv.get("/health")).body.funnel.refused, 0);
+  });
+});
+
+describe("admin read session", () => {
+  let srv;
+  before(async () => {
+    ADMIN_PRIV = await Secp256k1.generatePrivateKey();
+    ADMIN = Address.ofPrivateKey(ADMIN_PRIV).toString();
+    srv = await startServer({
+      state: stateWithBaseline(),
+      env: { REQUIRE_PASS: "false", ADMIN_WALLETS: ADMIN.toLowerCase() },
+    });
+  });
+  after(async () => { await srv.stop(); });
+
+  test("without a signature or a session the lists stay closed", async () => {
+    const r = await srv.post("/admin/wallets", { address: ADMIN });
+    assert.equal(r.status, 401, JSON.stringify(r.body));
+  });
+
+  test("one signature opens a session; the read lists then answer without signing", async () => {
+    const open = await signed(srv, "/admin/session");
+    assert.equal(open.status, 200, JSON.stringify(open.body));
+    assert.match(open.body.session, /^[0-9a-f]{64}$/);
+    assert.ok(open.body.expiresAt > Date.now() + 29 * 86400000);
+    const session = open.body.session;
+    for (const [path, body] of [["/admin/wallets", {}], ["/admin/flags", {}], ["/admin/passes", {}], ["/admin/lookup", { targetWallet: WALLET }]]) {
+      const r = await srv.post(path, { ...body, address: ADMIN, session });
+      assert.equal(r.status, 200, `${path}: ${JSON.stringify(r.body)}`);
+    }
+    // Used again: a session is not single-use like a signature.
+    assert.equal((await srv.post("/admin/wallets", { address: ADMIN, session })).status, 200);
+  });
+
+  test("a session never authorises a change", async () => {
+    const session = (await signed(srv, "/admin/session")).body.session;
+    const r = await srv.post("/admin/access", { mode: "everyone", address: ADMIN, session });
+    assert.equal(r.status, 401, JSON.stringify(r.body));
+  });
+
+  test("a session belongs to the admin who opened it; a made-up token gets nowhere", async () => {
+    const session = (await signed(srv, "/admin/session")).body.session;
+    const other = await srv.post("/admin/wallets", { address: OTHER, session });
+    assert.notEqual(other.status, 200);
+    const fake = await srv.post("/admin/wallets", { address: ADMIN, session: "ab".repeat(32) });
+    assert.equal(fake.status, 401);
+    assert.equal(fake.body.session, false, "the app is told to sign in again");
+    const junk = await srv.post("/admin/wallets", { address: ADMIN, session: "not-a-token" });
+    assert.equal(junk.status, 401);
+  });
+
+  test("ending a session closes it", async () => {
+    const session = (await signed(srv, "/admin/session")).body.session;
+    const end = await srv.post("/admin/session/end", { session });
+    assert.equal(end.status, 200);
+    assert.equal(end.body.ended, true);
+    const r = await srv.post("/admin/wallets", { address: ADMIN, session });
+    assert.equal(r.status, 401);
+    assert.equal(r.body.session, false);
+  });
+});
+
+describe("admin read session ends when the wallet stops being an admin", () => {
+  test("a session opened by an admin wallet stops working once it is taken off the list", async () => {
+    ADMIN_PRIV = await Secp256k1.generatePrivateKey();
+    ADMIN = Address.ofPrivateKey(ADMIN_PRIV).toString();
+    const first = await startServer({ state: stateWithBaseline(), env: { ADMIN_WALLETS: ADMIN.toLowerCase() } });
+    let session;
+    try {
+      session = (await signed(first, "/admin/session")).body.session;
+      assert.ok(session);
+    } finally { await first.stop({ keepDir: true }); }
+    // The same stored state, now with ADMIN off the admin list.
+    const state = first.readState();
+    assert.ok(Object.keys(state.adminSessions || {}).length > 0, "the session was saved");
+    const second = await startServer({ state, env: { ADMIN_WALLETS: OTHER.toLowerCase() } });
+    try {
+      const r = await second.post("/admin/wallets", { address: ADMIN, session });
+      assert.notEqual(r.status, 200, JSON.stringify(r.body));
+    } finally { await second.stop(); }
+  });
+});
+
+describe("an automatic reading turned away is kept on the wallet's line", () => {
+  // A reader keeps sending while its wallet no longer qualifies (here: no role in
+  // "roles" mode; on mainnet: no vote last round). That used to be skipped without
+  // a trace, every hour: the wallet just looked like it did nothing.
+  const H = 3600e3, TOKEN = "d".repeat(48);
+  const withReader = () => {
+    const st = stateWithBaseline({ agoMs: 25 * H });
+    st.meterLinks = { [TOKEN]: { address: WALLET.toLowerCase(), meterNo: "E1000", utility: "electric", source: "bridge", createdAt: Date.now() - 30 * 86400000 } };
+    st.photoAts = { "electric:e1000": Date.now() - 10 * 86400000 };
+    return st;
+  };
+  const run = async (env) => {
+    ADMIN_PRIV = await Secp256k1.generatePrivateKey();
+    ADMIN = Address.ofPrivateKey(ADMIN_PRIV).toString();
+    const srv = await startServer({ state: withReader(), env: { AUTO_CLAIM_ON_PUSH: "off", ADMIN_WALLETS: ADMIN.toLowerCase(), PASSPORT_GRANTS_ACCESS: "false", ...env } });
+    try {
+      assert.equal((await srv.post("/meter-ingest", { token: TOKEN, reading: 1004 })).status, 200);
+      await srv.get("/cron/tick");
+      await new Promise((r) => setTimeout(r, 300));
+      return { line: line((await signed(srv, "/admin/wallets")).body.wallets, WALLET), state: srv.readState() };
+    } finally { await srv.stop(); }
+  };
+
+  test("refused: not paid, and the reason is on its line", async () => {
+    const { line: w, state } = await run({ REQUIRE_PASS: "true" });
+    assert.equal(state.readings["electric:e1000"], 1000, "not paid");
+    assert.match(w?.progress?.refusal?.msg || "", /^automatic reading not paid: .*no access pass/);
+  });
+
+  test("allowed: paid, counted, and no refusal", async () => {
+    const { line: w, state } = await run({ REQUIRE_PASS: "false" });
+    assert.equal(state.readings["electric:e1000"], 1004, "paid");
+    assert.equal(w.progress.n, 1);
+    assert.equal(w.progress.paid, 1);
+    assert.equal(w.progress.refusal ?? null, null);
+  });
+});

@@ -57,7 +57,7 @@ export default {
     "reg.title.edit": "Modifica il tuo contatore",
     "reg.title.locked": "Il tuo contatore",
     "reg.title.solar": "Aggiungi pannelli solari",
-    "reg.sub.new": "Trova il numero sull'etichetta del contatore o sulla bolletta, e inserisci la lettura di oggi in kWh. Quella lettura è il tuo punto di partenza.",
+    "reg.sub.new": "Trova il numero sull'etichetta del contatore o sulla bolletta, e inserisci la lettura di oggi in kWh. Poi una foto del contatore fissa il tuo punto di partenza.",
     "reg.sub.locked": "I contatori registrati sono bloccati, così le tue letture non possono essere manomesse. Il numero del contatore e la sua lettura iniziale non si possono più cambiare una volta impostati.",
     "reg.sub.solar": "Produci energia in proprio? Aggiungi il numero del contatore solare e la sua lettura attuale di immissione in rete.",
     "reg.meterNo": "Numero del contatore (sul contatore o in bolletta)",
@@ -76,8 +76,8 @@ export default {
     "reg.done.solar": "Salva contatore solare",
     "home.title": "Dashboard",
     "home.sub": "I tuoi dati di sostenibilità",
-    "home.first.t": "📸 Registra la tua prima lettura",
-    "home.first.d": "Fotografa il contatore della luce — ci vuole circa un minuto. Così fissi il tuo punto di partenza; dalla lettura successiva, ogni kWh sotto l'obiettivo giornaliero ti fa guadagnare B3TR.",
+    "home.first.t": "📸 Ancora un passo: la prima foto del contatore",
+    "home.first.d": "Il tuo contatore è registrato, ma prima di questa foto non conta nulla. Ci vuole circa un minuto e fissa il tuo punto di partenza; dalla lettura successiva, ogni kWh sotto l'obiettivo giornaliero ti fa guadagnare B3TR.",
     "home.first.cta": "Fotografa il contatore →",
     "home.total": "B3TR guadagnati in totale",
     "home.inWallet": "Nel tuo wallet: {amount} B3TR · ",
@@ -666,7 +666,7 @@ export default {
       },
       {
         "t": "Registra il tuo contatore",
-        "d": "Inserisci il numero del tuo contatore della luce e la sua lettura attuale (il punto di partenza)."
+        "d": "Inserisci il numero del tuo contatore della luce e la sua lettura attuale. Poi scatta una foto del contatore: fissa il tuo punto di partenza."
       },
       {
         "t": "Invia una lettura",

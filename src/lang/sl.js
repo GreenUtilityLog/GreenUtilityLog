@@ -57,7 +57,7 @@ export default {
     "reg.title.edit": "Uredi svoje števce",
     "reg.title.locked": "Tvoji števci",
     "reg.title.solar": "Dodaj sončne panele",
-    "reg.sub.new": "Številko najdeš na nalepki števca ali na računu za elektriko. Vpiši še današnje stanje v kWh — to je tvoje izhodišče.",
+    "reg.sub.new": "Številko najdeš na nalepki števca ali na računu za elektriko. Vpiši še današnje stanje v kWh. Nato ena fotografija števca določi tvoje izhodišče.",
     "reg.sub.locked": "Registrirani števci so zaklenjeni, da tvojih odčitkov ni mogoče prirejati. Številke števca in začetnega stanja po vnosu ni več mogoče spremeniti.",
     "reg.sub.solar": "Imaš lastno proizvodnjo elektrike? Dodaj številko števca sončne elektrarne in njegovo trenutno stanje oddane energije.",
     "reg.meterNo": "Številka števca (na števcu ali računu)",
@@ -76,8 +76,8 @@ export default {
     "reg.done.solar": "Shrani sončni števec",
     "home.title": "Nadzorna plošča",
     "home.sub": "Tvoja statistika trajnosti",
-    "home.first.t": "📸 Zabeleži svoj prvi odčitek",
-    "home.first.d": "Fotografiraj svoj števec elektrike — vzame približno minuto. S tem določiš izhodišče; od naslednjega odčitka naprej vsaka kWh pod dnevnim ciljem prinese B3TR.",
+    "home.first.t": "📸 Še en korak: prva fotografija števca",
+    "home.first.d": "Tvoj števec je registriran, a do te fotografije se nič ne šteje. Vzame približno minuto in določi tvoje izhodišče; od naslednjega odčitka naprej vsaka kWh pod dnevnim ciljem prinese B3TR.",
     "home.first.cta": "Fotografiraj števec →",
     "home.total": "Skupaj zasluženo B3TR",
     "home.inWallet": "V tvoji denarnici: {amount} B3TR · ",
@@ -666,7 +666,7 @@ export default {
       },
       {
         "t": "Registriraj svoje števce",
-        "d": "Vpiši številko svojega števca elektrike in njegovo trenutno stanje (izhodišče)."
+        "d": "Vpiši številko svojega števca elektrike in njegovo trenutno stanje. Nato enkrat fotografiraj števec: ta fotografija določi tvoje izhodišče."
       },
       {
         "t": "Oddaj odčitek",

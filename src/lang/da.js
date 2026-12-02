@@ -57,7 +57,7 @@ export default {
     "reg.title.edit": "Redigér dine målere",
     "reg.title.locked": "Dine målere",
     "reg.title.solar": "Tilføj solceller",
-    "reg.sub.new": "Find nummeret på målerens mærkat eller på din elregning, og skriv dagens aflæsning i kWh. Den aflæsning er dit startpunkt.",
+    "reg.sub.new": "Find nummeret på målerens mærkat eller på din elregning, og skriv dagens aflæsning i kWh. Derefter sætter ét billede af måleren dit startpunkt.",
     "reg.sub.locked": "Dine registrerede målere er låst, så ingen kan pille ved dine aflæsninger. Et målernummer og dets startaflæsning kan ikke ændres, når de først er sat.",
     "reg.sub.solar": "Producerer du selv strøm? Tilføj nummeret på din solcellemåler og dens aktuelle aflæsning for levering til nettet.",
     "reg.meterNo": "Målernummer (på måleren eller din regning)",
@@ -76,8 +76,8 @@ export default {
     "reg.done.solar": "Gem solcellemåler",
     "home.title": "Oversigt",
     "home.sub": "Dine bæredygtighedstal",
-    "home.first.t": "📸 Registrér din første aflæsning",
-    "home.first.d": "Tag et billede af din elmåler — det tager cirka et minut. Det sætter dit startpunkt; fra din næste aflæsning giver hver kWh under dagsmålet B3TR.",
+    "home.first.t": "📸 Ét trin mere: dit første billede af måleren",
+    "home.first.d": "Din måler er registreret, men intet tæller før dette billede. Det tager cirka et minut og sætter dit startpunkt; fra din næste aflæsning giver hver kWh under dagsmålet B3TR.",
     "home.first.cta": "Tag billedet af måleren →",
     "home.total": "B3TR tjent i alt",
     "home.inWallet": "I din wallet: {amount} B3TR · ",
@@ -666,7 +666,7 @@ export default {
       },
       {
         "t": "Registrér dine målere",
-        "d": "Indtast nummeret på din elmåler og dens aktuelle aflæsning (startpunktet)."
+        "d": "Indtast nummeret på din elmåler og dens aktuelle aflæsning. Tag derefter ét billede af måleren: det sætter dit startpunkt."
       },
       {
         "t": "Indsend en aflæsning",

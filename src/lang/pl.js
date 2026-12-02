@@ -57,7 +57,7 @@ export default {
     "reg.title.edit": "Edytuj liczniki",
     "reg.title.locked": "Twoje liczniki",
     "reg.title.solar": "Dodaj panele słoneczne",
-    "reg.sub.new": "Numer znajdziesz na naklejce licznika lub na rachunku za prąd. Wpisz dzisiejszy odczyt w kWh — to będzie twój punkt startowy.",
+    "reg.sub.new": "Numer znajdziesz na naklejce licznika lub na rachunku za prąd. Wpisz dzisiejszy odczyt w kWh. Potem jedno zdjęcie licznika ustala twój punkt startowy.",
     "reg.sub.locked": "Zarejestrowane liczniki są zablokowane, aby nikt nie mógł manipulować odczytami. Numeru licznika i odczytu startowego nie da się zmienić po zapisaniu.",
     "reg.sub.solar": "Produkujesz własny prąd? Dodaj numer licznika instalacji słonecznej i jego aktualny odczyt energii oddanej do sieci.",
     "reg.meterNo": "Numer licznika (na liczniku lub rachunku)",
@@ -76,8 +76,8 @@ export default {
     "reg.done.solar": "Zapisz licznik słoneczny",
     "home.title": "Pulpit",
     "home.sub": "Twoje statystyki oszczędzania",
-    "home.first.t": "📸 Zapisz pierwszy odczyt",
-    "home.first.d": "Zrób zdjęcie licznika prądu — to zajmie około minuty. Ustala ono twój punkt startowy; od następnego odczytu każda kWh poniżej dziennego celu daje B3TR.",
+    "home.first.t": "📸 Jeszcze jeden krok: pierwsze zdjęcie licznika",
+    "home.first.d": "Twój licznik jest zarejestrowany, ale do tego zdjęcia nic się nie liczy. To zajmie około minuty i ustali twój punkt startowy; od następnego odczytu każda kWh poniżej dziennego celu daje B3TR.",
     "home.first.cta": "Zrób zdjęcie licznika →",
     "home.total": "Zarobione B3TR łącznie",
     "home.inWallet": "W portfelu: {amount} B3TR · ",
@@ -666,7 +666,7 @@ export default {
       },
       {
         "t": "Zarejestruj liczniki",
-        "d": "Wpisz numer licznika prądu i jego aktualny odczyt (punkt startowy)."
+        "d": "Wpisz numer licznika prądu i jego aktualny odczyt. Potem zrób jedno zdjęcie licznika: ono ustala twój punkt startowy."
       },
       {
         "t": "Wyślij odczyt",

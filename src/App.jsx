@@ -4838,7 +4838,10 @@ export default function App() {
     return () => { cancelled = true; ctrl.abort(); };
   }, [account]);
 
-  const isAdmin = isAdminWallet(wallet) || onChainAdmin;
+  // Also the wallets the reward server lists as admins (ADMIN_WALLETS, told on
+  // /wallet/seen): a wallet added there gets the panel without a new app build.
+  // The panel only shows; the server checks every admin request itself.
+  const isAdmin = isAdminWallet(wallet) || onChainAdmin || !!passInfo.isAdmin;
   const u = getUtil(selUtil);
   const online = useOnlineStatus();
 
@@ -5166,6 +5169,47 @@ export default function App() {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `server ${res.status}`);
     return data;
+  };
+
+  // Admin lists without a signature each time (the owner, 2 December: "I want to
+  // see all wallets straight away, without signing"). The first read signs once
+  // (/admin/session) and keeps the session on this phone, per network and wallet;
+  // after that the read-only lists (wallets, flags, a wallet's meters, roles) load
+  // with it. Changes still go through adminApi and its signature. A session the
+  // server no longer accepts (ended, expired, wallet no longer admin) is dropped
+  // and, when asked to, signed again once.
+  const adminSessionKey = wallet ? `gul-admin-session:${NETWORK}:${String(wallet).toLowerCase()}` : null;
+  const readAdminSession = () => { try { return adminSessionKey ? localStorage.getItem(adminSessionKey) : null; } catch { return null; } };
+  const writeAdminSession = (v) => { try { if (!adminSessionKey) return; if (v) localStorage.setItem(adminSessionKey, v); else localStorage.removeItem(adminSessionKey); } catch { /* private mode: sign again next time */ } };
+  const adminRead = async (path, body, { sign = true } = {}) => {
+    if (!wallet) { openConnectModal(); throw new Error("connect your wallet"); }
+    const post = async (session) => {
+      const res = await fetchT(`${REWARD_API.replace(/\/$/, "")}${path}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address: wallet, session, ...(body || {}) }),
+      });
+      const data = await res.json().catch(() => ({}));
+      return { res, data };
+    };
+    let session = readAdminSession();
+    if (session) {
+      const { res, data } = await post(session);
+      if (res.ok) return data;
+      if (data.session !== false) throw new Error(data.error || `server ${res.status}`);
+      writeAdminSession(null);
+    }
+    if (!sign) { const e = new Error("sign in once to load the admin lists"); e.needsSession = true; throw e; }
+    const opened = await adminApi("/admin/session", {});
+    session = opened.session;
+    writeAdminSession(session);
+    const { res, data } = await post(session);
+    if (!res.ok) throw new Error(data.error || `server ${res.status}`);
+    return data;
+  };
+  const adminSignOut = async () => {
+    const session = readAdminSession();
+    writeAdminSession(null);
+    if (session) await fetchT(`${REWARD_API.replace(/\/$/, "")}/admin/session/end`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session }) }).catch(() => {});
   };
 
   // Admin: move deposited B3TR from `availableFunds` into `rewardsPoolBalance` —
@@ -5568,9 +5612,16 @@ export default function App() {
       {/* Not under the intro, nor under the wallet screen: its dialog took the
           keyboard focus and trapped Tab in fields nobody could see, so Next/Skip on
           the intro — and "Connect wallet" — were unreachable by keyboard. */}
-      {needsBaselines && !showIntro && wallet && <BaselineOnboarding onDone={(bl, mtrs) => { setBaselines(bl); setMeters(mtrs); closeRegistration(); }} utils={regUtils} editMode={regEdit} existingBaselines={baselines} existingMeters={meters} canRestore={serverHasMeter && !regEdit} onRestore={restoreSetup} restoring={restoring} T={T} />}
+      {needsBaselines && !showIntro && wallet && <BaselineOnboarding onDone={(bl, mtrs) => {
+        // The owner, 2 December: many wallets registered a meter and stopped there,
+        // as if typing the number and reading were all. Nothing counts until the
+        // first photo, so a first registration goes straight to the photo.
+        const firstTime = !regEdit && !(subs || []).some(x => x.type !== "eco");
+        setBaselines(bl); setMeters(mtrs); closeRegistration();
+        if (firstTime) setTab("submit");
+      }} utils={regUtils} editMode={regEdit} existingBaselines={baselines} existingMeters={meters} canRestore={serverHasMeter && !regEdit} onRestore={restoreSetup} restoring={restoring} T={T} />}
       {!onboarded && <Onboarding onDone={() => setOnboarded(true)} />}
-      {showAdmin && isAdmin && <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.4)",color:"#fff",zIndex:400}}>Loading…</div>}><AdminScreen onClose={() => setShowAdmin(false)} T={T} wallet={wallet} onFundPool={handleFundPool} onMoveToRewardsPool={handleMoveToRewardsPool} onDisableRewardsPool={handleDisableRewardsPool} onSetDistributionPaused={handleSetDistributionPaused} onAssignSignaler={handleAssignSignaler} onClaimB3TR={FAUCET_ENABLED ? handleClaimB3TR : null} onAdminApi={adminApi} onToast={showToast} /></Suspense></ChunkBoundary>}
+      {showAdmin && isAdmin && <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.4)",color:"#fff",zIndex:400}}>Loading…</div>}><AdminScreen onClose={() => setShowAdmin(false)} T={T} wallet={wallet} onFundPool={handleFundPool} onMoveToRewardsPool={handleMoveToRewardsPool} onDisableRewardsPool={handleDisableRewardsPool} onSetDistributionPaused={handleSetDistributionPaused} onAssignSignaler={handleAssignSignaler} onClaimB3TR={FAUCET_ENABLED ? handleClaimB3TR : null} onAdminApi={adminApi} onAdminRead={adminRead} onAdminSignOut={adminSignOut} onToast={showToast} /></Suspense></ChunkBoundary>}
       {showHelp && <HelpScreen onLang={changeLang} onClose={() => setShowHelp(false)} onFeedback={() => { setShowHelp(false); setShowFeedback(true); }} T={T} />}
       {showFeedback && <FeedbackScreen onClose={() => setShowFeedback(false)} onToast={showToast} wallet={wallet} tab={tab} T={T} />}
       {toast && (toast.sticky ? (

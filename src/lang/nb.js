@@ -57,7 +57,7 @@ export default {
     "reg.title.edit": "Rediger målerne dine",
     "reg.title.locked": "Målerne dine",
     "reg.title.solar": "Legg til solcellepaneler",
-    "reg.sub.new": "Finn nummeret på målerens klistremerke eller på strømregningen, og skriv inn dagens målerstand i kWh. Den målerstanden er startpunktet ditt.",
+    "reg.sub.new": "Finn nummeret på målerens klistremerke eller på strømregningen, og skriv inn dagens målerstand i kWh. Deretter setter ett bilde av måleren startpunktet ditt.",
     "reg.sub.locked": "De registrerte målerne dine er låst, slik at ingen kan tukle med målerstandene. Et målernummer og startverdien kan ikke endres etter at de er satt.",
     "reg.sub.solar": "Lager du din egen strøm? Legg til målernummeret for solcellene og målerstanden for strøm levert til nettet.",
     "reg.meterNo": "Målernummer (på måleren eller regningen)",
@@ -76,8 +76,8 @@ export default {
     "reg.done.solar": "Lagre solcellemåler",
     "home.title": "Oversikt",
     "home.sub": "Din bærekraftstatistikk",
-    "home.first.t": "📸 Registrer din første målerstand",
-    "home.first.d": "Ta bilde av strømmåleren – det tar omtrent ett minutt. Det setter startpunktet ditt; fra neste målerstand gir hver kWh under dagsmålet B3TR.",
+    "home.first.t": "📸 Ett steg til: ditt første bilde av måleren",
+    "home.first.d": "Måleren din er registrert, men ingenting teller før dette bildet. Det tar omtrent ett minutt og setter startpunktet ditt; fra neste målerstand gir hver kWh under dagsmålet B3TR.",
     "home.first.cta": "Ta bilde av måleren →",
     "home.total": "B3TR tjent totalt",
     "home.inWallet": "I lommeboken: {amount} B3TR · ",
@@ -666,7 +666,7 @@ export default {
       },
       {
         "t": "Registrer målerne dine",
-        "d": "Skriv inn målernummeret til strømmåleren og nåværende målerstand (startpunktet)."
+        "d": "Skriv inn målernummeret til strømmåleren og nåværende målerstand. Ta deretter ett bilde av måleren: det setter startpunktet ditt."
       },
       {
         "t": "Send inn en målerstand",

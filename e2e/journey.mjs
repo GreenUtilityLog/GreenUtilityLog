@@ -300,12 +300,17 @@ await step("intro, and registering the meter", async () => {
   assert.match(intro, /From 💧 Drop to 🌍 Green power plant/, "the levels");
   assert.doesNotMatch(intro, /For VeBetterDAO Members/i, "the members slide is for the mainnet build only");
   assert.match(await text(), /Register Your Meters/i, "the registration screen follows the intro");
+  // The typed reading is not the starting point: the first photo is (the owner,
+  // 2 December: many wallets stopped after typing their meter in).
+  assert.match(await text(), /Then one photo of the meter sets your starting point/, "registration says a photo comes next");
   const inputs = page.locator("input:visible");
   await inputs.nth(0).fill("E1000");
   await inputs.nth(1).fill("1000");
   await page.getByRole("button", { name: /complete setup/i }).click(); await wait(1200);
-  await shot("01-home");
+  await shot("01-after-registration");
   assert.doesNotMatch(await text(), /Register Your Meters/i, "registration closes");
+  // Straight to the photo, not to Home.
+  assert.equal(await page.locator("#gul-meter-photo").count(), 1, "the meter photo is the next screen");
 });
 
 await step("a photo reading a day after the last one pays", async () => {
@@ -814,6 +819,62 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     await page.getByRole("tab", { name: "Klassement" }).click(); await wait(400);
     assert.match(await text(), /2 dagen op rij/, "the streak in the full list");
   } finally { boardLogs = null; }
+});
+
+await step("admin: sign once, then every wallet with how far it got, without signing again", async () => {
+  // The owner, 2 December: "I want to see all wallets straight away, without signing
+  // a certificate", and many wallets registered a meter and then stopped. This
+  // wallet becomes an admin for the step; another wallet only typed its meter in.
+  const TYPED = "0x" + "cc".repeat(20);
+  // The server writes its state when it stops: change the file only after that.
+  const restart = async (env, edit = null) => {
+    const old = server; const exited = new Promise((r) => old.on("exit", r));
+    old.kill("SIGTERM"); await exited;
+    if (edit) { const st = JSON.parse(readFileSync(STATE, "utf8")); edit(st); writeFileSync(STATE, JSON.stringify(st)); }
+    server = proc(process.execPath, ["index.js"], env, join(ROOT, "server"));
+    await up(`http://127.0.0.1:${API_PORT}/health`);
+  };
+  const openAdmin = async () => {
+    await page.locator(".bnav button").nth(3).click(); await wait(600);
+    await page.getByRole("button", { name: /settings|instellingen/i }).first().click(); await wait(800);
+    await page.getByRole("button", { name: /Admin panel/i }).first().click(); await wait(2500);
+  };
+  const calls = (path) => api.filter((c) => c.path === path);
+  try {
+    await restart({ ...SERVER_ENV, ADMIN_WALLETS: ADDR.toLowerCase() }, (st) => {
+      st.seen = { ...(st.seen || {}), [TYPED]: { firstSeen: Date.now() - DAY, lastSeen: Date.now() - DAY, meters: ["E3000"] } };
+    });
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+    await openAdmin();
+    // No session on this phone yet: nothing is signed by itself, one button does it.
+    assert.equal(calls("/admin/session").length, 0, "no signature asked on opening");
+    const btn = page.locator('[data-admin="wallets"]');
+    assert.match(await btn.innerText(), /Sign once/, "one button to sign in once");
+    await btn.click(); await wait(2500);
+    await shot("13e-admin-wallets");
+    assert.equal(calls("/admin/session").length, 1, "signed once");
+    assert.equal(calls("/admin/session")[0].status, 200);
+    assert.equal(calls("/admin/wallets").pop()?.status, 200);
+    // The steps, and each wallet's line.
+    assert.match(await page.locator('[data-funnel="typed"]').innerText(), /1/, "one wallet typed its meter in only");
+    assert.ok(await page.locator('[data-stage="typed"]').count() >= 1, "its line says the first photo wasn't sent");
+    assert.match(await page.locator('[data-stage="typed"]').first().innerText(), /first photo not sent yet/);
+    assert.ok(await page.locator('[data-stage="paid"]').count() >= 1, "this wallet: paid (by the server's count)");
+    // Opened again after a reload: the list is there without a signature.
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+    await openAdmin();
+    await page.locator('[data-funnel="typed"]').waitFor({ timeout: 10000 });
+    assert.equal(calls("/admin/session").length, 1, "no new signature");
+    assert.doesNotMatch(await page.locator('[data-admin="wallets"]').innerText(), /Sign once/);
+    // Signing out ends the session on the server too.
+    await page.getByRole("button", { name: /^Sign out$/ }).click(); await wait(1200);
+    assert.match(await page.locator('[data-admin="wallets"]').innerText(), /Sign once/, "signed out: the button is back");
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), `gul-admin-session:testnet:${ADDR.toLowerCase()}`), null, "the session is gone from the phone");
+    await page.getByRole("button", { name: /^Close$/ }).first().click(); await wait(600);
+  } finally {
+    await restart(SERVER_ENV);
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+  }
 });
 
 await step("mainnet rule: VeBetterDAO's member check and the Passport", async () => {

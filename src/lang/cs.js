@@ -57,7 +57,7 @@ export default {
     "reg.title.edit": "Upravit elektroměry",
     "reg.title.locked": "Tvoje elektroměry",
     "reg.title.solar": "Přidat solární panely",
-    "reg.sub.new": "Číslo najdeš na štítku elektroměru nebo na vyúčtování energie. Zadej dnešní stav v kWh — ten bude tvůj výchozí stav.",
+    "reg.sub.new": "Číslo najdeš na štítku elektroměru nebo na vyúčtování energie. Zadej dnešní stav v kWh. Potom jedna fotka elektroměru nastaví tvůj výchozí stav.",
     "reg.sub.locked": "Registrované elektroměry jsou uzamčené, aby se se stavy nedalo manipulovat. Číslo elektroměru a jeho výchozí stav už po nastavení nejde změnit.",
     "reg.sub.solar": "Vyrábíš vlastní elektřinu? Přidej číslo elektroměru pro fotovoltaiku a jeho aktuální stav dodávky do sítě.",
     "reg.meterNo": "Číslo elektroměru (na elektroměru nebo vyúčtování)",
@@ -76,8 +76,8 @@ export default {
     "reg.done.solar": "Uložit solární elektroměr",
     "home.title": "Přehled",
     "home.sub": "Tvoje čísla udržitelnosti",
-    "home.first.t": "📸 Zapiš svůj první stav",
-    "home.first.d": "Vyfoť elektroměr — zabere to asi minutu. Tím se nastaví tvůj výchozí stav; od dalšího odečtu vynese každá kWh pod denním cílem B3TR.",
+    "home.first.t": "📸 Ještě jeden krok: první fotka elektroměru",
+    "home.first.d": "Elektroměr máš zaregistrovaný, ale do této fotky se nic nepočítá. Zabere asi minutu a nastaví tvůj výchozí stav; od dalšího odečtu vynese každá kWh pod denním cílem B3TR.",
     "home.first.cta": "Vyfotit elektroměr →",
     "home.total": "Celkem získáno B3TR",
     "home.inWallet": "V peněžence: {amount} B3TR · ",
@@ -666,7 +666,7 @@ export default {
       },
       {
         "t": "Zaregistruj své elektroměry",
-        "d": "Zadej číslo svého elektroměru a jeho aktuální stav (výchozí stav)."
+        "d": "Zadej číslo svého elektroměru a jeho aktuální stav. Potom vyfoť elektroměr: ta fotka nastaví tvůj výchozí stav."
       },
       {
         "t": "Odešli stav",

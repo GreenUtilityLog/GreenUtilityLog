@@ -300,6 +300,9 @@ app.get("/health", async (req, res) => {
     // a counter, not a queue. Also the cheapest way to tell from outside whether a
     // deploy carries the flag-recording change at all.
     flaggedCount: store.listFlags().length,
+    // How far wallets get, counted (store.funnel): connected → meter typed in →
+    // first photo → a reading after it → paid. Counts only, no addresses.
+    funnel: store.funnel(),
     // Which wallets the backend authorises for /admin/* (already public in the client
     // bundle) — surfaced so admin access is easy to verify.
     adminWallets: ADMIN_USER_WALLETS,
@@ -873,6 +876,27 @@ async function verifyAdmin(req, path) {
   if (!spent) return { ok: false, code: 401, error: "certificate already used — please sign again" };
   return { ok: true, addr };
 }
+// ── Admin read sessions ─────────────────────────────────────────────────────
+// The owner, 2 December: "I want to see all wallets straight away, without signing
+// a certificate". One signed request (/admin/session) opens a session for that
+// phone; with its token the READ-only admin lists (wallets, flags, a wallet's
+// meters, passes) answer without a signature until it ends. Every change still
+// needs its own signature (verifyAdmin). The token is random, only its hash is
+// stored, it is tied to the admin wallet that asked, and it stops working the
+// moment that wallet is no longer an admin.
+const ADMIN_SESSION_MS = Math.max(60000, Number(process.env.ADMIN_SESSION_DAYS || 30) * 86400000);
+const sessionHash = (t) => createHash("sha256").update(String(t)).digest("hex");
+async function verifyAdminRead(req, path) {
+  const token = req.body?.session;
+  if (typeof token !== "string" || !token) return verifyAdmin(req, path);
+  const addr = String(req.body.address || "").toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(token)) return { ok: false, code: 401, error: "admin session not valid — sign in to the admin panel again", session: false };
+  const s = store.getAdminSession(sessionHash(token));
+  if (!s || s.addr !== addr || !ADMIN_USER_WALLETS.includes(addr)) {
+    return { ok: false, code: 401, error: "admin session ended — sign in to the admin panel again", session: false };
+  }
+  return { ok: true, addr };
+}
 const isAddr = (a) => /^0x[0-9a-fA-F]{40}$/.test(String(a || ""));
 // Truncate a wallet address for logs — pseudonymous PII shouldn't sit in plaintext logs.
 const shortAddr = (a) => { const s = String(a || ""); return s.length > 12 ? `${s.slice(0, 6)}…${s.slice(-4)}` : s; };
@@ -973,8 +997,8 @@ app.post("/admin/ban", async (req, res) => {
 
 // Inspect a meter/wallet's server-side state so the admin knows what to correct.
 app.post("/admin/lookup", async (req, res) => {
-  const a = await verifyAdmin(req, "/admin/lookup");
-  if (!a.ok) return res.status(a.code).json({ error: a.error });
+  const a = await verifyAdminRead(req, "/admin/lookup");
+  if (!a.ok) return res.status(a.code).json({ error: a.error, ...(a.session === false ? { session: false } : {}) });
   const meterNo = String(req.body.meterNo || "").trim();
   const target = String(req.body.targetWallet || "");
   if (!meterNo && !isAddr(target)) return res.status(400).json({ error: "provide a meter number or a wallet" });
@@ -1059,8 +1083,8 @@ app.post("/admin/rename-meter", async (req, res) => {
 // Submissions the app's own checks couldn't fully confirm. They were paid — these
 // checks don't hold a payout — so this is the list a human actually reviews.
 app.post("/admin/flags", async (req, res) => {
-  const a = await verifyAdmin(req, "/admin/flags");
-  if (!a.ok) return res.status(a.code).json({ error: a.error });
+  const a = await verifyAdminRead(req, "/admin/flags");
+  if (!a.ok) return res.status(a.code).json({ error: a.error, ...(a.session === false ? { session: false } : {}) });
   const target = String(req.body.targetWallet || "");
   const all = store.listFlags().sort((x, y) => (y.at || 0) - (x.at || 0));
   const flags = isAddr(target) ? all.filter((f) => f.addr === target.toLowerCase()) : all;
@@ -1104,8 +1128,8 @@ app.post("/admin/access", async (req, res) => {
 
 // Every issued pass, for the admin overview.
 app.post("/admin/passes", async (req, res) => {
-  const a = await verifyAdmin(req, "/admin/passes");
-  if (!a.ok) return res.status(a.code).json({ error: a.error });
+  const a = await verifyAdminRead(req, "/admin/passes");
+  if (!a.ok) return res.status(a.code).json({ error: a.error, ...(a.session === false ? { session: false } : {}) });
   res.json({ ok: true, requirePass: rolesRequired(), access: accessMode(), roles: ROLES, passes: store.listPasses() });
 });
 
@@ -1155,9 +1179,27 @@ app.post("/admin/signal", async (req, res) => {
 
 // Every wallet the backend knows about — app-seen, meter owners, paired devices and
 // bans — so the admin list isn't limited to wallets that already earned on-chain.
-app.post("/admin/wallets", async (req, res) => {
-  const a = await verifyAdmin(req, "/admin/wallets");
+// Open a read session: signed once, like any admin action.
+app.post("/admin/session", async (req, res) => {
+  const a = await verifyAdmin(req, "/admin/session");
   if (!a.ok) return res.status(a.code).json({ error: a.error });
+  const token = randomBytes(32).toString("hex");
+  const exp = Date.now() + ADMIN_SESSION_MS;
+  store.addAdminSession(sessionHash(token), a.addr, exp);
+  await store.flush();
+  res.json({ ok: true, session: token, expiresAt: exp });
+});
+// End it (signing out of the admin panel). Needs only the token: ending a session
+// harms no one.
+app.post("/admin/session/end", async (req, res) => {
+  const token = req.body?.session;
+  if (typeof token !== "string" || !/^[0-9a-f]{64}$/.test(token)) return res.status(400).json({ error: "no session given" });
+  res.json({ ok: true, ended: store.endAdminSession(sessionHash(token)) });
+});
+
+app.post("/admin/wallets", async (req, res) => {
+  const a = await verifyAdminRead(req, "/admin/wallets");
+  if (!a.ok) return res.status(a.code).json({ error: a.error, ...(a.session === false ? { session: false } : {}) });
   res.json({ ok: true, wallets: store.listKnownWallets() });
 });
 
@@ -1298,6 +1340,22 @@ function dueRegister(utility, meterNo) {
 // requests from both passing the cooldown and double-paying.
 const inFlight = new Set();
 
+// A submission that was turned away is kept on the wallet's line in the admin list
+// (store.noteRefusal): "registered, then nothing" is often "tried, and was told no".
+// Only once the request's signature checked out (res.locals.signedBy), so nobody can
+// write refusals on another wallet's line.
+function keepRefusals(req, res, next) {
+  const json = res.json.bind(res);
+  res.json = (body) => {
+    if (res.statusCode >= 400 && body?.error && res.locals.signedBy) {
+      try { store.noteRefusal(res.locals.signedBy, body.error); } catch {}
+    }
+    return json(body);
+  };
+  next();
+}
+app.use(["/reward", "/reward-from-meter"], keepRefusals);
+
 app.post("/reward", async (req, res) => {
   // 0) A real address first (otherwise the access check answered for "0xabc"),
   // then the ban list — blocked wallets can never claim.
@@ -1306,6 +1364,7 @@ app.post("/reward", async (req, res) => {
   // A valid signature first (cheap): the access check reads the chain, and a
   // made-up address shouldn't cost those reads.
   { const pre = checkBoundCert(req); if (!pre.ok) return res.status(pre.code).json({ error: pre.error }); }
+  res.locals.signedBy = req.body.address;
   { const pb = await passBlock(req.body.address); if (pb) return res.status(403).json({ error: pb, needsPass: true }); }
 
   // 0a) Durable store must be loaded — otherwise cooldowns/hashes/baselines are blank
@@ -1473,6 +1532,7 @@ app.post("/reward", async (req, res) => {
     committed = true;
     confirmDevice(req.body.address, req.body.device);
     v.markPaid();
+    store.noteReading(req.body.address, { paid: !recordOnly, first: !!v.firstReading });
     store.setPhotoAt(req.body.utility, String(req.body.meterNo).trim().toLowerCase());
     if (regSeen) store.setMeterRegs(req.body.utility, String(req.body.meterNo).trim().toLowerCase(), registers, regSeen);
     if (!recordOnly) recordPayout(v.amount);
@@ -2313,6 +2373,7 @@ async function settleMeterReading({ address, utility = "electric", meterNo }) {
     });
     paid = true;
     v.markPaid();
+    store.noteReading(addr, { paid: !recordOnly, first: !!v.firstReading });
     if (!recordOnly) recordPayout(v.amount);
     if (v.nearZero) { try { store.addFlag(txid || `rec-${addr.toLowerCase().slice(2, 10)}-${Date.now()}`, addr, `${v.nearZero} (reader)`); } catch {} }
     // This pairing has now produced a real payout, which means its readings and the
@@ -2347,6 +2408,7 @@ app.post("/reward-from-meter", async (req, res) => {
   if (!isAddr(req.body.address)) return res.status(400).json({ error: "invalid wallet address" });
   if (banned(req.body.address)) return res.status(403).json({ error: "this wallet is not allowed to claim" });
   { const pre = checkBoundCert(req); if (!pre.ok) return res.status(pre.code).json({ error: pre.error }); }
+  res.locals.signedBy = req.body.address;
   { const pb = await passBlock(req.body.address); if (pb) return res.status(403).json({ error: pb, needsPass: true }); }
   if (!store.ready()) return res.status(503).json({ error: notReadyMessage() });
   if (captchaEnabled()) {
@@ -2594,7 +2656,13 @@ async function autoSettle(link, why = "timer") {
   if (shuttingDown) return;
   if (!store.ready() || !link?.address) return null; // don't pay from a blank/half-loaded state
   const meterNo = String(link.meterNo || "").trim();
-  if (!meterNo || banned(link.address) || await passBlock(link.address)) return null;
+  if (!meterNo || banned(link.address)) return null;
+  {
+    // Refused quietly, every hour: a reader whose wallet stopped qualifying (no vote
+    // last round) just stopped paying. Kept for the admin's wallet list.
+    const pb = await passBlock(link.address);
+    if (pb) { store.noteRefusal(link.address, `automatic reading not paid: ${pb}`); return null; }
+  }
   const utility = pickUtility(link.utility);
   const latest = store.getLinkReading(link.address);
   if (!latest) return null;
@@ -2616,6 +2684,7 @@ async function autoSettle(link, why = "timer") {
   try {
     const r = await settleMeterReading({ address: link.address, utility, meterNo });
     if (r.ok) console.log(`[auto-pay:${why}] ${shortAddr(link.address)} ${r.recorded ? `recorded, no reward (${r.reason})` : `+${r.amount} B3TR (${r.txid})`}`);
+    else if (r.needsPhoto) store.noteRefusal(link.address, `automatic reading not paid: ${r.error}`);
     // A server-side refusal (storage, chain, journal) is worth a line; the ordinary
     // skips (cooldown, nothing new) are not.
     else if (r.code >= 409) console.warn(`[auto-pay:${why}] ${shortAddr(link.address)} not paid: ${r.error}`);

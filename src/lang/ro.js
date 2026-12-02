@@ -57,7 +57,7 @@ export default {
     "reg.title.edit": "Editează contoarele",
     "reg.title.locked": "Contoarele tale",
     "reg.title.solar": "Adaugă panouri solare",
-    "reg.sub.new": "Găsește numărul pe eticheta contorului sau pe factura de energie și scrie citirea de azi în kWh. Citirea asta e punctul tău de plecare.",
+    "reg.sub.new": "Găsește numărul pe eticheta contorului sau pe factura de energie și scrie citirea de azi în kWh. Apoi o poză a contorului îți stabilește punctul de plecare.",
     "reg.sub.locked": "Contoarele înregistrate sunt blocate, ca citirile tale să nu poată fi falsificate. Numărul unui contor și citirea lui de pornire nu se mai pot schimba după ce au fost setate.",
     "reg.sub.solar": "Îți produci singur curentul? Adaugă numărul contorului solar și citirea lui actuală pentru energia livrată în rețea.",
     "reg.meterNo": "Numărul contorului (pe contor sau pe factură)",
@@ -76,8 +76,8 @@ export default {
     "reg.done.solar": "Salvează contorul solar",
     "home.title": "Panou principal",
     "home.sub": "Statisticile tale de sustenabilitate",
-    "home.first.t": "📸 Trimite prima ta citire",
-    "home.first.d": "Fă o poză contorului de curent — durează cam un minut. Ea îți stabilește punctul de plecare; de la următoarea citire, fiecare kWh sub ținta zilnică îți aduce B3TR.",
+    "home.first.t": "📸 Încă un pas: prima poză a contorului",
+    "home.first.d": "Contorul tău e înregistrat, dar nimic nu contează până la această poză. Durează cam un minut și îți stabilește punctul de plecare; de la următoarea citire, fiecare kWh sub ținta zilnică îți aduce B3TR.",
     "home.first.cta": "Fă poza contorului →",
     "home.total": "Total B3TR câștigat",
     "home.inWallet": "În portofel: {amount} B3TR · ",
@@ -666,7 +666,7 @@ export default {
       },
       {
         "t": "Înregistrează-ți contoarele",
-        "d": "Introdu numărul contorului de curent și citirea lui actuală (punctul de plecare)."
+        "d": "Introdu numărul contorului de curent și citirea lui actuală. Apoi fă o poză contorului: ea îți stabilește punctul de plecare."
       },
       {
         "t": "Trimite o citire",
