@@ -863,6 +863,21 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.ok(await page.locator('[data-stage="typed"]').count() >= 1, "its line says the first photo wasn't sent");
     assert.match(await page.locator('[data-stage="typed"]').first().innerText(), /first photo not sent yet/);
     assert.ok(await page.locator('[data-stage="paid"]').count() >= 1, "this wallet: paid (by the server's count)");
+    // The layout (the owner, 2 December: "make the admin panel as clear as
+    // possible"): one line for the system, then the overview, then the wallets;
+    // access and setup folded away at the bottom.
+    assert.equal(await page.locator("[data-health]").count(), 1, "one line for the system");
+    assert.equal(await page.getByText(/Who can use this version/i).count(), 0, "settings folded away");
+    await page.locator("[data-settings-toggle]").click(); await wait(400);
+    assert.ok(await page.getByText(/Who can use this version/i).count() >= 1, "settings open on a tap");
+    await page.locator("[data-settings-toggle]").click(); await wait(300);
+    // A step is a filter: only those wallets, with a chip to undo it.
+    await page.locator('[data-funnel="typed"]').click(); await wait(300);
+    assert.equal(await page.locator("[data-wallet-row]").count(), 1, "only the typed-in wallet");
+    assert.equal(await page.locator(`[data-wallet-row="${TYPED}"]`).count(), 1);
+    assert.match(await page.locator("[data-filter-chip]").innerText(), /No first photo/);
+    await shot("13h-admin-filter");
+    await page.locator("[data-filter-chip]").click(); await wait(300);
     // The total, and the wallet the access check turned away.
     const rows = await page.locator("[data-wallet-row]").count();
     assert.match(await page.locator('[data-funnel="total"]').innerText(), new RegExp(`${rows} wallets in total`), "the total is every wallet in the list");

@@ -632,6 +632,42 @@ function WalletDropdown({ T, r, flags = [], onOpen }) {
   );
 }
 
+const STAGE_LABEL = { blocked: "Turned away", opened: "Opened only", typed: "No first photo", started: "Starting point only", reading: "Readings, not paid", paid: "Paid", flagged: "⚑ Flagged" };
+
+// The system in one line, from the same checks as "Settings & checks": green when
+// payouts can go out, otherwise what is wrong, with a tap to the details.
+export function healthProblems(diag) {
+  const h = diag?.health, c = diag?.chain, out = [];
+  if (!diag || diag.status === "loading") return null;
+  if (diag.backend === false) out.push("server not reachable");
+  if ((c?.distributorAuthorized ?? h?.distributorAuthorized) === false) out.push("distributor role missing");
+  const rpOn = c?.rewardsPoolEnabled ?? h?.rewardsPoolEnabled;
+  const pot = rpOn === true ? (c?.rewardsPoolB3TR ?? h?.rewardsPoolB3TR) : (c?.poolB3TR ?? h?.poolB3TR);
+  if (pot != null && pot <= 0) out.push("the pot is empty");
+  const vtho = c?.distributorVTHO;
+  if (!h?.delegation && vtho != null && vtho < 1) out.push("no gas (VTHO)");
+  if (c?.distributionPaused === true || h?.payoutsPaused === true) out.push("payouts paused");
+  return out;
+}
+function HealthLine({ T, diag, onOpen }) {
+  const problems = healthProblems(diag);
+  const h = diag?.health, c = diag?.chain;
+  const rpOn = c?.rewardsPoolEnabled ?? h?.rewardsPoolEnabled;
+  const pot = h?.rewardBudget?.poolB3TR ?? (rpOn === true ? (c?.rewardsPoolB3TR ?? h?.rewardsPoolB3TR) : (c?.poolB3TR ?? h?.poolB3TR));
+  const vtho = c?.distributorVTHO;
+  const bad = problems && problems.length > 0;
+  return (
+    <button data-health={problems === null ? "checking" : bad ? "problem" : "ok"} onClick={onOpen}
+      style={{display:"block",width:"100%",textAlign:"left",background:bad ? (T.gasBg || T.card) : T.card,border:`1px solid ${bad ? (T.gasBorder || T.border) : T.border}`,borderRadius:10,padding:"10px 12px",marginBottom:10,cursor:"pointer",fontSize:11.5,lineHeight:1.5,color:bad ? T.gas : T.text}}>
+      {problems === null
+        ? "🩺 Checking the system…"
+        : bad
+          ? <>⚠️ <b>{problems.join(" · ")}</b> — tap for the details</>
+          : <>✅ Payouts can go out{pot != null ? <> · pot <b>{Number(pot).toFixed(0)}</b> B3TR</> : null}{vtho != null && !h?.delegation ? <> · gas <b>{Number(vtho).toFixed(0)}</b> VTHO</> : null}</>}
+    </button>
+  );
+}
+
 // All flags in one place, newest first; a tap on one opens that wallet's line.
 function FlagsSummary({ T, flags, open, onToggle, onPick }) {
   const list = (flags.list || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -655,15 +691,17 @@ function FlagsSummary({ T, flags, open, onToggle, onPick }) {
   );
 }
 
-function FunnelSummary({ T, rows }) {
+function FunnelSummary({ T, rows, active = null, onPick = null }) {
   const n = { blocked: 0, opened: 0, typed: 0, started: 0, reading: 0, paid: 0 };
   for (const r of rows) n[stageOf(r).id]++;
   const refused = rows.filter(recentRefusal).length;
+  // Each step is a filter for the list below.
   const cell = (emoji, count, label, id) => (
-    <div key={id} data-funnel={id} style={{flex:"1 1 0",minWidth:56,textAlign:"center",padding:"6px 2px"}}>
+    <button key={id} data-funnel={id} aria-pressed={active === id} onClick={() => onPick?.(id)} disabled={!onPick}
+      style={{flex:"1 1 0",minWidth:56,textAlign:"center",padding:"6px 2px",background:active === id ? (T.green5 || T.bgAlt) : "transparent",border:active === id ? `1px solid ${T.green4 || T.border}` : "1px solid transparent",borderRadius:8,cursor:onPick ? "pointer" : "default",color:"inherit",font:"inherit"}}>
       <div style={{fontSize:15,fontWeight:700,color:T.text}}>{emoji} {count}</div>
       <div style={{fontSize:9.5,color:T.textSoft,lineHeight:1.3}}>{label}</div>
-    </div>
+    </button>
   );
   return (
     <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"6px 4px",marginBottom:8}}>
@@ -676,6 +714,7 @@ function FunnelSummary({ T, rows }) {
         {cell("🔁", n.reading, "readings, not paid", "reading")}
         {cell("💰", n.paid, "paid", "paid")}
       </div>
+      {onPick && <div style={{fontSize:9.5,color:T.textSoft,textAlign:"center",paddingBottom:refused ? 2 : 4}}>Tap a step to see only those wallets</div>}
       {refused > 0 && <div style={{fontSize:10.5,color:"#a04000",textAlign:"center",paddingBottom:4}} data-funnel="refused">⛔ {refused} wallet{refused !== 1 ? "s" : ""} had a submission refused in the last 7 days — tap its line for why</div>}
     </div>
   );
@@ -693,6 +732,9 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
   // admin flags?" — they were only reachable wallet by wallet).
   const [flags, setFlags] = useState(null);
   const [flagsOpen, setFlagsOpen] = useState(false);
+  // Tap a step in the overview to see only those wallets (null = all).
+  const [stageFilter, setStageFilter] = useState(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [chain, setChain] = useState({ status: "loading", rows: [], reason: null });
   const [knownWallets, setKnownWallets] = useState(null); // backend-known wallets (not yet on-chain)
   const [loadingWallets, setLoadingWallets] = useState(false);
@@ -821,7 +863,9 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
 
   const q = query.trim().toLowerCase();
   const isFullAddr = /^0x[0-9a-f]{40}$/.test(q);
-  const filtered = q ? allRows.filter(r => r.addr.toLowerCase().includes(q)) : allRows;
+  const filtered = allRows
+    .filter((r) => !q || r.addr.toLowerCase().includes(q))
+    .filter((r) => !stageFilter || (stageFilter === "flagged" ? flagsOf(r.addr).length > 0 : stageOf(r).id === stageFilter));
 
   const headerBar = (title, sub, onBack) => (
     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 18px",borderBottom:`1px solid ${T.border}`}}>
@@ -965,26 +1009,9 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
   // ── Participant list + search ──────────────────────────────────────────────
   return (
     <div {...dlg} style={{position:"fixed",inset:OVERLAY_INSET,background:T.bg,zIndex:320,display:"flex",flexDirection:"column"}}>
-      {headerBar("🛡️ Admin · Participants", `Read-only on-chain monitor · ${NETWORK_LABEL}`, null)}
+      {headerBar("🛡️ Admin", NETWORK_LABEL, null)}
       <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"14px"}}>
-        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginBottom:12}}>
-          {[
-            { k:"Participants",     v: chain.rows.length },
-            { k:"B3TR Distributed", v: totalB3tr.toFixed(2) },
-            { k:"Submissions",      v: totalSubs },
-          ].map(s => (
-            <div key={s.k} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 8px",textAlign:"center"}}>
-              <div style={{fontSize:17,fontWeight:600,color:T.text,fontFamily:"'SF Mono',monospace"}}>{s.v}</div>
-              <div style={{fontSize:7.5,fontWeight:700,textTransform:"uppercase",letterSpacing:".6px",color:T.textSoft,marginTop:3}}>{s.k}</div>
-            </div>
-          ))}
-        </div>
-        {chain.truncated && (
-          <div role="status" style={{fontSize:10.5,color:T.gas,background:T.gasBg,borderRadius:6,padding:"7px 9px",marginBottom:12,lineHeight:1.5}}>
-            ⚠️ More payouts exist than the chain query reads at once: the totals above and the oldest wallets are incomplete.
-          </div>
-        )}
-
+        <HealthLine T={T} diag={diag} onOpen={() => { setSettingsOpen(true); setOpsOpen(true); setTimeout(() => document.querySelector("[data-admin-settings]")?.scrollIntoView({ block: "start", behavior: "smooth" }), 50); }} />
         {/* On top, so it is the first thing the admin sees (the owner, 2 December:
             "make it easy to find"): the total, the steps, the flags.
             The on-chain list only has wallets that already earned. Everyone the
@@ -992,7 +1019,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
             this phone), each with how far it got, so nothing has to be added by hand. */}
         {readApi && (
           <div style={{marginBottom:12}}>
-            {knownWallets && <FunnelSummary T={T} rows={allRows} />}
+            {knownWallets && <FunnelSummary T={T} rows={allRows} active={stageFilter} onPick={(id) => { setStageFilter(stageFilter === id ? null : id); setExpanded(null); }} />}
             {flags && (
               <FlagsSummary T={T} flags={flags} open={flagsOpen} onToggle={() => setFlagsOpen(!flagsOpen)}
                 onPick={(addr) => {
@@ -1018,6 +1045,99 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
           </div>
         )}
 
+        {/* What reached the chain, in one line (it was three tiles that read like
+            totals for every wallet). */}
+        <div data-onchain style={{fontSize:11,color:T.textMid,background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"9px 12px",marginBottom:12,lineHeight:1.5}}>
+          💰 On chain: <b style={{color:T.text}}>{chain.rows.length}</b> wallet{chain.rows.length !== 1 ? "s" : ""} paid · <b style={{color:T.text}}>{totalB3tr.toFixed(2)}</b> B3TR · <b style={{color:T.text}}>{totalSubs}</b> payout{totalSubs !== 1 ? "s" : ""}
+          {chain.status === "loading" && <span style={{color:T.textSoft}}> · loading…</span>}
+          {chain.status === "error" && <span style={{color:T.gas}}> · node not reachable</span>}
+        </div>
+        {chain.truncated && (
+          <div role="status" style={{fontSize:10.5,color:T.gas,background:T.gasBg,borderRadius:6,padding:"7px 9px",marginBottom:12,lineHeight:1.5}}>
+            ⚠️ More payouts exist than the chain query reads at once: the totals above and the oldest wallets are incomplete.
+          </div>
+        )}
+
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,margin:"4px 2px 8px"}}>
+          <div style={{fontSize:11,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px",color:T.textSoft}}>
+            Wallets <span data-list-count style={{fontWeight:700}}>· {filtered.length}{filtered.length !== allRows.length ? ` of ${allRows.length}` : ""}</span>
+          </div>
+          {stageFilter && (
+            <button data-filter-chip onClick={() => setStageFilter(null)}
+              style={{background:T.green5||T.bgAlt,border:`1px solid ${T.green4||T.border}`,borderRadius:999,padding:"5px 10px",fontSize:10.5,fontWeight:700,color:T.green3,cursor:"pointer",whiteSpace:"nowrap"}}>
+              {STAGE_LABEL[stageFilter] || stageFilter} ✕
+            </button>
+          )}
+        </div>
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="🔎 Search wallet address (0x…)"
+          spellCheck={false}
+          style={{width:"100%",boxSizing:"border-box",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"11px 12px",fontSize:12,color:T.text,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",outline:"none",marginBottom:10}}
+        />
+
+        {isFullAddr && !filtered.some(r => r.addr.toLowerCase() === q) && (
+          <div role="button" tabIndex={0} onClick={() => setSelected(q)} style={{cursor:"pointer",background:T.green5||T.bgAlt,border:`1px solid ${T.green4||T.border}`,borderRadius:6,padding:"11px 12px",marginBottom:10,fontSize:11,fontWeight:700,color:T.green3}}>
+            Look up this wallet → {shortAddr(q)} (no rewards yet, view its meters/history)
+          </div>
+        )}
+
+        {chain.status === "loading" && (
+          <div style={{textAlign:"center",color:T.textSoft,fontSize:11,padding:24}}>Loading on-chain participants…</div>
+        )}
+        {chain.status !== "loading" && allRows.length === 0 && (
+          <div style={{textAlign:"center",color:T.textSoft,fontSize:11,padding:24,lineHeight:1.6}}>
+            {chain.reason === "unset_appid"
+              ? "Set your VeBetterDAO App ID to load participants."
+              : chain.status === "error" ? "Could not reach the node — try again later." : "No on-chain submissions yet."}
+          </div>
+        )}
+        {allRows.length > 0 && filtered.length === 0 && !isFullAddr && (
+          <div style={{textAlign:"center",color:T.textSoft,fontSize:11,padding:18}}>No wallet matches{query ? ` “${query}”` : ""}{stageFilter ? ` in “${STAGE_LABEL[stageFilter]}”` : ""}.</div>
+        )}
+        {filtered.map((r, i) => {
+          const open = expanded === r.addr;
+          const toggle = () => setExpanded(open ? null : r.addr);
+          return (
+          <div key={r.addr}>
+          <div role="button" tabIndex={0} aria-expanded={open} data-wallet-row={r.addr.toLowerCase()} className="lb-item" style={{cursor:"pointer"}}
+            onClick={toggle} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }}>
+            <div className="lb-rank">{q || r.isNew ? "•" : i + 1}</div>
+            <div style={{flex:1}}>
+              <div className="lb-name" style={{fontFamily:"'SF Mono',monospace",fontSize:11}}>
+                {shortAddr(r.addr)}
+                {r.banned && <span style={{marginLeft:6,fontSize:8,fontWeight:800,color:"#c0392b"}}>BLOCKED</span>}
+                {flagsOf(r.addr).length > 0 && <span data-flag-badge style={{marginLeft:6,fontSize:10,fontWeight:800,color:"#a04000"}}>⚑ {flagsOf(r.addr).length}</span>}
+              </div>
+              <div style={{fontSize:10.5,color:T.textSoft}} data-stage={stageOf(r).id}>
+                {stageOf(r).text}
+              </div>
+              {recentRefusal(r) && (
+                <div style={{fontSize:10.5,color:"#a04000",marginTop:2,lineHeight:1.4}} data-refusal>
+                  ⛔ refused {shortDate(r.progress.refusal.at)} · tap for why
+                </div>
+              )}
+            </div>
+            <div style={{textAlign:"right"}}>
+              <div className="lb-b3tr" style={r.isNew ? {color:T.textSoft} : undefined}>+{r.b3tr.toFixed(2)}</div>
+              <div style={{fontSize:10.5,color:T.textSoft}}>B3TR {open ? "▲" : "▼"}</div>
+            </div>
+          </div>
+          {open && <WalletDropdown T={T} r={r} flags={flagsOf(r.addr)} onOpen={() => setSelected(r.addr)} />}
+          </div>
+          );
+        })}
+
+        {/* Who may use the app, the system check, the pot and the emergency stop:
+            set up once, looked at rarely, so folded away at the bottom. */}
+        <div data-admin-settings style={{marginTop:18}}>
+          <button onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} data-settings-toggle
+            style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",marginBottom:12,cursor:"pointer",color:T.text}}>
+            <span style={{fontSize:11,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}>⚙️ Settings &amp; checks</span>
+            <span style={{color:T.textSoft,fontSize:13}}>{settingsOpen ? "▲ hide" : "▼ show"}</span>
+          </button>
+          {settingsOpen && (<>
         <AccessModePanel T={T} onAdminApi={onAdminApi} onToast={onToast} />
 
         <button onClick={() => setOpsOpen(o => !o)} style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"11px 14px",marginBottom:12,cursor:"pointer",color:T.text}}>
@@ -1175,65 +1295,8 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
         )}
         </>)}
 
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="🔎 Search wallet address (0x…)"
-          spellCheck={false}
-          style={{width:"100%",boxSizing:"border-box",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"11px 12px",fontSize:12,color:T.text,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",outline:"none",marginBottom:10}}
-        />
-
-        {isFullAddr && !filtered.some(r => r.addr.toLowerCase() === q) && (
-          <div role="button" tabIndex={0} onClick={() => setSelected(q)} style={{cursor:"pointer",background:T.green5||T.bgAlt,border:`1px solid ${T.green4||T.border}`,borderRadius:6,padding:"11px 12px",marginBottom:10,fontSize:11,fontWeight:700,color:T.green3}}>
-            Look up this wallet → {shortAddr(q)} (no rewards yet, view its meters/history)
-          </div>
-        )}
-
-        {chain.status === "loading" && (
-          <div style={{textAlign:"center",color:T.textSoft,fontSize:11,padding:24}}>Loading on-chain participants…</div>
-        )}
-        {chain.status !== "loading" && chain.rows.length === 0 && (
-          <div style={{textAlign:"center",color:T.textSoft,fontSize:11,padding:24,lineHeight:1.6}}>
-            {chain.reason === "unset_appid"
-              ? "Set your VeBetterDAO App ID to load participants."
-              : chain.status === "error" ? "Could not reach the node — try again later." : "No on-chain submissions yet."}
-          </div>
-        )}
-        {chain.rows.length > 0 && filtered.length === 0 && !isFullAddr && (
-          <div style={{textAlign:"center",color:T.textSoft,fontSize:11,padding:18}}>No participant matches “{query}”.</div>
-        )}
-        {filtered.map((r, i) => {
-          const open = expanded === r.addr;
-          const toggle = () => setExpanded(open ? null : r.addr);
-          return (
-          <div key={r.addr}>
-          <div role="button" tabIndex={0} aria-expanded={open} data-wallet-row={r.addr.toLowerCase()} className="lb-item" style={{cursor:"pointer"}}
-            onClick={toggle} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }}>
-            <div className="lb-rank">{q || r.isNew ? "•" : i + 1}</div>
-            <div style={{flex:1}}>
-              <div className="lb-name" style={{fontFamily:"'SF Mono',monospace",fontSize:11}}>
-                {shortAddr(r.addr)}
-                {r.banned && <span style={{marginLeft:6,fontSize:8,fontWeight:800,color:"#c0392b"}}>BLOCKED</span>}
-                {flagsOf(r.addr).length > 0 && <span data-flag-badge style={{marginLeft:6,fontSize:10,fontWeight:800,color:"#a04000"}}>⚑ {flagsOf(r.addr).length}</span>}
-              </div>
-              <div style={{fontSize:10.5,color:T.textSoft}} data-stage={stageOf(r).id}>
-                {stageOf(r).text}
-              </div>
-              {recentRefusal(r) && (
-                <div style={{fontSize:10.5,color:"#a04000",marginTop:2,lineHeight:1.4}} data-refusal>
-                  ⛔ refused {shortDate(r.progress.refusal.at)} · tap for why
-                </div>
-              )}
-            </div>
-            <div style={{textAlign:"right"}}>
-              <div className="lb-b3tr" style={r.isNew ? {color:T.textSoft} : undefined}>+{r.b3tr.toFixed(2)}</div>
-              <div style={{fontSize:10.5,color:T.textSoft}}>B3TR {open ? "▲" : "▼"}</div>
-            </div>
-          </div>
-          {open && <WalletDropdown T={T} r={r} flags={flagsOf(r.addr)} onOpen={() => setSelected(r.addr)} />}
-          </div>
-          );
-        })}
+          </>)}
+        </div>
       </div>
     </div>
   );
