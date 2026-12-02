@@ -57,7 +57,7 @@ export default {
     "reg.title.edit": "Mérők szerkesztése",
     "reg.title.locked": "A mérőid",
     "reg.title.solar": "Napelemek hozzáadása",
-    "reg.sub.new": "A mérő számát a mérőn lévő matricán vagy a villanyszámládon találod. Írd be a mai mérőállást kWh-ban — ez lesz a kiindulási értéked.",
+    "reg.sub.new": "A mérő számát a mérőn lévő matricán vagy a villanyszámládon találod. Írd be a mai mérőállást kWh-ban. Ezután egy fotó a mérőről rögzíti a kiindulási értékedet.",
     "reg.sub.locked": "A regisztrált mérőid zárolva vannak, hogy a mérőállásaidat ne lehessen manipulálni. A mérőszám és a kiindulási mérőállás beállítás után nem módosítható.",
     "reg.sub.solar": "Saját áramot termelsz? Add meg a napelemes mérőd számát és az aktuális betáplálási mérőállást.",
     "reg.meterNo": "Mérőszám (a mérőn vagy a számlán)",
@@ -76,8 +76,8 @@ export default {
     "reg.done.solar": "Napelemes mérő mentése",
     "home.title": "Áttekintés",
     "home.sub": "A fenntarthatósági statisztikáid",
-    "home.first.t": "📸 Rögzítsd az első mérőállásodat",
-    "home.first.d": "Fotózd le a villanyórádat — kb. egy perc. Ez adja a kiindulási értékedet; a következő mérőállástól kezdve a napi célérték alatti minden kWh B3TR-t ér.",
+    "home.first.t": "📸 Még egy lépés: az első fotó a mérőről",
+    "home.first.d": "A mérőd regisztrálva van, de amíg ez a fotó nincs meg, semmi sem számít. Kb. egy perc, és ez adja a kiindulási értékedet; a következő mérőállástól kezdve a napi célérték alatti minden kWh B3TR-t ér.",
     "home.first.cta": "Fotó a mérőről →",
     "home.total": "Összes szerzett B3TR",
     "home.inWallet": "A tárcádban: {amount} B3TR · ",
@@ -666,7 +666,7 @@ export default {
       },
       {
         "t": "Regisztráld a mérőidet",
-        "d": "Add meg a villanyórád számát és az aktuális mérőállást (ez a kiindulási érték)."
+        "d": "Add meg a villanyórád számát és az aktuális mérőállást. Utána készíts egy fotót a mérőről: ez rögzíti a kiindulási értékedet."
       },
       {
         "t": "Küldj be egy mérőállást",

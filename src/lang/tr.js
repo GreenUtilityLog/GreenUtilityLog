@@ -57,7 +57,7 @@ export default {
     "reg.title.edit": "Sayaçlarını Düzenle",
     "reg.title.locked": "Sayaçların",
     "reg.title.solar": "Güneş Paneli Ekle",
-    "reg.sub.new": "Numarayı sayacın üzerindeki etikette veya enerji faturanda bulabilirsin; bugünkü okumayı kWh olarak gir. Bu okuma senin başlangıç noktan olur.",
+    "reg.sub.new": "Numarayı sayacın üzerindeki etikette veya enerji faturanda bulabilirsin; bugünkü okumayı kWh olarak gir. Ardından sayacın tek bir fotoğrafı başlangıç noktanı belirler.",
     "reg.sub.locked": "Okumaların değiştirilemesin diye kayıtlı sayaçların kilitlidir. Sayaç numarası ve başlangıç okuması bir kez girildikten sonra değiştirilemez.",
     "reg.sub.solar": "Kendi elektriğini mi üretiyorsun? Güneş sayacının numarasını ve şebekeye verilen enerjinin güncel okumasını ekle.",
     "reg.meterNo": "Sayaç numarası (sayacın veya faturanın üzerinde)",
@@ -76,8 +76,8 @@ export default {
     "reg.done.solar": "Güneş Sayacını Kaydet",
     "home.title": "Özet",
     "home.sub": "Sürdürülebilirlik istatistiklerin",
-    "home.first.t": "📸 İlk okumanı kaydet",
-    "home.first.d": "Elektrik sayacının fotoğrafını çek — yaklaşık bir dakika sürer. Bu, başlangıç noktanı belirler; bir sonraki okumandan itibaren günlük hedefin altındaki her kWh B3TR kazandırır.",
+    "home.first.t": "📸 Bir adım daha: sayacın ilk fotoğrafı",
+    "home.first.d": "Sayacın kaydedildi, ama bu fotoğrafa kadar hiçbir şey sayılmaz. Yaklaşık bir dakika sürer ve başlangıç noktanı belirler; bir sonraki okumandan itibaren günlük hedefin altındaki her kWh B3TR kazandırır.",
     "home.first.cta": "Sayaç fotoğrafını çek →",
     "home.total": "Kazanılan Toplam B3TR",
     "home.inWallet": "Cüzdanında: {amount} B3TR · ",
@@ -666,7 +666,7 @@ export default {
       },
       {
         "t": "Sayaçlarını kaydet",
-        "d": "Elektrik sayacının numarasını ve güncel okumasını (başlangıç noktası) gir."
+        "d": "Elektrik sayacının numarasını ve güncel okumasını gir. Ardından sayacın bir fotoğrafını çek: bu fotoğraf başlangıç noktanı belirler."
       },
       {
         "t": "Okuma gönder",

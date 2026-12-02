@@ -57,7 +57,7 @@ export default {
     "reg.title.edit": "Redigera dina mätare",
     "reg.title.locked": "Dina mätare",
     "reg.title.solar": "Lägg till solpaneler",
-    "reg.sub.new": "Du hittar numret på mätarens etikett eller på din elräkning. Skriv in dagens mätarställning i kWh. Den blir ditt startvärde.",
+    "reg.sub.new": "Du hittar numret på mätarens etikett eller på din elräkning. Skriv in dagens mätarställning i kWh. Sedan sätter ett foto av mätaren ditt startvärde.",
     "reg.sub.locked": "Dina registrerade mätare är låsta så att dina avläsningar inte kan manipuleras. Ett mätarnummer och dess startvärde kan inte ändras när de väl är satta.",
     "reg.sub.solar": "Producerar du din egen el? Lägg till numret på din solcellsmätare och dess nuvarande exportställning.",
     "reg.meterNo": "Mätarnummer (på mätaren eller elräkningen)",
@@ -76,8 +76,8 @@ export default {
     "reg.done.solar": "Spara solcellsmätare",
     "home.title": "Översikt",
     "home.sub": "Din hållbarhetsstatistik",
-    "home.first.t": "📸 Logga din första mätarställning",
-    "home.first.d": "Fotografera din elmätare — det tar ungefär en minut. Det sätter ditt startvärde; från nästa avläsning ger varje kWh under dagsmålet B3TR.",
+    "home.first.t": "📸 Ett steg till: ditt första foto av mätaren",
+    "home.first.d": "Din mätare är registrerad, men inget räknas före det här fotot. Det tar ungefär en minut och sätter ditt startvärde; från nästa avläsning ger varje kWh under dagsmålet B3TR.",
     "home.first.cta": "Fotografera mätaren →",
     "home.total": "Totalt intjänade B3TR",
     "home.inWallet": "I din plånbok: {amount} B3TR · ",
@@ -666,7 +666,7 @@ export default {
       },
       {
         "t": "Registrera dina mätare",
-        "d": "Fyll i numret på din elmätare och dess nuvarande mätarställning (startvärdet)."
+        "d": "Fyll i numret på din elmätare och dess nuvarande mätarställning. Ta sedan ett foto av mätaren: det sätter ditt startvärde."
       },
       {
         "t": "Skicka in en avläsning",

@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-01.
+Laatst bijgewerkt: 2026-12-02.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -204,6 +204,12 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: een norm 
 
 ## Functies (25 november)
 - [x] Badges: van 6 naar 12 (Op gang, Jaarrond, Alleskunner, Klimaatheld, Eerste tientje, Podium erbij); een vergrendelde badge toont hoe ver je bent ("23 / 100"), bovenaan "5 van 12 verdiend"; Klimaatheld gebruikt hetzelfde CO₂-getal als de tegel op Voortgang (#215)
+
+## Afhakers na het registreren (2 december)
+- [x] Veel wallets registreerden een meter en deden daarna niets. Het adminpaneel zei alleen "No rewards yet". Nu per wallet de stap waar hij staat: app geopend · meter alleen ingetypt (eerste foto niet gestuurd) · startpunt gezet, geen stand meer · standen maar boven de dagnorm · betaald; plus de laatste weigering (ook een automatische stand die niet betaald werd, bijvoorbeeld zonder stem vorige ronde). Bovenaan de tellingen; in `/health` en de watchdog-SNAPSHOT als `funnel` (alleen aantallen). Standen en weigeringen worden geteld vanaf 2 december (#238)
+- [x] Adminpaneel: één keer ondertekenen per telefoon, daarna laden de lijsten (wallets, meldingen, rollen, meters) 30 dagen zonder handtekening (`ADMIN_SESSION_DAYS`). Elke wijziging vraagt nog steeds een eigen handtekening; "Sign out" beëindigt de sessie. Een wallet die de server als admin kent (`ADMIN_WALLETS`) ziet het paneel ook zonder nieuwe app-build (#238)
+- [x] Registreren: de ingetypte stand heette "je startpunt", maar pas de eerste foto zet dat. Tekst in 20 talen aangepast (ook de help), Home zegt "Nog één stap: je eerste meterfoto", en na een eerste registratie opent de app meteen het fotoscherm (#238)
+- [ ] VeDelegate: wie zijn GM NFT bij VeDelegate heeft staan, valt nu af (de NFT zit niet in de eigen wallet en VeDelegate stemt). Eerst navragen bij morbidejs of zo'n kluis voor app-beloningen mag meetellen; bouwen vraagt toegang tot de mainnet-node in de sessie
 
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)

@@ -57,7 +57,7 @@ export default {
     "reg.title.edit": "Uredi svoja brojila",
     "reg.title.locked": "Tvoja brojila",
     "reg.title.solar": "Dodaj solarne panele",
-    "reg.sub.new": "Broj brojila nađi na naljepnici na brojilu ili na računu za struju, pa upiši današnje stanje u kWh. To očitanje je tvoje početno stanje.",
+    "reg.sub.new": "Broj brojila nađi na naljepnici na brojilu ili na računu za struju, pa upiši današnje stanje u kWh. Zatim jedna fotografija brojila postavlja tvoje početno stanje.",
     "reg.sub.locked": "Tvoja registrirana brojila su zaključana kako se očitanja ne bi mogla mijenjati. Broj brojila i početno stanje ne mogu se promijeniti nakon što su postavljeni.",
     "reg.sub.solar": "Proizvodiš vlastitu struju? Dodaj broj svog solarnog brojila i trenutačno stanje predane energije.",
     "reg.meterNo": "Broj brojila (na brojilu ili računu)",
@@ -76,8 +76,8 @@ export default {
     "reg.done.solar": "Spremi solarno brojilo",
     "home.title": "Pregled",
     "home.sub": "Tvoja statistika održivosti",
-    "home.first.t": "📸 Zabilježi svoje prvo očitanje",
-    "home.first.d": "Fotografiraj brojilo struje — traje otprilike minutu. Time postavljaš početno stanje; od sljedećeg očitanja svaki kWh ispod dnevnog cilja donosi B3TR.",
+    "home.first.t": "📸 Još jedan korak: prva fotografija brojila",
+    "home.first.d": "Brojilo ti je registrirano, ali ništa se ne broji do ove fotografije. Traje otprilike minutu i postavlja početno stanje; od sljedećeg očitanja svaki kWh ispod dnevnog cilja donosi B3TR.",
     "home.first.cta": "Fotografiraj brojilo →",
     "home.total": "Ukupno zarađeno B3TR",
     "home.inWallet": "U novčaniku: {amount} B3TR · ",
@@ -666,7 +666,7 @@ export default {
       },
       {
         "t": "Registriraj svoja brojila",
-        "d": "Upiši broj svog brojila struje i njegovo trenutačno stanje (početno stanje)."
+        "d": "Upiši broj svog brojila struje i njegovo trenutačno stanje. Zatim jednom fotografiraj brojilo: ta fotografija postavlja tvoje početno stanje."
       },
       {
         "t": "Pošalji očitanje",

@@ -23,6 +23,8 @@ const ENGLISH_ONLY = new Set([
   "move failed", "could not read the passport contract", "txid is required", "invalid amount", "mode must be gm, roles or everyone",
   "certificate does not authorise this action", "state not loaded yet", "ocr not configured", "not allowed", "too many requests",
   "request too large", "invalid JSON", "expired", "the photo could not be read",
+  // The admin read session (verifyAdminRead): only the admin screen sees these.
+  "admin session not valid — sign in to the admin panel again", "admin session ended — sign in to the admin panel again",
   // A contract's own revert reason, shown inside "payout would revert: {reason}".
   "execution reverted",
   // The image classifier's own label, logged and flagged, not shown as a refusal.

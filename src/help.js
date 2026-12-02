@@ -7,7 +7,7 @@ export const HELP_I18N = {
   en: { name:"English", subtitle:"Getting started", quick:"Quick start", faqLabel:"Frequently asked", close:"Close", feedback:"✉️ Send Feedback",
     steps:[
       { t:"Connect your wallet", d:"Tap Connect and open VeWorld (set to Testnet) or WalletConnect. This is a test app — no real funds are used." },
-      { t:"Register your meters", d:"Enter your electricity meter number and its current reading (the starting point)." },
+      { t:"Register your meters", d:"Enter your electricity meter number and its current reading. Then take one photo of the meter: it sets your starting point." },
       { t:"Submit a reading", d:"Go to Meter, photograph the meter (the app reads the number for you), check it, and send." },
       { t:"Earn B3TR", d:"Every kWh you use below the target (8 kWh a day) earns B3TR on testnet. Your first reading sets your starting point; a reading without savings is recorded, not rewarded. Track your total on Home and your position on the Leaderboard." },
     ], faqs:[
@@ -30,7 +30,7 @@ export const HELP_I18N = {
   nl: { name:"Nederlands", subtitle:"Aan de slag", quick:"Snel starten", faqLabel:"Veelgestelde vragen", close:"Sluiten", feedback:"✉️ Feedback sturen",
     steps:[
       { t:"Verbind je wallet", d:"Tik op Connect en open VeWorld (op Testnet) of WalletConnect. Dit is een test-app — er wordt geen echt geld gebruikt." },
-      { t:"Registreer je meters", d:"Voer het nummer van je stroommeter en de huidige stand (het startpunt) in." },
+      { t:"Registreer je meters", d:"Voer het nummer van je stroommeter en de huidige stand in. Maak daarna één foto van de meter: die zet je startpunt." },
       { t:"Doe een inzending", d:"Ga naar Meter, fotografeer je meter (de app leest het nummer), controleer het en verstuur." },
       { t:"Verdien B3TR", d:"Elke kWh die je onder de norm (8 kWh per dag) blijft, levert B3TR op testnet op. Je eerste stand is je beginpunt; een stand zonder besparing wordt vastgelegd, niet beloond. Zie je totaal op Home en je positie in het klassement." },
     ], faqs:[
@@ -53,7 +53,7 @@ export const HELP_I18N = {
   de: { name:"Deutsch", subtitle:"Erste Schritte", quick:"Schnellstart", faqLabel:"Häufige Fragen", close:"Schließen", feedback:"✉️ Feedback senden",
     steps:[
       { t:"Wallet verbinden", d:"Tippe auf Connect und öffne VeWorld (auf Testnet) oder WalletConnect. Dies ist eine Test-App — es wird kein echtes Geld verwendet." },
-      { t:"Zähler registrieren", d:"Gib die Nummer deines Stromzählers und den aktuellen Stand (den Startwert) ein." },
+      { t:"Zähler registrieren", d:"Gib die Nummer deines Stromzählers und den aktuellen Stand ein. Mach danach ein Foto des Zählers: Es legt deinen Startpunkt fest." },
       { t:"Stand einreichen", d:"Geh zu Zähler, fotografiere deinen Zähler (die App liest die Zahl), prüfe sie und sende." },
       { t:"B3TR verdienen", d:"Jede kWh unter dem Zielwert (8 kWh pro Tag) bringt dir B3TR im Testnet. Dein erster Stand ist dein Startpunkt; ein Stand ohne Einsparung wird erfasst, aber nicht belohnt. Sieh dein Gesamt auf Home und deine Position in der Rangliste." },
     ], faqs:[
@@ -76,7 +76,7 @@ export const HELP_I18N = {
   fr: { name:"Français", subtitle:"Démarrer", quick:"Démarrage rapide", faqLabel:"Questions fréquentes", close:"Fermer", feedback:"✉️ Envoyer un retour",
     steps:[
       { t:"Connectez votre wallet", d:"Touchez Connect et ouvrez VeWorld (sur Testnet) ou WalletConnect. C'est une app de test — aucun fonds réel n'est utilisé." },
-      { t:"Enregistrez vos compteurs", d:"Saisissez le numéro de votre compteur d'électricité et son relevé actuel (le point de départ)." },
+      { t:"Enregistrez vos compteurs", d:"Saisissez le numéro de votre compteur d'électricité et son relevé actuel. Prenez ensuite une photo du compteur : elle fixe votre point de départ." },
       { t:"Envoyez un relevé", d:"Allez dans Compteur, photographiez votre compteur (l'app lit le relevé), vérifiez-le et envoyez." },
       { t:"Gagnez des B3TR", d:"Chaque kWh sous l'objectif (8 kWh par jour) vous rapporte des B3TR sur testnet. Votre premier relevé est votre point de départ ; un relevé sans économie est enregistré, pas récompensé. Suivez votre total sur Home et votre place au classement." },
     ], faqs:[
@@ -99,7 +99,7 @@ export const HELP_I18N = {
   es: { name:"Español", subtitle:"Empezar", quick:"Inicio rápido", faqLabel:"Preguntas frecuentes", close:"Cerrar", feedback:"✉️ Enviar comentarios",
     steps:[
       { t:"Conecta tu wallet", d:"Toca Connect y abre VeWorld (en Testnet) o WalletConnect. Es una app de prueba — no se usa dinero real." },
-      { t:"Registra tus contadores", d:"Introduce el número de tu contador de luz y su lectura actual (el punto de partida)." },
+      { t:"Registra tus contadores", d:"Introduce el número de tu contador de luz y su lectura actual. Después haz una foto del contador: fija tu punto de partida." },
       { t:"Envía una lectura", d:"Ve a Contador, fotografía tu contador (la app lee la lectura), revísala y envía." },
       { t:"Gana B3TR", d:"Cada kWh por debajo del objetivo (8 kWh al día) te da B3TR en testnet. Tu primera lectura es tu punto de partida; una lectura sin ahorro se registra, pero no se premia. Mira tu total en Home y tu puesto en la clasificación." },
     ], faqs:[

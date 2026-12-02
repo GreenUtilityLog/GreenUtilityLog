@@ -57,7 +57,7 @@ export default {
     "reg.title.edit": "Editar os teus contadores",
     "reg.title.locked": "Os teus contadores",
     "reg.title.solar": "Adicionar painéis solares",
-    "reg.sub.new": "Procura o número no autocolante do contador ou na tua fatura de energia, e escreve a leitura de hoje em kWh. Essa leitura é o teu ponto de partida.",
+    "reg.sub.new": "Procura o número no autocolante do contador ou na tua fatura de energia, e escreve a leitura de hoje em kWh. Depois, uma foto do contador define o teu ponto de partida.",
     "reg.sub.locked": "Os teus contadores registados estão bloqueados para que as tuas leituras não possam ser adulteradas. O número de um contador e a sua leitura inicial não podem ser alterados depois de definidos.",
     "reg.sub.solar": "Produzes a tua própria energia? Adiciona o número do teu contador solar e a leitura atual de injeção na rede.",
     "reg.meterNo": "Número do contador (no contador ou na fatura)",
@@ -76,8 +76,8 @@ export default {
     "reg.done.solar": "Guardar contador solar",
     "home.title": "Painel",
     "home.sub": "As tuas estatísticas de sustentabilidade",
-    "home.first.t": "📸 Regista a tua primeira leitura",
-    "home.first.d": "Fotografa o teu contador de eletricidade — demora cerca de um minuto. Define o teu ponto de partida; a partir da leitura seguinte, cada kWh abaixo do objetivo diário dá B3TR.",
+    "home.first.t": "📸 Só mais um passo: a primeira foto do contador",
+    "home.first.d": "O teu contador está registado, mas nada conta antes desta foto. Demora cerca de um minuto e define o teu ponto de partida; a partir da leitura seguinte, cada kWh abaixo do objetivo diário dá B3TR.",
     "home.first.cta": "Tirar a foto do contador →",
     "home.total": "Total de B3TR ganhos",
     "home.inWallet": "Na tua carteira: {amount} B3TR · ",
@@ -666,7 +666,7 @@ export default {
       },
       {
         "t": "Regista os teus contadores",
-        "d": "Indica o número do teu contador de eletricidade e a leitura atual (o ponto de partida)."
+        "d": "Indica o número do teu contador de eletricidade e a leitura atual. Depois tira uma foto do contador: ela define o teu ponto de partida."
       },
       {
         "t": "Envia uma leitura",
