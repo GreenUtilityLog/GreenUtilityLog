@@ -579,17 +579,56 @@ const WEEK = 7 * 86400000;
 export const recentRefusal = (r) => !!(r.progress?.refusal?.msg && Date.now() - (r.progress.refusal.at || 0) < WEEK);
 export function stageOf(r) {
   const p = r.progress || {};
-  if (!r.isNew) return { id: "paid", text: `💰 ${r.count} payout${r.count !== 1 ? "s" : ""} on chain${r.lastReadingAt ? ` · last reading ${shortDate(r.lastReadingAt)}` : ""} · tap to view` };
+  if (!r.isNew) return { id: "paid", text: `💰 ${r.count} payout${r.count !== 1 ? "s" : ""} on chain${r.lastReadingAt ? ` · last reading ${shortDate(r.lastReadingAt)}` : ""}` };
   // Paid according to the server while the chain list doesn't have it (yet): a
   // node that couldn't be read, or a payout still on its way.
   if ((p.paid || 0) > 0) return { id: "paid", text: `💰 ${p.paid} paid reading${p.paid !== 1 ? "s" : ""} (server) · last ${shortDate(p.lastPaid || p.last)}` };
   if ((p.n || 0) > 0) return { id: "reading", text: `🔁 ${p.n} reading${p.n !== 1 ? "s" : ""} after the starting point, none below the daily target yet · last ${shortDate(p.last)}` };
   if (r.hasMeter) return { id: "started", text: `📸 Starting point set${r.lastReadingAt ? ` ${shortDate(r.lastReadingAt)}` : ""} · no reading since${r.paired ? " · reader linked" : ""}` };
+  // Turned away by the access check (no GM NFT, no vote last round, …) the last
+  // time it opened the app: why, in the server's words.
+  if (r.gate?.msg) return { id: "blocked", text: `🚫 Turned away by the access check · ${shortDate(r.gate.at)}` };
   if ((r.meters || []).length) return { id: "typed", text: `📝 Meter typed in on the phone · first photo not sent yet${r.lastSeen ? ` · last seen ${shortDate(r.lastSeen)}` : ""}` };
   return { id: "opened", text: `👋 Opened the app · no meter yet${r.lastSeen ? ` · last seen ${shortDate(r.lastSeen)}` : ""}` };
 }
+// What the admin sees when tapping a wallet in the list (the owner, 2 December:
+// "show it in a dropdown when I tap the wallet"): everything the backend knows
+// about it, and a way into the full wallet screen.
+function WalletDropdown({ T, r, onOpen }) {
+  const p = r.progress || {};
+  const line = (label, value, warn) => value ? (
+    <div style={{display:"flex",gap:8,fontSize:11,lineHeight:1.5,padding:"2px 0"}}>
+      <span style={{flex:"0 0 92px",color:T.textSoft}}>{label}</span>
+      <span style={{flex:1,minWidth:0,color:warn ? "#a04000" : T.text,wordBreak:"break-word"}}>{value}</span>
+    </div>
+  ) : null;
+  const meters = [
+    ...(r.meters || []).map((m) => `${m} (on the phone)`),
+    ...(r.hasMeter ? ["on the server (first photo sent)"] : []),
+  ];
+  return (
+    <div data-dropdown={r.addr.toLowerCase()} onClick={(e) => e.stopPropagation()}
+      style={{margin:"0 0 8px",padding:"10px 12px",background:T.bgAlt,border:`1px solid ${T.border}`,borderTop:"none",borderRadius:"0 0 10px 10px"}}>
+      {line("Wallet", <span style={{fontFamily:"'SF Mono',Menlo,'Courier New',monospace",fontSize:10.5}}>{r.addr}</span>)}
+      {line("Step", stageOf(r).text)}
+      {line("Why", r.gate?.msg, true)}
+      {line("Last refused", r.progress?.refusal?.msg ? `${shortDate(r.progress.refusal.at)}: ${r.progress.refusal.msg}` : null, true)}
+      {line("Meter", meters.length ? meters.join(" · ") : "none yet")}
+      {line("Reader", r.paired ? "linked" : null)}
+      {line("Readings", (p.n || p.paid) ? `${p.n || 0} after the starting point, ${p.paid || 0} paid (counted since 2 Dec)` : null)}
+      {line("Last reading", r.lastReadingAt ? shortDate(r.lastReadingAt) : null)}
+      {line("On chain", !r.isNew ? `${r.count} payout${r.count !== 1 ? "s" : ""} · ${r.b3tr.toFixed(2)} B3TR` : null)}
+      {line("Seen", r.lastSeen ? `first ${shortDate(r.firstSeen)} · last ${shortDate(r.lastSeen)}` : null)}
+      <button onClick={onOpen} data-open-wallet
+        style={{marginTop:8,width:"100%",background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"9px 12px",fontSize:11,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
+        Open wallet details →
+      </button>
+    </div>
+  );
+}
+
 function FunnelSummary({ T, rows }) {
-  const n = { opened: 0, typed: 0, started: 0, reading: 0, paid: 0 };
+  const n = { blocked: 0, opened: 0, typed: 0, started: 0, reading: 0, paid: 0 };
   for (const r of rows) n[stageOf(r).id]++;
   const refused = rows.filter(recentRefusal).length;
   const cell = (emoji, count, label, id) => (
@@ -600,14 +639,16 @@ function FunnelSummary({ T, rows }) {
   );
   return (
     <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"6px 4px",marginBottom:8}}>
+      <div data-funnel="total" style={{textAlign:"center",fontSize:12,fontWeight:700,color:T.text,padding:"4px 0 2px"}}>👥 {rows.length} wallet{rows.length !== 1 ? "s" : ""} in total</div>
       <div style={{display:"flex",flexWrap:"wrap"}}>
+        {cell("🚫", n.blocked, "turned away", "blocked")}
         {cell("👋", n.opened, "opened only", "opened")}
         {cell("📝", n.typed, "no first photo", "typed")}
         {cell("📸", n.started, "starting point only", "started")}
         {cell("🔁", n.reading, "readings, not paid", "reading")}
         {cell("💰", n.paid, "paid", "paid")}
       </div>
-      {refused > 0 && <div style={{fontSize:10.5,color:"#a04000",textAlign:"center",paddingBottom:4}} data-funnel="refused">⛔ {refused} wallet{refused !== 1 ? "s" : ""} turned away in the last 7 days — see the lines below</div>}
+      {refused > 0 && <div style={{fontSize:10.5,color:"#a04000",textAlign:"center",paddingBottom:4}} data-funnel="refused">⛔ {refused} wallet{refused !== 1 ? "s" : ""} had a submission refused in the last 7 days — tap its line for why</div>}
     </div>
   );
 }
@@ -625,6 +666,8 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
   const [loadingWallets, setLoadingWallets] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
+  // The wallet whose dropdown is open in the list (one at a time).
+  const [expanded, setExpanded] = useState(null);
   const [detail, setDetail] = useState({ status: "idle", rows: [] });
   const [detailReload, setDetailReload] = useState(0); // bump to retry the history fetch
   const [fundAmt, setFundAmt] = useState("100");
@@ -719,7 +762,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     const seenAddrs = new Set(chain.rows.map(r => String(r.addr).toLowerCase()));
     const extra = (knownWallets || [])
       .filter(w => !seenAddrs.has(String(w.address).toLowerCase()))
-      .map(w => ({ addr: w.address, b3tr: 0, count: 0, isNew: true, meters: w.meters || [], banned: !!w.banned, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null }))
+      .map(w => ({ addr: w.address, b3tr: 0, count: 0, isNew: true, meters: w.meters || [], banned: !!w.banned, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null }))
       .sort((a, b) => a.addr.localeCompare(b.addr));
     // Rows from the chain carry the ban state too: a blocked wallet that already
     // earned showed no BLOCKED badge.
@@ -727,7 +770,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     const known = new Map((knownWallets || []).map((w) => [String(w.address).toLowerCase(), w]));
     const withKnown = (r) => {
       const w = known.get(String(r.addr).toLowerCase());
-      return w ? { ...r, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null } : r;
+      return w ? { ...r, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null, meters: w.meters || [] } : r;
     };
     return [...chain.rows.map((r) => withKnown(bannedSet.has(String(r.addr).toLowerCase()) ? { ...r, banned: true } : r)), ...extra];
   })();
@@ -783,7 +826,8 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
               if (!r || !knownWallets) return null;
               return (
                 <div style={{marginTop:10,fontSize:11,lineHeight:1.5}}>
-                  <div style={{color:T.textMid}} data-detail-stage={stageOf(r).id}>{stageOf(r).text.replace(/ · tap to view$/, "")}</div>
+                  <div style={{color:T.textMid}} data-detail-stage={stageOf(r).id}>{stageOf(r).text}</div>
+                  {r.gate?.msg && <div style={{color:"#a04000",marginTop:4}}>🚫 Why: {r.gate.msg}</div>}
                   {r.progress?.refusal?.msg && (
                     <div style={{color:"#a04000",marginTop:4}} data-detail-refusal>⛔ Last refused {shortDate(r.progress.refusal.at)}: {r.progress.refusal.msg}</div>
                   )}
@@ -1103,8 +1147,13 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
         {chain.rows.length > 0 && filtered.length === 0 && !isFullAddr && (
           <div style={{textAlign:"center",color:T.textSoft,fontSize:11,padding:18}}>No participant matches “{query}”.</div>
         )}
-        {filtered.map((r, i) => (
-          <div role="button" tabIndex={0} key={r.addr} className="lb-item" style={{cursor:"pointer"}} onClick={() => setSelected(r.addr)}>
+        {filtered.map((r, i) => {
+          const open = expanded === r.addr;
+          const toggle = () => setExpanded(open ? null : r.addr);
+          return (
+          <div key={r.addr}>
+          <div role="button" tabIndex={0} aria-expanded={open} data-wallet-row={r.addr.toLowerCase()} className="lb-item" style={{cursor:"pointer"}}
+            onClick={toggle} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }}>
             <div className="lb-rank">{q || r.isNew ? "•" : i + 1}</div>
             <div style={{flex:1}}>
               <div className="lb-name" style={{fontFamily:"'SF Mono',monospace",fontSize:11}}>
@@ -1116,16 +1165,19 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
               </div>
               {recentRefusal(r) && (
                 <div style={{fontSize:10.5,color:"#a04000",marginTop:2,lineHeight:1.4}} data-refusal>
-                  ⛔ {r.progress.refusal.msg} · {shortDate(r.progress.refusal.at)}
+                  ⛔ refused {shortDate(r.progress.refusal.at)} · tap for why
                 </div>
               )}
             </div>
             <div style={{textAlign:"right"}}>
               <div className="lb-b3tr" style={r.isNew ? {color:T.textSoft} : undefined}>+{r.b3tr.toFixed(2)}</div>
-              <div style={{fontSize:10.5,color:T.textSoft}}>B3TR</div>
+              <div style={{fontSize:10.5,color:T.textSoft}}>B3TR {open ? "▲" : "▼"}</div>
             </div>
           </div>
-        ))}
+          {open && <WalletDropdown T={T} r={r} onOpen={() => setSelected(r.addr)} />}
+          </div>
+          );
+        })}
       </div>
     </div>
   );

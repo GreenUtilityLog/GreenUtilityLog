@@ -767,6 +767,7 @@ export const store = {
     const now = Date.now();
     const prev = state.seen[a];
     state.seen[a] = {
+      ...(prev?.gate ? { gate: prev.gate } : {}),
       firstSeen: prev?.firstSeen || now,
       lastSeen: now,
       // From an open endpoint, so kept small: a few short labels, nothing else.
@@ -822,6 +823,20 @@ export const store = {
     boundProgress();
     persist();
   },
+  // Why the access check turned this wallet away when it opened the app (the
+  // owner, 2 December: half the wallets never got past opening it). Kept on its
+  // seen entry, so it adds nothing an open endpoint could grow; null clears it
+  // once the wallet gets in. Written only when it changes.
+  setSeenGate: (addr, msg, at = Date.now()) => {
+    const a = String(addr || "").toLowerCase();
+    const prev = state.seen[a];
+    if (!isMap(prev)) return;
+    const text = msg ? String(msg).slice(0, 200) : null;
+    if ((prev.gate?.msg || null) === text) return;
+    const { gate, ...rest } = prev;
+    state.seen[a] = text ? { ...rest, gate: { msg: text, at } } : rest;
+    persist();
+  },
   progressOf: (addr) => {
     const v = state.progress[String(addr || "").toLowerCase()];
     return isMap(v) ? v : null;
@@ -841,6 +856,8 @@ export const store = {
     const progress = Object.values(state.progress).filter(isMap);
     return {
       connected: seen.length,
+      // Turned away by the access check, the last time they opened the app.
+      blocked: seen.filter(([, v]) => v?.gate?.msg).length,
       registered: seen.filter(([a, v]) => (v?.meters || []).length > 0 || owners.has(a)).length,
       registeredOnly: seen.filter(([a, v]) => (v?.meters || []).length > 0 && !owners.has(a)).length,
       firstPhoto: owners.size,
@@ -887,7 +904,7 @@ export const store = {
       if (!/^0x[0-9a-f]{40}$/.test(a)) return;
       out.set(a, { address: a, ...(out.get(a) || {}), ...patch });
     };
-    for (const [a, v] of Object.entries(state.seen)) add(a, { firstSeen: v?.firstSeen, lastSeen: v?.lastSeen, meters: v?.meters || [] });
+    for (const [a, v] of Object.entries(state.seen)) add(a, { firstSeen: v?.firstSeen, lastSeen: v?.lastSeen, meters: v?.meters || [], gate: v?.gate || null });
     for (const owner of Object.values(state.meterOwners)) add(owner, { hasMeter: true });
     for (const l of Object.values(state.meterLinks)) add(l?.address, { paired: true });
     for (const a of Object.keys(state.bans)) add(a, { banned: true });
