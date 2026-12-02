@@ -40,19 +40,19 @@ function FlaggedPanel({ T, address, onAdminApi }) {
   if (state.status === "idle") {
     return (
       <div style={box}>
-        <div style={head}>⚠️ Unconfirmed photos</div>
+        <div style={head}>⚑ Flags</div>
         <div style={{ fontSize:10.5, color: T.textSoft, lineHeight: 1.6, marginBottom: 10 }}>
-          Submissions whose photo the app couldn't auto-check. All were paid — this is for spotting a pattern, not a queue.
+          Things worth a look: a photo the checks couldn't confirm, a wallet check, a payout that wasn't recorded, a moved starting point. Nothing here was held back.
         </div>
         <button onClick={load} style={btn}>⚠️ Show for this wallet</button>
       </div>
     );
   }
-  if (state.status === "loading") return <div style={box}><div style={head}>⚠️ Unconfirmed photos</div><div style={{ fontSize: 11, color: T.textSoft }}>Loading…</div></div>;
+  if (state.status === "loading") return <div style={box}><div style={head}>⚑ Flags</div><div style={{ fontSize: 11, color: T.textSoft }}>Loading…</div></div>;
   if (state.status === "error") {
     return (
       <div style={box}>
-        <div style={head}>⚠️ Unconfirmed photos</div>
+        <div style={head}>⚑ Flags</div>
         <div style={{ fontSize: 11, color: T.text, marginBottom: 10 }}>⚠️ {state.error}</div>
         <button onClick={load} style={btn}>Retry</button>
       </div>
@@ -63,11 +63,11 @@ function FlaggedPanel({ T, address, onAdminApi }) {
   return (
     <div style={box}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={head}>⚠️ Unconfirmed photos ({flags.length})</div>
+        <div style={head}>⚑ Flags ({flags.length})</div>
         <button onClick={load} style={{ background: "transparent", border: "none", fontSize: 11, color: T.textSoft, cursor: "pointer" }}>↻</button>
       </div>
       {flags.length === 0 ? (
-        <div style={{ fontSize: 11, color: T.textSoft, lineHeight: 1.6 }}>None — every submission from this wallet passed the app's photo checks.</div>
+        <div style={{ fontSize: 11, color: T.textSoft, lineHeight: 1.6 }}>None for this wallet.</div>
       ) : flags.map((f) => (
         <div key={f.txid} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: "9px 11px", marginBottom: 6 }}>
           <div style={{ fontSize:10.5, color: T.text, lineHeight: 1.5 }}>{f.reason}</div>
@@ -594,7 +594,7 @@ export function stageOf(r) {
 // What the admin sees when tapping a wallet in the list (the owner, 2 December:
 // "show it in a dropdown when I tap the wallet"): everything the backend knows
 // about it, and a way into the full wallet screen.
-function WalletDropdown({ T, r, onOpen }) {
+function WalletDropdown({ T, r, flags = [], onOpen }) {
   const p = r.progress || {};
   const line = (label, value, warn) => value ? (
     <div style={{display:"flex",gap:8,fontSize:11,lineHeight:1.5,padding:"2px 0"}}>
@@ -619,10 +619,38 @@ function WalletDropdown({ T, r, onOpen }) {
       {line("Last reading", r.lastReadingAt ? shortDate(r.lastReadingAt) : null)}
       {line("On chain", !r.isNew ? `${r.count} payout${r.count !== 1 ? "s" : ""} · ${r.b3tr.toFixed(2)} B3TR` : null)}
       {line("Seen", r.lastSeen ? `first ${shortDate(r.firstSeen)} · last ${shortDate(r.lastSeen)}` : null)}
+      {flags.length > 0 && line(`⚑ Flags (${flags.length})`, (
+        <span>{flags.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).map((f) => (
+          <span key={f.txid} style={{display:"block",marginBottom:3}}>{shortDate(f.at)}: {f.reason}</span>
+        ))}</span>
+      ), true)}
       <button onClick={onOpen} data-open-wallet
         style={{marginTop:8,width:"100%",background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"9px 12px",fontSize:11,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
         Open wallet details →
       </button>
+    </div>
+  );
+}
+
+// All flags in one place, newest first; a tap on one opens that wallet's line.
+function FlagsSummary({ T, flags, open, onToggle, onPick }) {
+  const list = (flags.list || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+  const n = flags.total ?? list.length;
+  return (
+    <div data-flags-summary style={{background:T.card,border:`1px solid ${n ? "#e0b48a" : T.border}`,borderRadius:10,marginBottom:8}}>
+      <button onClick={onToggle} aria-expanded={open} data-flags-toggle
+        style={{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",background:"transparent",border:"none",padding:"10px 12px",cursor:n ? "pointer" : "default",fontSize:12,fontWeight:700,color:n ? "#a04000" : T.textSoft}}>
+        <span>⚑ {n} flag{n !== 1 ? "s" : ""}{n ? " to look at" : ""}</span>
+        {n > 0 && <span>{open ? "▲" : "▼"}</span>}
+      </button>
+      {open && list.map((f) => (
+        <div key={f.txid} role="button" tabIndex={0} data-flag-item={String(f.addr || "").toLowerCase()}
+          onClick={() => onPick(f.addr)} onKeyDown={(e) => { if (e.key === "Enter") onPick(f.addr); }}
+          style={{borderTop:`1px solid ${T.border}`,padding:"8px 12px",cursor:f.addr ? "pointer" : "default"}}>
+          <div style={{fontSize:10.5,color:T.textSoft,fontFamily:"'SF Mono',Menlo,'Courier New',monospace"}}>{shortDate(f.at)} · {f.addr ? `${f.addr.slice(0, 6)}…${f.addr.slice(-4)}` : "no wallet"}</div>
+          <div style={{fontSize:11,color:T.text,lineHeight:1.45,marginTop:2}}>{f.reason}</div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -661,6 +689,10 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
   // No session on this phone yet: one tap (one signature) and the lists load by
   // themselves from then on.
   const [needsSignIn, setNeedsSignIn] = useState(false);
+  // Every flag, loaded with the wallet list (the owner, 2 December: "which three
+  // admin flags?" — they were only reachable wallet by wallet).
+  const [flags, setFlags] = useState(null);
+  const [flagsOpen, setFlagsOpen] = useState(false);
   const [chain, setChain] = useState({ status: "loading", rows: [], reason: null });
   const [knownWallets, setKnownWallets] = useState(null); // backend-known wallets (not yet on-chain)
   const [loadingWallets, setLoadingWallets] = useState(false);
@@ -732,6 +764,12 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
       const d = onAdminRead ? await onAdminRead("/admin/wallets", {}, { sign }) : await onAdminApi("/admin/wallets", {});
       setKnownWallets(d.wallets || []);
       setNeedsSignIn(false);
+      // With a session this costs no signature; without one (no onAdminRead) it
+      // would be a second one, so the flags wait for the per-wallet button then.
+      if (onAdminRead) {
+        try { const f = await onAdminRead("/admin/flags", {}, { sign: false }); setFlags({ list: f.flags || [], total: f.total ?? (f.flags || []).length }); }
+        catch { setFlags(null); }
+      }
     } catch (e) {
       if (e?.needsSession) setNeedsSignIn(true);
       else onToast?.(`❌ ${e?.message || "could not load wallets"}`);
@@ -773,6 +811,12 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
       return w ? { ...r, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null, meters: w.meters || [] } : r;
     };
     return [...chain.rows.map((r) => withKnown(bannedSet.has(String(r.addr).toLowerCase()) ? { ...r, banned: true } : r)), ...extra];
+  })();
+
+  const flagsOf = (() => {
+    const m = new Map();
+    for (const f of flags?.list || []) { const a = String(f.addr || "").toLowerCase(); if (!m.has(a)) m.set(a, []); m.get(a).push(f); }
+    return (addr) => m.get(String(addr || "").toLowerCase()) || [];
   })();
 
   const q = query.trim().toLowerCase();
@@ -941,6 +985,39 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
           </div>
         )}
 
+        {/* On top, so it is the first thing the admin sees (the owner, 2 December:
+            "make it easy to find"): the total, the steps, the flags.
+            The on-chain list only has wallets that already earned. Everyone the
+            backend knows is merged in when the panel opens (with an admin session on
+            this phone), each with how far it got, so nothing has to be added by hand. */}
+        {readApi && (
+          <div style={{marginBottom:12}}>
+            {knownWallets && <FunnelSummary T={T} rows={allRows} />}
+            {flags && (
+              <FlagsSummary T={T} flags={flags} open={flagsOpen} onToggle={() => setFlagsOpen(!flagsOpen)}
+                onPick={(addr) => {
+                  const a = String(addr || "").toLowerCase();
+                  if (!a) return;
+                  setQuery(""); setExpanded(allRows.find((r) => r.addr.toLowerCase() === a)?.addr || null);
+                  setTimeout(() => document.querySelector(`[data-wallet-row="${a}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 50);
+                }} />
+            )}
+            <div style={{display:"flex",gap:8}}>
+              <button
+                data-admin="wallets"
+                disabled={loadingWallets}
+                onClick={() => loadWallets({ sign: true })}
+                style={{flex:1,background:needsSignIn?(T.green5||T.bgAlt):"transparent",border:`1px solid ${needsSignIn?(T.green4||T.border):T.border}`,borderRadius:6,padding:"10px 12px",fontSize:11,fontWeight:700,color:needsSignIn?T.green3:T.textMid,cursor:loadingWallets?"default":"pointer",opacity:loadingWallets?0.6:1}}>
+                {loadingWallets ? "Loading…" : knownWallets ? "🔄 Refresh all wallets" : needsSignIn ? "🔐 Sign once — from then on all wallets load by themselves (30 days)" : "👥 Show all wallets (incl. no rewards yet)"}
+              </button>
+              {onAdminSignOut && knownWallets && (
+                <button onClick={async () => { await onAdminSignOut(); setKnownWallets(null); setNeedsSignIn(true); onToast?.("Signed out of the admin lists on this phone"); }}
+                  style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:11,fontWeight:700,color:T.textMid,cursor:"pointer",whiteSpace:"nowrap"}}>Sign out</button>
+              )}
+            </div>
+          </div>
+        )}
+
         <AccessModePanel T={T} onAdminApi={onAdminApi} onToast={onToast} />
 
         <button onClick={() => setOpsOpen(o => !o)} style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"11px 14px",marginBottom:12,cursor:"pointer",color:T.text}}>
@@ -1106,28 +1183,6 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
           style={{width:"100%",boxSizing:"border-box",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"11px 12px",fontSize:12,color:T.text,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",outline:"none",marginBottom:10}}
         />
 
-        {/* The on-chain list only has wallets that already earned. Everyone the
-            backend knows is merged in when the panel opens (with an admin session on
-            this phone), each with how far it got, so nothing has to be added by hand. */}
-        {readApi && (
-          <div style={{marginBottom:12}}>
-            {knownWallets && <FunnelSummary T={T} rows={allRows} />}
-            <div style={{display:"flex",gap:8}}>
-              <button
-                data-admin="wallets"
-                disabled={loadingWallets}
-                onClick={() => loadWallets({ sign: true })}
-                style={{flex:1,background:needsSignIn?(T.green5||T.bgAlt):"transparent",border:`1px solid ${needsSignIn?(T.green4||T.border):T.border}`,borderRadius:6,padding:"10px 12px",fontSize:11,fontWeight:700,color:needsSignIn?T.green3:T.textMid,cursor:loadingWallets?"default":"pointer",opacity:loadingWallets?0.6:1}}>
-                {loadingWallets ? "Loading…" : knownWallets ? "🔄 Refresh all wallets" : needsSignIn ? "🔐 Sign once — from then on all wallets load by themselves (30 days)" : "👥 Show all wallets (incl. no rewards yet)"}
-              </button>
-              {onAdminSignOut && knownWallets && (
-                <button onClick={async () => { await onAdminSignOut(); setKnownWallets(null); setNeedsSignIn(true); onToast?.("Signed out of the admin lists on this phone"); }}
-                  style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:11,fontWeight:700,color:T.textMid,cursor:"pointer",whiteSpace:"nowrap"}}>Sign out</button>
-              )}
-            </div>
-          </div>
-        )}
-
         {isFullAddr && !filtered.some(r => r.addr.toLowerCase() === q) && (
           <div role="button" tabIndex={0} onClick={() => setSelected(q)} style={{cursor:"pointer",background:T.green5||T.bgAlt,border:`1px solid ${T.green4||T.border}`,borderRadius:6,padding:"11px 12px",marginBottom:10,fontSize:11,fontWeight:700,color:T.green3}}>
             Look up this wallet → {shortAddr(q)} (no rewards yet, view its meters/history)
@@ -1159,6 +1214,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
               <div className="lb-name" style={{fontFamily:"'SF Mono',monospace",fontSize:11}}>
                 {shortAddr(r.addr)}
                 {r.banned && <span style={{marginLeft:6,fontSize:8,fontWeight:800,color:"#c0392b"}}>BLOCKED</span>}
+                {flagsOf(r.addr).length > 0 && <span data-flag-badge style={{marginLeft:6,fontSize:10,fontWeight:800,color:"#a04000"}}>⚑ {flagsOf(r.addr).length}</span>}
               </div>
               <div style={{fontSize:10.5,color:T.textSoft}} data-stage={stageOf(r).id}>
                 {stageOf(r).text}
@@ -1174,7 +1230,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
               <div style={{fontSize:10.5,color:T.textSoft}}>B3TR {open ? "▲" : "▼"}</div>
             </div>
           </div>
-          {open && <WalletDropdown T={T} r={r} onOpen={() => setSelected(r.addr)} />}
+          {open && <WalletDropdown T={T} r={r} flags={flagsOf(r.addr)} onOpen={() => setSelected(r.addr)} />}
           </div>
           );
         })}

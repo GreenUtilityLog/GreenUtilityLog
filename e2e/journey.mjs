@@ -845,6 +845,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
       st.seen = { ...(st.seen || {}),
         [TYPED]: { firstSeen: Date.now() - DAY, lastSeen: Date.now() - DAY, meters: ["E3000"] },
         [BLOCKED]: { firstSeen: Date.now() - DAY, lastSeen: Date.now() - DAY, meters: [], gate: { msg: "this version needs a vote in the last VeBetterDAO allocation round", at: Date.now() - DAY } } };
+      st.flags = { ...(st.flags || {}), "rec-e2e-flag": { at: Date.now() - DAY, addr: TYPED, reason: "photo carried no EXIF capture date" } };
     });
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     await openAdmin();
@@ -880,6 +881,18 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     await page.locator(`[data-dropdown="${TYPED}"] [data-open-wallet]`).click(); await wait(1200);
     assert.match(await text(), /Wallet detail/, "the full wallet screen");
     await page.getByRole("button", { name: "←" }).first().click(); await wait(600);
+    // Every flag in one list on top (the owner, 2 December: "which three admin
+    // flags?"); a tap on one opens that wallet's line, which carries ⚑ too.
+    const summary = page.locator("[data-flags-summary]");
+    assert.match(await summary.innerText(), /⚑ \d+ flags? to look at/, "the flags on top");
+    assert.ok(await page.locator(`[data-wallet-row="${TYPED}"] [data-flag-badge]`).count() === 1, "⚑ on the flagged wallet's line");
+    await page.locator("[data-flags-toggle]").click(); await wait(300);
+    await shot("13g-admin-flags");
+    const item = page.locator(`[data-flag-item="${TYPED}"]`);
+    assert.match(await item.innerText(), /photo carried no EXIF capture date/);
+    await page.locator(`[data-wallet-row="${TYPED}"]`).click(); await wait(300); // close it first
+    await item.click(); await wait(500);
+    assert.match(await page.locator(`[data-dropdown="${TYPED}"]`).innerText(), /Flags \(1\)[\s\S]*photo carried no EXIF capture date/, "its dropdown lists the flag");
     // Opened again after a reload: the list is there without a signature.
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     await openAdmin();
