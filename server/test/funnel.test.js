@@ -230,3 +230,53 @@ describe("an automatic reading turned away is kept on the wallet's line", () => 
     assert.equal(w.progress.refusal ?? null, null);
   });
 });
+
+describe("why the access check turned a wallet away", () => {
+  // The owner, 2 December: half the wallets never got past opening the app. When a
+  // wallet opens it, the reason the check gives is kept on its line in the admin
+  // list (here: no role in "roles" mode; on mainnet: no GM NFT, no vote, …), and
+  // cleared once it gets in.
+  let srv;
+  before(async () => {
+    ADMIN_PRIV = await Secp256k1.generatePrivateKey();
+    ADMIN = Address.ofPrivateKey(ADMIN_PRIV).toString();
+    srv = await startServer({
+      state: stateWithBaseline(),
+      env: { REQUIRE_PASS: "true", PASSPORT_GRANTS_ACCESS: "false", ADMIN_WALLETS: ADMIN.toLowerCase() },
+    });
+  });
+  after(async () => { await srv.stop(); });
+
+  test("turned away: the reason is on its line, and counted in /health", async () => {
+    const seen = await srv.post("/wallet/seen", { address: OTHER });
+    assert.equal(seen.body.hasPass, false);
+    const w = line((await signed(srv, "/admin/wallets")).body.wallets, OTHER);
+    assert.match(w.gate?.msg || "", /no access pass/);
+    assert.ok(w.gate.at > 0);
+    assert.equal((await srv.get("/health")).body.funnel.blocked, 1);
+  });
+
+  test("let in later: the reason is gone", async () => {
+    const ok = await signed(srv, "/admin/pass", { targetWallet: OTHER, tier: "user" });
+    assert.equal(ok.status, 200, JSON.stringify(ok.body));
+    const seen = await srv.post("/wallet/seen", { address: OTHER });
+    assert.equal(seen.body.hasPass, true);
+    const w = line((await signed(srv, "/admin/wallets")).body.wallets, OTHER);
+    assert.equal(w.gate ?? null, null);
+    assert.equal((await srv.get("/health")).body.funnel.blocked, 0);
+  });
+
+  test("the reason survives the wallet opening the app again with its meters", async () => {
+    await srv.post("/wallet/seen", { address: WALLET });
+    await srv.post("/wallet/seen", { address: WALLET, meters: ["E1000"] });
+    const w = line((await signed(srv, "/admin/wallets")).body.wallets, WALLET);
+    assert.match(w.gate?.msg || "", /no access pass/);
+    assert.deepEqual(w.meters, ["E1000"]);
+  });
+
+  test("an admin is never listed as turned away", async () => {
+    await srv.post("/wallet/seen", { address: ADMIN });
+    const w = line((await signed(srv, "/admin/wallets")).body.wallets, ADMIN);
+    assert.equal(w.gate ?? null, null);
+  });
+});

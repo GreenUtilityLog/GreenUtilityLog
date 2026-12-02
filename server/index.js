@@ -2091,11 +2091,22 @@ app.post("/wallet/seen", async (req, res) => {
     const last = store.getCooldown(`${address.toLowerCase()}:${u}`);
     nextAt[u] = last && last + COOLDOWN_MS > now ? last + COOLDOWN_MS : 0;
   }
+  // Why the access check turns this wallet away, for the admin's wallet list (the
+  // owner, 2 December: half the wallets never got past opening the app). The same
+  // reading of the chain as below (cached). A check that couldn't be read says
+  // nothing about the wallet: the last answer is kept.
+  const admin = isAdminWallet(address);
+  if (!admin && accessMode() !== "everyone") {
+    try {
+      const pb = await passBlock(address);
+      if (!pb || !/right now|try again in a minute/.test(pb)) store.setSeenGate(address, pb || null);
+    } catch {}
+  } else store.setSeenGate(address, null);
   res.json({
     ok: true,
     nextAt,
     // Admins always get in (see accessOk); the app also shows them the admin panel.
-    isAdmin: isAdminWallet(address),
+    isAdmin: admin,
     access: accessMode(),
     requirePass: rolesRequired(),
     hasPass: await accessOk(address),

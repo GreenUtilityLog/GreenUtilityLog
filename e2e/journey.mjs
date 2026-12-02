@@ -825,7 +825,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
   // The owner, 2 December: "I want to see all wallets straight away, without signing
   // a certificate", and many wallets registered a meter and then stopped. This
   // wallet becomes an admin for the step; another wallet only typed its meter in.
-  const TYPED = "0x" + "cc".repeat(20);
+  const TYPED = "0x" + "cc".repeat(20), BLOCKED = "0x" + "dd".repeat(20);
   // The server writes its state when it stops: change the file only after that.
   const restart = async (env, edit = null) => {
     const old = server; const exited = new Promise((r) => old.on("exit", r));
@@ -842,7 +842,9 @@ await step("admin: sign once, then every wallet with how far it got, without sig
   const calls = (path) => api.filter((c) => c.path === path);
   try {
     await restart({ ...SERVER_ENV, ADMIN_WALLETS: ADDR.toLowerCase() }, (st) => {
-      st.seen = { ...(st.seen || {}), [TYPED]: { firstSeen: Date.now() - DAY, lastSeen: Date.now() - DAY, meters: ["E3000"] } };
+      st.seen = { ...(st.seen || {}),
+        [TYPED]: { firstSeen: Date.now() - DAY, lastSeen: Date.now() - DAY, meters: ["E3000"] },
+        [BLOCKED]: { firstSeen: Date.now() - DAY, lastSeen: Date.now() - DAY, meters: [], gate: { msg: "this version needs a vote in the last VeBetterDAO allocation round", at: Date.now() - DAY } } };
     });
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     await openAdmin();
@@ -860,6 +862,24 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.ok(await page.locator('[data-stage="typed"]').count() >= 1, "its line says the first photo wasn't sent");
     assert.match(await page.locator('[data-stage="typed"]').first().innerText(), /first photo not sent yet/);
     assert.ok(await page.locator('[data-stage="paid"]').count() >= 1, "this wallet: paid (by the server's count)");
+    // The total, and the wallet the access check turned away.
+    const rows = await page.locator("[data-wallet-row]").count();
+    assert.match(await page.locator('[data-funnel="total"]').innerText(), new RegExp(`${rows} wallets in total`), "the total is every wallet in the list");
+    assert.match(await page.locator('[data-funnel="blocked"]').innerText(), /1/, "one wallet turned away");
+    assert.equal(await page.locator(`[data-wallet-row="${BLOCKED}"] [data-stage="blocked"]`).count(), 1);
+    // A tap opens its dropdown, with the reason; another tap closes it.
+    await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
+    const drop = page.locator(`[data-dropdown="${BLOCKED}"]`);
+    assert.match(await drop.innerText(), /Why[\s\S]*needs a vote in the last VeBetterDAO allocation round/, "the dropdown says why");
+    await shot("13f-admin-dropdown");
+    await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
+    assert.equal(await drop.count(), 0, "closed again");
+    // The typed-in wallet's dropdown leads to its full screen.
+    await page.locator(`[data-wallet-row="${TYPED}"]`).click(); await wait(300);
+    assert.match(await page.locator(`[data-dropdown="${TYPED}"]`).innerText(), /E3000 \(on the phone\)/);
+    await page.locator(`[data-dropdown="${TYPED}"] [data-open-wallet]`).click(); await wait(1200);
+    assert.match(await text(), /Wallet detail/, "the full wallet screen");
+    await page.getByRole("button", { name: "←" }).first().click(); await wait(600);
     // Opened again after a reload: the list is there without a signature.
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     await openAdmin();
