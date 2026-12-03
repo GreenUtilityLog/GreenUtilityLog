@@ -1089,7 +1089,24 @@ app.post("/admin/flags", async (req, res) => {
   // Resolved flags are left out unless asked for (resolved: true).
   const all = store.listFlags().filter((f) => req.body.resolved === true || !f.resolved).sort((x, y) => (y.at || 0) - (x.at || 0));
   const flags = isAddr(target) ? all.filter((f) => f.addr === target.toLowerCase()) : all;
-  res.json({ ok: true, flags: flags.slice(0, 200), total: all.length });
+  // hasPhoto: a photo is archived under the flag's id (a flagged photo submission).
+  res.json({ ok: true, flags: flags.slice(0, 200).map((f) => ({ ...f, hasPhoto: store.hasPhoto(f.txid) })), total: all.length });
+});
+
+// One wallet's archived photos, newest first, each with the reason of an open flag
+// on it, for the photo strip in the admin's wallet list. Reading: the session does.
+app.post("/admin/photos", async (req, res) => {
+  const a = await verifyAdminRead(req, "/admin/photos");
+  if (!a.ok) return res.status(a.code).json({ error: a.error, ...(a.session === false ? { session: false } : {}) });
+  const target = String(req.body.targetWallet || "");
+  if (!isAddr(target)) return res.status(400).json({ error: "invalid target wallet" });
+  const open = new Map(store.listFlags().filter((f) => !f.resolved).map((f) => [String(f.txid).toLowerCase(), f.reason]));
+  res.json({
+    ok: true,
+    enabled: photoStoreEnabled(),
+    retentionDays: Number(process.env.PHOTO_RETENTION_DAYS || 30),
+    photos: store.photosForWallet(target).map((p) => ({ ...p, flag: open.get(p.id) || null })),
+  });
 });
 
 // Mark flags as dealt with: they leave the admin lists and the count. A change, so
@@ -1233,9 +1250,11 @@ app.post("/admin/reset-cooldown", async (req, res) => {
 
 // Fetch the archived photo behind a payout (keyed by its txID) so an admin can eyeball
 // it for fraud. Returns { found, dataUrl } — dataUrl is a downscaled thumbnail.
+// Looking at a photo is reading: the admin session does (the owner, 3 December:
+// "I want to see photos as admin, certainly when wallets are flagged").
 app.post("/admin/photo", async (req, res) => {
-  const a = await verifyAdmin(req, "/admin/photo");
-  if (!a.ok) return res.status(a.code).json({ error: a.error });
+  const a = await verifyAdminRead(req, "/admin/photo");
+  if (!a.ok) return res.status(a.code).json({ error: a.error, ...(a.session === false ? { session: false } : {}) });
   if (!photoStoreEnabled()) return res.json({ ok: true, enabled: false, found: false });
   const txid = String(req.body.txid || "").trim();
   if (!txid) return res.status(400).json({ error: "txid is required" });

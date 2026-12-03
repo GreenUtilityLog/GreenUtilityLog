@@ -470,7 +470,7 @@ function WalletAdminActions({ T, address, meters, onAdminApi, onAdminRead = onAd
 // One row in a wallet's "Recent submissions" list. Renders the submission clearly
 // per type (meter reading vs eco bonus) and — when the server's photo archive is on
 // — lets an admin pull up the actual photo behind the payout (📷) or erase it (🗑️).
-function SubmissionRow({ r, T, onAdminApi, onToast, archiveOn }) {
+function SubmissionRow({ r, T, onAdminApi, onAdminRead = onAdminApi, onToast, archiveOn }) {
   const MONO = "'SF Mono',Menlo,'Courier New',monospace";
   const isEco = !!r.appliance || r.type === "eco";
   const p = parseFloat(r.prev), c = parseFloat(r.cur);
@@ -491,7 +491,7 @@ function SubmissionRow({ r, T, onAdminApi, onToast, archiveOn }) {
     if (photo.status === "shown") { setPhoto({ status: "idle", dataUrl: null }); return; } // toggle closed
     setPhoto({ status: "loading", dataUrl: null });
     try {
-      const d = await onAdminApi("/admin/photo", { txid: r.txHash });
+      const d = await onAdminRead("/admin/photo", { txid: r.txHash });
       if (d.found && d.dataUrl) setPhoto({ status: "shown", dataUrl: d.dataUrl });
       else {
         setPhoto({ status: "none", dataUrl: null });
@@ -591,10 +591,60 @@ export function stageOf(r) {
   if ((r.meters || []).length) return { id: "typed", text: `📝 Meter typed in on the phone · first photo not sent yet${r.lastSeen ? ` · last seen ${shortDate(r.lastSeen)}` : ""}` };
   return { id: "opened", text: `👋 Opened the app · no meter yet${r.lastSeen ? ` · last seen ${shortDate(r.lastSeen)}` : ""}` };
 }
+// One archived photo, loaded with the admin session (no signature: viewing is
+// reading). A tap makes it full width. Says why when there is none.
+function PhotoThumb({ T, id, readApi, flag = null, big = false }) {
+  const [st, setSt] = useState({ status: "loading" });
+  const [wide, setWide] = useState(big);
+  useEffect(() => {
+    let gone = false;
+    readApi("/admin/photo", { txid: id })
+      .then((d) => { if (gone) return; setSt(d.found && d.dataUrl ? { status: "shown", dataUrl: d.dataUrl } : { status: "none", why: d.enabled === false ? "archive off" : d.reason === "expired" ? `older than ${d.retentionDays} days` : "not archived" }); })
+      .catch((e) => { if (!gone) setSt({ status: "none", why: e?.message || "could not load" }); });
+    return () => { gone = true; };
+  }, [id]);
+  const ring = flag ? "#e0904a" : T.border;
+  return (
+    <figure data-photo={id} style={{margin:0,gridColumn:wide ? "1 / -1" : undefined}}>
+      {st.status === "shown"
+        ? <img src={st.dataUrl} alt={flag ? `Flagged photo: ${flag}` : "Meter photo"} onClick={() => setWide(!wide)}
+            style={{display:"block",width:"100%",aspectRatio:wide ? "auto" : "1 / 1",objectFit:wide ? "contain" : "cover",borderRadius:8,border:`2px solid ${ring}`,background:T.bgAlt,cursor:"zoom-in"}} />
+        : <div style={{display:"grid",placeItems:"center",aspectRatio:"1 / 1",borderRadius:8,border:`2px dashed ${ring}`,fontSize:10.5,color:T.textSoft,textAlign:"center",padding:6}}>{st.status === "loading" ? "…" : `📭 ${st.why}`}</div>}
+      {flag && <figcaption style={{fontSize:10,color:"#a04000",lineHeight:1.35,marginTop:3,overflowWrap:"anywhere"}}>⚑ {flag}</figcaption>}
+    </figure>
+  );
+}
+
+// The photo strip of one wallet in its dropdown: its archived photos, newest
+// first, flagged ones ringed in orange with the reason.
+function WalletPhotos({ T, addr, readApi }) {
+  const [st, setSt] = useState({ status: "idle" });
+  const load = () => {
+    setSt({ status: "loading" });
+    readApi("/admin/photos", { targetWallet: addr })
+      .then((d) => setSt({ status: "live", ...d }))
+      .catch((e) => setSt({ status: "error", error: e?.message || "could not load" }));
+  };
+  const btn = { background: "transparent", border: `1px solid ${T.border}`, borderRadius: 6, padding: "8px 12px", fontSize: 11, fontWeight: 700, color: T.textMid, cursor: "pointer", width: "100%" };
+  if (st.status === "idle") return <button data-wallet-photos onClick={load} style={{...btn,marginTop:8}}>📷 Show photos</button>;
+  if (st.status === "loading") return <div style={{fontSize:11,color:T.textSoft,marginTop:8}}>Loading photos…</div>;
+  if (st.status === "error") return <div style={{fontSize:11,color:T.gas,marginTop:8}}>⚠️ {st.error}</div>;
+  if (!st.enabled) return <div data-photos-off style={{fontSize:11,color:T.textSoft,marginTop:8}}>📭 The photo archive is off on the server.</div>;
+  if (!st.photos?.length) return <div data-photos-none style={{fontSize:11,color:T.textSoft,marginTop:8}}>📭 No photos kept for this wallet (they are kept {st.retentionDays} days).</div>;
+  return (
+    <div style={{marginTop:8}}>
+      <div style={{fontSize:10.5,color:T.textSoft,marginBottom:6}}>📷 {st.photos.length} photo{st.photos.length !== 1 ? "s" : ""} from the last {st.retentionDays} days · tap one to enlarge</div>
+      <div data-photo-grid style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:8}}>
+        {st.photos.map((p) => <PhotoThumb key={p.id} T={T} id={p.id} readApi={readApi} flag={p.flag} />)}
+      </div>
+    </div>
+  );
+}
+
 // What the admin sees when tapping a wallet in the list (the owner, 2 December:
 // "show it in a dropdown when I tap the wallet"): everything the backend knows
 // about it, and a way into the full wallet screen.
-function WalletDropdown({ T, r, flags = [], onOpen }) {
+function WalletDropdown({ T, r, flags = [], onOpen, readApi }) {
   const p = r.progress || {};
   const line = (label, value, warn) => value ? (
     <div style={{display:"flex",gap:8,fontSize:11,lineHeight:1.5,padding:"2px 0"}}>
@@ -624,6 +674,7 @@ function WalletDropdown({ T, r, flags = [], onOpen }) {
           <span key={f.txid} style={{display:"block",marginBottom:3}}>{shortDate(f.at)}: {f.reason}</span>
         ))}</span>
       ), true)}
+      {readApi && <WalletPhotos T={T} addr={r.addr} readApi={readApi} />}
       <button onClick={onOpen} data-open-wallet
         style={{marginTop:8,width:"100%",background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"9px 12px",fontSize:11,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
         Open wallet details →
@@ -671,7 +722,8 @@ function HealthLine({ T, diag, onOpen }) {
 // All flags in one place, newest first; a tap on one opens that wallet's line.
 // "✓ Done" per flag and "✓ All done" mark them resolved on the server (one signature
 // each, being a change): they leave this list and the count, but stay on record.
-function FlagsSummary({ T, flags, open, onToggle, onPick, onResolve, busy }) {
+function FlagsSummary({ T, flags, open, onToggle, onPick, onResolve, busy, readApi }) {
+  const [shown, setShown] = useState({});
   const list = (flags.list || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
   const n = flags.total ?? list.length;
   const small = { background: "transparent", border: `1px solid ${T.border}`, borderRadius: 6, padding: "6px 10px", fontSize: 11, fontWeight: 700, color: T.textMid, cursor: "pointer", whiteSpace: "nowrap" };
@@ -689,14 +741,18 @@ function FlagsSummary({ T, flags, open, onToggle, onPick, onResolve, busy }) {
       )}
       {open && list.map((f) => (
         <div key={f.txid} data-flag-item={String(f.addr || "").toLowerCase()}
-          style={{borderTop:`1px solid ${T.border}`,padding:"8px 12px",display:"flex",gap:10,alignItems:"flex-start"}}>
+          style={{borderTop:`1px solid ${T.border}`,padding:"8px 12px",display:"flex",flexWrap:"wrap",gap:10,alignItems:"flex-start"}}>
           <div role="button" tabIndex={0} onClick={() => onPick(f.addr)} onKeyDown={(e) => { if (e.key === "Enter") onPick(f.addr); }}
             style={{flex:1,minWidth:0,cursor:f.addr ? "pointer" : "default"}}>
             <div style={{fontSize:10.5,color:T.textSoft,fontFamily:"'SF Mono',Menlo,'Courier New',monospace"}}>{shortDate(f.at)} · {f.addr ? `${f.addr.slice(0, 6)}…${f.addr.slice(-4)}` : "no wallet"}</div>
             {/* overflowWrap: a transaction id in a reason ran off the screen. */}
             <div style={{fontSize:11,color:T.text,lineHeight:1.45,marginTop:2,overflowWrap:"anywhere"}}>{f.reason}</div>
           </div>
-          {onResolve && <button data-flag-done disabled={!!busy} onClick={() => onResolve([f.txid], f.txid)} style={small}>{busy === f.txid ? "…" : "✓ Done"}</button>}
+          <div style={{display:"flex",flexDirection:"column",gap:6}}>
+            {f.hasPhoto && readApi && <button data-flag-photo onClick={() => setShown((m) => ({ ...m, [f.txid]: !m[f.txid] }))} style={small}>{shown[f.txid] ? "▲ Photo" : "📷 Photo"}</button>}
+            {onResolve && <button data-flag-done disabled={!!busy} onClick={() => onResolve([f.txid], f.txid)} style={small}>{busy === f.txid ? "…" : "✓ Done"}</button>}
+          </div>
+          {shown[f.txid] && <div style={{flexBasis:"100%"}}><PhotoThumb T={T} id={f.txid} readApi={readApi} big /></div>}
         </div>
       ))}
     </div>
@@ -1006,7 +1062,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
           })()}
 
           {detail.rows.slice(0, 30).map((r) => (
-            <SubmissionRow key={r.id} r={r} T={T} onAdminApi={onAdminApi} onToast={onToast} archiveOn={!!(onAdminApi && diag.health?.photoArchive)} />
+            <SubmissionRow key={r.id} r={r} T={T} onAdminApi={onAdminApi} onAdminRead={readApi} onToast={onToast} archiveOn={!!(onAdminApi && diag.health?.photoArchive)} />
           ))}
           {onAdminApi && diag.health && !diag.health.photoArchive && detail.rows.length > 0 && (
             <div style={{marginTop:2,fontSize:10.5,color:T.textSoft,padding:"0 2px"}}>
@@ -1047,7 +1103,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
             {knownWallets && <FunnelSummary T={T} rows={allRows} active={stageFilter} onPick={(id) => { setStageFilter(stageFilter === id ? null : id); setExpanded(null); }} />}
             {flags && (
               <FlagsSummary T={T} flags={flags} open={flagsOpen} onToggle={() => setFlagsOpen(!flagsOpen)}
-                onResolve={onAdminApi ? resolveFlags : null} busy={flagBusy}
+                onResolve={onAdminApi ? resolveFlags : null} busy={flagBusy} readApi={readApi}
                 onPick={(addr) => {
                   const a = String(addr || "").toLowerCase();
                   if (!a) return;
@@ -1150,7 +1206,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
               <div style={{fontSize:10.5,color:T.textSoft}}>B3TR {open ? "▲" : "▼"}</div>
             </div>
           </div>
-          {open && <WalletDropdown T={T} r={r} flags={flagsOf(r.addr)} onOpen={() => setSelected(r.addr)} />}
+          {open && <WalletDropdown T={T} r={r} flags={flagsOf(r.addr)} onOpen={() => setSelected(r.addr)} readApi={readApi} />}
           </div>
           );
         })}

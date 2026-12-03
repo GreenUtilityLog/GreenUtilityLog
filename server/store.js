@@ -1259,6 +1259,15 @@ export const store = {
     persist();
   },
   hasPhoto: (id) => Object.prototype.hasOwnProperty.call(state.photos, String(id || "").toLowerCase()),
+  // The photos archived for one wallet, newest first (the admin's photo strip).
+  photosForWallet: (addr, max = 60) => {
+    const a = String(addr || "").toLowerCase();
+    return Object.entries(state.photos)
+      .filter(([, v]) => isMap(v) && v.addr === a)
+      .map(([id, v]) => ({ id, at: v.at || null }))
+      .sort((x, y) => (y.at || 0) - (x.at || 0))
+      .slice(0, max);
+  },
   delPhoto: (id) => {
     const k = String(id || "").toLowerCase();
     if (Object.prototype.hasOwnProperty.call(state.photos, k)) { delete state.photos[k]; persist(); return true; }
