@@ -1010,6 +1010,14 @@ await step("to the admin wallet and back: the meter of the first wallet stays", 
       assert.ok(!(await registering()), `${how}: back on wallet A, no registration screen`);
       assert.match(String(await page.evaluate(() => localStorage.getItem("greenlog_meters"))), /E1000/, `${how}: wallet A's meter`);
     }
+    // Every save also keeps the meter under the wallet's own key, so it comes back
+    // even when the live keys are empty while this wallet is the one on record (the
+    // state the owner's phone was in: only "Restore my setup" helped).
+    assert.match(String(await page.evaluate((a) => localStorage.getItem(`greenlog_meters_${a}`), a)), /E1000/, "wallet A's own copy");
+    await page.evaluate(() => { localStorage.removeItem("greenlog_meters"); localStorage.removeItem("greenlog_baselines"); });
+    await page.reload({ waitUntil: "networkidle" }); await wait(2500);
+    assert.ok(!(await registering()), "live keys gone: wallet A's own copy is used, no registration");
+    assert.match(String(await page.evaluate(() => localStorage.getItem("greenlog_meters"))), /E1000/, "and put back");
   } finally {
     await page.evaluate((w) => localStorage.setItem("dappkit@vechain/v2/account", w), ADDR);
     await restart(SERVER_ENV);

@@ -335,8 +335,19 @@ function loadBaselines() {
   } catch { return null; }
 }
 
+// Each wallet's meters and baselines are also kept under its own address
+// (greenlog_meters_<addr>), written on every save, not only at a wallet switch: the
+// owner, 3 December, went to the admin wallet and back and was asked for his meter
+// again, the copy put aside at the switch missing. STORE_WALLET is the wallet the
+// live keys belong to (set where a wallet connects).
+let STORE_WALLET = null;
+const perWalletKey = (kind, w) => `greenlog_${kind}_${String(w).toLowerCase()}`;
+const metersComplete = (m) => !!m && UTILS.filter((u) => !u.optional).every((u) => String(m[u.id] || "").trim());
 function saveBaselines(baselines) {
-  try { localStorage.setItem('greenlog_baselines', JSON.stringify(baselines)); } catch { /* storage blocked */ }
+  try {
+    localStorage.setItem('greenlog_baselines', JSON.stringify(baselines));
+    if (STORE_WALLET) localStorage.setItem(perWalletKey("baselines", STORE_WALLET), JSON.stringify(baselines));
+  } catch { /* storage blocked */ }
 }
 
 // Meter numbers (EAN / serial) are registered once per meter and travel with
@@ -350,7 +361,10 @@ function loadMeters() {
 }
 
 function saveMeters(meters) {
-  try { localStorage.setItem('greenlog_meters', JSON.stringify(meters)); } catch { /* storage blocked */ }
+  try {
+    localStorage.setItem('greenlog_meters', JSON.stringify(meters));
+    if (STORE_WALLET) localStorage.setItem(perWalletKey("meters", STORE_WALLET), JSON.stringify(meters));
+  } catch { /* storage blocked */ }
 }
 
 // ── Submission history (per wallet) ──────────────────────────────────────────
@@ -4938,28 +4952,37 @@ export default function App() {
     setVerifyKey(k => k + 1);
     setTab("home");
 
+    const blank = { electric:"", gas:"", water:"", solar:"" };
+    const readJson = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
     if (storedWallet && storedWallet !== addr) {
       // Genuinely switching to a DIFFERENT wallet on this browser: a new wallet must
       // not inherit the previous one's meters or baselines (the latter being the real
       // anti-fraud guard). The previous wallet's are put aside under its address and
       // this wallet's own come back — switching A → B → A asked A to register its
-      // meter all over again.
-      const blank = { electric:"", gas:"", water:"", solar:"" };
-      const perWallet = (kind, w) => `greenlog_${kind}_${String(w).toLowerCase()}`;
-      let ownM = null, ownB = null;
+      // meter all over again. Put aside only when complete: a blank screen (an admin
+      // wallet that skipped registering) must never overwrite a wallet's good copy.
       try {
-        const m = localStorage.getItem('greenlog_meters'), b = localStorage.getItem('greenlog_baselines');
-        if (m) localStorage.setItem(perWallet("meters", storedWallet), m);
-        if (b) localStorage.setItem(perWallet("baselines", storedWallet), b);
-        ownM = JSON.parse(localStorage.getItem(perWallet("meters", addr)) || "null");
-        ownB = JSON.parse(localStorage.getItem(perWallet("baselines", addr)) || "null");
-      } catch { ownM = ownB = null; }
-      const complete = ownM && ownB && UTILS.filter(u => !u.optional).every(u => String(ownM[u.id] || "").trim());
+        const m = readJson('greenlog_meters'), b = readJson('greenlog_baselines');
+        if (metersComplete(m) && b) {
+          localStorage.setItem(perWalletKey("meters", storedWallet), JSON.stringify(m));
+          localStorage.setItem(perWalletKey("baselines", storedWallet), JSON.stringify(b));
+        }
+      } catch { /* storage blocked */ }
+    }
+    {
+      // This wallet's meters: the live ones when they are its own and complete,
+      // otherwise its own copy. Only a wallet that has neither registers again.
+      const liveM = readJson('greenlog_meters'), liveB = readJson('greenlog_baselines');
+      const ownM = readJson(perWalletKey("meters", addr)), ownB = readJson(perWalletKey("baselines", addr));
+      const liveIsMine = !storedWallet || storedWallet === addr;
       setRegUtils(null); setRegEdit(false);   // first-setup mode: required meters only
-      if (complete) {
+      if (liveIsMine && metersComplete(liveM) && liveB) {
+        // Nothing to change; keep its copy up to date.
+        try { localStorage.setItem(perWalletKey("meters", addr), JSON.stringify(liveM)); localStorage.setItem(perWalletKey("baselines", addr), JSON.stringify(liveB)); } catch {}
+      } else if (metersComplete(ownM) && ownB) {
         setMeters(ownM); setBaselines(ownB); setNeedsBaselines(false);
         try { localStorage.setItem('greenlog_meters', JSON.stringify(ownM)); localStorage.setItem('greenlog_baselines', JSON.stringify(ownB)); } catch {}
-      } else {
+      } else if (!liveIsMine) {
         setBaselines(blank); setMeters(blank); setNeedsBaselines(true);
         try {
           localStorage.removeItem('greenlog_baselines');
@@ -4967,6 +4990,7 @@ export default function App() {
         } catch {}
       }
     }
+    STORE_WALLET = addr;
     // Record the wallet for this browser. Reconnecting the SAME wallet — or a
     // fresh / cache-cleared browser — keeps whatever meters & baselines are
     // stored, so nothing gets wiped "every time"; only a real switch resets.
