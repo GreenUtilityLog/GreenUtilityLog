@@ -971,6 +971,52 @@ await step("admin: sign once, then every wallet with how far it got, without sig
   }
 });
 
+await step("to the admin wallet and back: the meter of the first wallet stays", async () => {
+  // The owner, 3 December: after logging in with the admin wallet (no meter, or a
+  // meter "0") and going back to the submitting wallet, the app asked to register
+  // that wallet's meter again (offering only "Restore my setup").
+  const ADMINW = "0x" + "ad".repeat(20), a = ADDR.toLowerCase();
+  const restart = async (env) => {
+    const old = server; const exited = new Promise((r) => old.on("exit", r));
+    old.kill("SIGTERM"); await exited;
+    server = proc(process.execPath, ["index.js"], env, join(ROOT, "server"));
+    await up(`http://127.0.0.1:${API_PORT}/health`);
+  };
+  const asWallet = async (w) => {
+    await page.evaluate((w) => localStorage.setItem("dappkit@vechain/v2/account", w), w);
+    await page.reload({ waitUntil: "networkidle" }); await wait(2500);
+  };
+  const registering = async () => /Register Your Meters|Registreer je meter/i.test(await text());
+  const before = await page.evaluate(() => localStorage.getItem("greenlog_meters"));
+  assert.match(String(before), /E1000/, "wallet A has its meter");
+  try {
+    await restart({ ...SERVER_ENV, ADMIN_WALLETS: ADMINW });
+    for (const how of ["skip", "zero"]) {
+      // To the admin wallet: it has no meter on this phone.
+      await asWallet(ADMINW);
+      assert.ok(await registering(), `${how}: the admin wallet is asked for a meter`);
+      if (how === "skip") {
+        await page.locator("[data-admin-skip]").waitFor({ timeout: 10000 });
+        await page.locator("[data-admin-skip]").click(); await wait(1500);
+        await page.getByRole("button", { name: /^Close$/ }).first().click(); await wait(600);
+      } else {
+        const inputs = page.locator("input:visible");
+        await inputs.nth(0).fill("0"); await inputs.nth(1).fill("0");
+        await page.getByRole("button", { name: /complete setup|instellen afronden/i }).click(); await wait(1500);
+      }
+      // Back to wallet A: its meter is there, no registration.
+      await asWallet(ADDR);
+      await shot(`13i-back-from-admin-${how}`);
+      assert.ok(!(await registering()), `${how}: back on wallet A, no registration screen`);
+      assert.match(String(await page.evaluate(() => localStorage.getItem("greenlog_meters"))), /E1000/, `${how}: wallet A's meter`);
+    }
+  } finally {
+    await page.evaluate((w) => localStorage.setItem("dappkit@vechain/v2/account", w), ADDR);
+    await restart(SERVER_ENV);
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+  }
+});
+
 await step("mainnet rule: VeBetterDAO's member check and the Passport", async () => {
   // A chain for the server, answering for the test wallet as `chain` says: its GM
   // NFT (#7, level `level`), the Passport (isPerson, isEntity, signaledCounter), and
