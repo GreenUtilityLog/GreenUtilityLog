@@ -123,7 +123,7 @@ Laatst bijgewerkt: 2026-12-03.
 - [x] Mainnet-stappen uit `docs/MAINNET.md` (serverwissel in Render, sleutels, `CERT_DOMAINS`, eerste week `MAX_PAYOUT_PER_SUBMISSION=1`). Route 28-11 (keuze eigenaar): geen testnet meer, geen testversie, één Upstash-database met eigen `STATE_KEY` (#226)
 - [ ] Maandag 7-12, na de stemronde: op basis van de stemmen en de allocatie beslissen of `MAX_PAYOUT_PER_SUBMISSION` (nu 1) omhoog of weg kan in Render (keuze eigenaar, 1-12)
 - [ ] Teamdeel (team allocation, 10–15%) instellen in VeBetterDAO — de eigenaar vond de instelling nog niet
-- [ ] VeWorld app-hub: ingediend als vechain/app-hub#520 (28-11-2026, manifest + logo uit `brand/app-hub/`, validatie van de app-hub geslaagd); wacht op beoordeling en merge door VeChain
+- [ ] VeWorld app-hub: ingediend als vechain/app-hub#520 (28-11-2026, manifest + logo uit `brand/app-hub/`, validatie van de app-hub geslaagd); wacht op beoordeling en merge door VeChain. Tot dan blokkeert VeWorld de app op mainnet als "niet geverifieerd" en biedt het aan naar testnet te wisselen (gemeld 3 december; testers lazen dat als "hij vraagt om testnet"). Op 3 december nog geen review; een korte beschrijving in de PR en een vraag in het VeChain-ontwikkelaarskanaal kunnen helpen (#243)
 - [x] README en `docs/TESTING.md` (nu "Aan de slag") naar mainnet: toegangsregel, max 1 de eerste week, herstel-knop, geen testnet meer (#232)
 - [x] Testers hoeven bij de livegang niets opnieuw te doen (keuze eigenaar, 20-11-2026): de huidige server wordt mainnet (uitlezers blijven daarheen sturen), testnet krijgt een nieuwe server. De mainnet-server neemt bij de eerste start meters, beginstanden, uitlezer-tokens en cloudkoppelingen over (`CARRY_OVER_KEY`); de mainnet-app neemt op de telefoon meternummer, beginstand, token, telefoon-ID en taal over. Getest op de server (met tegenproef) en in de browser (testnet → zelfde telefoon op mainnet)
 - [ ] Grant-aanvraag VeBetter Grants (x2earn-spoor)
@@ -214,7 +214,6 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: een norm 
 - [x] Adminpaneel opnieuw ingedeeld: bovenaan één regel of uitbetalingen kunnen (pot, gas, of wat er mis is), dan het overzicht (totaal, stappen, meldingen), dan de wallets. Een tik op een stap toont alleen die wallets (met een knopje om terug te gaan). Wat op de keten staat in één regel in plaats van drie tegels. Toegang, systeemcontrole, pot en noodstop samen ingeklapt onderaan onder "Settings & checks" (#241)
 - [x] Admin-wallet zonder meter: het registratiescherm biedt "Admin: open the admin panel without a meter" (#242)
 - [x] Taalkeuze in Instellingen was groter dan de rest van de rij (16 px tegen inzoomen op iPhone); nu op rijformaat, de echte keuzelijst houdt 16 px (#242)
-- [ ] VeWorld blokkeert de app op mainnet als "niet geverifieerd" en biedt aan naar testnet te wisselen (3 december). Aanmelding voor de VeChain App Hub staat klaar in `docs/app-hub/` (#242); de eigenaar dient de pull request in bij `vechain/app-hub`
 - [ ] VeDelegate: wie zijn GM NFT bij VeDelegate heeft staan, valt nu af (de NFT zit niet in de eigen wallet en VeDelegate stemt). Eerst navragen bij morbidejs of zo'n kluis voor app-beloningen mag meetellen; bouwen vraagt toegang tot de mainnet-node in de sessie
 
 ## Bewust zo gelaten
