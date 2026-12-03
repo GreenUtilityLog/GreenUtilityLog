@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-02.
+Laatst bijgewerkt: 2026-12-03.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -212,6 +212,9 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: een norm 
 - [x] Waarom de toegangscheck een wallet tegenhield (geen GM NFT, niet gestemd, …) staat nu bij die wallet, bijgehouden bij het openen van de app en weer weg zodra hij erin mag; in `/health` als `funnel.blocked`. Bovenaan het adminpaneel het totaal aantal wallets; een tik op een wallet klapt een dropdown open met alles wat de server weet en een knop naar het walletscherm (#239)
 - [x] Alle meldingen op één plek: "⚑ N flags to look at" bovenaan het adminpaneel (wanneer, welke wallet, wat), een tik opent die wallet; ⚑ op de regel en de meldingen in de dropdown. Het overzicht (totaal, stappen, meldingen) staat nu bovenaan, boven de toegangsinstellingen (#240)
 - [x] Adminpaneel opnieuw ingedeeld: bovenaan één regel of uitbetalingen kunnen (pot, gas, of wat er mis is), dan het overzicht (totaal, stappen, meldingen), dan de wallets. Een tik op een stap toont alleen die wallets (met een knopje om terug te gaan). Wat op de keten staat in één regel in plaats van drie tegels. Toegang, systeemcontrole, pot en noodstop samen ingeklapt onderaan onder "Settings & checks" (#241)
+- [x] Admin-wallet zonder meter: het registratiescherm biedt "Admin: open the admin panel without a meter" (#242)
+- [x] Taalkeuze in Instellingen was groter dan de rest van de rij (16 px tegen inzoomen op iPhone); nu op rijformaat, de echte keuzelijst houdt 16 px (#242)
+- [ ] VeWorld blokkeert de app op mainnet als "niet geverifieerd" en biedt aan naar testnet te wisselen (3 december). Aanmelding voor de VeChain App Hub staat klaar in `docs/app-hub/` (#242); de eigenaar dient de pull request in bij `vechain/app-hub`
 - [ ] VeDelegate: wie zijn GM NFT bij VeDelegate heeft staan, valt nu af (de NFT zit niet in de eigen wallet en VeDelegate stemt). Eerst navragen bij morbidejs of zo'n kluis voor app-beloningen mag meetellen; bouwen vraagt toegang tot de mainnet-node in de sessie
 
 ## Bewust zo gelaten

@@ -1689,6 +1689,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 /* A visible focus ring for keyboard and switch users. !important because a dozen
    inputs set outline:none inline. Mouse and touch don't trigger :focus-visible. */
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outline:2px solid ${T.green3}!important;outline-offset:2px;}
+[data-lang-picker]:has(select:focus-visible){outline:2px solid ${T.green3};outline-offset:2px;}
 /* iOS zooms the page into any field with text under 16px, and stays zoomed.
    On phone widths every field gets 16px, whatever its own style says. */
 @media (max-width: 820px){input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select{font-size:16px!important;}}
@@ -1884,7 +1885,7 @@ function IntroScreen({ onStart }) {
   );
 }
 
-function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, editMode, canRestore, onRestore, restoring, T }) {
+function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, editMode, canRestore, onRestore, restoring, onAdmin, T }) {
   const dlg = useDialog(null, t("reg.title.new"));
   // Which utilities this screen registers. Defaults to the required ones
   // (electric/gas/water); solar is added separately as an optional extra.
@@ -2009,6 +2010,16 @@ function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, 
       {allLocked && <div style={{fontSize:11,color:T.textSoft,marginTop:16,textAlign:"center"}}>{t("reg.allLocked")}</div>}
       {!allMetersFilled && <div style={{fontSize:11,color:Object.keys(touched).length ? (T === DARK ? "#f08c78" : "#b3261e") : T.textSoft,marginTop:6,textAlign:"center"}}>{t("reg.missing")}</div>}
       <button className="ob-btn" onClick={handleDone} disabled={!allMetersFilled} style={!allMetersFilled?{opacity:.5,cursor:"not-allowed"}:undefined}>{allLocked ? t("reg.done.locked") : (isSolarOnly ? t("reg.done.solar") : t("reg.done"))}</button>
+      {/* The owner, 3 December: "I must be able to log in with my admin wallet, but
+          it makes me register a meter." An admin wallet doesn't need one to manage
+          the app: straight to the admin panel, nothing registered. In English, like
+          the admin panel itself. */}
+      {onAdmin && (
+        <button data-admin-skip onClick={onAdmin}
+          style={{marginTop:12,width:"100%",maxWidth:320,background:"transparent",border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",fontSize:13,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
+          🛡️ Admin: open the admin panel without a meter
+        </button>
+      )}
     </div>
   );
 }
@@ -4075,10 +4086,18 @@ function SettingsScreen({ lang, onLang, b3tr, subs, wallet, setShowWallet, dark,
         <label style={{display:"flex",alignItems:"center",gap:12,minHeight:56,padding:"0 14px",cursor:"pointer"}}>
           <span aria-hidden="true" style={{width:32,height:32,flexShrink:0,borderRadius:6,background:T.bgAlt,display:"flex",alignItems:"center",justifyContent:"center",fontSize:15}}>🌐</span>
           <span style={{flex:1,minWidth:0,fontSize:13,fontWeight:700,color:T.text}}>{t("set.language")}</span>
-          <select aria-label={t("set.language")} value={lang} onChange={(e) => onLang(e.target.value)}
-            style={{font:"inherit",fontSize:13,fontWeight:700,minHeight:40,maxWidth:"55%",padding:"4px 10px",borderRadius:8,border:`1px solid ${T.border}`,background:T.card,color:T.text,cursor:"pointer"}}>
-            {Object.entries(LANGS).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-          </select>
+          {/* The owner, 3 December: the dropdown was too big. Phones get 16px on every
+              field (below that iOS zooms in on a tap), which made it the largest text
+              in the row. What shows is a label at the row's size; the real select lies
+              over it, invisible, so a tap still opens the phone's own list. */}
+          <span data-lang-picker style={{position:"relative",display:"inline-flex",alignItems:"center",gap:6,maxWidth:"55%",minHeight:36,padding:"4px 10px",borderRadius:8,border:`1px solid ${T.border}`,background:T.card,color:T.text,fontSize:13,fontWeight:600}}>
+            <span aria-hidden="true" style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{LANGS[lang] || lang}</span>
+            <span aria-hidden="true" style={{fontSize:10,color:T.textSoft}}>▾</span>
+            <select aria-label={t("set.language")} value={lang} onChange={(e) => onLang(e.target.value)}
+              style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:0,fontSize:16,cursor:"pointer",border:0,margin:0}}>
+              {Object.entries(LANGS).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+            </select>
+          </span>
         </label>
       </div>
 
@@ -5619,7 +5638,8 @@ export default function App() {
         const firstTime = !regEdit && !(subs || []).some(x => x.type !== "eco");
         setBaselines(bl); setMeters(mtrs); closeRegistration();
         if (firstTime) setTab("submit");
-      }} utils={regUtils} editMode={regEdit} existingBaselines={baselines} existingMeters={meters} canRestore={serverHasMeter && !regEdit} onRestore={restoreSetup} restoring={restoring} T={T} />}
+      }} utils={regUtils} editMode={regEdit} existingBaselines={baselines} existingMeters={meters} canRestore={serverHasMeter && !regEdit} onRestore={restoreSetup} restoring={restoring}
+        onAdmin={isAdmin && !regEdit ? () => { closeRegistration(); setShowAdmin(true); } : null} T={T} />}
       {!onboarded && <Onboarding onDone={() => setOnboarded(true)} />}
       {showAdmin && isAdmin && <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.4)",color:"#fff",zIndex:400}}>Loading…</div>}><AdminScreen onClose={() => setShowAdmin(false)} T={T} wallet={wallet} onFundPool={handleFundPool} onMoveToRewardsPool={handleMoveToRewardsPool} onDisableRewardsPool={handleDisableRewardsPool} onSetDistributionPaused={handleSetDistributionPaused} onAssignSignaler={handleAssignSignaler} onClaimB3TR={FAUCET_ENABLED ? handleClaimB3TR : null} onAdminApi={adminApi} onAdminRead={adminRead} onAdminSignOut={adminSignOut} onToast={showToast} /></Suspense></ChunkBoundary>}
       {showHelp && <HelpScreen onLang={changeLang} onClose={() => setShowHelp(false)} onFeedback={() => { setShowHelp(false); setShowFeedback(true); }} T={T} />}

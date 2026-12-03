@@ -521,6 +521,10 @@ await step("Dutch: the app, and the server's messages", async () => {
   const picker = page.locator("select[aria-label]").first();
   assert.equal(await picker.locator("option").count(), 20, "20 languages in the dropdown");
   assert.equal(await page.getByRole("radio").count(), 0, "no wall of language buttons");
+  // The owner, 3 December: it was too big. It shows at the row's size (13px); the
+  // real select over it keeps 16px, so an iPhone doesn't zoom in on a tap.
+  assert.equal(await page.locator("[data-lang-picker]").evaluate((el) => getComputedStyle(el).fontSize), "13px", "the picker at the row's size");
+  assert.equal(await picker.evaluate((el) => getComputedStyle(el).fontSize), "16px", "the select itself stays 16px");
   await shot("09b-settings-language");
   await page.locator('select[aria-label]').first().selectOption("nl"); await wait(1000);
   await page.locator(".bnav button").nth(0).click(); await wait(800);
@@ -919,6 +923,25 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.match(await page.locator('[data-admin="wallets"]').innerText(), /Sign once/, "signed out: the button is back");
     assert.equal(await page.evaluate((k) => localStorage.getItem(k), `gul-admin-session:testnet:${ADDR.toLowerCase()}`), null, "the session is gone from the phone");
     await page.getByRole("button", { name: /^Close$/ }).first().click(); await wait(600);
+    // An admin wallet without a meter on this phone (the owner, 3 December: "I
+    // must be able to log in with my admin wallet, but it makes me register a
+    // meter"): the registration screen offers the admin panel instead.
+    const a = ADDR.toLowerCase();
+    const keys = ["greenlog_meters", "greenlog_baselines", `greenlog_meters_${a}`, `greenlog_baselines_${a}`];
+    const saved = await page.evaluate((ks) => Object.fromEntries(ks.map((k) => [k, localStorage.getItem(k)])), keys);
+    try {
+      await page.evaluate((ks) => ks.forEach((k) => localStorage.removeItem(k)), keys);
+      await page.reload({ waitUntil: "networkidle" }); await wait(2500);
+      assert.match(await text(), /Register Your Meters|Registreer je meter/i, "no meter: the registration screen");
+      const skip = page.locator("[data-admin-skip]");
+      await skip.waitFor({ timeout: 10000 });
+      await skip.click(); await wait(2000);
+      assert.equal(await page.locator("[data-health]").count(), 1, "straight into the admin panel");
+      assert.doesNotMatch(await text(), /Register Your Meters|Registreer je meter/i, "registration closed");
+      await page.getByRole("button", { name: /^Close$/ }).first().click(); await wait(600);
+    } finally {
+      await page.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) if (v != null) localStorage.setItem(k, v); }, saved);
+    }
   } finally {
     await restart(SERVER_ENV);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
