@@ -912,6 +912,12 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     // The typed-in wallet's dropdown leads to its full screen.
     await page.locator(`[data-wallet-row="${TYPED}"]`).click(); await wait(300);
     assert.match(await page.locator(`[data-dropdown="${TYPED}"]`).innerText(), /E3000 \(on the phone\)/);
+    // Photos in the dropdown (the owner, 3 December), with the session: no
+    // signature. This server keeps no photo archive, and says so.
+    const sessionsBefore = calls("/admin/session").length;
+    await page.locator(`[data-dropdown="${TYPED}"] [data-wallet-photos]`).click(); await wait(1200);
+    assert.equal(await page.locator(`[data-dropdown="${TYPED}"] [data-photos-off]`).count(), 1, "the archive is off here, and it says so");
+    assert.equal(calls("/admin/session").length, sessionsBefore, "no new signature for photos");
     await page.locator(`[data-dropdown="${TYPED}"] [data-open-wallet]`).click(); await wait(1200);
     assert.match(await text(), /Wallet detail/, "the full wallet screen");
     await page.getByRole("button", { name: "←" }).first().click(); await wait(600);
