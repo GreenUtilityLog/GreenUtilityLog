@@ -537,6 +537,11 @@ await step("Dutch: the app, and the server's messages", async () => {
   assert.equal(await picker.evaluate((el) => getComputedStyle(el).fontSize), "16px", "the select itself stays 16px");
   await shot("09b-settings-language");
   await page.locator('select[aria-label]').first().selectOption("nl"); await wait(1000);
+  // "Uitleg" shows the new intro again (the owner, 3 December), and Skip closes it.
+  await page.getByRole("button", { name: /Uitleg/ }).first().click(); await wait(800);
+  assert.equal(await page.locator("[data-slide]").count(), 4, "the intro, from Settings");
+  await page.getByRole("button", { name: /Overslaan/ }).first().click(); await wait(600);
+  assert.equal(await page.locator("[data-slide]").count(), 0, "closed again");
   await page.locator(".bnav button").nth(0).click(); await wait(800);
   assert.match(await text(), /VOORTGANG|Voortgang/, "the menu is Dutch");
   // The GM badge on Profile, in Dutch too: the level's name and the level line.
@@ -922,6 +927,14 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     await page.locator(`[data-wallet-row="${TYPED}"]`).click(); await wait(300); // close it first
     await item.click(); await wait(500);
     assert.match(await page.locator(`[data-dropdown="${TYPED}"]`).innerText(), /Flags \(1\)[\s\S]*photo carried no EXIF capture date/, "its dropdown lists the flag");
+    // Dealt with (the owner, 3 December: "a way to clear flags"): one signature, and
+    // it leaves the list and the wallet's line.
+    const resolves = calls("/admin/flags/resolve").length;
+    await page.locator(`[data-flag-item="${TYPED}"] [data-flag-done]`).click(); await wait(2000);
+    assert.equal(calls("/admin/flags/resolve").length, resolves + 1, "one signed request");
+    assert.equal(calls("/admin/flags/resolve").pop()?.status, 200);
+    assert.equal(await page.locator(`[data-flag-item="${TYPED}"]`).count(), 0, "gone from the list");
+    assert.equal(await page.locator(`[data-wallet-row="${TYPED}"] [data-flag-badge]`).count(), 0, "and from its line");
     // Opened again after a reload: the list is there without a signature.
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     await openAdmin();

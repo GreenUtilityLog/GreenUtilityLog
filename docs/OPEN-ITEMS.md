@@ -215,6 +215,7 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: een norm 
 - [x] Admin-wallet zonder meter: het registratiescherm biedt "Admin: open the admin panel without a meter" (#242)
 - [x] Taalkeuze in Instellingen was groter dan de rest van de rij (16 px tegen inzoomen op iPhone); nu op rijformaat, de echte keuzelijst houdt 16 px (#242)
 - [x] Intro spannender en speelser (keuze eigenaar 3 december, uit voorbeelden): dia's om door te vegen, elk met een eigen beweging — een plantje dat uit het logo groeit met live cijfers van mainnet (wallets, uitbetaalde B3TR), een meterfoto die gescand wordt, een meter die tot 6 van 8 kWh loopt met munten die je wallet in stuiteren, een druppeltje dat de levels op huppelt, en drie vinkjes met confetti. Nieuwe koppen in 20 talen; stil bij "minder beweging". Ook de bolletjes onderaan waren te dik (#246)
+- [x] Meldingen afhandelen: "✓ Done" per melding en "✓ All done" in het adminpaneel (één handtekening). Een afgehandelde melding verdwijnt uit de lijst en uit de telling (`/health` flaggedCount, watchdog "flagged"), maar blijft bewaard, zodat bijvoorbeeld een KYC-melding niet terugkomt. Lange transactiecodes lopen niet meer buiten beeld. "Uitleg" in Instellingen toont nu de nieuwe intro; de oude uitleg is weg (#247)
 - [x] VeDelegate: wie zijn GM NFT bij VeDelegate heeft staan, valt af (de NFT zit niet in de eigen wallet). Keuze eigenaar 3 december: niet nodig, blijft zo (#244, #245)
 
 ## Bewust zo gelaten

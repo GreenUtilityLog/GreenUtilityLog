@@ -669,9 +669,12 @@ function HealthLine({ T, diag, onOpen }) {
 }
 
 // All flags in one place, newest first; a tap on one opens that wallet's line.
-function FlagsSummary({ T, flags, open, onToggle, onPick }) {
+// "✓ Done" per flag and "✓ All done" mark them resolved on the server (one signature
+// each, being a change): they leave this list and the count, but stay on record.
+function FlagsSummary({ T, flags, open, onToggle, onPick, onResolve, busy }) {
   const list = (flags.list || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
   const n = flags.total ?? list.length;
+  const small = { background: "transparent", border: `1px solid ${T.border}`, borderRadius: 6, padding: "6px 10px", fontSize: 11, fontWeight: 700, color: T.textMid, cursor: "pointer", whiteSpace: "nowrap" };
   return (
     <div data-flags-summary style={{background:T.card,border:`1px solid ${n ? "#e0b48a" : T.border}`,borderRadius:10,marginBottom:8}}>
       <button onClick={onToggle} aria-expanded={open} data-flags-toggle
@@ -679,12 +682,21 @@ function FlagsSummary({ T, flags, open, onToggle, onPick }) {
         <span>⚑ {n} flag{n !== 1 ? "s" : ""}{n ? " to look at" : ""}</span>
         {n > 0 && <span>{open ? "▲" : "▼"}</span>}
       </button>
+      {open && onResolve && list.length > 1 && (
+        <div style={{borderTop:`1px solid ${T.border}`,padding:"8px 12px",display:"flex",justifyContent:"flex-end"}}>
+          <button data-flags-all-done disabled={!!busy} onClick={() => onResolve(list.map((f) => f.txid))} style={small}>{busy === "all" ? "…" : `✓ All done (${list.length})`}</button>
+        </div>
+      )}
       {open && list.map((f) => (
-        <div key={f.txid} role="button" tabIndex={0} data-flag-item={String(f.addr || "").toLowerCase()}
-          onClick={() => onPick(f.addr)} onKeyDown={(e) => { if (e.key === "Enter") onPick(f.addr); }}
-          style={{borderTop:`1px solid ${T.border}`,padding:"8px 12px",cursor:f.addr ? "pointer" : "default"}}>
-          <div style={{fontSize:10.5,color:T.textSoft,fontFamily:"'SF Mono',Menlo,'Courier New',monospace"}}>{shortDate(f.at)} · {f.addr ? `${f.addr.slice(0, 6)}…${f.addr.slice(-4)}` : "no wallet"}</div>
-          <div style={{fontSize:11,color:T.text,lineHeight:1.45,marginTop:2}}>{f.reason}</div>
+        <div key={f.txid} data-flag-item={String(f.addr || "").toLowerCase()}
+          style={{borderTop:`1px solid ${T.border}`,padding:"8px 12px",display:"flex",gap:10,alignItems:"flex-start"}}>
+          <div role="button" tabIndex={0} onClick={() => onPick(f.addr)} onKeyDown={(e) => { if (e.key === "Enter") onPick(f.addr); }}
+            style={{flex:1,minWidth:0,cursor:f.addr ? "pointer" : "default"}}>
+            <div style={{fontSize:10.5,color:T.textSoft,fontFamily:"'SF Mono',Menlo,'Courier New',monospace"}}>{shortDate(f.at)} · {f.addr ? `${f.addr.slice(0, 6)}…${f.addr.slice(-4)}` : "no wallet"}</div>
+            {/* overflowWrap: a transaction id in a reason ran off the screen. */}
+            <div style={{fontSize:11,color:T.text,lineHeight:1.45,marginTop:2,overflowWrap:"anywhere"}}>{f.reason}</div>
+          </div>
+          {onResolve && <button data-flag-done disabled={!!busy} onClick={() => onResolve([f.txid], f.txid)} style={small}>{busy === f.txid ? "…" : "✓ Done"}</button>}
         </div>
       ))}
     </div>
@@ -732,6 +744,19 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
   // admin flags?" — they were only reachable wallet by wallet).
   const [flags, setFlags] = useState(null);
   const [flagsOpen, setFlagsOpen] = useState(false);
+  const [flagBusy, setFlagBusy] = useState(null);
+  const resolveFlags = async (txids, one = null) => {
+    setFlagBusy(one || "all");
+    try {
+      const d = await onAdminApi("/admin/flags/resolve", { txids });
+      setFlags((f) => {
+        const list = (f?.list || []).filter((x) => !txids.includes(x.txid));
+        return { list, total: d.open ?? list.length };
+      });
+      onToast?.(`✅ ${d.resolved} flag${d.resolved !== 1 ? "s" : ""} marked done`);
+    } catch (e) { onToast?.(`❌ ${e?.message || "could not mark the flags done"}`); }
+    finally { setFlagBusy(null); }
+  };
   // Tap a step in the overview to see only those wallets (null = all).
   const [stageFilter, setStageFilter] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -1022,6 +1047,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
             {knownWallets && <FunnelSummary T={T} rows={allRows} active={stageFilter} onPick={(id) => { setStageFilter(stageFilter === id ? null : id); setExpanded(null); }} />}
             {flags && (
               <FlagsSummary T={T} flags={flags} open={flagsOpen} onToggle={() => setFlagsOpen(!flagsOpen)}
+                onResolve={onAdminApi ? resolveFlags : null} busy={flagBusy}
                 onPick={(addr) => {
                   const a = String(addr || "").toLowerCase();
                   if (!a) return;

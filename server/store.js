@@ -1234,6 +1234,23 @@ export const store = {
     persist();
   },
   listFlags: () => Object.entries(state.flags).map(([txid, v]) => ({ txid, ...v })),
+  // The owner, 3 December: "a way to clear flags". A flag the admin has dealt with
+  // is marked resolved, not deleted: it leaves the lists and counts, while the
+  // record stays (the KYC-reset flag is only raised when none exists for the wallet,
+  // so deleting it would bring it straight back). → how many were newly resolved.
+  resolveFlags: (txids, by) => {
+    let n = 0;
+    const at = Date.now();
+    for (const id of txids) {
+      const k = String(id || "").toLowerCase();
+      const v = state.flags[k];
+      if (!isMap(v) || v.resolved) continue;
+      state.flags[k] = { ...v, resolved: at, resolvedBy: String(by || "").toLowerCase() };
+      n++;
+    }
+    if (n) persist();
+    return n;
+  },
 
   addPhoto: (id, addr) => {
     const k = String(id || "").toLowerCase();

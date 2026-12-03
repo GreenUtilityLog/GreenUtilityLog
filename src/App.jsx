@@ -877,12 +877,7 @@ function computeStreak(subs){
 
 
 // A function, so the texts follow the language picked at the time it is shown.
-const ONBOARD_SLIDES = () => [
-  { icon:"🌍", title:t("tut.1.t"), sub:t("tut.1.s") },
-  { icon:"📸", title:t("tut.2.t"), sub:t("tut.2.s") },
-  { icon:"⚡", title:t("tut.3.t"), sub:t("tut.3.s") },
-  { icon:"🏆", title:t("tut.4.t"), sub: NETWORK === "mainnet" ? t("tut.4.s.main") : t("tut.4.s.test") },
-];
+
 
 // ────────────────────────────────────────────────────────────────────────────
 // HELPER FUNCTIONS
@@ -2258,32 +2253,6 @@ function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, 
   );
 }
 
-function Onboarding({ onDone }) {
-  const dlg = useDialog(onDone, t("dlg.tutorial"));
-  const [slide, setSlide] = useState(0);
-  const slides = ONBOARD_SLIDES();
-  const s = slides[slide];
-  const isLast = slide === slides.length - 1;
-
-  return (
-    <div {...dlg} className="onboard">
-      <div className="ob-icon">{s.icon}</div>
-      <h2 className="ob-title">{s.title}</h2>
-      <p className="ob-sub">{s.sub}</p>
-      <div className="ob-dots">
-        {slides.map((_, i) => (
-          <div role="button" tabIndex={0} key={i} aria-label={t("intro.slide", { n: i + 1, total: slides.length })} aria-current={i === slide ? "step" : undefined} className={`ob-dot ${i === slide ? 'active' : ''}`} onClick={() => setSlide(i)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSlide(i); } }} />
-        ))}
-      </div>
-      <button className="ob-btn" onClick={() => isLast ? onDone() : setSlide(slide + 1)}>
-        {isLast ? t("tut.done") : t("intro.next")}
-      </button>
-      {!isLast && <button className="ob-skip" onClick={onDone}>{t("tut.skip")}</button>}
-    </div>
-  );
-}
-
-// Keep a crop box inside the displayed image bounds.
 function clampBox(b, dd) {
   if (!dd) return b;
   const nb = { ...b };
@@ -4297,7 +4266,7 @@ function ProfileScreen({ b3tr, subs, wallet, walletDomain, setTab, onOpenSetting
   );
 }
 
-function SettingsScreen({ lang, onLang, b3tr, subs, wallet, setShowWallet, dark, setDark, setOnboarded, onEditMeters, onEditSolar, meters, isAdmin, onOpenAdmin, onOpenReader, onToast, onReset, onBack, T }) {
+function SettingsScreen({ lang, onLang, b3tr, subs, wallet, setShowWallet, dark, setDark, onTutorial, onEditMeters, onEditSolar, meters, isAdmin, onOpenAdmin, onOpenReader, onToast, onReset, onBack, T }) {
   const meterNo = (meters?.electric || "").trim();
   const group = (title) => <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:".8px",color:T.textSoft,margin:"14px 18px 6px"}}>{title}</div>;
   return (
@@ -4351,7 +4320,7 @@ function SettingsScreen({ lang, onLang, b3tr, subs, wallet, setShowWallet, dark,
       {group(t("set.account"))}
       <div style={listCard(T)}>
         <RowButton T={T} icon="💼" label={t("set.wallet")} sub={wallet ? t("set.wallet.switch", { addr: shortAddr(wallet) }) : t("set.wallet.connect")} onClick={() => setShowWallet(true)} />
-        <RowButton T={T} icon="🎓" label={t("set.tutorial")} sub={t("set.tutorial.sub")} onClick={() => setOnboarded(false)} />
+        <RowButton T={T} icon="🎓" label={t("set.tutorial")} sub={t("set.tutorial.sub")} onClick={onTutorial} />
         {isAdmin && <RowButton T={T} icon="🛡️" label="Admin panel" sub="Participants, roles and the pot" onClick={onOpenAdmin} />}
         {/* For everyone: on a shared phone the reader's device token and the history
             stayed behind, and only an admin could clear them. */}
@@ -4592,7 +4561,6 @@ export default function App() {
     // runs before anything else renders — so it must not throw.
     try { return !localStorage.getItem('greenlog_seen_intro'); } catch { return true; }
   });
-  const [onboarded, setOnboarded]   = useState(true);
   const [needsBaselines, setNeedsBaselines] = useState(false);
   const [regUtils, setRegUtils]     = useState(null);   // which meters the registration screen shows
   const [regEdit, setRegEdit]       = useState(false);  // edit mode (from Settings) vs first setup
@@ -5874,7 +5842,6 @@ export default function App() {
         if (firstTime) setTab("submit");
       }} utils={regUtils} editMode={regEdit} existingBaselines={baselines} existingMeters={meters} canRestore={serverHasMeter && !regEdit} onRestore={restoreSetup} restoring={restoring}
         onAdmin={isAdmin && !regEdit ? () => { closeRegistration(); setShowAdmin(true); } : null} T={T} />}
-      {!onboarded && <Onboarding onDone={() => setOnboarded(true)} />}
       {showAdmin && isAdmin && <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.4)",color:"#fff",zIndex:400}}>Loading…</div>}><AdminScreen onClose={() => setShowAdmin(false)} T={T} wallet={wallet} onFundPool={handleFundPool} onMoveToRewardsPool={handleMoveToRewardsPool} onDisableRewardsPool={handleDisableRewardsPool} onSetDistributionPaused={handleSetDistributionPaused} onAssignSignaler={handleAssignSignaler} onClaimB3TR={FAUCET_ENABLED ? handleClaimB3TR : null} onAdminApi={adminApi} onAdminRead={adminRead} onAdminSignOut={adminSignOut} onToast={showToast} /></Suspense></ChunkBoundary>}
       {showHelp && <HelpScreen onLang={changeLang} onClose={() => setShowHelp(false)} onFeedback={() => { setShowHelp(false); setShowFeedback(true); }} T={T} />}
       {showFeedback && <FeedbackScreen onClose={() => setShowFeedback(false)} onToast={showToast} wallet={wallet} tab={tab} T={T} />}
@@ -5967,7 +5934,7 @@ export default function App() {
           {tab==="progress"  && <ProgressScreen b3tr={b3tr} streak={streak} subs={subs} wallet={wallet} T={T}/>}
           {tab==="history"   && <HistoryScreen subs={subs} T={T}/>}
           {tab==="profile"   && <ProfileScreen b3tr={b3tr} subs={subs} wallet={wallet} walletDomain={accountDomain || null} setTab={setTab} onOpenSettings={()=>setTab("settings")} onOpenHelp={()=>setShowHelp(true)} onOpenFeedback={()=>setShowFeedback(true)} onToast={showToast} T={T}/>}
-          {tab==="settings"  && <SettingsScreen lang={lang} onLang={changeLang} b3tr={b3tr} subs={subs} wallet={wallet} setShowWallet={openConnectModal} dark={dark} setDark={toggleDark} setOnboarded={setOnboarded} onEditMeters={()=>openRegistration(REQUIRED_UTILS, true)} onEditSolar={()=>openRegistration(SOLAR_UTILS, true)} meters={meters} isAdmin={isAdmin} onOpenAdmin={()=>setShowAdmin(true)} onOpenReader={() => { setStartOnReader(true); setTab("submit"); }} onToast={showToast} onReset={resetApp} onBack={()=>setTab("profile")} T={T}/>}
+          {tab==="settings"  && <SettingsScreen lang={lang} onLang={changeLang} b3tr={b3tr} subs={subs} wallet={wallet} setShowWallet={openConnectModal} dark={dark} setDark={toggleDark} onTutorial={() => setShowIntro(true)} onEditMeters={()=>openRegistration(REQUIRED_UTILS, true)} onEditSolar={()=>openRegistration(SOLAR_UTILS, true)} meters={meters} isAdmin={isAdmin} onOpenAdmin={()=>setShowAdmin(true)} onOpenReader={() => { setStartOnReader(true); setTab("submit"); }} onToast={showToast} onReset={resetApp} onBack={()=>setTab("profile")} T={T}/>}
           </>}
         </div>
 
