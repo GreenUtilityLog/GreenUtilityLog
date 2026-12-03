@@ -214,6 +214,7 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: een norm 
 - [x] Adminpaneel opnieuw ingedeeld: bovenaan één regel of uitbetalingen kunnen (pot, gas, of wat er mis is), dan het overzicht (totaal, stappen, meldingen), dan de wallets. Een tik op een stap toont alleen die wallets (met een knopje om terug te gaan). Wat op de keten staat in één regel in plaats van drie tegels. Toegang, systeemcontrole, pot en noodstop samen ingeklapt onderaan onder "Settings & checks" (#241)
 - [x] Admin-wallet zonder meter: het registratiescherm biedt "Admin: open the admin panel without a meter" (#242)
 - [x] Taalkeuze in Instellingen was groter dan de rest van de rij (16 px tegen inzoomen op iPhone); nu op rijformaat, de echte keuzelijst houdt 16 px (#242)
+- [x] Intro spannender en speelser (keuze eigenaar 3 december, uit voorbeelden): dia's om door te vegen, elk met een eigen beweging — een plantje dat uit het logo groeit met live cijfers van mainnet (wallets, uitbetaalde B3TR), een meterfoto die gescand wordt, een meter die tot 6 van 8 kWh loopt met munten die je wallet in stuiteren, een druppeltje dat de levels op huppelt, en drie vinkjes met confetti. Nieuwe koppen in 20 talen; stil bij "minder beweging". Ook de bolletjes onderaan waren te dik (#246)
 - [x] VeDelegate: wie zijn GM NFT bij VeDelegate heeft staan, valt af (de NFT zit niet in de eigen wallet). Keuze eigenaar 3 december: niet nodig, blijft zo (#244, #245)
 
 ## Bewust zo gelaten
