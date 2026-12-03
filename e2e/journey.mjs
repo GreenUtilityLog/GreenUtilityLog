@@ -285,6 +285,8 @@ await step("intro, and registering the meter", async () => {
   assert.equal(await page.evaluate(() => navigator.language), "nl-NL", "the phone is Dutch");
   assert.equal(await page.evaluate(() => document.documentElement.lang), "en", "the app opens in English");
   // Through every slide ("Continue"), reading each, then "Get Started".
+  assert.equal(await page.locator("[data-slide]").count(), 4, "four slides on testnet");
+  await shot("00-intro-1");
   const slides = [];
   for (let i = 0; i < 8; i++) {
     slides.push(await text());
@@ -295,6 +297,14 @@ await step("intro, and registering the meter", async () => {
     await b.click(); await wait(400);
   }
   const intro = slides.join(" ");
+  // The animated intro (the owner, 3 December): four slides on testnet (the members
+  // slide is mainnet's), each with its moving picture, the new headlines.
+  assert.equal(await page.locator("[data-slide]").count(), 0, "the intro is gone after Get Started");
+  assert.match(intro, /One photo\. Done\./, "slide 2's headline");
+  assert.match(intro, /Your meter pays you back/, "slide 3's headline");
+  assert.match(intro, /From drop to power plant/, "slide 4's headline");
+  assert.match(intro, /kWh today[\s\S]*target 8 kWh[\s\S]*2 kWh saved = B3TR/, "the meter on slide 3");
+  assert.match(intro, /Reading recognised/, "the photo on slide 2");
   assert.match(intro, /connect a P1 reader, Home Assistant, Powerfox or Tibber/, "the intro mentions automatic readers");
   assert.match(intro, /The target is 8 kWh a day\. Used 6\? Then you saved 2 kWh/, "the worked example");
   assert.match(intro, /From 💧 Drop to 🌍 Green power plant/, "the levels");

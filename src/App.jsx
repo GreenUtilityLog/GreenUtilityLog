@@ -1486,6 +1486,93 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .intro-skip:hover{color:rgba(255,255,255,0.9);}
 @keyframes intro-slideup{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
 @keyframes intro-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.gi{justify-content:flex-start;padding:0;overflow:hidden}
+.gi-glow{position:absolute;inset:-40%;background:radial-gradient(circle at 30% 30%,rgba(168,224,189,.16),transparent 45%),radial-gradient(circle at 75% 70%,rgba(243,201,75,.10),transparent 40%);animation:gi-swirl 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes gi-swirl{to{transform:translate(8%,6%) rotate(12deg)}}
+.gi-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gi-leaf{position:absolute;bottom:-20px;width:14px;height:9px;border-radius:14px 0;background:rgba(168,224,189,.28);animation:gi-drift linear infinite}
+@keyframes gi-drift{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,-45vh) rotate(160deg)}100%{transform:translate(-10px,-100vh) rotate(340deg);opacity:0}}
+.gi-track{position:relative;flex:1;width:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gi-track::-webkit-scrollbar{display:none}
+.gi-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 28px 8px}
+.gi-stage{position:relative;width:100%;min-height:250px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.gi-t{font-size:30px;font-weight:800;color:#fff;line-height:1.15;letter-spacing:-0.6px;margin:0 0 10px;max-width:320px}
+.gi-s{font-size:14px;color:rgba(255,255,255,0.82);line-height:1.6;max-width:320px;margin:0}
+.gi-slide .gi-t,.gi-slide .gi-s{opacity:0;transform:translateY(14px)}
+.gi-slide.on .gi-t{animation:gi-rise .55s .05s cubic-bezier(.2,.8,.2,1.2) forwards}
+.gi-slide.on .gi-s{animation:gi-rise .55s .18s ease-out forwards}
+.gi-slide.on .gi-stage>*{animation:gi-popin .6s cubic-bezier(.2,.8,.2,1.3) both}
+@keyframes gi-rise{to{opacity:1;transform:none}}
+@keyframes gi-popin{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+.gi-foot{position:relative;width:100%;max-width:336px;padding:8px 28px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column;align-items:center}
+.gi-skip{background:none;border:none;color:rgba(255,255,255,.6);font-size:11px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.8px;padding:8px;margin-top:6px}
+.gi-go{animation:gi-beat 1.4s ease-in-out infinite}
+/* A glow that pulses, not the button: a button that changes size is harder to tap. */
+@keyframes gi-beat{0%{box-shadow:0 8px 24px rgba(0,0,0,.25),0 0 0 0 rgba(168,224,189,.7)}70%,100%{box-shadow:0 8px 24px rgba(0,0,0,.25),0 0 0 14px rgba(168,224,189,0)}}
+.gi-logo{width:84px;height:84px;border-radius:22px;background:#1f4232;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(168,224,189,.3);margin:0 auto 16px;border:0;cursor:pointer;padding:0}
+.gi-logo.wig svg{animation:gi-wig .6s ease-in-out}
+@keyframes gi-wig{25%{transform:rotate(-12deg)}75%{transform:rotate(10deg)}}
+.gi-sprout .stem{stroke-dasharray:20;stroke-dashoffset:20}
+.gi-sprout .lf{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0)}
+.on .gi-sprout .stem{animation:gi-grow .7s .2s ease-out forwards}
+.on .gi-sprout .lf.l{animation:gi-leafin .5s .8s cubic-bezier(.2,.8,.2,1.5) forwards}
+.on .gi-sprout .lf.r{animation:gi-leafin .5s 1s cubic-bezier(.2,.8,.2,1.5) forwards}
+.on .gi-sprout .lf.c{animation:gi-leafin .5s 1.2s cubic-bezier(.2,.8,.2,1.5) forwards}
+@keyframes gi-grow{to{stroke-dashoffset:0}}
+@keyframes gi-leafin{to{transform:scale(1)}}
+.gi-live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#a8e0bd;margin-bottom:10px;letter-spacing:.4px}
+.gi-live i{width:8px;height:8px;border-radius:50%;background:#58d68d;animation:gi-blink 1.4s ease-in-out infinite}
+@keyframes gi-blink{50%{opacity:.25}}
+.gi-nums{display:flex;gap:24px;justify-content:center}
+.gi-big{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+.gi-unit{font-size:12px;color:rgba(255,255,255,.75);margin-top:4px;max-width:120px}
+.gi-shot{position:relative;width:220px;height:160px;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#8fa192,#6d7f71)}
+.gi-disp{position:absolute;left:30px;right:30px;top:52px;height:48px;border-radius:6px;background:#cfd8c0;display:grid;place-items:center;font:700 26px/1 ui-monospace,Menlo,monospace;color:#1d2a20;letter-spacing:.06em}
+.gi-corner{position:absolute;width:22px;height:22px;border:3px solid #a8e0bd}
+.gi-scan{position:absolute;left:0;right:0;top:0;height:3px;background:#a8e0bd;box-shadow:0 0 14px 4px rgba(168,224,189,.7);opacity:0}
+.gi-flash{position:absolute;inset:0;background:#fff;opacity:0}
+.gi-ok{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:800;background:#e6f2ea;color:#14301f;border-radius:999px;padding:4px 10px;opacity:0}
+.on .gi-scan{animation:gi-scanl 4.5s ease-in-out infinite}.on .gi-flash{animation:gi-flashl 4.5s ease-out infinite}.on .gi-ok{animation:gi-okp 4.5s ease-out infinite}
+@keyframes gi-scanl{0%{top:0;opacity:0}10%{opacity:1}55%{top:157px;opacity:1}60%,100%{top:157px;opacity:0}}
+@keyframes gi-flashl{0%,62%{opacity:0}64%{opacity:.85}74%,100%{opacity:0}}
+@keyframes gi-okp{0%,66%{opacity:0;transform:translate(-50%,8px)}74%,94%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.gi-meterwrap{position:relative;width:260px;padding-top:30px}
+.gi-meter{width:220px;margin:0 auto;border-radius:14px;background:#0f1d16;padding:14px;box-shadow:inset 0 0 0 1px rgba(168,224,189,.25);text-align:left}
+.gi-lcd{font:700 32px/1 ui-monospace,Menlo,monospace;color:#a8e0bd}
+.gi-lcd small{font-size:12px;color:rgba(255,255,255,.6);margin-left:6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+.gi-bar{position:relative;height:10px;border-radius:9px;background:rgba(255,255,255,.12);margin:14px 0 6px}
+.gi-fill{position:absolute;top:0;bottom:0;left:0;border-radius:9px;background:#a8e0bd;width:75%}
+.on .gi-fill{animation:gi-fillw 6s ease-in-out infinite}
+.gi-goal{position:absolute;top:-6px;bottom:-6px;right:0;width:2px;background:#f3c94b}
+.gi-lbl{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.65)}
+.gi-saved{margin-top:12px;font-weight:800;color:#f3c94b}
+.on .gi-saved{animation:gi-pop 6s ease-in-out infinite}
+.gi-wallet{position:absolute;right:0;top:0;font-size:11px;font-weight:800;color:#fff;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 9px}
+.on .gi-wallet{animation:gi-bump 6s ease-in-out infinite}
+.gi-coin{position:absolute;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe38a,#d9a520);opacity:0}
+.on .gi-coin{animation:gi-arc 6s cubic-bezier(.3,.6,.4,1) infinite}
+@keyframes gi-fillw{0%,8%{width:0}55%,100%{width:75%}}
+@keyframes gi-pop{0%,58%{opacity:0;transform:translateY(6px)}66%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes gi-arc{0%,62%{opacity:0;transform:translate(0,0) scale(.5)}66%{opacity:1;transform:translate(calc(var(--dx)*.3),calc(var(--dy)*.6)) scale(1.1)}80%{transform:translate(var(--dx),var(--dy)) scale(.9)}84%{transform:translate(var(--dx),calc(var(--dy) + 8px)) scale(1)}90%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+@keyframes gi-bump{0%,79%{transform:none;background:rgba(255,255,255,.12)}83%{transform:scale(1.18);background:rgba(243,201,75,.4)}90%,100%{transform:none;background:rgba(255,255,255,.12)}}
+.gi-path{position:relative;width:220px;height:230px}
+.gi-path svg{position:absolute;inset:0}
+.on .gi-dash{stroke-dasharray:6 7;animation:gi-run 7s linear infinite}
+@keyframes gi-run{to{stroke-dashoffset:-130}}
+.gi-node{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);transition:background .4s,box-shadow .4s,transform .4s}
+.gi-node.end{width:56px;height:56px;margin:-28px 0 0 -28px;font-size:28px}
+.gi-node.lit{background:rgba(168,224,189,.35);box-shadow:inset 0 0 0 2px #a8e0bd,0 0 18px rgba(168,224,189,.55)}
+.gi-hopper{position:absolute;width:30px;height:30px;margin:-46px 0 0 -15px;font-size:24px;line-height:30px;text-align:center;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25));animation:gi-hop .5s ease-out}
+@keyframes gi-hop{0%{transform:translateY(-10px) scale(.9)}40%{transform:translateY(-16px) scale(1.1,.9)}100%{transform:none}}
+.gi-checks{position:relative;display:grid;gap:10px;text-align:left;width:250px}
+.gi-chk{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;opacity:.35;transform:translateX(-8px);transition:opacity .4s,transform .4s}
+.gi-chk b{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.15);font-size:13px}
+.gi-chk.ok{opacity:1;transform:none}.gi-chk.ok b{background:#a8e0bd;color:#14301f;animation:gi-tick .35s cubic-bezier(.2,.8,.2,1.6)}
+@keyframes gi-tick{from{transform:scale(.3)}to{transform:none}}
+.gi-confetti{position:absolute;left:50%;top:40%;width:8px;height:12px;border-radius:2px;opacity:0;pointer-events:none}
+.boom .gi-confetti{animation:gi-boom 1.1s ease-out forwards}
+@keyframes gi-boom{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+@media (prefers-reduced-motion: reduce){.gi *,.gi-glow{animation:none!important;transition:none!important}.gi-slide .gi-t,.gi-slide .gi-s{opacity:1;transform:none}.gi-sprout .stem{stroke-dashoffset:0}.gi-sprout .lf{transform:none}.gi-ok,.gi-saved{opacity:1}.gi-chk{opacity:1;transform:none}.gi-leaf{display:none}}
 
 .hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:${T.white};border-bottom:1px solid ${T.border};position:sticky;top:${BANNER_H}px;z-index:20;transition:background .25s;gap:16px;}
 .logo{display:flex;align-items:center;gap:10px;flex:1;min-width:0;}
@@ -1794,93 +1881,240 @@ function LogoTile({ size = 30, shadow = true }) {
   );
 }
 
+// The intro (the owner, 3 December: "make it more exciting", then "a bit more fun"):
+// slides to swipe or step through, each with its own moving picture that starts when
+// the slide comes into view: a sprout growing out of the logo with live numbers from
+// mainnet, a meter photo being scanned, a meter running up to 6 of 8 kWh with coins
+// bouncing into the wallet, a drop hopping up the levels, and the three member checks
+// ending in confetti. Drifting leaves behind it all. With "reduce motion" on the phone
+// everything stands still and is shown at once (CSS, .gi-*).
 function IntroScreen({ onStart }) {
   const slides = [
-    { icon: 'logo', title: t("intro.1.t"), sub: t("intro.1.s") },
-    { icon: '📸', title: t("intro.2.t"), sub: t("intro.2.s") },
-    { icon: '💰', title: t("intro.3.t"), sub: NETWORK === "mainnet" ? t("intro.3.s.main") : t("intro.3.s.test") },
-    { icon: '🌍', title: t("intro.4.t"), sub: t("intro.4.s") },
+    { kind: "welcome", title: t("intro.1.t"), sub: t("intro.1.s") },
+    { kind: "photo", title: t("intro.2.t"), sub: t("intro.2.s") },
+    { kind: "meter", title: t("intro.3.t"), sub: NETWORK === "mainnet" ? t("intro.3.s.main") : t("intro.3.s.test") },
+    { kind: "levels", title: t("intro.4.t"), sub: t("intro.4.s") },
     // Mainnet is for VeBetterDAO members (access "gm" on the server): say so before
     // connecting, so nobody first meets it as a locked screen.
-    ...(NETWORK === "mainnet" ? [{ icon: '🪐', title: t("intro.5.t"), sub: t("intro.5.s2") }] : []),
+    ...(NETWORK === "mainnet" ? [{ kind: "members", title: t("intro.5.t"), sub: t("intro.5.s2") }] : []),
   ];
-  
   const [slide, setSlide] = useState(0);
-  const s = slides[slide];
+  const [live, setLive] = useState(null); // { wallets, paid } from mainnet, when it could be read
+  const trackRef = useRef(null);
   const isLast = slide === slides.length - 1;
-  // One progress indicator — the dots. A bar at the top said the same thing again.
+  const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Live numbers for the first slide (mainnet only): wallets that opened the app
+  // (server) and B3TR paid out (chain). Either one missing is simply left out.
+  useEffect(() => {
+    if (NETWORK !== "mainnet") return;
+    let gone = false;
+    const wallets = fetchT(`${REWARD_API.replace(/\/$/, "")}/health`, {}, 8000).then((r) => (r.ok ? r.json() : null)).then((h) => Number(h?.funnel?.connected) || 0).catch(() => 0);
+    const paid = fetchOnChainLeaderboard({ node: ACTIVE_NODE, contract: CONTRACTS.X2EarnRewardsPool, appId: VEBETTER_APP_ID })
+      .then((res) => (res?.ok ? Math.round(res.rows.reduce((a, r) => a + (r.b3tr || 0), 0)) : 0)).catch(() => 0);
+    Promise.all([wallets, paid]).then(([w, p]) => { if (!gone && (w > 0 || p > 0)) setLive({ wallets: w, paid: p }); });
+    return () => { gone = true; };
+  }, []);
+
+  // Which slide is in view: swiping moves it, and so do the dots and the button.
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el || typeof IntersectionObserver !== "function") return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > 0.6) setSlide(Number(e.target.dataset.i)); }), { root: el, threshold: [0.6] });
+    [...el.children].forEach((c) => io.observe(c));
+    return () => io.disconnect();
+  }, []);
+  const go = (i) => {
+    const el = trackRef.current?.children[i];
+    if (el) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest" });
+    setSlide(i);
+  };
+
   return (
-    <div className="intro-screen">
-
-      <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",width:"100%"}}>
-        <div style={{textAlign:"center"}}>
-          {s.icon === 'logo'
-            ? <div style={{marginBottom:20,animation:"intro-bounce 1.2s ease-in-out infinite",display:"flex",justifyContent:"center"}}><LogoTile size={112} /></div>
-            : <div style={{fontSize:72,marginBottom:20,animation:"intro-bounce 1.2s ease-in-out infinite"}}>{s.icon}</div>}
-          <h1 style={{fontSize:32,fontWeight:800,color:"#fff",lineHeight:1.2,letterSpacing:"-0.6px",marginBottom:12,maxWidth:300}}>{s.title}</h1>
-          <p style={{fontSize:14,color:"rgba(255,255,255,0.8)",lineHeight:1.6,maxWidth:320,marginBottom:24}}>{s.sub}</p>
-        </div>
+    <div className="intro-screen gi">
+      <div className="gi-glow" aria-hidden="true" />
+      <div className="gi-sky" aria-hidden="true">
+        {Array.from({ length: 9 }, (_, i) => <i key={i} className="gi-leaf" style={{ left: `${8 + i * 10}%`, animationDuration: `${9 + (i * 37) % 7}s`, animationDelay: `-${(i * 53) % 9}s` }} />)}
       </div>
-
-      <div style={{display:"flex",gap:6,justifyContent:"center",marginBottom:32}}>
-        {slides.map((_, i) => (
-          <button
-            key={i}
-            aria-label={t("intro.slide", { n: i + 1, total: slides.length })}
-            aria-current={i === slide ? "step" : undefined}
-            style={{
-              width: i === slide ? 24 : 8,
-              height: 8,
-              padding: 0,
-              // An 8px dot with a 28px tap area: the transparent border is part of it.
-              border: "10px solid transparent",
-              backgroundClip: "padding-box",
-              boxSizing: "content-box",
-              margin: "-10px -4px",
-              borderRadius: 16,
-              background: i === slide ? "#a8e0bd" : "rgba(255,255,255,0.35)",
-              transition: "all 0.3s",
-              cursor: "pointer"
-            }}
-            onClick={() => setSlide(i)}
-          />
+      <div className="gi-track" ref={trackRef}>
+        {slides.map((s, i) => (
+          <section key={s.kind} data-i={i} data-slide={s.kind} className={`gi-slide${i === slide ? " on" : ""}`} aria-hidden={i === slide ? undefined : "true"}>
+            <div className="gi-stage">
+              {s.kind === "welcome" && <IntroWelcome live={live} on={i === slide} reduce={reduce} />}
+              {s.kind === "photo" && <IntroPhoto />}
+              {s.kind === "meter" && <IntroMeter on={i === slide} reduce={reduce} />}
+              {s.kind === "levels" && <IntroLevels on={i === slide} reduce={reduce} />}
+              {s.kind === "members" && <IntroMembers on={i === slide} reduce={reduce} />}
+            </div>
+            <h1 className="gi-t">{s.title}</h1>
+            <p className="gi-s">{s.sub}</p>
+          </section>
         ))}
       </div>
 
-      <div style={{display:"flex",flexDirection:"column",gap:10,width:"100%",maxWidth:280}}>
-        <button
-          className="intro-btn"
-          onClick={() => isLast ? onStart() : setSlide(s => s + 1)}
-          style={{ marginTop: 0, maxWidth: "none" }}
-        >
+      <div className="gi-foot">
+        <div style={{display:"flex",gap:6,justifyContent:"center",marginBottom:18}}>
+          {slides.map((_, i) => (
+            <button
+              key={i}
+              aria-label={t("intro.slide", { n: i + 1, total: slides.length })}
+              aria-current={i === slide ? "step" : undefined}
+              style={{
+                width: i === slide ? 24 : 8, height: 8, padding: 0,
+                // An 8px dot with a 28px tap area: the transparent border is part of it.
+                border: "10px solid transparent", backgroundClip: "padding-box", boxSizing: "content-box",
+                margin: "-10px -4px", borderRadius: 16,
+                // backgroundColor, not background: the shorthand would reset the clip
+                // and colour the whole 28px tap area.
+                backgroundColor: i === slide ? "#a8e0bd" : "rgba(255,255,255,0.35)", transition: "all 0.3s", cursor: "pointer",
+              }}
+              onClick={() => go(i)}
+            />
+          ))}
+        </div>
+        <button className={`intro-btn${isLast ? " gi-go" : ""}`} onClick={() => (isLast ? onStart() : go(slide + 1))} style={{ marginTop: 0, maxWidth: "none" }}>
           {isLast ? t("intro.start") : t("intro.next")}
         </button>
-        
         {!isLast && (
-          <button 
-            onClick={onStart}
-            style={{
-              background: "none",
-              border: "none",
-              color: "rgba(255,255,255,0.6)",
-              fontSize: 11,
-              fontWeight: 700,
-              cursor: "pointer",
-              textTransform: "uppercase",
-              letterSpacing: ".8px",
-              padding: 8
-            }}
-            onMouseEnter={e => e.target.style.color = "rgba(255,255,255,0.9)"}
-            onMouseLeave={e => e.target.style.color = "rgba(255,255,255,0.6)"}
-          >
-            {t("intro.skip")}
-          </button>
+          <button onClick={onStart} className="gi-skip">{t("intro.skip")}</button>
         )}
+        <div style={{fontSize:10,color:"rgba(255,255,255,0.4)",marginTop:10,textAlign:"center"}}>
+          {t("intro.slide", { n: slide + 1, total: slides.length })}
+        </div>
       </div>
+    </div>
+  );
+}
 
-      <div style={{fontSize:10,color:"rgba(255,255,255,0.4)",marginTop:16}}>
-        {t("intro.slide", { n: slide + 1, total: slides.length })}
+// Counts up to `to` while `on`, once each time the slide comes into view.
+function useCountUp(to, on, reduce, ms = 1600) {
+  const [v, setV] = useState(reduce ? to : 0);
+  useEffect(() => {
+    if (!on || !to) { setV(reduce ? to : 0); return; }
+    if (reduce) { setV(to); return; }
+    let raf, t0 = null;
+    const step = (now) => { if (t0 === null) t0 = now; const p = Math.min(1, (now - t0) / ms); setV(Math.round(to * (1 - (1 - p) ** 3))); if (p < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to, on, reduce, ms]);
+  return v;
+}
+
+function IntroWelcome({ live, on, reduce }) {
+  const [wig, setWig] = useState(0);
+  const wallets = useCountUp(live?.wallets || 0, on, reduce);
+  const paid = useCountUp(live?.paid || 0, on, reduce);
+  return (
+    <div>
+      <button type="button" className={`gi-logo${wig ? " wig" : ""}`} key={wig} onClick={() => setWig((n) => n + 1)} aria-label="Green Utility Log">
+        <svg className="gi-sprout" width="48" height="48" viewBox="0 0 40 40" aria-hidden="true">
+          <path className="stem" d="M20 36V18" stroke="#eaf5ee" strokeWidth="3" strokeLinecap="round" fill="none" />
+          <path className="lf l" d="M20 20C14 20 9 17 6 13c6-1 12 1 14 7z" fill="#eaf5ee" />
+          <path className="lf r" d="M20 20c6 0 11-3 14-7-6-1-12 1-14 7z" fill="#eaf5ee" />
+          <path className="lf c" d="M20 18c-2-4-2-8 0-12 2 4 2 8 0 12z" fill="#a8e0bd" />
+        </svg>
+      </button>
+      {live && (
+        <div data-intro-live>
+          <div className="gi-live"><i />{t("intro.live")}</div>
+          <div className="gi-nums">
+            {live.wallets > 0 && <div><div className="gi-big">{wallets}</div><div className="gi-unit">{t("intro.live.wallets")}</div></div>}
+            {live.paid > 0 && <div><div className="gi-big">{paid}</div><div className="gi-unit">{t("intro.live.paid")}</div></div>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function IntroPhoto() {
+  return (
+    <div className="gi-shot">
+      <div className="gi-disp">01234,5</div>
+      <i className="gi-corner" style={{left:16,top:38,borderRight:0,borderBottom:0}} />
+      <i className="gi-corner" style={{right:16,top:38,borderLeft:0,borderBottom:0}} />
+      <i className="gi-corner" style={{left:16,top:92,borderRight:0,borderTop:0}} />
+      <i className="gi-corner" style={{right:16,top:92,borderLeft:0,borderTop:0}} />
+      <div className="gi-scan" /><div className="gi-flash" />
+      <div className="gi-ok">{t("intro.2.ok")}</div>
+    </div>
+  );
+}
+
+function IntroMeter({ on, reduce }) {
+  // The number follows the bar: 0 → 6.0 kWh, on the same 6-second loop as the CSS.
+  const [k, setK] = useState(6);
+  useEffect(() => {
+    if (!on || reduce) { setK(6); return; }
+    let raf, t0 = null;
+    const tick = (now) => { if (t0 === null) t0 = now; const p = ((now - t0) % 6000) / 6000; setK(p < .08 ? 0 : p < .55 ? 6 * (1 - Math.cos(Math.PI * (p - .08) / .47)) / 2 : 6); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [on, reduce]);
+  return (
+    <div className="gi-meterwrap">
+      <span className="gi-wallet">{t("intro.3.wallet")}</span>
+      <div className="gi-meter">
+        <div className="gi-lcd">{(() => { try { return new Intl.NumberFormat(getLang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(k); } catch { return k.toFixed(1); } })()}<small>{t("intro.3.today")}</small></div>
+        <div className="gi-bar"><div className="gi-fill" /><div className="gi-goal" /></div>
+        <div className="gi-lbl"><span>0</span><span>{t("intro.3.target")}</span></div>
       </div>
+      <div className="gi-saved">{t("intro.3.saved")}</div>
+      <i className="gi-coin" style={{left:"44%",top:"70%","--dx":"80px","--dy":"-150px"}} />
+      <i className="gi-coin" style={{left:"38%",top:"72%","--dx":"104px","--dy":"-158px",animationDelay:".18s"}} />
+      <i className="gi-coin" style={{left:"50%",top:"71%","--dx":"66px","--dy":"-154px",animationDelay:".34s"}} />
+    </div>
+  );
+}
+
+const LEVEL_PTS = [[30,200],[90,180],[150,150],[70,105],[130,70],[190,30]];
+function IntroLevels({ on, reduce }) {
+  const [k, setK] = useState(reduce ? LEVEL_PTS.length - 1 : 0);
+  useEffect(() => {
+    if (!on) return;
+    if (reduce) { setK(LEVEL_PTS.length - 1); return; }
+    setK(0);
+    const id = setInterval(() => setK((n) => (n + 1) % (LEVEL_PTS.length + 2)), 850);
+    return () => clearInterval(id);
+  }, [on, reduce]);
+  const at = LEVEL_PTS[Math.min(k, LEVEL_PTS.length - 1)];
+  const d = LEVEL_PTS.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" ");
+  return (
+    <div className="gi-path">
+      <svg viewBox="0 0 220 230" width="220" height="230" aria-hidden="true">
+        <path d={d} fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <path className="gi-dash" d={d} fill="none" stroke="#a8e0bd" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      {LEVEL_PTS.map((p, i) => (
+        <span key={i} className={`gi-node${i === 0 || i === LEVEL_PTS.length - 1 ? " end" : ""}${i <= k ? " lit" : ""}`}
+          style={{ left: p[0], top: p[1], transform: i === k ? "scale(1.12)" : "none" }} aria-hidden="true">
+          {i === 0 ? "🌱" : i === LEVEL_PTS.length - 1 ? "🌍" : "⚡"}
+        </span>
+      ))}
+      <span className="gi-hopper" key={k} style={{ left: at[0], top: at[1] }} aria-hidden="true">💧</span>
+    </div>
+  );
+}
+
+const CONFETTI = Array.from({ length: 22 }, (_, i) => {
+  const a = (i / 22) * Math.PI * 2, r = 70 + (i * 29) % 60;
+  return { c: ["#a8e0bd", "#f3c94b", "#e6f2ea", "#58d68d", "#ffb4a2"][i % 5], x: Math.round(Math.cos(a) * r), y: Math.round(Math.sin(a) * r - 30), r: (i * 97) % 540 };
+});
+function IntroMembers({ on, reduce }) {
+  const [n, setN] = useState(reduce ? 3 : 0);
+  useEffect(() => {
+    if (!on) return;
+    if (reduce) { setN(3); return; }
+    setN(0);
+    const ids = [1, 2, 3].map((k) => setTimeout(() => setN(k), 500 + (k - 1) * 700));
+    return () => ids.forEach(clearTimeout);
+  }, [on, reduce]);
+  return (
+    <div className={`gi-checks${n >= 3 && !reduce ? " boom" : ""}`}>
+      {["intro.5.c1", "intro.5.c2", "intro.5.c3"].map((key, i) => (
+        <div key={key} className={`gi-chk${i < n ? " ok" : ""}`}><b aria-hidden="true">✓</b>{t(key)}</div>
+      ))}
+      {CONFETTI.map((c, i) => <i key={i} className="gi-confetti" style={{ background: c.c, "--x": `${c.x}px`, "--y": `${c.y}px`, "--r": `${c.r}deg` }} />)}
     </div>
   );
 }
