@@ -77,7 +77,7 @@ describe("resolving flags", () => {
   });
 });
 
-describe("resolving flags needs a signature", () => {
+describe("resolving flags: a signature or the admin session", () => {
   let srv;
   before(async () => {
     ADMIN_PRIV = await Secp256k1.generatePrivateKey();
@@ -88,11 +88,26 @@ describe("resolving flags needs a signature", () => {
   });
   after(async () => { await srv.stop(); });
 
-  test("without one, or with only the read session, nothing changes", async () => {
+  test("without either, nothing changes; another wallet's session doesn't do", async () => {
     assert.equal((await srv.post("/admin/flags/resolve", { address: ADMIN, txids: ["rec-x"] })).status, 401);
     const session = (await signed(srv, "/admin/session")).body.session;
-    assert.equal((await srv.post("/admin/flags/resolve", { address: ADMIN, session, txids: ["rec-x"] })).status, 401);
+    assert.notEqual((await srv.post("/admin/flags/resolve", { address: WALLET, session, txids: ["rec-x"] })).status, 200);
     assert.equal((await srv.get("/health")).body.flaggedCount, 1);
+  });
+
+  test("the admin session ticks a flag off, no signature (the owner, 3 December)", async () => {
+    const session = (await signed(srv, "/admin/session")).body.session;
+    const r = await srv.post("/admin/flags/resolve", { address: ADMIN, session, txids: ["rec-x"] });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.resolved, 1);
+    assert.equal((await srv.get("/health")).body.flaggedCount, 0);
+  });
+
+  test("other changes still need a signature, even with the session", async () => {
+    const session = (await signed(srv, "/admin/session")).body.session;
+    for (const [path, body] of [["/admin/ban", { targetWallet: WALLET, ban: true }], ["/admin/access", { mode: "everyone" }], ["/admin/photo-delete", { txid: "rec-x" }]]) {
+      assert.equal((await srv.post(path, { ...body, address: ADMIN, session })).status, 401, path);
+    }
   });
 
   test("no ids, or too many, is refused", async () => {

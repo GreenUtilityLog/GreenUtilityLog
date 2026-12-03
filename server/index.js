@@ -1109,11 +1109,14 @@ app.post("/admin/photos", async (req, res) => {
   });
 });
 
-// Mark flags as dealt with: they leave the admin lists and the count. A change, so
-// signed like every other one (verifyAdmin), with the ids in the signed action.
+// Mark flags as dealt with: they leave the admin lists and the count. The admin
+// session does (the owner, 3 December: "when I tick something off I don't want to
+// sign a certificate every time"): it touches no money, access or meter, the flags
+// stay on record, and it is undone by nothing more than reading them with
+// resolved: true. Every other change still needs its own signature.
 app.post("/admin/flags/resolve", async (req, res) => {
-  const a = await verifyAdmin(req, "/admin/flags/resolve");
-  if (!a.ok) return res.status(a.code).json({ error: a.error });
+  const a = await verifyAdminRead(req, "/admin/flags/resolve");
+  if (!a.ok) return res.status(a.code).json({ error: a.error, ...(a.session === false ? { session: false } : {}) });
   const ids = Array.isArray(req.body.txids) ? req.body.txids.map(String).filter((x) => x && x.length <= 120) : [];
   if (!ids.length || ids.length > 200) return res.status(400).json({ error: "give 1 to 200 flag ids" });
   const resolved = store.resolveFlags(ids, a.addr);

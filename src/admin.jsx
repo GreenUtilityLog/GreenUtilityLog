@@ -804,7 +804,8 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
   const resolveFlags = async (txids, one = null) => {
     setFlagBusy(one || "all");
     try {
-      const d = await onAdminApi("/admin/flags/resolve", { txids });
+      // With the admin session: ticking a flag off needs no signature (the owner).
+      const d = await readApi("/admin/flags/resolve", { txids });
       setFlags((f) => {
         const list = (f?.list || []).filter((x) => !txids.includes(x.txid));
         return { list, total: d.open ?? list.length };
@@ -1103,7 +1104,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
             {knownWallets && <FunnelSummary T={T} rows={allRows} active={stageFilter} onPick={(id) => { setStageFilter(stageFilter === id ? null : id); setExpanded(null); }} />}
             {flags && (
               <FlagsSummary T={T} flags={flags} open={flagsOpen} onToggle={() => setFlagsOpen(!flagsOpen)}
-                onResolve={onAdminApi ? resolveFlags : null} busy={flagBusy} readApi={readApi}
+                onResolve={readApi ? resolveFlags : null} busy={flagBusy} readApi={readApi}
                 onPick={(addr) => {
                   const a = String(addr || "").toLowerCase();
                   if (!a) return;

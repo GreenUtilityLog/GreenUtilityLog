@@ -114,7 +114,11 @@ const ctx = await browser.newContext({ ...devices["iPhone 13"], locale: "nl-NL" 
 
 // VeWorld stand-in: dapp-kit's "veworld" source asks window.vechain for a signer;
 // this one signs certificates with the test wallet's key, in Node.
+// How many times the wallet was asked to sign: an admin action that should need no
+// signature is checked against it.
+let signCount = 0;
 await ctx.exposeBinding("__gulSign", async (_src, msgJson) => {
+  signCount++;
   const msg = JSON.parse(msgJson);
   const annex = { domain: `localhost:${APP_PORT}`, timestamp: Math.floor(Date.now() / 1000), signer: ADDR.toLowerCase() };
   const c = Certificate.of({ purpose: msg.purpose, payload: msg.payload, ...annex });
@@ -935,9 +939,10 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.match(await page.locator(`[data-dropdown="${TYPED}"]`).innerText(), /Flags \(1\)[\s\S]*photo carried no EXIF capture date/, "its dropdown lists the flag");
     // Dealt with (the owner, 3 December: "a way to clear flags"): one signature, and
     // it leaves the list and the wallet's line.
-    const resolves = calls("/admin/flags/resolve").length;
+    const resolves = calls("/admin/flags/resolve").length, signsBefore = signCount;
     await page.locator(`[data-flag-item="${TYPED}"] [data-flag-done]`).click(); await wait(2000);
-    assert.equal(calls("/admin/flags/resolve").length, resolves + 1, "one signed request");
+    assert.equal(calls("/admin/flags/resolve").length, resolves + 1, "one request");
+    assert.equal(signCount, signsBefore, "no signature to tick a flag off (the admin session does)");
     assert.equal(calls("/admin/flags/resolve").pop()?.status, 200);
     assert.equal(await page.locator(`[data-flag-item="${TYPED}"]`).count(), 0, "gone from the list");
     assert.equal(await page.locator(`[data-wallet-row="${TYPED}"] [data-flag-badge]`).count(), 0, "and from its line");
