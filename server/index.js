@@ -299,7 +299,7 @@ app.get("/health", async (req, res) => {
     // Submissions whose photo the app couldn't auto-confirm. All were paid — this is
     // a counter, not a queue. Also the cheapest way to tell from outside whether a
     // deploy carries the flag-recording change at all.
-    flaggedCount: store.listFlags().length,
+    flaggedCount: store.listFlags().filter((f) => !f.resolved).length,
     // How far wallets get, counted (store.funnel): connected → meter typed in →
     // first photo → a reading after it → paid. Counts only, no addresses.
     funnel: store.funnel(),
@@ -1086,9 +1086,22 @@ app.post("/admin/flags", async (req, res) => {
   const a = await verifyAdminRead(req, "/admin/flags");
   if (!a.ok) return res.status(a.code).json({ error: a.error, ...(a.session === false ? { session: false } : {}) });
   const target = String(req.body.targetWallet || "");
-  const all = store.listFlags().sort((x, y) => (y.at || 0) - (x.at || 0));
+  // Resolved flags are left out unless asked for (resolved: true).
+  const all = store.listFlags().filter((f) => req.body.resolved === true || !f.resolved).sort((x, y) => (y.at || 0) - (x.at || 0));
   const flags = isAddr(target) ? all.filter((f) => f.addr === target.toLowerCase()) : all;
   res.json({ ok: true, flags: flags.slice(0, 200), total: all.length });
+});
+
+// Mark flags as dealt with: they leave the admin lists and the count. A change, so
+// signed like every other one (verifyAdmin), with the ids in the signed action.
+app.post("/admin/flags/resolve", async (req, res) => {
+  const a = await verifyAdmin(req, "/admin/flags/resolve");
+  if (!a.ok) return res.status(a.code).json({ error: a.error });
+  const ids = Array.isArray(req.body.txids) ? req.body.txids.map(String).filter((x) => x && x.length <= 120) : [];
+  if (!ids.length || ids.length > 200) return res.status(400).json({ error: "give 1 to 200 flag ids" });
+  const resolved = store.resolveFlags(ids, a.addr);
+  await store.flush();
+  res.json({ ok: true, resolved, open: store.listFlags().filter((f) => !f.resolved).length });
 });
 
 // ── Admin: access passes ─────────────────────────────────────────────────────

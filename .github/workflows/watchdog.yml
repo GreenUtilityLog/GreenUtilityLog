@@ -107,6 +107,7 @@ jobs:
             "poolB3TR": pool, "distributorVTHO": None if vtho is None else round(vtho),
             "weekFactor": (h.get("rewardBudget") or {}).get("factor"),
             "passes": h.get("passCount"), "phones": (h.get("device") or {}).get("known"),
+            # Open flags only: ones the admin marked done (/admin/flags/resolve) are left out.
             "flagged": h.get("flaggedCount"), "waitingB3TR": waiting, "stateKB": round(size / 1000),
             "powerfoxLinked": (h.get("powerfox") or {}).get("linked"),
             "tibberLinked": (h.get("tibber") or {}).get("linked"),
