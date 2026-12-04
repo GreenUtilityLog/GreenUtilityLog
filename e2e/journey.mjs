@@ -611,7 +611,8 @@ await step("Progress with three weeks of readings: outlook and calendar", async 
   assert.match(await page.locator('[data-chart="gm-next"]').innerText(), /nog 25\.000 B3TR nodig om te upgraden/, "the GM cost, in Dutch");
 
   // Badges: twelve, the earned ones counted, and how far each locked one is.
-  const co2Tile = Number((/([\d.]+) kg\s*\|?\s*CO₂ vermeden/i.exec(await text()) || [])[1]);
+  // Dutch writes decimals with a comma (27,0 kg).
+  const co2Tile = Number(((/([\d.,]+) kg\s*\|?\s*CO₂ vermeden/i.exec(await text()) || [])[1] || "").replace(",", "."));
   await page.getByRole("tab", { name: "Badges" }).click(); await wait(500);
   await page.locator('[data-badges="count"]').scrollIntoViewIfNeeded(); await shot("11d-nl-badges");
   const badge = (id) => page.locator(`[data-badge="${id}"]`);
@@ -640,8 +641,8 @@ await step("Progress with three weeks of readings: outlook and calendar", async 
   await page.getByRole("button", { name: /geschiedenis/i }).first().click(); await wait(1200);
   await shot("11e-nl-history-span");
   const hist = await text();
-  assert.match(hist, /5\.00 kWh · 24 u/, "the period next to the usage (a day: in hours)");
-  assert.match(hist, /5\.00 kWh\/dag/, "and the use per day over it");
+  assert.match(hist, /5,00 kWh · 24 u/, "the period next to the usage (a day: in hours)");
+  assert.match(hist, /5,00 kWh\/dag/, "and the use per day over it");
 });
 
 await step("Italian: a language in its own file, fetched when picked and after a reload", async () => {
@@ -844,14 +845,14 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     // This week (the default): the newcomer first, the long-timer not in it, this wallet at 0.
     assert.equal(await top.getByRole("button", { name: "Deze week" }).getAttribute("aria-pressed"), "true", "this week by default");
     let rows = (await top.innerText()).split("\n").join(" | ");
-    assert.match(rows, /0xbbbb.*3\.00/, `the newcomer leads this week: ${rows}`);
+    assert.match(rows, /0xbbbb.*3,00/, `the newcomer leads this week: ${rows}`);
     assert.doesNotMatch(rows, /0xaaaa/, "no payout this week: not on this week's board");
     assert.match(rows, /🔥2/, "the newcomer's 2-day streak");
     // All time: the long-timer first.
     await top.getByRole("button", { name: "Altijd" }).click(); await wait(400);
     await shot("13d-board-all");
     rows = (await top.innerText()).split("\n").join(" | ");
-    assert.match(rows, /🥇[\s|]*0xaaaa[^B]*40\.00/, `all time: the long-timer first: ${rows}`);
+    assert.match(rows, /🥇[\s|]*0xaaaa[^B]*40,00/, `all time: the long-timer first: ${rows}`);
     // The full list follows the same switch, and names the streak.
     await page.getByRole("tab", { name: "Klassement" }).click(); await wait(400);
     assert.match(await text(), /2 dagen op rij/, "the streak in the full list");
@@ -889,6 +890,7 @@ await step("invite links: Profile shares this wallet's link; a link's code goes 
     await page.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/?ref=0123456789`, { waitUntil: "networkidle" }); await wait(1500);
     assert.ok(sent.some((b) => JSON.parse(b).ref === "0123456789"), `the code went to the server: ${sent.join(" ")}`);
     assert.equal(await page.evaluate(() => location.search), "", "taken out of the address bar");
+    for (let i = 0; i < 20 && (await page.evaluate(() => localStorage.getItem("greenlog_ref"))) !== null; i++) await wait(250);
     assert.equal(await page.evaluate(() => localStorage.getItem("greenlog_ref")), null, "and off the phone once sent");
   } finally { page.off("request", onReq); }
 });
