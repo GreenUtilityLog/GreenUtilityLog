@@ -869,11 +869,12 @@ export function shortAddr(a){ return a ? `${a.slice(0,6)}…${a.slice(-4)}` : "�
 // three years to the top. A day counts when a reading that day didn't fail: one
 // recorded without a reward was still sent in.
 const LEVELS = [
-  { key: "drop",    icon: "💧", min: 0 },
-  { key: "spark",   icon: "⚡", min: 50 },
-  { key: "flame",   icon: "🔥", min: 200 },
-  { key: "sunbeam", icon: "☀️", min: 500 },
-  { key: "plant",   icon: "🌍", min: 1000 },
+  // `icon` is kept for texts that name a level; the screens draw `line` in `tint`.
+  { key: "drop",    icon: "💧", line: "drop",  tint: "blue",   min: 0 },
+  { key: "spark",   icon: "⚡", line: "bolt",  tint: "amber",  min: 50 },
+  { key: "flame",   icon: "🔥", line: "flame", tint: "orange", min: 200 },
+  { key: "sunbeam", icon: "☀️", line: "sun",   tint: "amber",  min: 500 },
+  { key: "plant",   icon: "🌍", line: "globe", tint: "green",  min: 1000 },
 ];
 const countReadings = (subs) => (subs || []).filter((s) => s.type !== "eco" && s.status !== "failed").length;
 // Days with at least one reading that counts, whatever the number of meters.
@@ -2873,7 +2874,7 @@ function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onOpenRead
           <div className="hchip"><div className="hchip-val">{streak}</div><div className="hchip-key">{t("home.streak")}</div></div>
           <div className="hchip"><div className="hchip-val">{subs.length}</div><div className="hchip-key">{t("home.subs")}</div></div>
           {/* A name, not a number: smaller, and it wraps rather than being cut off. */}
-          <div className="hchip"><div className="hchip-val" style={{fontSize:15,lineHeight:1.2,overflowWrap:"anywhere"}}>{levelFor(countReadingDays(subs)).level.icon} {levelName(levelFor(countReadingDays(subs)).level)}</div><div className="hchip-key">{t("home.level")}</div></div>
+          <div className="hchip"><div className="hchip-val" style={{fontSize:15,lineHeight:1.2,overflowWrap:"anywhere"}}>{levelName(levelFor(countReadingDays(subs)).level)}</div><div className="hchip-key">{t("home.level")}</div></div>
         </div>
       </div>
 
@@ -3699,18 +3700,18 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
   const allTimeMe = allTimeFirst.findIndex((r) => r.isMe);
   const onBoard = isLive && allTimeMe >= 0 && allTimeFirst[allTimeMe].b3tr > 0;
   const badges = [
-    { id: "early", name: t("b.early"), icon: "🚀", how: t("b.early.how"), have: readingsN, need: 1 },
-    { id: "10sub", name: t("b.ten"), icon: "🌱", how: t("b.ten.how"), have: readingsN, need: 10 },
-    { id: "100sub", name: t("b.century"), icon: "💯", how: t("b.century.how"), have: readingsN, need: 100 },
-    { id: "7day", name: t("b.week"), icon: "🔥", how: t("b.week.how"), have: streak, need: 7 },
-    { id: "20day", name: t("b.legend"), icon: "👑", how: t("b.legend.how"), have: streak, need: 20 },
-    { id: "365days", name: t("b.year"), icon: "📅", how: t("b.year.how"), have: readingDays, need: 365 },
-    { id: "kinds", name: t("b.allround"), icon: "🧩", how: t("b.allround.how"), have: meterKinds, need: 3 },
-    { id: "co2", name: t("b.climate"), icon: "🌍", how: t("b.climate.how"), have: Math.floor(co2kg), need: 100 },
-    { id: "10b3tr", name: t("b.coin"), icon: "🪙", how: t("b.coin.how"), have: Math.floor(b3tr), need: 10 },
-    { id: "250b3tr", name: t("b.whale"), icon: "🐋", how: t("b.whale.how"), have: Math.floor(b3tr), need: 250 },
-    { id: "top3", name: t("b.podium"), icon: "🥉", how: t("b.podium.how"), unlocked: onBoard && allTimeFirst.length > 3 && allTimeMe < 3 },
-    { id: "rank1", name: t("b.champ"), icon: "🏆", how: t("b.champ.how"), unlocked: onBoard && allTimeFirst.length > 1 && allTimeMe === 0 },
+    { id: "early", name: t("b.early"), icon: "🚀", line: "rocket", tint: "blue", how: t("b.early.how"), have: readingsN, need: 1 },
+    { id: "10sub", name: t("b.ten"), icon: "🌱", line: "sprout", tint: "green", how: t("b.ten.how"), have: readingsN, need: 10 },
+    { id: "100sub", name: t("b.century"), icon: "💯", line: "target", tint: "blue", how: t("b.century.how"), have: readingsN, need: 100 },
+    { id: "7day", name: t("b.week"), icon: "🔥", line: "flame", tint: "orange", how: t("b.week.how"), have: streak, need: 7 },
+    { id: "20day", name: t("b.legend"), icon: "👑", line: "crown", tint: "amber", how: t("b.legend.how"), have: streak, need: 20 },
+    { id: "365days", name: t("b.year"), icon: "📅", line: "calendar", tint: "teal", how: t("b.year.how"), have: readingDays, need: 365 },
+    { id: "kinds", name: t("b.allround"), icon: "🧩", line: "grid", tint: "purple", how: t("b.allround.how"), have: meterKinds, need: 3 },
+    { id: "co2", name: t("b.climate"), icon: "🌍", line: "leaf", tint: "green", how: t("b.climate.how"), have: Math.floor(co2kg), need: 100 },
+    { id: "10b3tr", name: t("b.coin"), icon: "🪙", line: "coin", tint: "amber", how: t("b.coin.how"), have: Math.floor(b3tr), need: 10 },
+    { id: "250b3tr", name: t("b.whale"), icon: "🐋", line: "gem", tint: "purple", how: t("b.whale.how"), have: Math.floor(b3tr), need: 250 },
+    { id: "top3", name: t("b.podium"), icon: "🥉", line: "medal", tint: "amber", how: t("b.podium.how"), unlocked: onBoard && allTimeFirst.length > 3 && allTimeMe < 3 },
+    { id: "rank1", name: t("b.champ"), icon: "🏆", line: "trophy", tint: "amber", how: t("b.champ.how"), unlocked: onBoard && allTimeFirst.length > 1 && allTimeMe === 0 },
   ].map((b) => ({ ...b, unlocked: b.unlocked ?? b.have >= b.need }));
   const earnedN = badges.filter((b) => b.unlocked).length;
   const [view, setView] = useState("usage");
@@ -3736,7 +3737,7 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
       <div style={{ ...card, margin: "0 14px 12px", padding: 16 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-            <span aria-hidden="true" style={{ fontSize: 30, lineHeight: 1 }}>{lv.level.icon}</span>
+            <IconTile name={lv.level.line} tint={lv.level.tint} T={T} size={44} />
             <div style={{ minWidth: 0 }}>
               <div style={{ fontSize: 18, fontWeight: 800, color: T.text }}>{t("p.level", { name: levelName(lv.level) })}</div>
               <div style={{ fontSize: 12, color: T.textSoft, marginTop: 2 }}>
@@ -3747,7 +3748,7 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
           {lv.next && (
             <div style={{ textAlign: "right", flexShrink: 0 }}>
               <div style={label}>{t("p.next")}</div>
-              <div style={{ fontSize: 13, fontWeight: 800, color: T.text, marginTop: 2 }}>{lv.next.icon} {levelName(lv.next)}</div>
+              <div style={{ fontSize: 13, fontWeight: 800, color: T.text, marginTop: 2, display: "flex", alignItems: "center", gap: 6, justifyContent: "flex-end" }}><Icon name={lv.next.line} size={15} color={(T === DARK ? TINTS_DARK : TINTS)[lv.next.tint][0]} />{levelName(lv.next)}</div>
             </div>
           )}
         </div>
@@ -3839,11 +3840,9 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
         <div data-badges="count" style={{ margin: "0 14px 8px", fontSize: 12, fontWeight: 700, color: T.textSoft }}>{t("b.count", { n: earnedN, total: badges.length })}</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, margin: "0 14px 12px" }}>
           {badges.map(b => (
-            <div key={b.id} data-badge={b.id} data-earned={b.unlocked ? "1" : "0"} style={{ background: T.card, border: b.unlocked ? `2px solid ${T.green3}` : `1px solid ${T.border}`, borderRadius: 10, padding: "12px 6px", textAlign: "center" }}>
-              <div aria-hidden="true" style={{ position: "relative", display: "inline-block", fontSize: 26 }}>
-                <span style={{ opacity: b.unlocked ? 1 : .35, filter: b.unlocked ? "none" : "grayscale(1)" }}>{b.icon}</span>
-                {!b.unlocked && <span style={{ position: "absolute", right: -10, bottom: -4, fontSize: 13 }}>🔒</span>}
-              </div>
+            <div key={b.id} data-badge={b.id} data-earned={b.unlocked ? "1" : "0"} style={{ background: T.card, border: b.unlocked ? `1.5px solid ${(T === DARK ? TINTS_DARK : TINTS)[b.tint][0]}` : `1px solid ${T.border}`, borderRadius: 10, padding: "12px 6px", textAlign: "center" }}>
+              {/* Earned: its own colour; not yet: grey. */}
+              <div style={{ display: "flex", justifyContent: "center" }}><IconTile name={b.line} tint={b.unlocked ? b.tint : "grey"} T={T} size={38} round /></div>
               <div style={{ fontSize: 11, fontWeight: 700, color: b.unlocked ? T.text : T.textSoft, marginTop: 4 }}>{b.name}</div>
               <div style={{ fontSize: 10, color: T.textSoft, marginTop: 2 }}>{b.unlocked ? t("b.earned") : t("b.locked", { how: b.how })}</div>
               {!b.unlocked && b.need > 1 && (
@@ -3983,8 +3982,8 @@ function ProfileHero({ wallet, domain, summary, level, onToast, T }) {
         {wallet && !editing && (
           // Icon only, so the name gets the room: "MrUnknownV…" was cut off on a phone.
           <button onClick={() => { setDraft(profile); setEditing(true); }} aria-label={t("m.edit")} title={t("m.edit")}
-            style={{flexShrink:0,alignSelf:"flex-start",width:44,height:44,background:"transparent",border:`1px solid ${T.border}`,borderRadius:8,fontSize:18,cursor:"pointer"}}>
-            ✏️
+            style={{flexShrink:0,alignSelf:"flex-start",width:44,height:44,background:"transparent",border:`1px solid ${T.border}`,borderRadius:8,fontSize:18,cursor:"pointer",color:T.text,display:"flex",alignItems:"center",justifyContent:"center"}}>
+            <Icon name="edit" />
           </button>
         )}
       </div>
@@ -4029,7 +4028,7 @@ function ProfileHero({ wallet, domain, summary, level, onToast, T }) {
         </div>
       ) : wallet ? (
         <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center",marginTop:12}}>
-          {wallet && level && <span style={{fontSize:10.5,fontWeight:800,background:T.bgAlt,color:T.green3,border:`1px solid ${T.border}`,borderRadius:999,padding:"4px 10px",}}>{level.icon} {t("p.level", { name: levelName(level) })}</span>}
+          {wallet && level && <span style={{fontSize:11.5,fontWeight:700,background:T.bgAlt,color:T.text,border:`1px solid ${T.border}`,borderRadius:999,padding:"4px 10px",display:"inline-flex",alignItems:"center",gap:6}}><Icon name={level.line} size={13} color={(T === DARK ? TINTS_DARK : TINTS)[level.tint][0]} />{t("p.level", { name: levelName(level) })}</span>}
           {wallet && <GalaxyMemberBadge wallet={wallet} T={T} />}
         </div>
       ) : null}
@@ -4135,6 +4134,15 @@ const ICONS = {
   crown: <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />,
   trophy: <><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8" /></>,
   target: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></>,
+  drop: <path d="M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z" />,
+  rocket: <><path d="M9 15l-3-3c2-6 7-9 13-9 0 6-3 11-9 13z" /><path d="M6 12H3l3-4h4M12 18v3l4-3v-4" /><circle cx="15" cy="9" r="1.5" /></>,
+  sprout: <><path d="M12 21v-9" /><path d="M12 12c-4 0-7-2.5-8-6.5 4 0 7 2.5 8 6.5zM12 12c4 0 7-2.5 8-6.5-4 0-7 2.5-8 6.5z" /></>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+  grid: <><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></>,
+  gem: <><path d="M6 4h12l3 5-9 11L3 9z" /><path d="M3 9h18M9 4l3 16 3-16" /></>,
+  medal: <><circle cx="12" cy="14" r="6" /><path d="M8.5 9 6 3h4l2 4 2-4h4l-2.5 6" /></>,
+  edit: <><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></>,
+  lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
   coin: <><circle cx="12" cy="12" r="9" /><path d="M9 9h4.5a1.5 1.5 0 0 1 0 3H9h5a1.5 1.5 0 0 1 0 3H9zM11 7v2M11 15v2" /></>,
 };
 // Soft colour per subject: [stroke, light background]; dark mode tints the stroke.
