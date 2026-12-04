@@ -5989,11 +5989,12 @@ export default function App() {
               a new tester's first impression was otherwise a tab holding an empty
               graph. It reappears the moment there's something to plot, and stays
               visible while you're standing on it so the nav never loses its place. */}
-          {[{id:"home",icon:"home",label:t("nav.home")},{id:"submit",icon:"camera",label:t("nav.meter")},{id:"progress",icon:"chart",label:t("nav.progress")},{id:"profile",icon:"user",label:t("nav.profile")}].filter(n=>n.show!==false).map(n=>{
+          {/* A fixed colour per tab (the owner, 4 December: option C), like the tiles and rows. */}
+          {[{id:"home",icon:"home",tint:"green",label:t("nav.home")},{id:"submit",icon:"camera",tint:"blue",label:t("nav.meter")},{id:"progress",icon:"chart",tint:"amber",label:t("nav.progress")},{id:"profile",icon:"user",tint:"purple",label:t("nav.profile")}].filter(n=>n.show!==false).map(n=>{
             const active = tab===n.id || (n.id==="profile" && (tab==="settings" || tab==="history"));
             return (
             <button key={n.id} className={`nitem ${active ?"active":""}`} aria-current={active ? "page" : undefined} onClick={()=>setTab(n.id)}>
-              <div className="nicon"><Icon name={n.icon} size={21} /></div>
+              <div className="nicon" data-tint={n.tint}><Icon name={n.icon} size={21} color={(T === DARK ? TINTS_DARK : TINTS)[n.tint][0]} /></div>
               <div className="nlabel">{n.label}</div>
             </button>
             );
