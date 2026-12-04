@@ -262,6 +262,37 @@ export async function fetchWalletHistory({ node, contract, appId, address, max =
   return { ok: true, rows };
 }
 
+// ── The app's impact, for the public impact page ─────────────────────────────
+// Everything from the chain (the owner, 4 December: an impact page to share and to
+// prove milestone 2): households paid, payouts, B3TR paid, and the kWh saved that
+// each payout wrote in its metadata (payouts from before that was recorded add none).
+export async function fetchImpact({ node, contract, appId, max = 10000, signal } = {}) {
+  if (!node || !contract || isUnsetAppId(appId)) return { ok: false, reason: "unavailable" };
+  const board = await fetchOnChainLeaderboard({ node, contract, appId, max, signal });
+  if (!board?.ok) return { ok: false, reason: board?.reason || "unavailable" };
+  let kwh = 0;
+  await fetchLogsPaged({
+    node, contract, topic0: METADATA_TOPIC, appId, topic2: undefined, max, signal,
+    onLog: (log) => {
+      try {
+        const m = JSON.parse(decodeRewardData(log.data).proof);
+        if (typeof m?.savedKwh === "number" && Number.isFinite(m.savedKwh) && m.savedKwh > 0) kwh += m.savedKwh;
+      } catch {}
+    },
+  }).catch(() => {});
+  const rows = board.rows || [];
+  const firsts = rows.flatMap((r) => (r.pays || []).map(([ms]) => ms)).filter((ms) => ms > 0);
+  return {
+    ok: true,
+    households: rows.length,
+    payouts: rows.reduce((n, r) => n + (r.count || 0), 0),
+    b3tr: rows.reduce((n, r) => n + (r.b3tr || 0), 0),
+    kwh: Math.round(kwh * 10) / 10,
+    since: firsts.length ? Math.min(...firsts) : null,
+    truncated: !!board.truncated,
+  };
+}
+
 // ── On-chain admin check (VeBetterDAO X2EarnApps) ────────────────────────────
 // Auto-detects whether a wallet is the app's admin or a moderator, so admin
 // access doesn't depend on a hardcoded list. Read-only call to the X2EarnApps
