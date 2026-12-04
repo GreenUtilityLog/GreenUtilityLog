@@ -296,8 +296,10 @@ await step("intro, and registering the meter", async () => {
   assert.equal(await page.evaluate(() => navigator.language), "nl-NL", "the phone is Dutch");
   assert.equal(await page.evaluate(() => document.documentElement.lang), "en", "the app opens in English");
   // Through every slide ("Continue"), reading each, then "Get Started".
-  assert.equal(await page.locator("[data-slide]").count(), 4, "four slides on testnet");
+  assert.equal(await page.locator("[data-slide]").count(), 2, "two slides on testnet (the members slide is mainnet's)");
   await shot("00-intro-1");
+  // The intro's own text (all its slides), without the app behind it.
+  const introOnly = await page.locator(".pi").innerText();
   const slides = [];
   for (let i = 0; i < 8; i++) {
     slides.push(await text());
@@ -308,18 +310,17 @@ await step("intro, and registering the meter", async () => {
     await b.click(); await wait(400);
   }
   const intro = slides.join(" ");
-  // The animated intro (the owner, 3 December): four slides on testnet (the members
-  // slide is mainnet's), each with its moving picture, the new headlines.
-  assert.equal(await page.locator("[data-slide]").count(), 0, "the intro is gone after Get Started");
-  assert.match(intro, /One photo\. Done\./, "slide 2's headline");
-  assert.match(intro, /Your meter pays you back/, "slide 3's headline");
-  assert.match(intro, /From drop to power plant/, "slide 4's headline");
-  assert.match(intro, /kWh today[\s\S]*target 8 kWh[\s\S]*2 kWh saved = B3TR/, "the meter on slide 3");
-  assert.match(intro, /Reading recognised/, "the photo on slide 2");
-  assert.match(intro, /connect a P1 reader, Home Assistant, Powerfox or Tibber/, "the intro mentions automatic readers");
-  assert.match(intro, /The target is 8 kWh a day\. Used 6\? Then you saved 2 kWh/, "the worked example");
-  assert.match(intro, /From 💧 Drop to 🌍 Green power plant/, "the levels");
-  assert.doesNotMatch(intro, /For VeBetterDAO Members/i, "the members slide is for the mainnet build only");
+  // The calm intro (the owner, 4 December: "not professional enough"): what it is
+  // and how it works, with a worked example that adds up; no emoji.
+  assert.equal(await page.locator("[data-slide]").count(), 0, "the intro is gone after Get started");
+  assert.match(intro, /Earn B3TR with the energy you don't use/, "slide 1's headline");
+  assert.match(intro, /Measured, not estimated[\s\S]*In your own wallet/, "slide 1's two points");
+  assert.match(intro, /Three steps[\s\S]*Connect your wallet[\s\S]*Send your meter reading[\s\S]*Receive B3TR/, "slide 2's steps");
+  assert.match(intro, /automatically through a P1 reader/, "the intro mentions automatic readers");
+  assert.match(intro, /Used today[\s|]*6 kWh[\s|]*Daily target[\s|]*8 kWh[\s|]*Saved, paid out in B3TR[\s|]*2 kWh/, "the worked example adds up");
+  assert.doesNotMatch(intro, /Live on VeChain/, "testnet doesn't claim to be live");
+  assert.doesNotMatch(intro, /For VeBetterDAO members/i, "the members slide is for the mainnet build only");
+  assert.doesNotMatch(introOnly, /\p{Extended_Pictographic}/u, "no emoji in the intro");
   assert.match(await text(), /Register Your Meters/i, "the registration screen follows the intro");
   // The typed reading is not the starting point: the first photo is (the owner,
   // 2 December: many wallets stopped after typing their meter in).
@@ -550,7 +551,7 @@ await step("Dutch: the app, and the server's messages", async () => {
   await page.locator('select[aria-label]').first().selectOption("nl"); await wait(1000);
   // "Uitleg" shows the new intro again (the owner, 3 December), and Skip closes it.
   await page.getByRole("button", { name: /Uitleg/ }).first().click(); await wait(800);
-  assert.equal(await page.locator("[data-slide]").count(), 4, "the intro, from Settings");
+  assert.equal(await page.locator("[data-slide]").count(), 2, "the intro, from Settings");
   await page.getByRole("button", { name: /Overslaan/ }).first().click(); await wait(600);
   assert.equal(await page.locator("[data-slide]").count(), 0, "closed again");
   await page.locator(".bnav button").nth(0).click(); await wait(800);
@@ -1229,6 +1230,29 @@ await step("go-live: the same phone on the mainnet app, everything carried over"
     await shot("15-mainnet-reader");
     assert.match(await text(), /1011[.,]25/, "the reader's new reading shows in the mainnet app");
   } finally { upstash.close(); }
+});
+
+await step("mainnet intro: three calm slides, the last one what it takes", async () => {
+  const c3 = await browser.newContext({ ...devices["iPhone 13"], locale: "en-GB" });
+  await c3.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href), (r) => r.abort());
+  const p = await c3.newPage();
+  try {
+    await p.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/`, { waitUntil: "domcontentloaded" }); await wait(2000);
+    assert.equal(await p.locator("[data-slide]").count(), 3, "three slides on mainnet");
+    await p.screenshot({ path: join(OUT, "17a-intro-1.png") });
+    assert.match(await p.locator('[data-slide="about"]').innerText(), /Live on VeChain/i);
+    await p.getByRole("button", { name: "Continue" }).click(); await wait(800);
+    await p.screenshot({ path: join(OUT, "17b-intro-2.png") });
+    await p.getByRole("button", { name: "Continue" }).click(); await wait(800);
+    await p.screenshot({ path: join(OUT, "17c-intro-3.png") });
+    const m = await p.locator('[data-slide="members"]').innerText();
+    for (const want of [/What you need/, /GM NFT, level 2 or higher/, /Voted in the last round/, /Passport counts you as a person/]) assert.match(m, want);
+    assert.equal(await p.locator('[data-slide="members"] a[href="https://governance.vebetterdao.org"]').count(), 1, "where to sort it out");
+    assert.equal(await p.getByRole("button", { name: "Skip" }).count(), 0, "no Skip on the last slide");
+    await p.getByRole("button", { name: "Get started" }).click(); await wait(600);
+    assert.equal(await p.locator("[data-slide]").count(), 0, "then the wallet screen");
+    assert.equal(await p.locator("[data-gate-need]").count(), 1);
+  } finally { await c3.close(); }
 });
 
 await step("mainnet, no wallet yet: what it takes before connecting, and the impact page", async () => {
