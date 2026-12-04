@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-03.
+Laatst bijgewerkt: 2026-12-04.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -126,7 +126,8 @@ Laatst bijgewerkt: 2026-12-03.
 - [x] VeWorld app-hub: ingediend als vechain/app-hub#520 (28-11-2026, manifest + logo uit `brand/app-hub/`). Tot de merge blokkeert VeWorld de app op mainnet als "niet geverifieerd" (gemeld 3 december). Afgesloten door de eigenaar op 3 december: niet nodig, geen verdere actie (#245)
 - [x] README en `docs/TESTING.md` (nu "Aan de slag") naar mainnet: toegangsregel, max 1 de eerste week, herstel-knop, geen testnet meer (#232)
 - [x] Testers hoeven bij de livegang niets opnieuw te doen (keuze eigenaar, 20-11-2026): de huidige server wordt mainnet (uitlezers blijven daarheen sturen), testnet krijgt een nieuwe server. De mainnet-server neemt bij de eerste start meters, beginstanden, uitlezer-tokens en cloudkoppelingen over (`CARRY_OVER_KEY`); de mainnet-app neemt op de telefoon meternummer, beginstand, token, telefoon-ID en taal over. Getest op de server (met tegenproef) en in de browser (testnet → zelfde telefoon op mainnet)
-- [ ] Grant-aanvraag VeBetter Grants (x2earn-spoor)
+- [x] Grant-aanvraag VeBetter Grants (x2earn-spoor): ingediend op 4 december 2026. $15.000 in drie tranches van $5.000: bij goedkeuring (M1 mainnet is af), bij 250 actieve gebruikers (M2, Q2 2027) en na Q4 2027 als gas, water (M3) en zon (M4) live zijn. Budget: Claude Code $3.000, marketing $4.250, Claude API fotocheck $2.000, extra beloningen $2.000, beveiligingsreview $2.000, VTHO $750 (gerekend op een koers 90% boven die van nu), hosting $1.000. Contact via greenutilitylog@gmail.com
+- [ ] Grant: reactie van VeBetter afwachten; offerte voor de beveiligingsreview opvragen (de $2.000 is een schatting)
 - [x] Toegang mainnet volgens de regel van VeBetterDAO (morbidejs, 17-11-2026): hoofdwallet van het Passport (geen gekoppelde), geen signaleringen, gestemd in de vorige ronde met een GM NFT van niveau 2+ die nog in de wallet staat, plus Passport "is persoon". Elke regel apart getest; de app toont per regel wat ontbreekt (20 talen)
 - [x] Wallets waarvan de signaleringen na KYC door de Foundation zijn teruggezet (`UserSignalsReset` op VeBetterPassport, verstuurd door `0x12A7…B259`, reden "Resetting signal counter for KYC'ed wallet"): **toegelaten, wel gemarkeerd** (keuze eigenaar, 18-11-2026; morbidejs waarschuwde dat blokkeren bekende mensen uit de community raakt). De admin ziet een markering bij de wallet en een regel in het rollenpaneel, en kan zelf blokkeren
 - [ ] Extra beloning voor X-node-houders: later (keuze eigenaar)
