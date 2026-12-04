@@ -26,6 +26,9 @@ try {
 const pendingRef = () => { try { const r = localStorage.getItem(REF_KEY); return /^[0-9a-f]{10}$/.test(r || "") ? r : null; } catch { return null; } };
 // The impact page (?impact): open without a wallet, to share.
 const wantsImpact = () => { try { return new URLSearchParams(window.location.search).has("impact"); } catch { return false; } };
+// Numbers as the language writes them (the owner, 4 December: "0.00" in Dutch is
+// "0,00"). For what is shown only; amounts sent or stored keep their own format.
+const nf = (v, d = 2) => { const n = Number(v) || 0; try { return new Intl.NumberFormat(getLang(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(n); } catch { return n.toFixed(d); } };
 const appLink = (query = "") => { try { return `${window.location.origin}${window.location.pathname}${query}`; } catch { return ""; } };
 // Share a link: the phone's share sheet where there is one, else copied.
 async function shareLink({ url, text, onToast, copied }) {
@@ -1572,7 +1575,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 @media (max-width:430px){.hdr{padding:10px 12px;gap:8px;}.logo{gap:8px;}.logo-name{white-space:normal;font-size:14px;letter-spacing:-0.4px;line-height:1.1;}.hdr-actions{gap:6px;}.dark-toggle{width:44px;height:44px;}.hdr-online.is-online{display:none!important;}.wallet-pill{padding:5px 8px;}}
 
 .hero{margin:16px 14px 0;border-radius:10px;border:1px solid ${T.border};background:${T.card};padding:22px;position:relative;overflow:hidden;}
-.hero-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:${T.textSoft};margin-bottom:12px;}
+.hero-label{font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};margin-bottom:12px;}
 .hero-amount{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:44px;font-weight:800;color:${T.text};line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums;}
 .hero-amount span{font-size:14px;font-weight:700;color:${T.textSoft};margin-left:8px;letter-spacing:0;}
 .hero-usd{font-size:10px;color:${T.textSoft};margin-top:8px;}
@@ -1580,23 +1583,23 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .hchip{flex:1;padding-right:18px;margin-right:18px;border-right:1px solid ${T.border};}
 .hchip:last-child{border-right:none;margin-right:0;padding-right:0;}
 .hchip-val{font-size:20px;font-weight:800;color:${T.text};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1;font-variant-numeric:tabular-nums;}
-.hchip-key{white-space:nowrap;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:${T.textSoft};margin-top:5px;}
+.hchip-key{white-space:nowrap;font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};margin-top:5px;}
 
 .sec{display:flex;align-items:center;gap:12px;margin:24px 14px 14px;padding:0;}
 .sec-line{flex:1;height:1px;background:${T.border};}
-.sec-txt{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:${T.textSoft};}
+.sec-txt{font-size:11.5px;font-weight:800;letter-spacing:0;color:${T.textSoft};}
 
 .util-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 14px 16px;}
 .ucard{background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:14px;transition:all .2s;cursor:pointer;}
 .ucard:hover{border-color:${T.green3};}
 .ucard-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;color:${T.green2};font-size:16px;}
-.ucard-name{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:${T.text};}
+.ucard-name{font-size:12px;font-weight:700;letter-spacing:0;color:${T.text};}
 .ucard-reads{font-size:10px;color:${T.textSoft};margin-top:4px;font-weight:500;}
 .ucard-b3tr{font-size:16px;font-weight:800;margin-top:9px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;}
 
 .calendar{margin:0 14px 14px;background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:16px;}
 .cal-hdr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:13px;}
-.cal-month{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:${T.text};}
+.cal-month{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:13px;font-weight:800;letter-spacing:0;color:${T.text};}
 .cal-streak{font-size:11px;font-weight:600;color:${T.green3};display:flex;align-items:center;gap:5px;}
 .cal-streak svg{width:15px;height:15px;}
 .cal-days-hdr{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px;}
@@ -1611,7 +1614,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .hitem:hover{border-color:${T.green3};}
 .hicon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
 .hinfo{flex:1;min-width:0;}
-.htitle{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:${T.text};}
+.htitle{font-size:12px;font-weight:700;letter-spacing:0;color:${T.text};}
 .hdate{font-size:11.5px;color:${T.textSoft};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin-top:2px;}
 .hright{text-align:right;flex-shrink:0;}
 .hb3tr{font-size:16px;font-weight:800;color:${T.green1};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;}
@@ -1623,9 +1626,9 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 
 .sub-header{padding:20px 18px 10px;}
 .sub-title{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:22px;font-weight:800;color:${T.text};letter-spacing:-0.4px;}
-.sub-sub{font-size:11px;color:${T.textSoft};margin-top:4px;text-transform:uppercase;letter-spacing:.8px;}
+.sub-sub{font-size:12px;color:${T.textSoft};margin-top:4px;letter-spacing:0;}
 .util-selector{display:grid;grid-template-columns:repeat(${UTILS.length},1fr);margin:0 14px 14px;border:1px solid ${T.border};border-radius:6px;overflow:hidden;}
-.utab{display:flex;flex-direction:column;align-items:center;gap:3px;background:${T.card};border-right:1px solid ${T.border};padding:10px 4px;cursor:pointer;transition:background .12s,color .12s;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:${T.textSoft};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;border-radius:0;}
+.utab{display:flex;flex-direction:column;align-items:center;gap:3px;background:${T.card};border-right:1px solid ${T.border};padding:10px 4px;cursor:pointer;transition:background .12s,color .12s;font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;border-radius:0;}
 .utab:last-child{border-right:none;}
 .utab:hover,.utab.active{background:var(--ubg);color:var(--uc);}
 .utab-icon{font-size:18px;}
@@ -1636,7 +1639,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .verify-zone.error{border-color:${T.gas};background:${T.gasBg};}
 .vz-idle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:26px;text-align:center;}
 .vz-icon{font-size:26px;margin-bottom:2px;}
-.vz-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:${T.text};}
+.vz-title{font-size:12px;font-weight:700;letter-spacing:0;color:${T.text};}
 .vz-sub{font-size:10px;color:${T.textSoft};}
 .vz-meter{font-size:10px;font-weight:700;font-family:'SF Mono',Menlo,'Courier New',monospace;color:${T.green1};background:${T.bgAlt};border:1px solid ${T.border};border-radius:6px;padding:2px 8px;letter-spacing:.4px;}
 .vz-verifying{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px;}
@@ -1649,26 +1652,26 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .ai-step-icon{font-size:10px;width:12px;text-align:center;}
 .vz-result{padding:14px 16px;}
 .vr-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
-.vr-badge{display:flex;align-items:center;gap:4px;background:transparent;border:1px solid ${T.green3};border-radius:999px;padding:3px 7px;font-size:10px;font-weight:700;color:${T.green3};text-transform:uppercase;letter-spacing:.6px;}
+.vr-badge{display:flex;align-items:center;gap:4px;background:transparent;border:1px solid ${T.green3};border-radius:999px;padding:3px 7px;font-size:11.5px;font-weight:700;color:${T.green3};letter-spacing:0;}
 .vr-confidence{font-size:10px;color:${T.textSoft};margin-left:auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
 .vr-summary{font-size:11px;color:${T.textMid};line-height:1.55;}
-.vr-retry{font-size:10px;font-weight:700;color:${T.green3};margin-top:7px;cursor:pointer;text-transform:uppercase;letter-spacing:.8px;}
+.vr-retry{font-size:11.5px;font-weight:700;color:${T.green3};margin-top:7px;cursor:pointer;letter-spacing:0;}
 .vz-photo{width:100%;max-height:160px;object-fit:cover;border-radius:6px;border:1px solid ${T.border};margin-bottom:10px;display:block;}
 .vz-photo.sm{max-height:90px;}
 
 .form-card{margin:0 14px 14px;background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:16px;}
 .irow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
 .igroup{display:flex;flex-direction:column;gap:4px;}
-.ilabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:${T.textSoft};display:flex;align-items:center;gap:6px;}
+.ilabel{font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};display:flex;align-items:center;gap:6px;}
 .utag{border-radius:4px;padding:1px 4px;font-size:10.5px;font-weight:700;background:var(--ubg);color:var(--uc);border:1px solid var(--uborder);text-transform:uppercase;letter-spacing:.6px;}
 .ifield{width:100%;min-height:44px;box-sizing:border-box;background:${T.bg};border:1px solid ${T === DARK ? T.border : "#8f8a80"};border-radius:6px;padding:10px;color:${T.text};font-family:'SF Mono',Menlo,'Courier New',monospace;font-size:16px;transition:border-color .15s;}
 .ifield:focus{border-color:var(--uc,${T.green3});}
 .ifield::placeholder{color:${T.textSoft};opacity:1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;}
 .reward-preview{background:${T.bgAlt};border:1px solid ${T.border};border-left:1px solid ${T.border};border-radius:6px;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-.rp-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:${T.textSoft};}
+.rp-label{font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};}
 .rp-rate{font-size:10px;color:${T.textSoft};margin-top:3px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
 .rp-val{font-size:28px;font-weight:800;color:${T.text};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;}
-.rp-b3tr{font-size:10px;color:${T.textSoft};text-transform:uppercase;letter-spacing:.8px;}
+.rp-b3tr{font-size:11.5px;color:${T.textSoft};letter-spacing:0;}
 .sbtn{width:100%;background:${T.green2};border:none;border-radius:6px;padding:14px;color:${T === DARK ? T.bg : "#fff"};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all .2s;letter-spacing:0;text-transform:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;}
 .sbtn:hover:not(:disabled){box-shadow:none;transform:none;filter:brightness(1.08);}
 .sbtn:disabled{opacity:.4;cursor:not-allowed;}
@@ -1676,13 +1679,13 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .page-title{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:22px;font-weight:800;color:${T.text};padding:20px 18px 4px;letter-spacing:-0.4px;}
 .chart-card{margin:0 14px 10px;background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:16px;}
 .chart-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
-.chart-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:${T.text};}
+.chart-title{font-size:12px;font-weight:700;letter-spacing:0;color:${T.text};}
 .chart-bars{display:flex;align-items:flex-end;gap:5px;height:68px;}
 .chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
 .chart-bar{width:100%;border-radius:3px 3px 0 0;min-height:3px;transition:all .3s;cursor:pointer;}
 .chart-bar:hover{filter:brightness(1.2);}
 .chart-val{font-size:10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:${T.textSoft};text-align:center;}
-.chart-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:${T.textSoft};text-align:center;}
+.chart-lbl{font-size:11.5px;font-weight:600;letter-spacing:0;color:${T.textSoft};text-align:center;}
 
 .lb-hero{margin:14px 14px 0;border-radius:10px;border:1px solid ${T.border};border-left:1px solid ${T.border};background:${T.card};padding:20px;}
 .lb-hero-rank{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:48px;font-weight:800;color:${T.text};line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums;}
@@ -1698,7 +1701,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .pstat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:0 14px 14px;}
 .pstat{background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:13px;text-align:center;}
 .pstat-val{font-size:22px;font-weight:800;color:${T.text};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;}
-.pstat-key{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:${T.textSoft};margin-top:3px;}
+.pstat-key{font-size:11.5px;font-weight:600;letter-spacing:0;color:${T.textSoft};margin-top:3px;}
 .toggle{width:34px;height:19px;border-radius:10px;background:${T.border};border:none;cursor:pointer;position:relative;transition:background .18s;flex-shrink:0;}
 .toggle.on{background:${T.green3};}
 .toggle-dot{position:absolute;top:3px;left:3px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .16s;box-shadow:0 1px 2px rgba(0,0,0,.2);}
@@ -1716,7 +1719,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .nitem.active{color:${T.green2};}
 .nitem.active::before{content:'';position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:20px;height:2px;background:${T.green3};border-radius:1px;}
 .nicon{font-size:17px;width:30px;height:26px;display:flex;align-items:center;justify-content:center;color:inherit;}
-.nlabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;}
+.nlabel{font-size:11.5px;font-weight:700;letter-spacing:0;}
 
 /* 400, above the admin screen's 320: at 200 every message the admin panel
    produced rendered UNDER it, so signing an action showed nothing at all.
@@ -1745,11 +1748,11 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .ob-dot.active{width:18px;background:${T.green1};}
 .ob-btn{margin-top:24px;width:100%;max-width:280px;background:${T.green2};border:none;border-radius:6px;padding:15px;color:${T === DARK ? T.bg : "#fff"};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all .2s;text-transform:none;letter-spacing:0;min-height:48px;}
 .ob-btn:hover{box-shadow:0 6px 20px rgba(26,51,38,0.3);transform:translateY(-1px);}
-.ob-skip{margin-top:13px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:${T.textSoft};cursor:pointer;background:none;border:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+.ob-skip{margin-top:13px;font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};cursor:pointer;background:none;border:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
 
 .spin-sm{width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
 .filter-row{display:flex;gap:5px;padding:0 14px 13px;overflow-x:auto;}
-.fchip{flex-shrink:0;padding:4px 11px;border-radius:2px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid ${T.border};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;transition:all .12s;text-transform:uppercase;letter-spacing:.8px;background:${T.card};color:${T.textSoft};}
+.fchip{flex-shrink:0;padding:4px 11px;border-radius:2px;font-size:11.5px;font-weight:700;cursor:pointer;border:1px solid ${T.border};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;transition:all .12s;letter-spacing:0;background:${T.card};color:${T.textSoft};}
 .fchip.active{background:${T.green1};color:${T === DARK ? T.bg : "#fff"};border-color:${T.green1};}
 
 /* A visible focus ring for keyboard and switch users. !important because a dozen
@@ -2151,7 +2154,7 @@ function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, 
           <div key={u.id} style={{display:"flex",alignItems:"flex-start",gap:12,background:T.card,borderRadius:6,padding:"10px 14px",border:`1px solid ${T.border}`}}>
             <span style={{width:22,height:22,display:"flex",alignItems:"center",justifyContent:"center",color:T[u.id]||T.text,flexShrink:0,marginTop:2}}>{UTIL_ICONS[u.id]}</span>
             <div style={{flex:1,minWidth:0}}>
-              <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:".8px",color:T.textSoft,marginBottom:4}}>{utilName(u.id)} <span style={{fontWeight:400}}>({u.unit})</span>{locked ? <span style={{fontWeight:400,textTransform:"none",letterSpacing:0,color:T.eco||T.text}}> · {t("reg.locked")}</span> : (!needsMeter && <span style={{fontWeight:400,textTransform:"none",letterSpacing:0}}> · {t("reg.optional")}</span>)}</div>
+              <div style={{fontSize:11.5,fontWeight:700,letterSpacing:0,color:T.textSoft,marginBottom:4}}>{utilName(u.id)} <span style={{fontWeight:400}}>({u.unit})</span>{locked ? <span style={{fontWeight:400,textTransform:"none",letterSpacing:0,color:T.eco||T.text}}> · {t("reg.locked")}</span> : (!needsMeter && <span style={{fontWeight:400,textTransform:"none",letterSpacing:0}}> · {t("reg.optional")}</span>)}</div>
               <input
                 type="text"
                 readOnly={locked}
@@ -2336,7 +2339,7 @@ function MeterCropper({ imgUrl, onCancel, onConfirm }) {
         <button onClick={()=>onConfirm(null)} style={{...btn,border:"1px solid rgba(255,255,255,0.3)",background:"transparent",color:"#fff"}}>{t("v.whole")}</button>
         <button onClick={scan} style={{...btn,flex:2,border:"none",background:"#2E7D32",color:"#fff"}}>{t("v.scan")}</button>
       </div>
-      <button onClick={onCancel} style={{marginTop:12,minHeight:44,padding:"0 16px",background:"transparent",border:"none",color:"rgba(255,255,255,0.7)",fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:".8px",cursor:"pointer"}}>{t("v.retake")}</button>
+      <button onClick={onCancel} style={{marginTop:12,minHeight:44,padding:"0 16px",background:"transparent",border:"none",color:"rgba(255,255,255,0.7)",fontSize:12,fontWeight:700,letterSpacing:0,cursor:"pointer"}}>{t("v.retake")}</button>
     </div>,
     document.body,
   );
@@ -2675,7 +2678,7 @@ function HistItem({ s, T }) {
   const used = parseFloat(s.cur) - parseFloat(s.prev);
   const delta = isEco
     ? (ECO_APPLIANCE_LABELS[s.appliance]?.() || t("hist.eco.run"))
-    : (Number.isFinite(used) ? used.toFixed(2) : "—");
+    : (Number.isFinite(used) ? nf(used) : "—");
   // Tapping a paid submission opens the real transaction on the block explorer —
   // one-tap on-chain proof (VeWorld's own Activity tab won't show these, because
   // the user's wallet never signs the payout; the distributor does).
@@ -2685,7 +2688,7 @@ function HistItem({ s, T }) {
   // in 24 h paid less than 2.68 kWh in 28 h, rightly: 2.55 a day against 2.30).
   const spanD = !isEco && Number.isFinite(used) && Number(s.days) > 0 ? Number(s.days) : 0;
   const spanTxt = spanD ? (spanD * 24 < 47.5 ? t("h.span.h", { n: Math.max(1, Math.round(spanD * 24)) }) : t("h.span.d", { n: +spanD.toFixed(1) })) : "";
-  const perDay = spanD ? t("h.perDay", { n: (used / spanD).toFixed(2), unit: util.unit }) : "";
+  const perDay = spanD ? t("h.perDay", { n: nf(used / spanD), unit: util.unit }) : "";
   const txUrl = s.txHash ? `${EXPLORER}/transactions/${s.txHash}` : null;
   const Row = txUrl ? "a" : "div";
   const rowLink = txUrl ? { href: txUrl, target: "_blank", rel: "noopener noreferrer", style: { color: "inherit", textDecoration: "none", cursor: "pointer" } } : {};
@@ -2706,7 +2709,7 @@ function HistItem({ s, T }) {
       <div className="hright" title={s.status === "recorded" ? (s.note || t("h.recordedNote")) : undefined}>
         {s.status === "recorded"
           ? <div className="hb3tr" style={{ color: T.textSoft }}>—</div>
-          : <div className="hb3tr" style={s.status === "failed" ? { color: T.textSoft, textDecoration: "line-through" } : undefined}>+{parseFloat(s.b3tr).toFixed(2)} <span style={{ fontSize: 10, fontWeight: 700 }}>B3TR</span></div>}
+          : <div className="hb3tr" style={s.status === "failed" ? { color: T.textSoft, textDecoration: "line-through" } : undefined}>+{nf(parseFloat(s.b3tr))} <span style={{ fontSize: 10, fontWeight: 700 }}>B3TR</span></div>}
         <div className={`hstatus s-${s.status}`}>{["confirmed", "pending", "failed", "recorded"].includes(s.status) ? t(`h.st.${s.status}`) : s.status}</div>
       </div>
     </Row>
@@ -2772,7 +2775,7 @@ function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
     : (() => { const last = paid.filter(s => s.type === "electric").reduce((m, s) => Math.max(m, subTs(s)), 0); return last ? last + RULES.cooldownMs : 0; })();
   const max = Math.max(1, ...days.map(d => d.v));
   const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: "12px" };
-  const label = { fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".8px", color: T.textSoft };
+  const label = { fontSize:11.5, fontWeight:700, letterSpacing:0, color: T.textSoft };
 
   if (!wallet) return null;
   return (
@@ -2781,7 +2784,7 @@ function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
         <div style={{ ...label, color: "rgba(255,255,255,.7)" }}>{t("today.title")}</div>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginTop: 6 }}>
           <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-.5px" }}>
-            {todayB3tr > 0 ? `+${todayB3tr.toFixed(2)}` : "0.00"} <span style={{ fontSize: 13, fontWeight: 700 }}>B3TR</span>
+            {todayB3tr > 0 ? `+${nf(todayB3tr)}` : nf(0)} <span style={{ fontSize: 13, fontWeight: 700 }}>B3TR</span>
           </div>
           <div style={{ fontSize: 11, color: "rgba(255,255,255,.75)", textAlign: "right", lineHeight: 1.4 }}>
             {lastToday ? <>{t("today.paid", { time: new Date(subTs(lastToday)).toLocaleTimeString(getLang(), { hour: "2-digit", minute: "2-digit" }) })}<br />{lastToday.type === "eco" ? t("hist.eco") : t("today.reading")}</> : t("today.nothing")}
@@ -2811,7 +2814,7 @@ function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
         </button>
         <div style={card}>
           <div style={label}>{t("today.week")}</div>
-          <div style={{ fontSize: 14, fontWeight: 800, marginTop: 6, color: T.text }}>{weekB3tr.toFixed(2)} B3TR</div>
+          <div style={{ fontSize: 14, fontWeight: 800, marginTop: 6, color: T.text }}>{nf(weekB3tr)} B3TR</div>
           <div style={{ fontSize: 10.5, color: T.textSoft, marginTop: 2 }}>{t("today.weekDays", { n: weekDays })}</div>
         </div>
       </div>
@@ -2822,7 +2825,7 @@ function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 6, alignItems: "end", height: 72, marginTop: 10 }}>
           {days.map((d, i) => (
-            <div key={i} title={`${d.name}: ${d.v.toFixed(2)} B3TR`} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: 4, height: "100%" }}>
+            <div key={i} title={`${d.name}: ${nf(d.v)} B3TR`} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: 4, height: "100%" }}>
               <div style={{ width: "100%", borderRadius: 6, height: d.v > 0 ? Math.round(10 + (d.v / max) * 42) : 4, background: d.v > 0 ? (T.green3 || T.eco) : T.border, outline: d.isToday ? `2px solid ${T.green4 || T.border}` : "none", outlineOffset: 2 }} />
               <div style={{ fontSize: 10, fontWeight: d.isToday ? 800 : 700, color: d.isToday ? T.text : T.textSoft }}>{d.label}</div>
             </div>
@@ -2852,7 +2855,7 @@ function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onOpenRead
           to do next. Until the first reading, that is the first thing on Home. */}
       {!(subs || []).some(x => x.type !== "eco") && (
         <div style={{ margin: "0 14px 14px", padding: "18px 16px", borderRadius: 10, background: `linear-gradient(135deg,${T.heroFrom},${T.heroTo})`, color: "#fff" }}>
-          <div style={{ fontSize: 18, fontWeight: 800, marginBottom: 4 }}>{t("home.first.t")}</div>
+          <div style={{ fontSize: 18, fontWeight: 800, marginBottom: 4, display: "flex", alignItems: "center", gap: 8 }}><Icon name="camera" size={20} color="#a8e0bd" />{noLeadEmoji(t("home.first.t"))}</div>
           <div style={{ fontSize: 13.5, lineHeight: 1.5, color: "rgba(255,255,255,0.85)", marginBottom: 14 }}>
             {t("home.first.d")}
           </div>
@@ -2864,8 +2867,8 @@ function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onOpenRead
       
       <div className="hero">
         <div className="hero-label">{t("home.total")}</div>
-        <div className="hero-amount">{b3tr.toFixed(2)}<span>B3TR</span></div>
-        <div className="hero-usd">{walletB3tr != null ? t("home.inWallet", { amount: walletB3tr.toFixed(2) }) : ""}{NETWORK === "mainnet" ? t("home.powered") : t("home.testBeta")}</div>
+        <div className="hero-amount">{nf(b3tr)}<span>B3TR</span></div>
+        <div className="hero-usd">{walletB3tr != null ? t("home.inWallet", { amount: nf(walletB3tr) }) : ""}{NETWORK === "mainnet" ? t("home.powered") : t("home.testBeta")}</div>
         <div className="hero-chips">
           <div className="hchip"><div className="hchip-val">{streak}</div><div className="hchip-key">{t("home.streak")}</div></div>
           <div className="hchip"><div className="hchip-val">{subs.length}</div><div className="hchip-key">{t("home.subs")}</div></div>
@@ -2889,7 +2892,7 @@ function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onOpenRead
               <div className="ucard-icon" style={{background:getColorBg(u.id, T),border:`1px solid ${T[u.id+"Border"]||T.green4}`,color:T[u.id]||T.green2}}>{UTIL_ICONS[u.id]}</div>
               <div className="ucard-name">{utilName(u.id)}</div>
               <div className="ucard-reads">{t("home.readingsLogged", { n: myS.length })}</div>
-              <div className="ucard-b3tr" style={{color:T[u.id]||T.electric}}>+{tot.toFixed(2)} B3TR</div>
+              <div className="ucard-b3tr" style={{color:T[u.id]||T.electric}}>+{nf(tot)} B3TR</div>
             </div>
           );
         })}
@@ -2982,7 +2985,7 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
 
       <div role="button" tabIndex={0} onClick={() => { if (!meterNo) onRegisterMeter?.([selUtil]); }}
         style={{margin:"0 14px 12px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:"9px 12px",background:meterNo?getColorBg(selUtil,T):T.gasBg,border:`1px solid ${meterNo?(T[selUtil+"Border"]||T.electricBorder):T.gasBorder}`,borderRadius:6,cursor:meterNo?"default":"pointer"}}>
-        <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:".8px",color:T.textSoft}}>{t("m.registered")}</div>
+        <div style={{fontSize:11.5,fontWeight:700,letterSpacing:0,color:T.textSoft}}>{t("m.registered")}</div>
         <div style={{fontSize:12,fontWeight:700,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",color:meterNo?(T[selUtil]||T.text):T.gas}}>{meterNo || t("m.tapRegister")}</div>
       </div>
 
@@ -3156,7 +3159,7 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
             ? (nearZero
                 ? t("m.rate.near")
                 : saved > 0
-                ? t("m.rate.saved", { saved: saved.toFixed(1), unit: u.unit, rate: u.rate, bench })
+                ? t("m.rate.saved", { saved: nf(saved, 1), unit: u.unit, rate: u.rate, bench })
                 : t("m.rate.none", { used: usage(), unit: u.unit, bench }))
             : `${usage()} ${u.unit} produced × ${u.rate} B3TR`;
           // Beyond this the submission cannot be paid under any span, so promising a
@@ -3204,7 +3207,7 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
             {isSaving && (
               <div style={{fontSize:10,color:T.textSoft,lineHeight:1.5,margin:"-6px 0 12px 2px"}}>
                 {span > 1
-                  ? t("m.target.span", { bench, unit: u.unit, perDay: USAGE_BENCHMARK[u.id], days: span.toFixed(span % 1 ? 1 : 0) })
+                  ? t("m.target.span", { bench, unit: u.unit, perDay: USAGE_BENCHMARK[u.id], days: nf(span, span % 1 ? 1 : 0) })
                   : t("m.target.day", { bench, unit: u.unit, max: MAX_SPAN_DAYS })}
               </div>
             )}
@@ -3322,7 +3325,7 @@ function ChartsScreen({ subs, T, part }) {
   const totalB3TR = earnedTotal(subs);
   const ecoB3TR   = earnedTotal(ecoSubs);
   const streak = computeStreak(subs);
-  const co2Label = co2g >= 1000 ? `${(co2g / 1000).toFixed(1)} kg` : `${Math.round(co2g)} g`;
+  const co2Label = co2g >= 1000 ? `${nf(co2g / 1000, 1)} kg` : `${Math.round(co2g)} g`;
 
   // ── Energy saved per week or month, and the average per day against the target ─
   // Each electricity reading counts in the period it was sent in, with the saving
@@ -3421,16 +3424,16 @@ function ChartsScreen({ subs, T, part }) {
     <div className="pstat">
       <div style={{fontSize:16,marginBottom:2}}>{icon}</div>
       <div className="pstat-val" style={{fontSize:19}}>{val}<span style={{fontSize:11,fontWeight:600,color:T.textSoft}}> {unit}</span></div>
-      <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:".6px",color:T.textSoft,marginTop:2}}>{label}</div>
+      <div style={{fontSize:11.5,fontWeight:700,letterSpacing:0,color:T.textSoft,marginTop:2}}>{label}</div>
       {sub && <div style={{fontSize:10,color:T.textSoft,marginTop:1}}>{sub}</div>}
     </div>
   );
 
   if (part === "impact") return (
     <div style={{display:"grid",gridTemplateColumns:"repeat(3, minmax(0, 1fr))",gap:8,margin:"0 14px 12px"}}>
-      {[{ icon: "🌍", v: co2Label, k: t("c.co2") }, { icon: "⚡", v: `${kwhSaved.toFixed(kwhSaved >= 100 ? 0 : 1)} kWh`, k: t("c.saved") }, { icon: "🔥", v: t("c.days", { n: streak }), k: t("c.streak") }].map(x => (
+      {[{ icon: "leaf", tint: "green", v: co2Label, k: t("c.co2") }, { icon: "bolt", tint: "amber", v: `${nf(kwhSaved, kwhSaved >= 100 ? 0 : 1)} kWh`, k: t("c.saved") }, { icon: "flame", tint: "orange", v: t("c.days", { n: streak }), k: t("c.streak") }].map(x => (
         <div key={x.k} className="pstat" style={{padding:"10px 6px"}}>
-          <div style={{fontSize:17}}>{x.icon}</div>
+          <div style={{display:"flex",justifyContent:"center"}}><IconTile name={x.icon} tint={x.tint} T={T} size={30} /></div>
           <div className="pstat-val" style={{fontSize:16,marginTop:3}}>{x.v}</div>
           <div className="pstat-key">{x.k}</div>
         </div>
@@ -3466,8 +3469,8 @@ function ChartsScreen({ subs, T, part }) {
       {/* Impact headline — the numbers that tell the sustainability story */}
       {!part && <div className="pstat-row">
         <Tile icon="🌍" val={co2Label.split(" ")[0]} unit={co2Label.split(" ")[1] + " CO₂e"} label={t("c.emissions")} />
-        <Tile icon="⚡" val={kwhSaved.toFixed(1)} unit="kWh" label={t("c.energy")} sub={t("c.vsTarget")} />
-        <Tile icon="🪙" val={totalB3TR.toFixed(2)} unit="B3TR" label={t("c.totalEarned")} sub={ecoB3TR > 0 ? `${(totalB3TR - ecoB3TR).toFixed(2)} meters · ${ecoB3TR.toFixed(2)} eco` : undefined} />
+        <Tile icon="⚡" val={nf(kwhSaved, 1)} unit="kWh" label={t("c.energy")} sub={t("c.vsTarget")} />
+        <Tile icon="🪙" val={nf(totalB3TR)} unit="B3TR" label={t("c.totalEarned")} sub={ecoB3TR > 0 ? `${nf(totalB3TR - ecoB3TR)} meters · ${nf(ecoB3TR)} eco` : undefined} />
         <Tile icon="🔥" val={streak} unit="" label={t("c.streak")} sub={t("c.submissions", { n: subs.length })} />
       </div>}
 
@@ -3484,9 +3487,9 @@ function ChartsScreen({ subs, T, part }) {
         </div>
         <div style={{position:"relative",height:90,display:"flex",alignItems:"flex-end",gap:4,padding:"12px 2px 0"}}>
           {periods.map((p, i) => (
-            <div key={p.start} title={`${periodLabel(p.start)}: ${p.saved.toFixed(1)} kWh`}
+            <div key={p.start} title={`${periodLabel(p.start)}: ${nf(p.saved, 1)} kWh`}
               style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"flex-end",height:"100%"}}>
-              {p.saved > 0 && p.saved === periodMax && <div style={{fontSize:10.5,fontWeight:700,color:T.textMid,fontFamily:mono,marginBottom:2}}>{p.saved.toFixed(1)}</div>}
+              {p.saved > 0 && p.saved === periodMax && <div style={{fontSize:10.5,fontWeight:700,color:T.textMid,fontFamily:mono,marginBottom:2}}>{nf(p.saved, 1)}</div>}
               <div style={{width:"100%",height: periodMax > 0 ? `${Math.max(4, (p.saved / periodMax) * 72)}%` : "4px",background: p.saved > 0 ? T.green3 : T.bgAlt,borderRadius:"4px 4px 0 0",opacity: i === periods.length - 1 ? 1 : 0.85}} />
             </div>
           ))}
@@ -3496,7 +3499,7 @@ function ChartsScreen({ subs, T, part }) {
         </div>
         <div style={{fontSize:11.5,color:T.textMid,marginTop:10,lineHeight:1.45}} data-testid="period-now">
           {nowP.n
-            ? t(period === "month" ? "c.periodNowM" : "c.periodNowW", { kwh: nowP.saved.toFixed(1), avg: nowP.avg != null ? nowP.avg.toFixed(1) : "–", target: USAGE_BENCHMARK.electric })
+            ? t(period === "month" ? "c.periodNowM" : "c.periodNowW", { kwh: nf(nowP.saved, 1), avg: nowP.avg != null ? nf(nowP.avg, 1) : "–", target: USAGE_BENCHMARK.electric })
             : t(period === "month" ? "c.periodNoneM" : "c.periodNoneW")}
         </div>
       </div>
@@ -3554,7 +3557,7 @@ function ChartsScreen({ subs, T, part }) {
           <div key={u.id} className="chart-card">
             <div className="chart-hdr">
               <div className="chart-title">{saving ? t("c.usageVsTarget", { label: utilName(u.id) }) : `${utilName(u.id)} — production`}</div>
-              <div style={{fontSize:10,color:T.textSoft}}>{series.length ? t("c.avg", { n: avg.toFixed(1), unit: saving ? t("c.perDayUnit", { unit: u.unit }) : u.unit }) : ""}</div>
+              <div style={{fontSize:10,color:T.textSoft}}>{series.length ? t("c.avg", { n: nf(avg, 1), unit: saving ? t("c.perDayUnit", { unit: u.unit }) : u.unit }) : ""}</div>
             </div>
             {series.length ? (
               <>
@@ -3565,7 +3568,7 @@ function ChartsScreen({ subs, T, part }) {
                     </div>
                   )}
                   {series.map((d, i) => (
-                    <div key={i} title={t(!saving ? "c.tipProduced" : d.v <= bench ? "c.tipUnder" : "c.tipAbove", { label: d.label, v: d.v.toFixed(2), unit: saving ? t("c.perDayUnit", { unit: u.unit }) : u.unit })}
+                    <div key={i} title={t(!saving ? "c.tipProduced" : d.v <= bench ? "c.tipUnder" : "c.tipAbove", { label: d.label, v: nf(d.v), unit: saving ? t("c.perDayUnit", { unit: u.unit }) : u.unit })}
                       style={{flex:1,height:`${Math.max(4, (d.v / maxScale) * 100)}%`,background: !saving || d.v <= bench ? T.green3 : T.electric,borderRadius:"4px 4px 0 0"}} />
                   ))}
                 </div>
@@ -3594,9 +3597,9 @@ function ChartsScreen({ subs, T, part }) {
         </div>
         <div style={{position:"relative",height:90,display:"flex",alignItems:"flex-end",gap:4,padding:"12px 2px 0"}}>
           {weeks.map((w, i) => (
-            <div key={i} title={`${wkLabel(w.start)} · ${w.b3tr.toFixed(2)} B3TR · ${t("p.rewards", { n: w.n })}`}
+            <div key={i} title={`${wkLabel(w.start)} · ${nf(w.b3tr)} B3TR · ${t("p.rewards", { n: w.n })}`}
               style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"flex-end",height:"100%"}}>
-              {w.b3tr > 0 && w.b3tr === weekMax && <div style={{fontSize:10.5,fontWeight:700,color:T.textMid,fontFamily:mono,marginBottom:2}}>{w.b3tr.toFixed(1)}</div>}
+              {w.b3tr > 0 && w.b3tr === weekMax && <div style={{fontSize:10.5,fontWeight:700,color:T.textMid,fontFamily:mono,marginBottom:2}}>{nf(w.b3tr, 1)}</div>}
               <div style={{width:"100%",height: weekMax > 0 ? `${Math.max(4, (w.b3tr / weekMax) * 72)}%` : "4px",background: w.b3tr > 0 ? T.green3 : T.bgAlt,borderRadius:"4px 4px 0 0"}} />
             </div>
           ))}
@@ -3612,13 +3615,13 @@ function ChartsScreen({ subs, T, part }) {
           {bestDay && (
             <div style={{display:"flex",justifyContent:"space-between",padding:"7px 0",borderBottom:`1px solid ${T.border}`,fontSize:11}}>
               <span style={{color:T.textMid}}>{t("c.bestReading")}</span>
-              <span style={{fontWeight:700,color:T.green3}}>{usageOf(bestDay).toFixed(2)} {getUtil(bestDay.type).unit} · {fmtDay(bestDay.date)}</span>
+              <span style={{fontWeight:700,color:T.green3}}>{nf(usageOf(bestDay))} {getUtil(bestDay.type).unit} · {fmtDay(bestDay.date)}</span>
             </div>
           )}
           {bestReward && (
             <div style={{display:"flex",justifyContent:"space-between",padding:"7px 0",fontSize:11}}>
               <span style={{color:T.textMid}}>{t("c.bestReward")}</span>
-              <span style={{fontWeight:700,color:T.green3}}>+{(parseFloat(bestReward.b3tr) || 0).toFixed(2)} B3TR · {fmtDay(bestReward.date)}</span>
+              <span style={{fontWeight:700,color:T.green3}}>+{nf(parseFloat(bestReward.b3tr) || 0)} B3TR · {fmtDay(bestReward.date)}</span>
             </div>
           )}
         </div>
@@ -3711,16 +3714,16 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
   ].map((b) => ({ ...b, unlocked: b.unlocked ?? b.have >= b.need }));
   const earnedN = badges.filter((b) => b.unlocked).length;
   const [view, setView] = useState("usage");
-  const label = { fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".8px", color: T.textSoft };
+  const label = { fontSize:11.5, fontWeight:700, letterSpacing:0, color: T.textSoft };
   const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 10 };
   const meterReadings = countReadings(subs);
   const lv = levelFor(countReadingDays(subs));
   const goals = [
     streak < 7
-      ? { icon: "🔥", label: t("p.goal.7"), left: t("p.daysToGo", { n: 7 - streak }) }
-      : { icon: "👑", label: t("p.goal.20"), left: streak >= 20 ? t("p.reached") : t("p.daysToGo", { n: 20 - streak }) },
-    { icon: "🏆", label: t("p.goal.top3"), left: !isLive ? "—" : myRank <= 3 ? t("p.inIt") : t("p.placesToGo", { n: myRank - 3 }) },
-    { icon: "💯", label: t("p.goal.100"), left: meterReadings >= 100 ? t("p.reached") : t("p.readingsToGo", { n: 100 - meterReadings }) },
+      ? { icon: "flame", tint: "orange", label: t("p.goal.7"), left: t("p.daysToGo", { n: 7 - streak }) }
+      : { icon: "crown", tint: "amber", label: t("p.goal.20"), left: streak >= 20 ? t("p.reached") : t("p.daysToGo", { n: 20 - streak }) },
+    { icon: "trophy", tint: "purple", label: t("p.goal.top3"), left: !isLive ? "—" : myRank <= 3 ? t("p.inIt") : t("p.placesToGo", { n: myRank - 3 }) },
+    { icon: "target", tint: "blue", label: t("p.goal.100"), left: meterReadings >= 100 ? t("p.reached") : t("p.readingsToGo", { n: 100 - meterReadings }) },
   ];
 
   return (
@@ -3755,7 +3758,7 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
         <div style={{ fontSize: 12, color: T.textMid, marginTop: 8 }}>
           {lv.next ? t("p.daysToLevel", { n: lv.toGo, name: levelName(lv.next), pct: lv.pct }) : t("p.topLevel")}
         </div>
-        <div style={{ fontSize: 12, color: T.textSoft, marginTop: 2 }}>{t("p.earnedTotal", { amount: b3tr.toFixed(2) })}</div>
+        <div style={{ fontSize: 12, color: T.textSoft, marginTop: 2 }}>{t("p.earnedTotal", { amount: nf(b3tr) })}</div>
       </div>
 
       {/* The leaderboard sat in the third tab under four stat cards, though the intro
@@ -3775,7 +3778,7 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
               <span aria-hidden="true" style={{ width: 24, textAlign: "center", fontSize: item.rank <= 3 ? 18 : 13, fontWeight: 800, color: T.textSoft }}>{["🥇", "🥈", "🥉"][item.rank - 1] || item.rank}</span>
               <span style={{ flex: 1, minWidth: 0, fontWeight: item.isMe ? 800 : 600, color: T.text, fontFamily: item.isMe ? undefined : "'SF Mono',Menlo,monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.isMe ? t("p.youRank", { rank: item.rank }) : item.name}</span>
               {fire(item.streak)}
-              <span style={{ fontWeight: 800, color: T.text }}>{Number(item.b3tr).toFixed(2)} <span style={{ fontSize: 10, color: T.textSoft }}>B3TR</span></span>
+              <span style={{ fontWeight: 800, color: T.text }}>{nf(item.b3tr)} <span style={{ fontSize: 10, color: T.textSoft }}>B3TR</span></span>
             </div>
           ))}
           <button type="button" onClick={() => setView("board")} style={{ marginTop: 8, minHeight: 40, width: "100%", border: `1px solid ${T.border}`, borderRadius: 6, background: "transparent", color: T.textMid, fontWeight: 700, fontSize: 12, cursor: "pointer" }}>{t("p.fullBoard")}</button>
@@ -3789,7 +3792,7 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
         <div style={{ ...label, marginBottom: 10 }}>{t("p.goals")}</div>
         {goals.map((g, i) => (
           <div key={g.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, fontSize: 13, marginTop: i ? 10 : 0 }}>
-            <span style={{ fontWeight: 700, color: T.text }}>{g.icon} {g.label}</span>
+            <span style={{ fontWeight: 700, color: T.text, display: "flex", alignItems: "center", gap: 10 }}><IconTile name={g.icon} tint={g.tint} T={T} size={26} />{g.label}</span>
             <span style={{ fontWeight: 700, color: T.green3, textAlign: "right" }}>{g.left}</span>
           </div>
         ))}
@@ -3826,7 +3829,7 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
                   {item.count != null ? t("p.rewards", { n: item.count }) : t("p.streakN", { n: streak })}{item.count != null && item.streak >= 2 ? ` · 🔥 ${t("p.streakN", { n: item.streak })}` : ""}{item.isMe ? ` · ${shortAddr(wallet)}` : ""}
                 </div>
               </div>
-              <div style={{ fontSize: 13, fontWeight: 800, color: T.text }}>{Number(item.b3tr).toFixed(2)}</div>
+              <div style={{ fontSize: 13, fontWeight: 800, color: T.text }}>{nf(item.b3tr)}</div>
             </div>
           ))}
         </div>
@@ -3988,13 +3991,13 @@ function ProfileHero({ wallet, domain, summary, level, onToast, T }) {
 
       {editing ? (
         <div style={{marginTop:14}}>
-          <label style={{display:"block",fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:".8px",color:T.textSoft,marginBottom:6}}>
+          <label style={{display:"block",fontSize:11.5,fontWeight:700,letterSpacing:0,color:T.textSoft,marginBottom:6}}>
             {t("prof.name")}
             <input value={draft.name} maxLength={PROFILE_NAME_MAX} placeholder={domain || t("prof.yourName")}
               onChange={(e) => setDraft(d => ({ ...d, name: e.target.value }))}
               style={{display:"block",width:"100%",boxSizing:"border-box",marginTop:6,background:T.bg,border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:14,color:T.text,outline:"none",textTransform:"none",letterSpacing:0,fontWeight:500}} />
           </label>
-          <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:".8px",color:T.textSoft,margin:"12px 0 6px"}}>{t("prof.photo")}</div>
+          <div style={{fontSize:11.5,fontWeight:700,letterSpacing:0,color:T.textSoft,margin:"12px 0 6px"}}>{t("prof.photo")}</div>
           {/* Kept in the layout and driven by a <label>, not display:none + .click():
               VeWorld's WebView silently ignores that (see HIDDEN_FILE_INPUT). */}
           <input id="gul-profile-photo" ref={fileRef} type="file" accept="image/*" onChange={pickPhoto} style={HIDDEN_FILE_INPUT} />
@@ -4006,7 +4009,7 @@ function ProfileHero({ wallet, domain, summary, level, onToast, T }) {
               <button onClick={() => setDraft(d => ({ ...d, photo: "" }))} style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:12,fontWeight:700,color:T.textMid,cursor:"pointer"}}>{t("prof.remove")}</button>
             )}
           </div>
-          <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:".8px",color:T.textSoft,margin:"12px 0 6px"}}>{t("prof.orAvatar")}</div>
+          <div style={{fontSize:11.5,fontWeight:700,letterSpacing:0,color:T.textSoft,margin:"12px 0 6px"}}>{t("prof.orAvatar")}</div>
           <div role="radiogroup" aria-label="Avatar" style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:6}}>
             {AVATARS.map(a => {
               const on = (draft.avatar || "🌱") === a;
@@ -4026,7 +4029,7 @@ function ProfileHero({ wallet, domain, summary, level, onToast, T }) {
         </div>
       ) : wallet ? (
         <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center",marginTop:12}}>
-          {wallet && level && <span style={{fontSize:10.5,fontWeight:800,background:T.bgAlt,color:T.green3,border:`1px solid ${T.border}`,borderRadius:999,padding:"4px 10px",textTransform:"uppercase",letterSpacing:".6px"}}>{level.icon} {t("p.level", { name: levelName(level) })}</span>}
+          {wallet && level && <span style={{fontSize:10.5,fontWeight:800,background:T.bgAlt,color:T.green3,border:`1px solid ${T.border}`,borderRadius:999,padding:"4px 10px",}}>{level.icon} {t("p.level", { name: levelName(level) })}</span>}
           {wallet && <GalaxyMemberBadge wallet={wallet} T={T} />}
         </div>
       ) : null}
@@ -4104,11 +4107,70 @@ function GmAccessScreen({ gm, T, onSwitch, onRetry }) {
 }
 
 // A list row that is a real button (keyboard and screen readers reach it).
-function RowButton({ icon, label, sub, right, danger, onClick, T, last }) {
+// Line icons (the owner, 4 December: the calm look of the new intro, but with
+// colour): one stroke style everywhere; menus and buttons stay neutral, tiles, rows,
+// goals and badges get a soft colour per subject.
+const ICONS = {
+  home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  camera: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7l2-3h4l2 3" /><circle cx="12" cy="13.5" r="3.5" /></>,
+  chart: <><path d="M4 4v16h16" /><path d="M8 15l4-4 3 3 5-6" /></>,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4.5 14.5-4.5 16 0" /></>,
+  moon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
+  help: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01" /></>,
+  leaf: <><path d="M5 19c0-8 6-14 15-14 0 9-6 15-15 14z" /><path d="M5 19l8-8" /></>,
+  bolt: <path d="M13 3L5 14h6l-1 7 8-11h-6z" />,
+  flame: <path d="M12 21c-3.6 0-6-2.6-6-5.8 0-3.2 2.4-4.6 3.5-7.2.5 1.6 1.3 2.4 2.3 2.9C12 7.6 12.9 5 15 3c.4 3.4 3 5.6 3 10 0 4.6-2.5 8-6 8z" />,
+  receipt: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></>,
+  invite: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c1-4.5 12-4.5 13 0" /><path d="M18 8v6M15 11h6" /></>,
+  globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></>,
+  hash: <path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16" />,
+  plug: <><path d="M9 3v5M15 3v5" /><path d="M6 8h12v3a6 6 0 0 1-12 0z" /><path d="M12 17v4" /></>,
+  file: <><path d="M14 3H6v18h12V7z" /><path d="M14 3v4h4M9 13h6M9 17h6" /></>,
+  wallet: <><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M16 15h2" /></>,
+  book: <><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 19V5M8 7h7" /></>,
+  shield: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />,
+  trash: <><path d="M4 7h16M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13M9 7V4h6v3" /></>,
+  crown: <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />,
+  trophy: <><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8" /></>,
+  target: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></>,
+  coin: <><circle cx="12" cy="12" r="9" /><path d="M9 9h4.5a1.5 1.5 0 0 1 0 3H9h5a1.5 1.5 0 0 1 0 3H9zM11 7v2M11 15v2" /></>,
+};
+// Soft colour per subject: [stroke, light background]; dark mode tints the stroke.
+const TINTS = {
+  green: ["#2f7a52", "#dff0e4"], amber: ["#b7791f", "#f8ecd2"], orange: ["#c2552d", "#f9e2d8"],
+  blue: ["#2f6fa8", "#dfeaf7"], purple: ["#6b5bb5", "#ebe6f8"], teal: ["#1f7f86", "#dbeff0"], grey: ["#7d8781", "#ebe7e0"],
+};
+const TINTS_DARK = {
+  green: ["#7fd1a2"], amber: ["#e8b85c"], orange: ["#ee9572"], blue: ["#86b6e6"], purple: ["#b2a5ee"], teal: ["#6cc6cc"], grey: ["#9aa39e"],
+};
+function Icon({ name, size = 18, color = "currentColor", sw = 1.8 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" style={{ display: "block", flexShrink: 0 }}>
+      {ICONS[name]}
+    </svg>
+  );
+}
+function IconTile({ name, tint = "green", T, size = 32, round = false }) {
+  const dark = T === DARK;
+  const fg = dark ? TINTS_DARK[tint][0] : TINTS[tint][0];
+  const bg = dark ? `${fg}26` : TINTS[tint][1];
+  return (
+    <span aria-hidden="true" data-icon={name} style={{ width: size, height: size, flexShrink: 0, borderRadius: round ? "50%" : 8, background: bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <Icon name={name} size={Math.round(size * 0.53)} color={fg} />
+    </span>
+  );
+}
+// A text from the language files that starts with an emoji, shown next to a line
+// icon instead: without its emoji.
+const noLeadEmoji = (s) => String(s || "").replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "");
+
+function RowButton({ icon, tint = "green", label, sub, right, danger, onClick, T, last }) {
   return (
     <button type="button" onClick={onClick}
       style={{display:"flex",alignItems:"center",gap:12,width:"100%",minHeight:56,padding:"0 14px",border:"none",borderBottom:last?"none":`1px solid ${T.border}`,background:"transparent",textAlign:"left",cursor:"pointer",color:T.text,font:"inherit"}}>
-      <span aria-hidden="true" style={{width:32,height:32,flexShrink:0,borderRadius:6,background:T.bgAlt,display:"flex",alignItems:"center",justifyContent:"center",fontSize:15}}>{icon}</span>
+      {ICONS[icon] ? <IconTile name={icon} tint={danger ? "orange" : tint} T={T} /> : <span aria-hidden="true" style={{width:32,height:32,flexShrink:0,borderRadius:6,background:T.bgAlt,display:"flex",alignItems:"center",justifyContent:"center",fontSize:15}}>{icon}</span>}
       <span style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:1}}>
         <span style={{fontSize:13,fontWeight:700,color:danger?T.gas:T.text}}>{label}</span>
         {sub && <span style={{fontSize:11,color:T.textSoft,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sub}</span>}
@@ -4172,7 +4234,7 @@ function GalaxyMemberBadge({ wallet, T }) {
   const gm = useGalaxyMember(wallet);
   const [imgOk, setImgOk] = useState(true);
   useEffect(() => { setImgOk(true); }, [wallet]);
-  const pill = { display: "inline-flex", alignItems: "center", gap: 6, fontSize: 10.5, fontWeight: 800, background: T.bgAlt, color: T.text, border: `1px solid ${T.border}`, borderRadius: 999, padding: "4px 10px", textTransform: "uppercase", letterSpacing: ".6px", textDecoration: "none", maxWidth: "100%" };
+  const pill = { display: "inline-flex", alignItems: "center", gap: 6, fontSize: 10.5, fontWeight: 800, background: T.bgAlt, color: T.text, border: `1px solid ${T.border}`, borderRadius: 999, padding: "4px 10px", textDecoration: "none", maxWidth: "100%" };
   if (gm.status === "loading") return <span style={{ ...pill, color: T.textSoft }} aria-busy="true" title={t("gm.loading")}>🪐 GM NFT…</span>;
   if (gm.status === "error") return <span style={{ ...pill, color: T.textSoft, fontWeight: 700 }} title={t("gm.error")}>🪐 {t("gm.errorShort")}</span>;
   if (gm.status === "none") return <a href={GM_PAGE} target="_blank" rel="noopener noreferrer" style={{ ...pill, color: T.green3, minHeight: 36, padding: "6px 12px" }} title={t("gm.none")}>🪐 {t("gm.getShort")}</a>;
@@ -4192,7 +4254,7 @@ function GalaxyMemberBadge({ wallet, T }) {
 function ProfileScreen({ b3tr, subs, wallet, walletDomain, setTab, onOpenSettings, onOpenHelp, onOpenFeedback, onOpenImpact, refCode, onToast, T }) {
   const readings = subs.filter(s => s.type !== "eco").length;
   const first = subs.reduce((m, s) => { const t = s.submittedAt || localDayTs(s.date) || 0; return t && (!m || t < m) ? t : m; }, 0);
-  const summary = `${t("pr.summary", { amount: b3tr.toFixed(2), n: readings })}${first ? t("pr.since", { date: new Date(first).toLocaleDateString(getLang(), { month: "short", year: "numeric" }) }) : ""}`;
+  const summary = `${t("pr.summary", { amount: nf(b3tr), n: readings })}${first ? t("pr.since", { date: new Date(first).toLocaleDateString(getLang(), { month: "short", year: "numeric" }) }) : ""}`;
   return (
     <>
       <div className="sub-header" style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:10}}>
@@ -4204,12 +4266,12 @@ function ProfileScreen({ b3tr, subs, wallet, walletDomain, setTab, onOpenSetting
       </div>
       <ProfileHero wallet={wallet} domain={walletDomain} level={levelFor(countReadingDays(subs)).level} summary={wallet ? summary : ""} onToast={onToast} T={T} />
       <div style={listCard(T)}>
-        <RowButton T={T} icon="🧾" label={t("pr.history")} sub={subs.length ? t("pr.history.sub", { n: subs.length }) : t("pr.history.empty")} onClick={() => setTab("history")} />
+        <RowButton T={T} icon="receipt" tint="teal" label={t("pr.history")} sub={subs.length ? t("pr.history.sub", { n: subs.length }) : t("pr.history.empty")} onClick={() => setTab("history")} />
         {/* Invite links (4 December): the server records whose link brought a new wallet. */}
-        {refCode && <RowButton T={T} icon="🤝" label={t("pr.invite")} sub={t("pr.invite.sub")} onClick={() => shareLink({ url: appLink(`?ref=${refCode}`), text: t("pr.invite.text"), onToast, copied: t("pr.invite.copied") })} />}
-        <RowButton T={T} icon="🌍" label={t("pr.impact")} sub={t("pr.impact.sub")} onClick={onOpenImpact} />
-        <RowButton T={T} icon="❓" label={t("pr.help")} sub={t("pr.help.sub")} onClick={onOpenHelp} />
-        <RowButton T={T} icon="✉️" label={t("pr.feedback")} sub={t("pr.feedback.sub")} onClick={onOpenFeedback} last />
+        {refCode && <RowButton T={T} icon="invite" tint="purple" label={t("pr.invite")} sub={t("pr.invite.sub")} onClick={() => shareLink({ url: appLink(`?ref=${refCode}`), text: t("pr.invite.text"), onToast, copied: t("pr.invite.copied") })} />}
+        <RowButton T={T} icon="globe" tint="green" label={t("pr.impact")} sub={t("pr.impact.sub")} onClick={onOpenImpact} />
+        <RowButton T={T} icon="help" tint="amber" label={t("pr.help")} sub={t("pr.help.sub")} onClick={onOpenHelp} />
+        <RowButton T={T} icon="mail" tint="blue" label={t("pr.feedback")} sub={t("pr.feedback.sub")} onClick={onOpenFeedback} last />
       </div>
     </>
   );
@@ -4217,7 +4279,7 @@ function ProfileScreen({ b3tr, subs, wallet, walletDomain, setTab, onOpenSetting
 
 function SettingsScreen({ lang, onLang, b3tr, subs, wallet, setShowWallet, dark, setDark, onTutorial, onEditMeters, onEditSolar, meters, isAdmin, onOpenAdmin, onOpenReader, onToast, onReset, onBack, T }) {
   const meterNo = (meters?.electric || "").trim();
-  const group = (title) => <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:".8px",color:T.textSoft,margin:"14px 18px 6px"}}>{title}</div>;
+  const group = (title) => <div style={{fontSize:11.5,fontWeight:700,letterSpacing:0,color:T.textSoft,margin:"14px 18px 6px"}}>{title}</div>;
   return (
     <>
       <div style={{display:"flex",alignItems:"center",gap:10,padding:"14px 14px 2px"}}>
@@ -4227,7 +4289,7 @@ function SettingsScreen({ lang, onLang, b3tr, subs, wallet, setShowWallet, dark,
 
       {group(t("set.appearance"))}
       <div style={listCard(T)}>
-        <RowButton T={T} icon="🌙" label={t("set.dark")} sub={dark ? t("set.on") : t("set.off")} onClick={() => setDark(d => !d)} last
+        <RowButton T={T} icon="moon" tint="blue" label={t("set.dark")} sub={dark ? t("set.on") : t("set.off")} onClick={() => setDark(d => !d)} last
           right={<span aria-hidden="true" className={`toggle ${dark ? "on" : ""}`} style={{display:"inline-block"}}><span className="toggle-dot"/></span>} />
       </div>
 
@@ -4255,25 +4317,25 @@ function SettingsScreen({ lang, onLang, b3tr, subs, wallet, setShowWallet, dark,
 
       {group(t("set.meter"))}
       <div style={listCard(T)}>
-        <RowButton T={T} icon="🔢" label={t("set.meterStart")} sub={meterNo ? t("set.meterStart.sub", { n: meterNo }) : t("set.register")} onClick={onEditMeters} />
-        {SOLAR_UTILS.length > 0 && <RowButton T={T} icon="☀️" label={t("set.solar")} sub={(meters?.solar || "").trim() ? `Meter #${meters.solar}` : t("set.solar.add")} onClick={onEditSolar} />}
-        <RowButton T={T} icon="⚡" label={t("set.auto")} sub={t("set.auto.sub")} onClick={onOpenReader} last />
+        <RowButton T={T} icon="hash" tint="teal" label={t("set.meterStart")} sub={meterNo ? t("set.meterStart.sub", { n: meterNo }) : t("set.register")} onClick={onEditMeters} />
+        {SOLAR_UTILS.length > 0 && <RowButton T={T} icon="sun" tint="amber" label={t("set.solar")} sub={(meters?.solar || "").trim() ? `Meter #${meters.solar}` : t("set.solar.add")} onClick={onEditSolar} />}
+        <RowButton T={T} icon="plug" tint="green" label={t("set.auto")} sub={t("set.auto.sub")} onClick={onOpenReader} last />
       </div>
 
       {group(t("set.data"))}
       <div style={listCard(T)}>
-        <RowButton T={T} icon="📄" label={t("set.report")} sub={t("set.report.sub")} last
+        <RowButton T={T} icon="file" tint="blue" label={t("set.report")} sub={t("set.report.sub")} last
           onClick={async () => { const r = await generateMonthlyPDF(b3tr, subs); if (r === "cancelled") return; onToast?.(r === "shared" ? t("set.reportOk") : r === "saved" ? t("set.reportSaved") : t("set.reportFail")); }} />
       </div>
 
       {group(t("set.account"))}
       <div style={listCard(T)}>
-        <RowButton T={T} icon="💼" label={t("set.wallet")} sub={wallet ? t("set.wallet.switch", { addr: shortAddr(wallet) }) : t("set.wallet.connect")} onClick={() => setShowWallet(true)} />
-        <RowButton T={T} icon="🎓" label={t("set.tutorial")} sub={t("set.tutorial.sub")} onClick={onTutorial} />
-        {isAdmin && <RowButton T={T} icon="🛡️" label="Admin panel" sub="Participants, roles and the pot" onClick={onOpenAdmin} />}
+        <RowButton T={T} icon="wallet" tint="purple" label={t("set.wallet")} sub={wallet ? t("set.wallet.switch", { addr: shortAddr(wallet) }) : t("set.wallet.connect")} onClick={() => setShowWallet(true)} />
+        <RowButton T={T} icon="book" tint="teal" label={t("set.tutorial")} sub={t("set.tutorial.sub")} onClick={onTutorial} />
+        {isAdmin && <RowButton T={T} icon="shield" tint="grey" label="Admin panel" sub="Participants, roles and the pot" onClick={onOpenAdmin} />}
         {/* For everyone: on a shared phone the reader's device token and the history
             stayed behind, and only an admin could clear them. */}
-        <RowButton T={T} icon="🗑️" label={t("set.forget")} sub={t("set.forget.sub")} danger last
+        <RowButton T={T} icon="trash" label={t("set.forget")} sub={t("set.forget.sub")} danger last
           onClick={() => { if (window.confirm(t("set.forget.confirm"))) onReset?.(); }} />
       </div>
 
@@ -4326,7 +4388,7 @@ function HelpScreen({ onClose, onFeedback, onLang, T }) {
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 18px",borderBottom:`1px solid ${T.border}`}}>
         <div>
           <div style={{fontSize:14,fontWeight:800,color:T.text}}>{t("help.title")}</div>
-          <div style={{fontSize:10.5,fontWeight:700,textTransform:"uppercase",letterSpacing:".8px",color:T.textSoft,marginTop:2}}>{L.subtitle} · {NETWORK_LABEL}</div>
+          <div style={{fontSize:12,fontWeight:700,letterSpacing:0,color:T.textSoft,marginTop:2}}>{L.subtitle} · {NETWORK_LABEL}</div>
         </div>
         <button onClick={onClose} style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"6px 14px",minHeight:44,fontSize:12,fontWeight:700,color:T.textMid,cursor:"pointer"}}>{L.close}</button>
       </div>
@@ -4341,7 +4403,7 @@ function HelpScreen({ onClose, onFeedback, onLang, T }) {
       </div>
 
       <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"16px 14px 28px"}}>
-        <div style={{fontSize:11,fontWeight:800,textTransform:"uppercase",letterSpacing:".8px",color:T.textSoft,margin:"4px 2px 10px"}}>{L.quick}</div>
+        <div style={{fontSize:12,fontWeight:800,letterSpacing:0,color:T.textSoft,margin:"4px 2px 10px"}}>{L.quick}</div>
         {steps.map(s => (
           <div key={s.n} style={{...row, display:"flex", gap:12, alignItems:"flex-start"}}>
             <div style={{flexShrink:0,width:24,height:24,borderRadius:"50%",background:T.green5||T.bgAlt,color:T.green3,border:`1px solid ${T.green4||T.border}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:800}}>{s.n}</div>
@@ -4352,7 +4414,7 @@ function HelpScreen({ onClose, onFeedback, onLang, T }) {
           </div>
         ))}
 
-        <div style={{fontSize:11,fontWeight:800,textTransform:"uppercase",letterSpacing:".8px",color:T.textSoft,margin:"18px 2px 10px"}}>{L.faqLabel}</div>
+        <div style={{fontSize:12,fontWeight:800,letterSpacing:0,color:T.textSoft,margin:"18px 2px 10px"}}>{L.faqLabel}</div>
         {faqs.map((f, i) => (
           <div key={i} style={{...row, padding:0, overflow:"hidden"}}>
             <button onClick={() => setOpenFaq(openFaq === i ? -1 : i)} style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",gap:10,background:"transparent",border:"none",cursor:"pointer",padding:"12px 14px",textAlign:"left"}}>
@@ -4376,7 +4438,7 @@ function HelpScreen({ onClose, onFeedback, onLang, T }) {
           <span style={{color:T.green3,fontWeight:800}}>↗</span>
         </a>
 
-        <button onClick={onFeedback} style={{width:"100%",marginTop:10,background:T.green3,border:"none",borderRadius:6,padding:"13px",color:T === DARK ? T.bg : "#fff",fontSize:12,fontWeight:800,textTransform:"uppercase",letterSpacing:".8px",cursor:"pointer"}}>{L.feedback}</button>
+        <button onClick={onFeedback} style={{width:"100%",marginTop:10,background:T.green3,border:"none",borderRadius:6,padding:"13px",color:T === DARK ? T.bg : "#fff",fontSize:12,fontWeight:800,cursor:"pointer"}}>{L.feedback}</button>
       </div>
     </div>
   );
@@ -4425,7 +4487,7 @@ function FeedbackScreen({ onClose, onToast, wallet, tab, T }) {
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 18px",borderBottom:`1px solid ${T.border}`}}>
         <div>
           <div style={{fontSize:14,fontWeight:800,color:T.text}}>{t("f.title")}</div>
-          <div style={{fontSize:10.5,fontWeight:700,textTransform:"uppercase",letterSpacing:".8px",color:T.textSoft,marginTop:2}}>{NETWORK === "mainnet" ? t("f.sub.main") : t("f.sub.test")}</div>
+          <div style={{fontSize:12,fontWeight:700,letterSpacing:0,color:T.textSoft,marginTop:2}}>{NETWORK === "mainnet" ? t("f.sub.main") : t("f.sub.test")}</div>
         </div>
         <button onClick={onClose} style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"6px 14px",minHeight:44,fontSize:12,fontWeight:700,color:T.textMid,cursor:"pointer"}}>{t("f.close")}</button>
       </div>
@@ -4446,8 +4508,8 @@ function FeedbackScreen({ onClose, onToast, wallet, tab, T }) {
         <div style={{fontSize:10.5,color:T.textSoft,lineHeight:1.55,margin:"10px 2px 16px"}}>
           {t("f.privacy")}
         </div>
-        <button onClick={sendEmail} style={{width:"100%",background:T.green3,border:"none",borderRadius:6,padding:"13px",color:T === DARK ? T.bg : "#fff",fontSize:12,fontWeight:800,textTransform:"uppercase",letterSpacing:".8px",cursor:"pointer",marginBottom:8}}>{t("f.email")}</button>
-        <button onClick={copyAll} style={{width:"100%",background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"12px",color:T.textMid,fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:".8px",cursor:"pointer"}}>{t("f.copy")}</button>
+        <button onClick={sendEmail} style={{width:"100%",background:T.green3,border:"none",borderRadius:6,padding:"13px",color:T === DARK ? T.bg : "#fff",fontSize:12,fontWeight:800,cursor:"pointer",marginBottom:8}}>{t("f.email")}</button>
+        <button onClick={copyAll} style={{width:"100%",background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"12px",color:T.textMid,fontSize:12,fontWeight:700,letterSpacing:0,cursor:"pointer"}}>{t("f.copy")}</button>
       </div>
     </div>
   );
@@ -5746,7 +5808,7 @@ export default function App() {
       // Recording it here would put it in the new wallet's history and totals.
       if (!sameWallet(payWallet)) {
         setBusy(false);
-        showToast(t("s.otherWallet", { amount: paidAmount.toFixed(2), wallet: `${payWallet.slice(0, 6)}…${payWallet.slice(-4)}` }));
+        showToast(t("s.otherWallet", { amount: nf(paidAmount), wallet: `${payWallet.slice(0, 6)}…${payWallet.slice(-4)}` }));
         return;
       }
 
@@ -5781,8 +5843,8 @@ export default function App() {
       showToast(recordedOnly
         ? t("s.recorded", { reason: recordedOnly })
         : onChainPending
-        ? `${t("s.pending", { amount: paidAmount.toFixed(2), net: NETWORK_LABEL })}${txid ? ` • TX: ${txid.slice(0, 10)}...` : ""}`
-        : `${t("s.paid", { amount: paidAmount.toFixed(2), net: NETWORK_LABEL })}${txid ? ` • TX: ${txid.slice(0, 10)}...` : ""}`);
+        ? `${t("s.pending", { amount: nf(paidAmount), net: NETWORK_LABEL })}${txid ? ` • TX: ${txid.slice(0, 10)}...` : ""}`
+        : `${t("s.paid", { amount: nf(paidAmount), net: NETWORK_LABEL })}${txid ? ` • TX: ${txid.slice(0, 10)}...` : ""}`);
       setBusy(false);
     } catch (e) {
       setBusy(false);
@@ -5857,10 +5919,10 @@ export default function App() {
               {/* Light/dark, one tap from every screen again — it had moved into
                   Profile → Settings, where people stopped finding it. Still there too. */}
               <button className="dark-toggle" onClick={toggleDark} aria-label={dark ? t("hdr.toLight") : t("hdr.toDark")} title={dark ? t("hdr.toLight") : t("hdr.toDark")}>
-                {dark ? "☀️" : "🌙"}
+                <Icon name={dark ? "sun" : "moon"} />
               </button>
               <button className="dark-toggle" onClick={() => setShowHelp(true)} aria-label={t("hdr.help")} title={t("hdr.help")}>
-                ❓
+                <Icon name="help" />
               </button>
               {/* Connect button — opens dapp-kit's wallet modal
                   (VeWorld, WalletConnect/mobile QR) via useWalletModal. */}
@@ -5919,11 +5981,11 @@ export default function App() {
               a new tester's first impression was otherwise a tab holding an empty
               graph. It reappears the moment there's something to plot, and stays
               visible while you're standing on it so the nav never loses its place. */}
-          {[{id:"home",icon:"🏠",label:t("nav.home")},{id:"submit",icon:"📸",label:t("nav.meter")},{id:"progress",icon:"📈",label:t("nav.progress")},{id:"profile",icon:"👤",label:t("nav.profile")}].filter(n=>n.show!==false).map(n=>{
+          {[{id:"home",icon:"home",label:t("nav.home")},{id:"submit",icon:"camera",label:t("nav.meter")},{id:"progress",icon:"chart",label:t("nav.progress")},{id:"profile",icon:"user",label:t("nav.profile")}].filter(n=>n.show!==false).map(n=>{
             const active = tab===n.id || (n.id==="profile" && (tab==="settings" || tab==="history"));
             return (
             <button key={n.id} className={`nitem ${active ?"active":""}`} aria-current={active ? "page" : undefined} onClick={()=>setTab(n.id)}>
-              <div className="nicon">{n.icon}</div>
+              <div className="nicon"><Icon name={n.icon} size={21} /></div>
               <div className="nlabel">{n.label}</div>
             </button>
             );
