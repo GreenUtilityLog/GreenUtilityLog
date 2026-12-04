@@ -92,7 +92,7 @@ Dezelfde wallets als op testnet (keuze eigenaar, november 2026):
 | Schatkist (treasury / team wallet) | `0x1390b2cac3b73419bbac32342e9b9ff22df0d7c2` |
 | Reward distributor | `0x1390b2cac3b73419bbac32342e9b9ff22df0d7c2` — de server-wallet; de sleutel staat alleen in Render |
 
-**Teamdeel (team allocation percentage): 10–15%** (keuze eigenaar, 19-11-2026), in te stellen
+**Teamdeel (team allocation percentage): 20%** (keuze eigenaar, 4-12-2026; eerder 10–15%), in te stellen
 met de beheerwallet bij de app-instellingen op VeBetterDAO. Standaard staat het op 0%: dan gaat
 alles naar de beloningspot. Het teamdeel gaat naar de schatkist en dekt de kosten, vooral de
 VTHO (gas) voor elke uitbetaling. Bij het ophalen van een ronde (de server doet dat zelf,
