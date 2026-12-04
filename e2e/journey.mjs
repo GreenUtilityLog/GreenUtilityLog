@@ -168,8 +168,14 @@ const REWARD_TOPIC = new ABIEvent({ name: "RewardDistributed", type: "event", in
   { name: "amount", type: "uint256", indexed: false }, { name: "appId", type: "bytes32", indexed: true },
   { name: "receiver", type: "address", indexed: true }, { name: "proof", type: "string", indexed: false },
   { name: "distributor", type: "address", indexed: true }] }).signatureHash;
-// Set by the leaderboard step: (appId topic) → the chain's RewardDistributed logs.
-let boardLogs = null;
+// RewardMetadata: each payout's app fields (kWh saved, …), as the impact page reads them.
+const METADATA_TOPIC = new ABIEvent({ name: "RewardMetadata", type: "event", inputs: [
+  { name: "amount", type: "uint256", indexed: false }, { name: "appId", type: "bytes32", indexed: true },
+  { name: "receiver", type: "address", indexed: true }, { name: "metadata", type: "string", indexed: false },
+  { name: "distributor", type: "address", indexed: true }] }).signatureHash;
+// Set by the leaderboard step: (appId topic) → the chain's RewardDistributed logs,
+// and their RewardMetadata logs.
+let boardLogs = null, metaLogs = null;
 // The access answer can be held back (the GM step), to see the app wait for it.
 let seenDelayMs = 0;
 // When set, /meter/latest says automatic payouts wait for a photo (the 30-day rule).
@@ -219,6 +225,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
       const c = (() => { try { return JSON.parse(route.request().postData() || "{}"); } catch { return {}; } })();
       const crit = c.criteriaSet?.[0] || {};
       if (boardLogs && crit.topic0 === REWARD_TOPIC && !crit.topic2 && !(c.options?.offset > 0)) return json(boardLogs(crit.topic1));
+      if (metaLogs && crit.topic0 === METADATA_TOPIC && !crit.topic2 && !(c.options?.offset > 0)) return json(metaLogs(crit.topic1));
       return json([]);
     }
     if (u.pathname.startsWith("/accounts/*")) return json([{ data: "0x" + "0".repeat(64), events: [], transfers: [], gasUsed: 0, reverted: false, vmError: "" }]);
@@ -821,6 +828,12 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     meta: { blockTimestamp: Math.floor(ms / 1000), txID: "0x" + "1".repeat(64) },
   });
   boardLogs = (appId) => [pay(appId, NEW, 1.5, now - 60_000), pay(appId, NEW, 1.5, now - DAY), pay(appId, WHALE, 40, now - 30 * DAY)];
+  // Their metadata: kWh saved per payout (the oldest from before it was recorded).
+  const meta = (appId, addr, m) => ({
+    address: "0x0", topics: [METADATA_TOPIC, appId, "0x" + addr.slice(2).padStart(64, "0"), "0x" + "0".repeat(64)],
+    data: "0x" + word(0) + word(64) + abiString(JSON.stringify(m)).slice(64), meta: { blockTimestamp: Math.floor(now / 1000), txID: "0x" + "2".repeat(64) },
+  });
+  metaLogs = (appId) => [meta(appId, NEW, { savedKwh: 2.5, utility: "electric" }), meta(appId, NEW, { savedKwh: 1.75 }), meta(appId, WHALE, { utility: "electric" })];
   try {
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     await page.locator(".bnav button").nth(2).click(); await wait(2500);
@@ -841,7 +854,42 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     // The full list follows the same switch, and names the streak.
     await page.getByRole("tab", { name: "Klassement" }).click(); await wait(400);
     assert.match(await text(), /2 dagen op rij/, "the streak in the full list");
-  } finally { boardLogs = null; }
+    // The impact page (4 December), from Profile: the same payouts, added up.
+    await page.locator(".bnav button").nth(3).click(); await wait(600);
+    await page.getByRole("button", { name: /Onze impact/ }).click();
+    const imp = page.locator("[data-impact-page]");
+    await imp.locator('[data-impact="households"]').waitFor({ timeout: 10000 });
+    await shot("13e-impact");
+    assert.match(await imp.locator('[data-impact="households"]').innerText(), /^2\s+huishoudens beloond/, "two wallets paid");
+    assert.match(await imp.locator('[data-impact="payouts"]').innerText(), /^3\s+uitbetalingen/, "three payouts");
+    assert.match(await imp.locator('[data-impact="b3tr"]').innerText(), /^43,00\s+B3TR uitbetaald/, "43 B3TR in all");
+    assert.match(await imp.locator('[data-impact="kwh"]').innerText(), /^4,3\s+kWh bespaard/, "2.5 + 1.75 kWh, from the metadata");
+    assert.match(await imp.innerText(), /Sinds \d+ \w+ \d{4}/, "since the first payout");
+    await imp.getByRole("button", { name: "Open de app" }).click(); await wait(400);
+    assert.equal(await page.locator("[data-impact-page]").count(), 0, "closed, back in the app");
+  } finally { boardLogs = null; metaLogs = null; }
+});
+
+await step("invite links: Profile shares this wallet's link; a link's code goes to the server, then off the phone", async () => {
+  // The share sheet, caught: what Profile would share.
+  await page.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
+  await page.locator(".bnav button").nth(3).click(); await wait(600);
+  await page.getByRole("button", { name: /Nodig iemand uit/ }).click(); await wait(300);
+  const shared = await page.evaluate(() => window.__shared);
+  const code = String(shared?.url || "").match(/\?ref=([0-9a-f]{10})$/)?.[1];
+  assert.ok(code, `an invite link: ${JSON.stringify(shared)}`);
+  const own = await (await fetch(`http://127.0.0.1:${API_PORT}/wallet/seen`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: ADDR }) })).json();
+  assert.equal(code, own.refCode, "this wallet's own code");
+  // Opening a link: the code goes with /wallet/seen, then leaves the address bar and the phone.
+  const sent = [];
+  const onReq = (r) => { if (r.url().endsWith("/wallet/seen")) sent.push(r.postData() || ""); };
+  page.on("request", onReq);
+  try {
+    await page.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/?ref=0123456789`, { waitUntil: "networkidle" }); await wait(1500);
+    assert.ok(sent.some((b) => JSON.parse(b).ref === "0123456789"), `the code went to the server: ${sent.join(" ")}`);
+    assert.equal(await page.evaluate(() => location.search), "", "taken out of the address bar");
+    assert.equal(await page.evaluate(() => localStorage.getItem("greenlog_ref")), null, "and off the phone once sent");
+  } finally { page.off("request", onReq); }
 });
 
 await step("admin: sign once, then every wallet with how far it got, without signing again", async () => {
@@ -1181,6 +1229,32 @@ await step("go-live: the same phone on the mainnet app, everything carried over"
     await shot("15-mainnet-reader");
     assert.match(await text(), /1011[.,]25/, "the reader's new reading shows in the mainnet app");
   } finally { upstash.close(); }
+});
+
+await step("mainnet, no wallet yet: what it takes before connecting, and the impact page", async () => {
+  // A phone that never opened the app: its own browser, nothing on it. Only the app's
+  // own files load; VeChain can't be reached, so the impact page says so.
+  const c2 = await browser.newContext({ ...devices["iPhone 13"], locale: "en-GB" });
+  await c2.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href), (r) => r.abort());
+  await c2.addInitScript(() => { try { localStorage.setItem("mainnet:greenlog_seen_intro", "true"); } catch {} });
+  const p = await c2.newPage();
+  try {
+    await p.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/`, { waitUntil: "domcontentloaded" }); await wait(2500);
+    const need = p.locator("[data-gate-need]");
+    assert.equal(await need.count(), 1, "the requirements show before connecting");
+    const t = await need.innerText();
+    for (const want of [/To earn B3TR you need/, /GM NFT, level 2 or higher/, /Voted in the last round/, /Passport counts you as a person/]) assert.match(t, want);
+    assert.equal(await need.locator('a[href="https://governance.vebetterdao.org"]').count(), 1, "where to get them");
+    await p.screenshot({ path: join(OUT, "16-mainnet-gate.png") });
+    await p.locator("[data-gate-impact]").click(); await wait(1500);
+    assert.equal(await p.locator("[data-impact-page]").count(), 1, "the impact page opens without a wallet");
+    assert.match(await p.locator("[data-impact-page]").innerText(), /VeChain can't be read right now/, "no node: says so");
+    await p.getByRole("button", { name: "Open the app" }).click(); await wait(300);
+    assert.equal(await p.locator("[data-impact-page]").count(), 0);
+    // A shared link (?impact) opens the page straight away.
+    await p.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/?impact`, { waitUntil: "domcontentloaded" }); await wait(1500);
+    assert.equal(await p.locator("[data-impact-page]").count(), 1, "?impact opens it");
+  } finally { await c2.close(); }
 });
 
 // ── result ───────────────────────────────────────────────────────────────────

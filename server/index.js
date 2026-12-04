@@ -10,7 +10,7 @@ import { COOLDOWN_MS } from "./config.js";
 import { PORT, ALLOWED_ORIGINS, NETWORK, NODE_URL, APP_ID, OCR_ENABLED, isBanned, REQUIRE_PASS, PASSPORT_GRANTS_ACCESS, ACCESS_MODES, defaultAccess, UNITS, pickUtility, pickAnyUtility, isEnabledUtility, MAX_PAYOUT_PER_SUBMISSION, ENABLED_UTILITIES, REWARD_BASE } from "./config.js";
 import { validateSubmission, validMeterNo } from "./verify.js";
 import { verifyPhoto, checkReadingOnPhoto, readingCheckMode, meterNoOnPhoto, meterNoCheckMode, photoPrint, printDistance } from "./media.js";
-import { store } from "./store.js";
+import { store, refCodeOf } from "./store.js";
 import { putPhoto, getPhotoDataUrl, deletePhoto, photoStoreEnabled } from "./photostore.js";
 import { distributeReward, savingOf, distributorAddress, chainDiagnostics, moveToRewardsPool, DRY_RUN, hasDistributorKey, payoutPending, pendingPayoutCount, recheckPendingPayouts, txStatus } from "./reward.js";
 import { signalStatus, passportFor, signalUser, passportVouches } from "./passport.js";
@@ -2113,7 +2113,9 @@ app.post("/meter-ingest", (req, res) => {
 app.post("/wallet/seen", async (req, res) => {
   const address = String(req.body?.address || "");
   if (!/^0x[0-9a-fA-F]{40}$/.test(address)) return res.status(400).json({ error: "invalid wallet address" });
-  store.seenWallet(address, req.body?.meters);
+  // Came in through an invite link (?ref=…): whose. Counted for wallets the backend
+  // sees for the first time only (store.seenWallet).
+  store.seenWallet(address, req.body?.meters, store.refByCode(req.body?.ref));
   // The app calls this on connect anyway, so it's the natural place to tell it whether
   // it holds a pass — no extra round-trip, and no separate endpoint that would leak
   // the whole pass list. Only ever reports on the wallet that asked.
@@ -2148,6 +2150,8 @@ app.post("/wallet/seen", async (req, res) => {
     // In "gm" mode, what this wallet is missing, so the app can say so.
     ...(accessMode() === "gm" && !isAdminWallet(address) ? { gmAccess: await gmStatus(address) } : {}),
     pass: pass ? { no: pass.no, tier: pass.tier, issuedAt: pass.issuedAt } : null,
+    // This wallet's own invite code, for its "invite a friend" link.
+    refCode: refCodeOf(address),
     // The last reading recorded for each of this wallet's meters: what the next
     // reading is measured from. A reading recorded without a reward never reaches
     // the chain, so another device could only guess it. (Readings and meter

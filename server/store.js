@@ -18,6 +18,7 @@
 // between writes. See mergedWrite().
 
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 const FILE  = process.env.STATE_FILE || "./state.json";
 const R_URL = (process.env.UPSTASH_REDIS_REST_URL || "").trim().replace(/\/$/, "");
@@ -37,6 +38,15 @@ const fresh = (over = {}) => ({ ...JSON.parse(JSON.stringify(EMPTY)), ...over })
 // Cap the "seen wallets" roster so an open endpoint can't grow state without bound.
 // When exceeded we drop the least-recently-seen entries.
 const SEEN_MAX = 2000;
+
+// A wallet's invite code (the owner, 4 December: "bring a neighbour"): ten hex
+// characters derived from the address, so an invite link doesn't carry the address
+// itself, and the server can find the wallet back without storing a code per wallet.
+export function refCodeOf(addr) {
+  const a = String(addr || "").toLowerCase();
+  if (!/^0x[0-9a-f]{40}$/.test(a)) return null;
+  return createHash("sha256").update(`gul-ref:${a}`).digest("hex").slice(0, 10);
+}
 // The progress per wallet (noteReading) is bounded the same way: the wallets
 // quiet the longest go first.
 function boundProgress() {
@@ -761,13 +771,19 @@ export const store = {
   // The app reports its wallet here on connect so admin can see them without anyone
   // adding them by hand. Minimal data: address + first/last seen + the meter numbers
   // the app has registered locally.
-  seenWallet: (addr, meters) => {
+  // `ref`: the wallet whose invite link brought this one (refByCode). Recorded only
+  // when the backend sees this wallet for the first time, so an invite never takes
+  // credit for a wallet that already used the app, and never changes afterwards.
+  seenWallet: (addr, meters, ref = null) => {
     const a = String(addr).toLowerCase();
     if (!/^0x[0-9a-f]{40}$/.test(a)) return;
     const now = Date.now();
     const prev = state.seen[a];
+    const r = String(ref || "").toLowerCase();
+    const invitedBy = prev ? (prev.ref || null) : (/^0x[0-9a-f]{40}$/.test(r) && r !== a ? r : null);
     state.seen[a] = {
       ...(prev?.gate ? { gate: prev.gate } : {}),
+      ...(invitedBy ? { ref: invitedBy } : {}),
       firstSeen: prev?.firstSeen || now,
       lastSeen: now,
       // From an open endpoint, so kept small: a few short labels, nothing else.
@@ -785,6 +801,14 @@ export const store = {
       for (const k of keys.slice(0, keys.length - SEEN_MAX)) delete state.seen[k];
     }
     persist();
+  },
+  // The wallet an invite code belongs to, among the wallets that used the app (an
+  // invite only counts from someone who did). null for an unknown code.
+  refByCode: (code) => {
+    const c = String(code || "").toLowerCase();
+    if (!/^[0-9a-f]{10}$/.test(c)) return null;
+    for (const a of Object.keys(state.seen)) if (refCodeOf(a) === c) return a;
+    return null;
   },
   // ── How far each wallet got ─────────────────────────────────────────────────
   // The owner, 2 December: many wallets registered a meter and then seemed to do
@@ -865,6 +889,17 @@ export const store = {
       paid: progress.filter((p) => (Number(p.paid) || 0) >= 1).length,
       refused: progress.filter((p) => p.refusal && Date.now() - (p.refusal.at || 0) < 7 * 86400000).length,
       since: Number(state.settings?.progressSince) || null,
+      // Wallets that came through someone's invite link, and how far they got.
+      invited: (() => {
+        const inv = seen.filter(([, v]) => v?.ref);
+        const prog = (a) => (isMap(state.progress[a]) ? state.progress[a] : {});
+        return {
+          connected: inv.length,
+          registered: inv.filter(([a, v]) => (v?.meters || []).length > 0 || owners.has(a)).length,
+          firstPhoto: inv.filter(([a]) => owners.has(a)).length,
+          paid: inv.filter(([a]) => (Number(prog(a).paid) || 0) >= 1).length,
+        };
+      })(),
     };
   },
 
@@ -904,7 +939,7 @@ export const store = {
       if (!/^0x[0-9a-f]{40}$/.test(a)) return;
       out.set(a, { address: a, ...(out.get(a) || {}), ...patch });
     };
-    for (const [a, v] of Object.entries(state.seen)) add(a, { firstSeen: v?.firstSeen, lastSeen: v?.lastSeen, meters: v?.meters || [], gate: v?.gate || null });
+    for (const [a, v] of Object.entries(state.seen)) add(a, { firstSeen: v?.firstSeen, lastSeen: v?.lastSeen, meters: v?.meters || [], gate: v?.gate || null, ref: v?.ref || null });
     for (const owner of Object.values(state.meterOwners)) add(owner, { hasMeter: true });
     for (const l of Object.values(state.meterLinks)) add(l?.address, { paired: true });
     for (const a of Object.keys(state.bans)) add(a, { banned: true });

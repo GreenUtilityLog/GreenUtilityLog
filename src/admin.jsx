@@ -924,7 +924,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     const seenAddrs = new Set(chain.rows.map(r => String(r.addr).toLowerCase()));
     const extra = (knownWallets || [])
       .filter(w => !seenAddrs.has(String(w.address).toLowerCase()))
-      .map(w => ({ addr: w.address, b3tr: 0, count: 0, isNew: true, meters: w.meters || [], banned: !!w.banned, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null }))
+      .map(w => ({ addr: w.address, b3tr: 0, count: 0, isNew: true, meters: w.meters || [], banned: !!w.banned, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null, ref: w.ref || null }))
       .sort((a, b) => a.addr.localeCompare(b.addr));
     // Rows from the chain carry the ban state too: a blocked wallet that already
     // earned showed no BLOCKED badge.
@@ -932,7 +932,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     const known = new Map((knownWallets || []).map((w) => [String(w.address).toLowerCase(), w]));
     const withKnown = (r) => {
       const w = known.get(String(r.addr).toLowerCase());
-      return w ? { ...r, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null, meters: w.meters || [] } : r;
+      return w ? { ...r, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null, ref: w.ref || null, meters: w.meters || [] } : r;
     };
     return [...chain.rows.map((r) => withKnown(bannedSet.has(String(r.addr).toLowerCase()) ? { ...r, banned: true } : r)), ...extra];
   })();
@@ -998,6 +998,15 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
                 <div style={{marginTop:10,fontSize:11,lineHeight:1.5}}>
                   <div style={{color:T.textMid}} data-detail-stage={stageOf(r).id}>{stageOf(r).text}</div>
                   {r.gate?.msg && <div style={{color:"#a04000",marginTop:4}}>🚫 Why: {r.gate.msg}</div>}
+                  {/* Invite links (4 December): who brought this wallet, and whom it brought,
+                      with how far they got — a referral bonus goes to paid ones only. */}
+                  {r.ref && <div style={{color:T.textMid,marginTop:4}} data-detail-ref>🤝 Invited by <span style={{fontFamily:"monospace"}}>{r.ref.slice(0, 6)}…{r.ref.slice(-4)}</span></div>}
+                  {(() => {
+                    const mine = allRows.filter((x) => x.ref && x.ref === r.addr.toLowerCase());
+                    if (!mine.length) return null;
+                    const paid = mine.filter((x) => stageOf(x).id === "paid").length;
+                    return <div style={{color:T.textMid,marginTop:4}} data-detail-invites>📨 Invited {mine.length} wallet{mine.length === 1 ? "" : "s"} · {paid} with a paid reading</div>;
+                  })()}
                   {r.progress?.refusal?.msg && (
                     <div style={{color:"#a04000",marginTop:4}} data-detail-refusal>⛔ Last refused {shortDate(r.progress.refusal.at)}: {r.progress.refusal.msg}</div>
                   )}

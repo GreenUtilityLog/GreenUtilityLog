@@ -6,7 +6,34 @@ import { NETWORK, REWARD_API, TESTNET_BANNER, MAIN_APP_URL, ownStorageKeys, IDB_
 import { useWallet, useWalletModal } from "@vechain/dapp-kit-react";
 import { Clause, Address, ABIFunction } from "@vechain/sdk-core";
 import { rankBoard } from "./board.js";
-import { fetchOnChainLeaderboard, fetchWalletHistory, fetchIsAppAdmin, fetchTokenBalance, fetchGalaxyMember } from "./leaderboard.js";
+import { fetchOnChainLeaderboard, fetchWalletHistory, fetchIsAppAdmin, fetchTokenBalance, fetchGalaxyMember, fetchImpact } from "./leaderboard.js";
+
+// Invite links (the owner, 4 December: "bring a neighbour"): ?ref=<code> is kept on
+// the phone until the server has seen the wallet that connects (it records whose
+// link brought a wallet it sees for the first time), and taken out of the address
+// bar so a shared screenshot or bookmark doesn't carry it on.
+const REF_KEY = "greenlog_ref";
+try {
+  const q = new URLSearchParams(window.location.search);
+  if (q.has("ref")) {
+    const ref = String(q.get("ref") || "").toLowerCase();
+    if (/^[0-9a-f]{10}$/.test(ref)) localStorage.setItem(REF_KEY, ref);
+    q.delete("ref");
+    const rest = q.toString();
+    window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : "") + window.location.hash);
+  }
+} catch { /* no storage or history: the link just doesn't count */ }
+const pendingRef = () => { try { const r = localStorage.getItem(REF_KEY); return /^[0-9a-f]{10}$/.test(r || "") ? r : null; } catch { return null; } };
+// The impact page (?impact): open without a wallet, to share.
+const wantsImpact = () => { try { return new URLSearchParams(window.location.search).has("impact"); } catch { return false; } };
+const appLink = (query = "") => { try { return `${window.location.origin}${window.location.pathname}${query}`; } catch { return ""; } };
+// Share a link: the phone's share sheet where there is one, else copied.
+async function shareLink({ url, text, onToast, copied }) {
+  try {
+    if (navigator.share) { await navigator.share({ title: "Green Utility Log", text, url }); return; }
+  } catch (e) { if (e?.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); onToast?.(copied); } catch { window.prompt(copied, url); }
+}
 // The admin screen is for the app's owner only, and ~1,000 lines: loaded when it
 // is opened rather than for every visitor.
 // A part loaded on demand can fail to arrive: a deploy replaced the files while the
@@ -1831,7 +1858,7 @@ function NoWalletHint() {
   );
 }
 
-function WalletGate({ onConnect, online }) {
+function WalletGate({ onConnect, online, onImpact }) {
   const dlg = useDialog(null, t("gate.title"));
   return (
     /* One centred block — logo, headline, copy and the CTA travel together, so the
@@ -1843,6 +1870,18 @@ function WalletGate({ onConnect, online }) {
         <p style={{ fontSize:13.5, color:"rgba(255,255,255,0.8)", lineHeight:1.55, margin:"0 0 22px" }}>
           {t("gate.sub")}
         </p>
+        {/* What it takes, BEFORE connecting (the owner, 4 December: 13 of 23 wallets
+            that connected got no further, 4 of them turned away by VeBetterDAO's rule).
+            Mainnet only: that is where the rule applies. */}
+        {NETWORK === "mainnet" && (
+          <div data-gate-need style={{ width:"100%", margin:"0 0 20px", padding:"12px 14px", borderRadius:8, background:"rgba(255,255,255,0.1)", border:"1px solid rgba(255,255,255,0.25)", textAlign:"left" }}>
+            <div style={{ fontSize:12.5, fontWeight:700, color:"#fff", marginBottom:6 }}>{t("gate.need")}</div>
+            {["intro.5.c1", "intro.5.c2", "intro.5.c3"].map((k) => (
+              <div key={k} style={{ fontSize:12.5, color:"rgba(255,255,255,0.9)", lineHeight:1.7 }}><span aria-hidden="true">✓ </span>{t(k)}</div>
+            ))}
+            <a href={GM_PAGE} target="_blank" rel="noopener noreferrer" style={{ display:"inline-block", marginTop:6, fontSize:12, fontWeight:700, color:"#fff" }}>{t("noacc.gm.get")}</a>
+          </div>
+        )}
         <button
           className="intro-btn"
           onClick={onConnect}
@@ -1858,7 +1897,66 @@ function WalletGate({ onConnect, online }) {
         <div style={{ marginTop:8, fontSize:11, color:"rgba(255,255,255,0.6)", lineHeight:1.5 }}>
           {t("gate.keys")}
         </div>
+        {onImpact && (
+          <button type="button" data-gate-impact onClick={onImpact} style={{ marginTop:14, minHeight:44, padding:"0 12px", background:"transparent", border:"none", color:"#fff", fontSize:12.5, fontWeight:700, textDecoration:"underline", cursor:"pointer" }}>
+            {t("gate.impact")}
+          </button>
+        )}
         <NoWalletHint />
+      </div>
+    </div>
+  );
+}
+
+// The public impact page (?impact, the owner, 4 December): what the app's
+// households saved, read from the chain — to share, and as the proof for the grant's
+// milestone 2. Opens without a wallet.
+function ImpactScreen({ onClose, onToast }) {
+  const dlg = useDialog(onClose, t("imp.title"));
+  const [st, setSt] = useState({ status: "loading" });
+  useEffect(() => {
+    const ac = new AbortController();
+    fetchImpact({ node: ACTIVE_NODE, contract: CONTRACTS.X2EarnRewardsPool, appId: VEBETTER_APP_ID, signal: ac.signal })
+      .then((r) => { if (!ac.signal.aborted) setSt(r?.ok ? { status: "ok", ...r } : { status: "error" }); })
+      .catch(() => { if (!ac.signal.aborted) setSt({ status: "error" }); });
+    return () => ac.abort();
+  }, []);
+  const lang = getLang();
+  const num = (n, d = 0) => Number(n || 0).toLocaleString(lang, { maximumFractionDigits: d, minimumFractionDigits: d });
+  const tile = (id, value, label) => (
+    <div data-impact={id} style={{ padding:"14px 10px", borderRadius:10, background:"rgba(255,255,255,0.1)", border:"1px solid rgba(255,255,255,0.2)" }}>
+      <div style={{ fontSize:24, fontWeight:800, color:"#fff", letterSpacing:"-0.4px" }}>{value}</div>
+      <div style={{ fontSize:11.5, color:"rgba(255,255,255,0.75)", marginTop:2 }}>{label}</div>
+    </div>
+  );
+  const share = () => shareLink({
+    url: appLink("?impact"),
+    text: t("imp.shareText", { households: num(st.households), kwh: num(st.kwh) }),
+    onToast, copied: t("imp.copied"),
+  });
+  return (
+    <div {...dlg} className="intro-screen" data-impact-page style={{ zIndex: 430 }}>
+      <div style={{ display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", width:"100%", maxWidth:360 }}>
+        <div style={{ marginBottom:14 }}><LogoTile size={64} /></div>
+        <h1 style={{ fontSize:25, fontWeight:800, color:"#fff", lineHeight:1.2, margin:"0 0 8px" }}>{t("imp.title")}</h1>
+        <p style={{ fontSize:13, color:"rgba(255,255,255,0.8)", lineHeight:1.55, margin:"0 0 18px" }}>{t("imp.sub")}</p>
+        {st.status === "loading" && <div role="status" style={{ color:"#fff", fontSize:13, margin:"12px 0 18px" }}>{t("imp.loading")}</div>}
+        {st.status === "error" && <div role="status" style={{ color:"#fff", fontSize:13, margin:"12px 0 18px" }}>{t("imp.error")}</div>}
+        {st.status === "ok" && (
+          <>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, width:"100%" }}>
+              {tile("households", num(st.households), t("imp.households"))}
+              {tile("kwh", num(st.kwh, st.kwh < 100 ? 1 : 0), t("imp.kwh"))}
+              {tile("payouts", num(st.payouts), t("imp.payouts"))}
+              {tile("b3tr", num(st.b3tr, 2), t("imp.b3tr"))}
+            </div>
+            {st.since && <div style={{ marginTop:12, fontSize:11.5, color:"rgba(255,255,255,0.7)" }}>{t("imp.since", { date: new Date(st.since).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }) })}</div>}
+          </>
+        )}
+        <div style={{ display:"flex", gap:10, width:"100%", marginTop:22 }}>
+          <button type="button" className="intro-btn" onClick={onClose} style={{ flex:1, marginTop:0 }}>{t("imp.join")}</button>
+          <button type="button" onClick={share} disabled={st.status !== "ok"} style={{ flex:1, minHeight:48, borderRadius:10, border:"1px solid rgba(255,255,255,0.6)", background:"transparent", color:"#fff", fontSize:14, fontWeight:700, cursor: st.status === "ok" ? "pointer" : "default", opacity: st.status === "ok" ? 1 : 0.5 }}>{t("imp.share")}</button>
+        </div>
       </div>
     </div>
   );
@@ -4257,7 +4355,7 @@ function GalaxyMemberBadge({ wallet, T }) {
 }
 
 // Profile: you. Settings live one tap away (⚙️), not on this page.
-function ProfileScreen({ b3tr, subs, wallet, walletDomain, setTab, onOpenSettings, onOpenHelp, onOpenFeedback, onToast, T }) {
+function ProfileScreen({ b3tr, subs, wallet, walletDomain, setTab, onOpenSettings, onOpenHelp, onOpenFeedback, onOpenImpact, refCode, onToast, T }) {
   const readings = subs.filter(s => s.type !== "eco").length;
   const first = subs.reduce((m, s) => { const t = s.submittedAt || localDayTs(s.date) || 0; return t && (!m || t < m) ? t : m; }, 0);
   const summary = `${t("pr.summary", { amount: b3tr.toFixed(2), n: readings })}${first ? t("pr.since", { date: new Date(first).toLocaleDateString(getLang(), { month: "short", year: "numeric" }) }) : ""}`;
@@ -4273,6 +4371,9 @@ function ProfileScreen({ b3tr, subs, wallet, walletDomain, setTab, onOpenSetting
       <ProfileHero wallet={wallet} domain={walletDomain} level={levelFor(countReadingDays(subs)).level} summary={wallet ? summary : ""} onToast={onToast} T={T} />
       <div style={listCard(T)}>
         <RowButton T={T} icon="🧾" label={t("pr.history")} sub={subs.length ? t("pr.history.sub", { n: subs.length }) : t("pr.history.empty")} onClick={() => setTab("history")} />
+        {/* Invite links (4 December): the server records whose link brought a new wallet. */}
+        {refCode && <RowButton T={T} icon="🤝" label={t("pr.invite")} sub={t("pr.invite.sub")} onClick={() => shareLink({ url: appLink(`?ref=${refCode}`), text: t("pr.invite.text"), onToast, copied: t("pr.invite.copied") })} />}
+        <RowButton T={T} icon="🌍" label={t("pr.impact")} sub={t("pr.impact.sub")} onClick={onOpenImpact} />
         <RowButton T={T} icon="❓" label={t("pr.help")} sub={t("pr.help.sub")} onClick={onOpenHelp} />
         <RowButton T={T} icon="✉️" label={t("pr.feedback")} sub={t("pr.feedback.sub")} onClick={onOpenFeedback} last />
       </div>
@@ -4623,6 +4724,18 @@ export default function App() {
   // Access pass, reported by the backend on connect. `required:false` is the normal
   // case today — the gate is off unless REQUIRE_PASS is set.
   const [passInfo, setPassInfo]     = useState({ required: false, has: true, pass: null, isAdmin: false });
+  // This wallet's invite code (/wallet/seen), for "Invite a friend" in Profile; kept
+  // with the wallet it belongs to, so a switch never shares the previous one's.
+  const [refCode, setRefCode]       = useState(null);
+  const [showImpact, setShowImpact] = useState(wantsImpact);
+  const closeImpact = () => {
+    setShowImpact(false);
+    try {
+      const q = new URLSearchParams(window.location.search); q.delete("impact");
+      const rest = q.toString();
+      window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : "") + window.location.hash);
+    } catch { /* nothing to tidy */ }
+  };
   const [dark, setDark]             = useState(getInitialDark);
   // The language: setLang() updates what t() returns, this state re-renders the app.
   const [lang, setLangState]        = useState(getLang);
@@ -4777,7 +4890,7 @@ export default function App() {
     // only to a phone it was paid on before (they take no signature to ask for).
     deviceInfo().catch(() => null).then((device) => fetchT(`${REWARD_API.replace(/\/$/, "")}/wallet/seen`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ address: wallet, meters: list, ...(device ? { device } : {}) }),
+      body: JSON.stringify({ address: wallet, meters: list, ...(device ? { device } : {}), ...(pendingRef() ? { ref: pendingRef() } : {}) }),
     }))
       // The same call reports whether this wallet holds an access pass. Knowing it up
       // front means we can say so plainly, instead of letting the user photograph a
@@ -4800,6 +4913,10 @@ export default function App() {
           setRulesVer(v => v + 1);
         }
         if (Array.isArray(d.lastReadings)) setServerLast(d.lastReadings);
+        // The server has seen this wallet now: an invite on this phone has done its
+        // work (it only counts for a wallet seen for the first time).
+        try { localStorage.removeItem(REF_KEY); } catch { /* no storage */ }
+        setRefCode(/^[0-9a-f]{10}$/.test(d.refCode || "") ? { wallet, code: d.refCode } : null);
       })
       .catch(() => { if (!cancelled) setPassInfo(p => ({ ...p, loaded: true })); });
     return () => { cancelled = true; };
@@ -5853,7 +5970,8 @@ export default function App() {
     <>
       <style>{CSS}</style>
       {showIntro && <IntroScreen onStart={() => { setShowIntro(false); try { localStorage.setItem('greenlog_seen_intro', 'true'); } catch { /* storage blocked */ } }} />}
-      {!showIntro && !wallet && <WalletGate onConnect={openConnectModal} online={online} />}
+      {!showIntro && !wallet && <WalletGate onConnect={openConnectModal} online={online} onImpact={() => setShowImpact(true)} />}
+      {showImpact && <ImpactScreen onClose={closeImpact} onToast={showToast} />}
       {/* Not under the intro, nor under the wallet screen: its dialog took the
           keyboard focus and trapped Tab in fields nobody could see, so Next/Skip on
           the intro — and "Connect wallet" — were unreachable by keyboard. */}
@@ -5957,7 +6075,7 @@ export default function App() {
           {tab==="submit"    && <SubmitScreen isFirst={firstForUtil()} startOnReader={startOnReader} onStartedReader={() => setStartOnReader(false)} rewardFactor={rewardFactor} u={u} selUtil={selUtil} setSelUtil={handleSelUtil} aiOk={aiOk} setAiOk={setAiOk} setPhoto={setPhoto} reading={reading} setReading={setReading} prevRead={prevRead} setPrevRead={setPrevReadByUser} dualTariff={dualTariff} fixBasis={fixBasis} fixBusy={fixBusy} runFixBasis={runFixBasis} dismissFixBasis={() => setFixBasis(null)} setDualTariff={setDualTariff} regLow={regLow} setRegLow={setRegLow} regNormal={regNormal} setRegNormal={setRegNormal} photoRegister={regHint[selUtil] || null} busy={busy} usage={usage} reward={reward} days={daysSinceLast()} handleSubmit={handleSubmit} verifyKey={verifyKey} wallet={wallet} setShowWallet={openConnectModal} subs={subs} meters={meters} T={T} setTab={setTab} onMeterAutoSubmit={handleMeterAutoSubmit} meterAutoBusy={meterAutoBusy} onRegisterMeter={(utils) => openRegistration(utils, true)}/>}
           {tab==="progress"  && <ProgressScreen b3tr={b3tr} streak={streak} subs={subs} wallet={wallet} T={T}/>}
           {tab==="history"   && <HistoryScreen subs={subs} T={T}/>}
-          {tab==="profile"   && <ProfileScreen b3tr={b3tr} subs={subs} wallet={wallet} walletDomain={accountDomain || null} setTab={setTab} onOpenSettings={()=>setTab("settings")} onOpenHelp={()=>setShowHelp(true)} onOpenFeedback={()=>setShowFeedback(true)} onToast={showToast} T={T}/>}
+          {tab==="profile"   && <ProfileScreen b3tr={b3tr} subs={subs} wallet={wallet} walletDomain={accountDomain || null} setTab={setTab} onOpenSettings={()=>setTab("settings")} onOpenHelp={()=>setShowHelp(true)} onOpenFeedback={()=>setShowFeedback(true)} onOpenImpact={()=>setShowImpact(true)} refCode={refCode?.wallet === wallet ? refCode.code : null} onToast={showToast} T={T}/>}
           {tab==="settings"  && <SettingsScreen lang={lang} onLang={changeLang} b3tr={b3tr} subs={subs} wallet={wallet} setShowWallet={openConnectModal} dark={dark} setDark={toggleDark} onTutorial={() => setShowIntro(true)} onEditMeters={()=>openRegistration(REQUIRED_UTILS, true)} onEditSolar={()=>openRegistration(SOLAR_UTILS, true)} meters={meters} isAdmin={isAdmin} onOpenAdmin={()=>setShowAdmin(true)} onOpenReader={() => { setStartOnReader(true); setTab("submit"); }} onToast={showToast} onReset={resetApp} onBack={()=>setTab("profile")} T={T}/>}
           </>}
         </div>
