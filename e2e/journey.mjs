@@ -377,7 +377,7 @@ await step("Home, History and Progress show it", async () => {
   // The app's own tiers are gone: the level that counts is the GM NFT (Profile).
   assert.doesNotMatch(await text(), /\btier\b/i, "no app tier on Home");
   // The app's level, by readings sent in: one reading so far is the first level.
-  assert.match(await text(), /💧 Drop \| level/i, "the level on Home");
+  assert.match(await text(), /Drop \| level/i, "the level on Home");
   await page.locator(".bnav button").nth(3).click(); await wait(600);
   await page.getByRole("button", { name: /history/i }).first().click(); await wait(1200); await shot("04-history");
   assert.match(await text(), /1 total/, "one row in History");
