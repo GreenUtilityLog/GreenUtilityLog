@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-03.
+Laatst bijgewerkt: 2026-12-04.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -122,11 +122,12 @@ Laatst bijgewerkt: 2026-12-03.
 - [x] Eerste echte uitbetaling op mainnet (29-11, eigen wallet, via de uitlezer): gelukt. 's Nachts stond de pc uit, dus de helper stuurde pas bij het aanzetten; de stand van 28-11 17:44 wachtte terecht (20-uurgrens)
 - [x] Mainnet-stappen uit `docs/MAINNET.md` (serverwissel in Render, sleutels, `CERT_DOMAINS`, eerste week `MAX_PAYOUT_PER_SUBMISSION=1`). Route 28-11 (keuze eigenaar): geen testnet meer, geen testversie, één Upstash-database met eigen `STATE_KEY` (#226)
 - [ ] Maandag 7-12, na de stemronde: op basis van de stemmen en de allocatie beslissen of `MAX_PAYOUT_PER_SUBMISSION` (nu 1) omhoog of weg kan in Render (keuze eigenaar, 1-12)
-- [ ] Teamdeel (team allocation, 10–15%) instellen in VeBetterDAO — de eigenaar vond de instelling nog niet
+- [ ] Teamdeel (team allocation) **20%** instellen in VeBetterDAO (keuze eigenaar, 4-12-2026; was 10–15%; zo staat het ook in de grant-aanvraag) — de eigenaar vond de instelling nog niet
 - [x] VeWorld app-hub: ingediend als vechain/app-hub#520 (28-11-2026, manifest + logo uit `brand/app-hub/`). Tot de merge blokkeert VeWorld de app op mainnet als "niet geverifieerd" (gemeld 3 december). Afgesloten door de eigenaar op 3 december: niet nodig, geen verdere actie (#245)
 - [x] README en `docs/TESTING.md` (nu "Aan de slag") naar mainnet: toegangsregel, max 1 de eerste week, herstel-knop, geen testnet meer (#232)
 - [x] Testers hoeven bij de livegang niets opnieuw te doen (keuze eigenaar, 20-11-2026): de huidige server wordt mainnet (uitlezers blijven daarheen sturen), testnet krijgt een nieuwe server. De mainnet-server neemt bij de eerste start meters, beginstanden, uitlezer-tokens en cloudkoppelingen over (`CARRY_OVER_KEY`); de mainnet-app neemt op de telefoon meternummer, beginstand, token, telefoon-ID en taal over. Getest op de server (met tegenproef) en in de browser (testnet → zelfde telefoon op mainnet)
-- [ ] Grant-aanvraag VeBetter Grants (x2earn-spoor)
+- [x] Grant-aanvraag VeBetter Grants (x2earn-spoor): ingediend op 4 december 2026. $15.000 in drie tranches van $5.000: bij goedkeuring (M1 mainnet is af), bij 250 actieve gebruikers (M2, Q2 2027) en na Q4 2027 als gas, water (M3) en zon (M4) live zijn. Budget: Claude Code $3.000, marketing $4.250, Claude API fotocheck $2.000, extra beloningen $2.000, beveiligingsreview $2.000, VTHO $750 (gerekend op een koers 90% boven die van nu), hosting $1.000. Contact via greenutilitylog@gmail.com
+- [ ] Grant: reactie van VeBetter afwachten; offerte voor de beveiligingsreview opvragen (de $2.000 is een schatting)
 - [x] Toegang mainnet volgens de regel van VeBetterDAO (morbidejs, 17-11-2026): hoofdwallet van het Passport (geen gekoppelde), geen signaleringen, gestemd in de vorige ronde met een GM NFT van niveau 2+ die nog in de wallet staat, plus Passport "is persoon". Elke regel apart getest; de app toont per regel wat ontbreekt (20 talen)
 - [x] Wallets waarvan de signaleringen na KYC door de Foundation zijn teruggezet (`UserSignalsReset` op VeBetterPassport, verstuurd door `0x12A7…B259`, reden "Resetting signal counter for KYC'ed wallet"): **toegelaten, wel gemarkeerd** (keuze eigenaar, 18-11-2026; morbidejs waarschuwde dat blokkeren bekende mensen uit de community raakt). De admin ziet een markering bij de wallet en een regel in het rollenpaneel, en kan zelf blokkeren
 - [ ] Extra beloning voor X-node-houders: later (keuze eigenaar)
