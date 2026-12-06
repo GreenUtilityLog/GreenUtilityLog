@@ -1364,7 +1364,12 @@ function checkRegisters({ utility, meterNo, registers, rc, newCount = false }) {
   }
   const same = !!prev;
   if (same) {
-    const down = registers.findIndex((x, i) => x < prev.regs[i] - 0.001);
+    // Lower by less than half of the last value's last digit is the same value
+    // written more exactly (151.85 then 151.848, the owner on 6 December), not a
+    // register running backwards.
+    const decimals = (n) => (String(n).split(".")[1] || "").length;
+    const slack = (p) => Math.max(0.001, 0.5 * 10 ** -decimals(p) + 1e-9);
+    const down = registers.findIndex((x, i) => x < prev.regs[i] - slack(prev.regs[i]));
     if (down >= 0) {
       return { error: `tariff register ${down + 1} went down (${prev.regs[down]} → ${registers[down]}) — a meter register only counts up. Check that each register is in its own box, in the same order as last time.` };
     }
@@ -1615,7 +1620,17 @@ app.post("/reward", async (req, res) => {
     if (readingFlag) reasons.push(readingFlag);
     if (v.nearZero) reasons.push(v.nearZero);
     reasons.push(...sybilFlags, ...deviceFlags);
-    if (req.body.clientFlagged) reasons.push(req.body.flagReason || "client checks were inconclusive");
+    // The app's own text recognition is weaker than the server's: when the server
+    // found the reading on the photo, the app's "not in the photo" / "unreadable"
+    // is a false alarm (a faint display, the owner on 6 December). Its other
+    // reasons stay.
+    if (req.body.clientFlagged) {
+      const serverSawIt = !!rcResult?.ok;
+      const own = String(req.body.flagReason || "").split(",").map((x) => x.trim()).filter(Boolean)
+        .filter((x) => !(serverSawIt && (x === "reading_not_in_photo" || x === "photo_unreadable")));
+      if (own.length) reasons.push(own.join(","));
+      else if (!req.body.flagReason) reasons.push("client checks were inconclusive");
+    }
     if (photo?.exif && !photo.exif.hasExif) reasons.push("photo carried no EXIF capture date");
     // Worth seeing: the figure paid on was a sum, and the photo could only vouch for
     // one of its parts. Not a refusal — it is the normal shape of a double-tariff
