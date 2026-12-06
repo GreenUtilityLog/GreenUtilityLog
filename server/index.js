@@ -1251,6 +1251,26 @@ app.post("/admin/reset-cooldown", async (req, res) => {
   res.json({ ok: true, targetWallet: target.toLowerCase(), utility });
 });
 
+// Reset a wallet (the owner, 6 December: "can I reset wallets as admin?"): the
+// server forgets its meters, starting points, reader links, cooldowns and progress,
+// so it starts again as new (store.resetWallet says what stays). Signed, like every
+// change. Not while a payout to it is still being settled: that settling records
+// its cooldown and starting point, and would bring part of it back.
+app.post("/admin/reset-wallet", async (req, res) => {
+  const a = await verifyAdmin(req, "/admin/reset-wallet");
+  if (!a.ok) return res.status(a.code).json({ error: a.error });
+  const target = String(req.body.targetWallet || "");
+  if (!isAddr(target)) return res.status(400).json({ error: "invalid target wallet" });
+  const t = target.toLowerCase();
+  if (store.allPayouts().some((p) => !p.applied && String(p.addr || "").toLowerCase() === t)) {
+    return res.status(409).json({ error: "a payout to this wallet is still being settled — try again in a few minutes" });
+  }
+  const done = store.resetWallet(t);
+  // The shared guard keys hold the cooldowns too (see /admin/reset-cooldown).
+  for (const u of ["electric", "gas", "water", "solar"]) await store.releaseOnce(`cool:${t}:${u}`);
+  res.json({ ok: true, targetWallet: t, ...done });
+});
+
 // Fetch the archived photo behind a payout (keyed by its txID) so an admin can eyeball
 // it for fraud. Returns { found, dataUrl } — dataUrl is a downscaled thumbnail.
 // Looking at a photo is reading: the admin session does (the owner, 3 December:

@@ -1241,6 +1241,40 @@ export const store = {
   // Clear the cooldown for a wallet+utility so the user can resubmit right away.
   clearCooldown: (addr, utility) => { delete state.cooldowns[`${String(addr).toLowerCase()}:${utility}`]; persist(); },
 
+  // ── Admin: reset a wallet (the owner, 6 December) ──────────────────────────
+  // Everything the server keeps to pay this wallet, gone, so it starts again as
+  // new: its meters (owner, starting point and the per-meter bookkeeping), reader
+  // links and cloud logins, the readings a reader sent, cooldowns, progress, the
+  // meters typed in the app and its eco-action claims. Kept: what happened and
+  // what protects others — payouts (on chain), the payout log and day totals,
+  // flags, bans, passes, photos, spent signatures, the phones it used (one wallet
+  // per phone) and whose invite brought it. The caller refuses while a payout to
+  // it is still being settled (allPayouts).
+  resetWallet: (addr) => {
+    const a = String(addr || "").toLowerCase();
+    if (!/^0x[0-9a-f]{40}$/.test(a)) return null;
+    const drop = (map, k) => { if (isMap(map) && Object.prototype.hasOwnProperty.call(map, k)) { delete map[k]; return true; } return false; };
+    const out = { meters: [], readerLinks: 0, cloudLinks: 0, cooldowns: 0 };
+    for (const [k, owner] of Object.entries(state.meterOwners)) {
+      if (String(owner || "").toLowerCase() !== a) continue;
+      out.meters.push(k);
+      for (const m of [state.meterOwners, state.readings, state.readingAts, state.basisFixed, state.rebased, state.autoPaid, state.photoOwed, state.photoAts, state.meterRegs]) drop(m, k);
+    }
+    for (const [token, l] of Object.entries(state.meterLinks)) if (String(l?.address || "").toLowerCase() === a) { delete state.meterLinks[token]; out.readerLinks++; }
+    drop(state.linkReadings, a);
+    for (const m of [state.powerfox, state.tibber, state.mojelektro]) if (drop(m, a)) out.cloudLinks++;
+    for (const k of Object.keys(state.cooldowns)) if (k.startsWith(`${a}:`)) { delete state.cooldowns[k]; out.cooldowns++; }
+    drop(state.progress, a);
+    drop(state.ecoClaims, a);
+    drop(state.walletChecks, a);
+    if (isMap(state.seen[a])) {
+      const { meters, gate, ...rest } = state.seen[a];
+      state.seen[a] = { ...rest, meters: [] };
+    }
+    persist();
+    return out;
+  },
+
   // ── Admin: archived-photo index ─────────────────────────────────────────────
   // Maps a payout txID -> { at, addr } for photos kept in the R2 archive. This is
   // only an index for retention/lookup; the image bytes live in R2 (photostore.js),

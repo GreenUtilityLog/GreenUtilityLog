@@ -1003,6 +1003,21 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     await page.locator('[data-funnel="typed"]').waitFor({ timeout: 10000 });
     assert.equal(calls("/admin/session").length, 1, "no new signature");
     assert.doesNotMatch(await page.locator('[data-admin="wallets"]').innerText(), /Sign once/);
+    // Reset a wallet (the owner, 6 December): from its screen, asks first, then one
+    // signature; the server forgets the meter it typed in.
+    await page.locator(`[data-wallet-row="${TYPED}"]`).click(); await wait(300);
+    await page.locator(`[data-dropdown="${TYPED}"] [data-open-wallet]`).click(); await wait(1200);
+    const resets = calls("/admin/reset-wallet").length, signsBeforeReset = signCount;
+    let asked = "";
+    page.once("dialog", (d) => { asked = d.message(); d.accept(); });
+    await page.locator("[data-reset-wallet]").click(); await wait(2500);
+    assert.match(asked, /starts again as new[\s\S]*Payouts on chain, flags, bans and passes stay/, "asks first, and says what stays");
+    assert.equal(calls("/admin/reset-wallet").length, resets + 1, "one request");
+    assert.equal(calls("/admin/reset-wallet").pop()?.status, 200);
+    assert.equal(signCount, signsBeforeReset + 1, "a reset is signed");
+    const after = await (await fetch(`http://127.0.0.1:${API_PORT}/wallet/seen`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: TYPED }) })).json();
+    assert.ok(after.ok, "the wallet still opens the app");
+    await page.getByRole("button", { name: "←" }).first().click(); await wait(600);
     // Signing out ends the session on the server too.
     await page.getByRole("button", { name: /^Sign out$/ }).click(); await wait(1200);
     assert.match(await page.locator('[data-admin="wallets"]').innerText(), /Sign once/, "signed out: the button is back");

@@ -427,6 +427,13 @@ function WalletAdminActions({ T, address, meters, onAdminApi, onAdminRead = onAd
         <button disabled={busy === "ban"} onClick={() => run("ban", () => onAdminApi("/admin/ban", { targetWallet: address, ban: true }), () => "🚫 Wallet blocked — it can no longer claim")} style={btn("#c0392b", "#fff", busy === "ban")}>{busy === "ban" ? "…" : "🚫 Block wallet"}</button>
         <button disabled={busy === "unban"} onClick={() => run("unban", () => onAdminApi("/admin/ban", { targetWallet: address, ban: false }), () => "✅ Wallet unblocked")} style={btn("transparent", T.textMid, busy === "unban")}>{busy === "unban" ? "…" : "Unblock"}</button>
         <button disabled={busy === "cd"} onClick={() => run("cd", () => onAdminApi("/admin/reset-cooldown", { targetWallet: address, utility: "electric" }), () => "✅ Cooldown reset")} style={btn("transparent", T.textMid, busy === "cd")}>{busy === "cd" ? "…" : "⏱️ Reset cooldown"}</button>
+        {/* Reset wallet (the owner, 6 December): the server forgets its meters,
+            starting points, reader links, cooldowns and progress; payouts on chain,
+            flags, bans and passes stay. Asks first, then needs a signature. */}
+        <button data-reset-wallet disabled={busy === "reset"} onClick={() => {
+          if (!window.confirm(`Reset ${address.slice(0, 6)}…${address.slice(-4)}?\n\nThe server forgets its meters, starting points, reader links, cooldowns and progress, so it starts again as new. Payouts on chain, flags, bans and passes stay.`)) return;
+          run("reset", () => onAdminApi("/admin/reset-wallet", { targetWallet: address }), (d) => { setBackendMeters([]); return `✅ Wallet reset — ${(d.meters || []).length} meter(s), ${d.readerLinks || 0} reader link(s) and ${d.cloudLinks || 0} cloud link(s) removed`; });
+        }} style={btn("transparent", "#c0392b", busy === "reset")}>{busy === "reset" ? "…" : "↺ Reset wallet"}</button>
         <button disabled={busy === "load"} onClick={() => run("load", () => onAdminRead("/admin/lookup", { targetWallet: address }), (d) => { setBackendMeters(d.meters || []); return `✅ ${(d.meters || []).length} meter(s) registered on backend`; })} style={btn("transparent", T.textMid, busy === "load")}>{busy === "load" ? "…" : "🔍 Load meters"}</button>
       </div>
 
