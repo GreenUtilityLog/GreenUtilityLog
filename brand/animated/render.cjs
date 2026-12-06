@@ -152,6 +152,31 @@ function sunday(q) {
   [...q].forEach((ch,i)=>setTimeout(()=>{h.textContent+=ch;if(i===q.length-1)setTimeout(()=>h.classList.add('done'),600)},800+i*step));`);
 }
 
+// Voting day: the tick draws itself on a ballot, the ballot drops into the box, then the ask.
+function vote() {
+  return page(`<div class="kicker">New VeBetterDAO round</div>
+  <svg class="box" viewBox="0 0 240 200" fill="none" stroke="#a8e0bd" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <g class="ballot"><rect x="84" y="-10" width="72" height="92" rx="8" fill="#e6f2ea" stroke="#e6f2ea"/><path class="tick" d="M100 38l14 14 26-28" stroke="#2f7a52" stroke-width="9"/></g>
+    <rect x="20" y="82" width="200" height="110" rx="14" fill="#1b3a2a"/>
+    <path d="M78 82h84" stroke="#0f2419" stroke-width="12"/>
+    <path d="M70 140h100" opacity=".5"/>
+  </svg>
+  <h1>Vote for <span>Green Utility Log</span></h1>
+  <p>Real kWh saved, measured on real meters · paid on VeChain</p>
+  <div class="sticker cta">Vote now →</div>`, `
+  .kicker{font-size:30px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#a8e0bd;opacity:0;animation:fadeUp .6s ease .1s forwards}
+  .box{width:240px;height:200px;margin-top:84px;overflow:visible}
+  .ballot{transform:translateY(-70px);opacity:0;animation:show .4s ease .4s forwards,drop .8s cubic-bezier(.55,0,.35,1) 1.7s forwards}
+  @keyframes show{to{opacity:1}}
+  @keyframes drop{from{opacity:1;transform:translateY(-70px)}to{opacity:1;transform:translateY(64px)}}
+  .tick{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .45s ease 1s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  h1{margin:10px 0 0;font-size:62px;font-weight:900;letter-spacing:-1px;text-align:center;opacity:0;animation:fadeUp .7s ease 2.5s forwards}
+  h1 span{color:#a8e0bd}
+  p{margin:14px 0 0;font-size:30px;color:#cfe6d7;opacity:0;animation:fadeUp .7s ease 3.2s forwards}
+  .cta{margin-top:20px;font-size:32px;padding:12px 32px;opacity:0;animation:pop .5s cubic-bezier(.2,.8,.2,1.4) 4s forwards}`);
+}
+
 // title/desc: the share page's preview text (docs/share/<name>.html).
 const VARIANTS = {
   meter:   { html: meter, secs: 7.2, title: "Use less electricity. Earn B3TR.", desc: "Log your meter — every kWh below the daily target earns B3TR on VeChain." },
@@ -161,6 +186,7 @@ const VARIANTS = {
   dach:    { html: () => country("dach"), secs: 6.4, ...cardText("dach") },
   nordics: { html: () => country("nordics"), secs: 6.6, ...cardText("nordics") },
   na:      { html: () => country("na"), secs: 6.2, ...cardText("na") },
+  vote:    { html: vote, secs: 6.8, title: "Vote for Green Utility Log", desc: "A new VeBetterDAO round: vote for real kWh saved, measured on real meters and paid on VeChain." },
   sunday:  { html: (opts) => sunday(opts.q), secs: 7.5, title: "Sunday question 🤔", desc: (opts) => `${opts.q || "What uses the most electricity in your home?"} Log your meter — every kWh you save earns B3TR.` },
 };
 function cardText(key) { const c = COUNTRIES[key]; return { title: `${c.head} ${c.flags.replace(/ /g, "")}`, desc: c.sub }; }
