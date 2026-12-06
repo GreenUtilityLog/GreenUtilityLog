@@ -186,6 +186,7 @@ export default {
     "m.tip3": "Bez cieni i odblasków na wyświetlaczu",
     "m.tip4": "Trzymaj telefon nieruchomo, by zdjęcie było ostre",
     "m.tip5": "Za każdym razem nowe zdjęcie — jedno zdjęcie daje nagrodę tylko raz",
+    "m.tip6": "Ciemna szafka z licznikiem? Włącz lampę błyskową lub latarkę i trzymaj telefon lekko pod kątem, żeby światło nie odbijało się od wyświetlacza. Twój licznik ma przycisk? Najpierw go naciśnij, żeby podświetlić wyświetlacz.",
     "m.readerLink": "⚡ Masz czytnik licznika (P1, Home Assistant…)? Skonfiguruj automatyczne odczyty — opcjonalnie",
     "v.qrAlt": "Kod QR do otwarcia tej aplikacji na telefonie",
     "v.phone.t": "Kontynuuj na telefonie",

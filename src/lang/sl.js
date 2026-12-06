@@ -186,6 +186,7 @@ export default {
     "m.tip3": "Brez senc ali odsevov na zaslonu",
     "m.tip4": "Telefon drži pri miru za ostro sliko",
     "m.tip5": "Vsakič nova fotografija — ena fotografija lahko prinese nagrado samo enkrat",
+    "m.tip6": "Temna omarica s števcem? Vklopi bliskavico ali svetilko in drži telefon rahlo poševno, da se svetloba ne odbija od zaslona. Ima tvoj števec gumb? Najprej ga pritisni, da se zaslon osvetli.",
     "m.readerLink": "⚡ Imaš čitalnik števca (P1, Home Assistant …)? Nastavi samodejne odčitke — neobvezno",
     "v.qrAlt": "Koda QR za odpiranje aplikacije na telefonu",
     "v.phone.t": "Nadaljuj na telefonu",

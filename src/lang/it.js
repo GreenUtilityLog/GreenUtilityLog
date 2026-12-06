@@ -186,6 +186,7 @@ export default {
     "m.tip3": "Evita ombre o riflessi sul display",
     "m.tip4": "Tieni fermo il telefono per un'immagine nitida",
     "m.tip5": "Ogni volta una foto nuova — una foto può far guadagnare una sola volta",
+    "m.tip6": "Vano contatore buio? Accendi il flash o la torcia e tieni il telefono leggermente inclinato, così la luce non si riflette sul display. Il tuo contatore ha un pulsante? Premilo prima, così il display si illumina.",
     "m.readerLink": "⚡ Hai un lettore del contatore (P1, Home Assistant…)? Configura le letture automatiche — facoltativo",
     "v.qrAlt": "Codice QR per aprire questa app sul telefono",
     "v.phone.t": "Continua sul telefono",

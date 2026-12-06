@@ -186,6 +186,7 @@ export default {
     "m.tip3": "Bez sjena i odsjaja na zaslonu",
     "m.tip4": "Drži mirno za oštru sliku",
     "m.tip5": "Svaki put nova fotografija — jedna fotografija može donijeti zaradu samo jednom",
+    "m.tip6": "Mračan ormarić s brojilom? Uključi bljeskalicu ili svjetiljku i drži mobitel malo ukoso, da se svjetlo ne odbija od zaslona. Ima li tvoje brojilo tipku? Prvo je pritisni da se zaslon upali.",
     "m.readerLink": "⚡ Imaš čitač brojila (P1, Home Assistant…)? Postavi automatska očitanja — neobavezno",
     "v.qrAlt": "QR kod za otvaranje ove aplikacije na mobitelu",
     "v.phone.t": "Nastavi na mobitelu",

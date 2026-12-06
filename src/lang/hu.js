@@ -186,6 +186,7 @@ export default {
     "m.tip3": "Kerüld az árnyékot és a tükröződést a kijelzőn",
     "m.tip4": "Tartsd stabilan a telefont az éles képért",
     "m.tip5": "Mindig új fotót készíts — egy fotó csak egyszer hozhat jutalmat",
+    "m.tip6": "Sötét a mérőszekrény? Kapcsold be a vakut vagy a zseblámpát, és tartsd kicsit ferdén a telefont, hogy a fény ne tükröződjön a kijelzőn. Van gomb a mérődön? Előbb nyomd meg, hogy a kijelző kivilágosodjon.",
     "m.readerLink": "⚡ Van mérőleolvasód (P1, Home Assistant…)? Állíts be automatikus leolvasást — nem kötelező",
     "v.qrAlt": "QR-kód az app megnyitásához a telefonodon",
     "v.phone.t": "Folytasd a telefonodon",

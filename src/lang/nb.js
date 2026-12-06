@@ -186,6 +186,7 @@ export default {
     "m.tip3": "Unngå skygger og gjenskinn på displayet",
     "m.tip4": "Hold stødig for et skarpt bilde",
     "m.tip5": "Nytt bilde hver gang – et bilde kan bare gi belønning én gang",
+    "m.tip6": "Mørkt målerskap? Slå på blits eller lommelykt, og hold telefonen litt på skrå så lyset ikke speiler seg i displayet. Har måleren din en knapp? Trykk på den først så displayet lyser opp.",
     "m.readerLink": "⚡ Har du en måleravleser (P1/HAN, Home Assistant …)? Sett opp automatisk avlesning – valgfritt",
     "v.qrAlt": "QR-kode for å åpne denne appen på telefonen",
     "v.phone.t": "Fortsett på telefonen",

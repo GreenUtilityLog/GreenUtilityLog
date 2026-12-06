@@ -356,6 +356,7 @@ await step("Meter: the photo tips open above the menu bar", async () => {
   await shot("02b-photo-tips");
   const last = btn.locator("xpath=following-sibling::ul/li[last()]");
   assert.equal(await last.count(), 1, "the tips are open");
+  assert.match(await btn.locator("xpath=following-sibling::ul").innerText(), /Dark meter cupboard\? Turn on the flash or torch/, "the tip for a dark meter cupboard");
   // Whatever comes last on the page (the tips, or the reader link under them), it
   // must end above the menu bar. Fixed things (the bar itself, toasts) don't count.
   const m = await page.evaluate(() => {

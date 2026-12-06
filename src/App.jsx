@@ -3240,7 +3240,8 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
         </button>
         {tipsOpen && (
           <ul style={{margin:"8px 2px 0",paddingLeft:20,fontSize:11,color:T.textSoft,lineHeight:1.7}}>
-            {["m.tip1", "m.tip2", "m.tip3", "m.tip4", "m.tip5"].map((k) => <li key={k}>{t(k)}</li>)}
+            {/* tip6: a dark meter cupboard (the owner, 6 December: a faint display the phone could not read). */}
+            {["m.tip1", "m.tip2", "m.tip3", "m.tip4", "m.tip6", "m.tip5"].map((k) => <li key={k}>{t(k)}</li>)}
           </ul>
         )}
       </div>
