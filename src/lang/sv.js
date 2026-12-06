@@ -186,6 +186,7 @@ export default {
     "m.tip3": "Undvik skuggor och reflexer på displayen",
     "m.tip4": "Håll stilla för en skarp bild",
     "m.tip5": "Nytt foto varje gång — ett foto kan bara ge belöning en gång",
+    "m.tip6": "Mörkt mätarskåp? Slå på blixten eller ficklampan och håll telefonen lite snett, så att ljuset inte speglas i displayen. Har din mätare en knapp? Tryck på den först så att displayen tänds.",
     "m.readerLink": "⚡ Har du en mätaravläsare (P1/HAN-port, Home Assistant…)? Ställ in automatiska avläsningar — valfritt",
     "v.qrAlt": "QR-kod för att öppna appen på din telefon",
     "v.phone.t": "Fortsätt på telefonen",

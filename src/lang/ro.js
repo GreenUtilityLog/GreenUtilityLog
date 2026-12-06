@@ -186,6 +186,7 @@ export default {
     "m.tip3": "Evită umbrele sau reflexiile pe afișaj",
     "m.tip4": "Ține telefonul nemișcat pentru o imagine clară",
     "m.tip5": "De fiecare dată o poză nouă — o poză poate aduce câștig o singură dată",
+    "m.tip6": "Firida contorului e întunecată? Pornește blițul sau lanterna și ține telefonul ușor înclinat, ca lumina să nu se reflecte în afișaj. Contorul tău are un buton? Apasă-l mai întâi, ca afișajul să se lumineze.",
     "m.readerLink": "⚡ Ai un cititor de contor (P1, Home Assistant…)? Configurează citiri automate — opțional",
     "v.qrAlt": "Cod QR pentru a deschide aplicația pe telefon",
     "v.phone.t": "Continuă pe telefon",

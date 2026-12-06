@@ -186,6 +186,7 @@ export default {
     "m.tip3": "Bez stínů a odlesků na displeji",
     "m.tip4": "Drž telefon v klidu, ať je obraz ostrý",
     "m.tip5": "Pokaždé nová fotka — jedna fotka může vydělat jen jednou",
+    "m.tip6": "Tmavá skříň s elektroměrem? Zapni blesk nebo svítilnu a drž telefon mírně šikmo, aby se světlo neodráželo na displeji. Má tvůj elektroměr tlačítko? Nejdřív ho stiskni, aby se displej rozsvítil.",
     "m.readerLink": "⚡ Máš čtečku elektroměru (P1, Home Assistant…)? Nastav si automatické odečty — nepovinné",
     "v.qrAlt": "QR kód pro otevření aplikace v telefonu",
     "v.phone.t": "Pokračuj v telefonu",

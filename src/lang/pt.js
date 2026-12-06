@@ -186,6 +186,7 @@ export default {
     "m.tip3": "Evita sombras ou reflexos no ecrã",
     "m.tip4": "Segura bem o telemóvel para uma imagem nítida",
     "m.tip5": "Foto nova de cada vez — uma foto só pode ganhar uma vez",
+    "m.tip6": "Armário do contador escuro? Liga o flash ou a lanterna e segura o telemóvel ligeiramente inclinado, para que a luz não se reflita no visor. O teu contador tem um botão? Carrega primeiro nele para o visor acender.",
     "m.readerLink": "⚡ Tens um leitor de contador (P1, Home Assistant…)? Configura leituras automáticas — opcional",
     "v.qrAlt": "Código QR para abrires esta app no teu telemóvel",
     "v.phone.t": "Continua no teu telemóvel",

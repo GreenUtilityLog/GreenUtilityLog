@@ -186,6 +186,7 @@ export default {
     "m.tip3": "Ekranda gölge veya parlama olmasın",
     "m.tip4": "Net bir görüntü için telefonu sabit tut",
     "m.tip5": "Her seferinde yeni fotoğraf — bir fotoğraf yalnızca bir kez kazandırır",
+    "m.tip6": "Sayaç dolabı karanlık mı? Flaşı veya feneri aç ve telefonu hafif eğik tut, böylece ışık ekrana yansımaz. Sayacında bir düğme var mı? Ekranın aydınlanması için önce ona bas.",
     "m.readerLink": "⚡ Sayaç okuyucun mu var (P1, Home Assistant…)? Otomatik okumayı kur — isteğe bağlı",
     "v.qrAlt": "Bu uygulamayı telefonunda açmak için QR kod",
     "v.phone.t": "Telefonunda devam et",

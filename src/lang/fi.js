@@ -186,6 +186,7 @@ export default {
     "m.tip3": "Vältä varjoja ja heijastuksia näytöllä",
     "m.tip4": "Pidä puhelin vakaana, niin kuva on terävä",
     "m.tip5": "Uusi kuva joka kerta — kuvasta voi saada palkkion vain kerran",
+    "m.tip6": "Pimeä mittarikaappi? Laita salama tai taskulamppu päälle ja pidä puhelinta hieman vinossa, jotta valo ei heijastu näyttöön. Onko mittarissasi painike? Paina sitä ensin, niin näyttö syttyy.",
     "m.readerLink": "⚡ Onko sinulla mittarinlukija (P1, Home Assistant…)? Ota automaattiset lukemat käyttöön — valinnainen",
     "v.qrAlt": "QR-koodi, jolla avaat tämän sovelluksen puhelimellasi",
     "v.phone.t": "Jatka puhelimella",
