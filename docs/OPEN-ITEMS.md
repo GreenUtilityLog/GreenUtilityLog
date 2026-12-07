@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-06.
+Laatst bijgewerkt: 2026-12-07.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -122,7 +122,7 @@ Laatst bijgewerkt: 2026-12-06.
 - [x] Pot gevuld: 500 B3TR (28-11); Render Auto-Deploy op "After CI Checks Pass"; server draait de restore- en tijdlijn-fix (e6b8eda)
 - [x] Eerste echte uitbetaling op mainnet (29-11, eigen wallet, via de uitlezer): gelukt. 's Nachts stond de pc uit, dus de helper stuurde pas bij het aanzetten; de stand van 28-11 17:44 wachtte terecht (20-uurgrens)
 - [x] Mainnet-stappen uit `docs/MAINNET.md` (serverwissel in Render, sleutels, `CERT_DOMAINS`, eerste week `MAX_PAYOUT_PER_SUBMISSION=1`). Route 28-11 (keuze eigenaar): geen testnet meer, geen testversie, één Upstash-database met eigen `STATE_KEY` (#226)
-- [ ] Maandag 7-12, na de stemronde: op basis van de stemmen en de allocatie beslissen of `MAX_PAYOUT_PER_SUBMISSION` (nu 1) omhoog of weg kan in Render (keuze eigenaar, 1-12)
+- [x] Maandag 7-12, na de stemronde: de eerste allocatie is binnen (beloningspot van 483 naar 3.171 B3TR, ±2.688 erbij); `MAX_PAYOUT_PER_SUBMISSION` staat in Render op `4` (keuze eigenaar, 7-12). De watchdog toont de waarde nu als `maxPayout` (#261). De dagelijkse ochtendcheck is na de eerste week gestopt, zoals afgesproken
 - [ ] Teamdeel (team allocation) **20%** instellen in VeBetterDAO (keuze eigenaar, 4-12-2026; was 10–15%; zo staat het ook in de grant-aanvraag) — de eigenaar vond de instelling nog niet
 - [x] VeWorld app-hub: ingediend als vechain/app-hub#520 (28-11-2026, manifest + logo uit `brand/app-hub/`). Tot de merge blokkeert VeWorld de app op mainnet als "niet geverifieerd" (gemeld 3 december). Afgesloten door de eigenaar op 3 december: niet nodig, geen verdere actie (#245)
 - [x] README en `docs/TESTING.md` (nu "Aan de slag") naar mainnet: toegangsregel, max 1 de eerste week, herstel-knop, geen testnet meer (#232)

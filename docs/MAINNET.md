@@ -50,7 +50,7 @@ Tussen (2) en (3) weigert de app standen ("server is mainnet, app is testnet"): 
 | `CERT_DOMAINS` | `greenutilitylog.github.io` |
 | `ADMIN_WALLETS` | `0x3a007383fce8dcccdb92cf9efe0e609a652a1f29,0xedd7e5e1be4066cdc892a059f586b9d7e8e4b0c7` |
 | `ALLOWED_ORIGIN` | `https://greenutilitylog.github.io` |
-| `MAX_PAYOUT_PER_SUBMISSION` | `1` (eerste week) |
+| `MAX_PAYOUT_PER_SUBMISSION` | `4` (sinds 7-12; de eerste week `1`) |
 | `PHOTO_RETENTION_DAYS` | `7` (gedeelde database klein houden) |
 
 - **Laten staan:** `DISTRIBUTOR_PRIVATE_KEY`, `POWERFOX_SECRET`, `KEEP_AWAKE` (mainnet blijft wakker).
@@ -181,7 +181,7 @@ Render → `greenutilitylog-rewards`:
 | `STATE_KEY` | `greenutilitylog:mainnet` — **verplicht**: houdt test- en echte gegevens gescheiden; zonder "mainnet" in de sleutel weigert de mainnet-server te starten |
 | `ALLOWED_ORIGIN` | `https://greenutilitylog.github.io` |
 | `ANTHROPIC_API_KEY` | **verplicht**: controleert of de foto echt is en of stand + meternummer erop staan — zonder start mainnet niet (anders is de stand gewoon wat iemand intypt). Een **nieuwe** sleutel `greenutilitylog-mainnet` op platform.claude.com. Standaard met het goedkope model `claude-haiku-5-5`: per foto ± 3 aanroepen (vooraf invullen + echtheid + stand), samen een fractie van een cent; hooguit 5 pogingen per wallet per dag en 300 keer vooraf invullen per dag (`OCR_DAILY_MAX`, 15 per IP). Zet bij **Limits** een maandlimiet en een **e-mailwaarschuwing** bij bijna op: is het tegoed op, dan weigert de server elke foto-uitbetaling tot je bijkoopt |
-| `MAX_PAYOUT_PER_SUBMISSION` | `1` voor de eerste week (veilige start), daarna weghalen (= 4) |
+| `MAX_PAYOUT_PER_SUBMISSION` | `1` voor de eerste week (veilige start), daarna `4` (of weghalen, dan ook 4). Sinds 7-12 staat hij op `4`. De watchdog laat de waarde zien (`maxPayout` in de SNAPSHOT) |
 | `REQUIRE_PASS` | niet invullen. Op mainnet bepaalt de toegangsstand wie erin mag (standaard **GM NFT + Passport**, zie hieronder) |
 | `PASSPORT_GRANTS_ACCESS` | niet invullen: staat op mainnet standaard uit (een passport kan van wallet naar wallet worden doorgegeven) |
 | `ADMIN_WALLETS` | alleen **jouw** wallet-adres (meerdere: met komma's) |
