@@ -25,6 +25,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { Certificate, Secp256k1, Address, ABIFunction, ABIEvent } from "@vechain/sdk-core";
+import { weekStartOf } from "../src/board.js";
 
 const { chromium, devices } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
 
@@ -846,7 +847,10 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     // This week (the default): the newcomer first, the long-timer not in it, this wallet at 0.
     assert.equal(await top.getByRole("button", { name: "Deze week" }).getAttribute("aria-pressed"), "true", "this week by default");
     let rows = (await top.innerText()).split("\n").join(" | ");
-    assert.match(rows, /0xbbbb.*3,00/, `the newcomer leads this week: ${rows}`);
+    // Yesterday's payout counts this week except on a Monday (it was last week then):
+    // the board starts the week on Monday, as Home does.
+    const thisWeek = now - DAY >= weekStartOf(now) ? "3,00" : "1,50";
+    assert.match(rows, new RegExp(`0xbbbb.*${thisWeek}`), `the newcomer leads this week with ${thisWeek}: ${rows}`);
     assert.doesNotMatch(rows, /0xaaaa/, "no payout this week: not on this week's board");
     assert.match(rows, /🔥2/, "the newcomer's 2-day streak");
     // All time: the long-timer first.
