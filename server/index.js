@@ -1635,7 +1635,12 @@ app.post("/reward", async (req, res) => {
     // Worth seeing: the figure paid on was a sum, and the photo could only vouch for
     // one of its parts. Not a refusal — it is the normal shape of a double-tariff
     // meter — but the part that is NOT in the photo rests on the submitter's word.
-    if (registers.length > 1) {
+    // Only when the server's photo check did NOT find a register on the photo (the
+    // owner, 8 December: "as little noise as possible" — it flagged every reading of
+    // every double-tariff meter). The rules that keep the unseen register honest
+    // still run on every reading: it may only count up, and the two take turns on
+    // the photo ("register N was due" is still flagged).
+    if (registers.length > 1 && !rcResult?.ok) {
       reasons.push(`total of ${registers.length} tariff registers (${registers.join(" + ")})`
         + (photo?.ocrMatched ? `, photo matched ${photo.ocrMatched}` : ""));
     }
