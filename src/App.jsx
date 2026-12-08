@@ -2939,6 +2939,17 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
   const lastKnown = lastSub ? String(lastSub.cur) : "";
   const knowPrev = !!lastKnown && !editPrev;
   const [tipsOpen, setTipsOpen] = useState(false); // photo tips collapsed by default
+  // Still within the wait after the last paid reading (the owner, 8 December: "the
+  // button doesn't work?" — it scrolled to a photo step that said "next submission
+  // in 2h 32m", while it still said "Take the meter photo"). Re-drawn every 30 s,
+  // so the button comes back by itself when the wait is over.
+  const waitMs = getCooldownRemaining(selUtil);
+  const [, setWaitTick] = useState(0);
+  useEffect(() => {
+    if (waitMs <= 0) return;
+    const id = setInterval(() => setWaitTick((x) => x + 1), Math.min(30000, Math.max(1000, waitMs + 500)));
+    return () => clearInterval(id);
+  }, [waitMs > 0]); // eslint-disable-line react-hooks/exhaustive-deps
   // Two clearly-offered ways to submit a meter reading: a photo, or type it / connect
   // a reader. The type/reader path (auto meter ingestion) is electricity-only, so for
   // other utilities we show only the photo path.
@@ -3220,9 +3231,11 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
           : !meterNo
             ? <button className="sbtn" onClick={() => onRegisterMeter?.([selUtil])}>{t("m.btn.register")}</button>
             : !aiOk
-              ? <button className="sbtn" onClick={() => document.getElementById("gul-photo-step")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+              ? (waitMs > 0
+                ? <button className="sbtn" disabled data-wait style={{opacity:.55}}>{t("v.next", { time: fmtCooldown(waitMs) })}</button>
+                : <button className="sbtn" onClick={() => document.getElementById("gul-photo-step")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
                   {IS_MOBILE ? t("m.btn.photo") : t("m.btn.qr")}
-                </button>
+                </button>)
               : readingLower
                 ? <button className="sbtn" disabled style={{opacity:.55}}>{t("m.btn.lower")}</button>
                 : !readingReady
@@ -5928,10 +5941,11 @@ export default function App() {
               {/* Light/dark, one tap from every screen again — it had moved into
                   Profile → Settings, where people stopped finding it. Still there too. */}
               <button className="dark-toggle" onClick={toggleDark} aria-label={dark ? t("hdr.toLight") : t("hdr.toDark")} title={dark ? t("hdr.toLight") : t("hdr.toDark")}>
-                <Icon name={dark ? "sun" : "moon"} />
+                {/* In colour, like the menu bar (the owner, 8 December): amber for light/dark, blue for help. */}
+                <Icon name={dark ? "sun" : "moon"} color={(T === DARK ? TINTS_DARK : TINTS).amber[0]} />
               </button>
               <button className="dark-toggle" onClick={() => setShowHelp(true)} aria-label={t("hdr.help")} title={t("hdr.help")}>
-                <Icon name="help" />
+                <Icon name="help" color={(T === DARK ? TINTS_DARK : TINTS).blue[0]} />
               </button>
               {/* Connect button — opens dapp-kit's wallet modal
                   (VeWorld, WalletConnect/mobile QR) via useWalletModal. */}
