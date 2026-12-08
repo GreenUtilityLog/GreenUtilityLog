@@ -183,6 +183,8 @@ let seenDelayMs = 0;
 let photoOverdue = false;
 // The server's answer for a reading too soon after the last paid one (AUTO_MIN_SPAN_MS).
 let spanWaitUntil = 0;
+// When set, /wallet/seen says this wallet may next be paid at this time (its cooldown).
+let seenNextAt = 0;
 // Outside requests: the API goes to the local server, the VeChain node to the
 // stand-in, the rest is dropped (fonts, WalletConnect, …) so the run needs no network.
 const GENESIS = { id: "0x000000000b2bce3c70bc649a02749e8687721b09ed2e15997f466536b20bb127", number: 0, timestamp: 1530014400, gasLimit: 10000000, parentID: "0xffffffff00000000000000000000000000000000000000000000000000000000", size: 170, beneficiary: "0x0000000000000000000000000000000000000000", gasUsed: 0, totalScore: 0, txsRoot: "0x" + "0".repeat(64), txsFeatures: 0, stateRoot: "0x" + "0".repeat(64), receiptsRoot: "0x" + "0".repeat(64), signer: "0x0000000000000000000000000000000000000000", isTrunk: true, transactions: [] };
@@ -204,6 +206,10 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
       if (photoOverdue && u.pathname === "/meter/latest") {
         const j = await res.json();
         return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, photoDueAt: Date.now() - 86400000 }) });
+      }
+      if (seenNextAt && u.pathname === "/wallet/seen") {
+        const j = await res.json();
+        return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, nextAt: { ...(j.nextAt || {}), electric: seenNextAt } }) });
       }
       if (spanWaitUntil && u.pathname === "/meter/latest") {
         const j = await res.json();
@@ -348,6 +354,9 @@ await step("Meter: the photo tips open above the menu bar", async () => {
   // The bar itself: its labels and a little air, no empty band under them.
   const bar = await page.locator(".bnav").boundingBox();
   assert.ok(bar.height <= 80, `menu bar ${Math.round(bar.height)}px high`);
+  // The header buttons in colour, like the menu bar (8 December): light/dark amber, help blue.
+  const hdrIcons = await page.locator(".hdr-actions .dark-toggle svg").evaluateAll((els) => els.map((e) => e.getAttribute("stroke")));
+  assert.deepEqual(hdrIcons, ["#b7791f", "#2f6fa8"], `header icon colours: ${hdrIcons}`);
   await page.locator(".bnav button").nth(1).click(); await wait(800);
   const btn = page.getByRole("button", { name: /Photo tips/ });
   await btn.scrollIntoViewIfNeeded(); await btn.click(); await wait(300);
@@ -371,6 +380,23 @@ await step("Meter: the photo tips open above the menu bar", async () => {
     return { bottom: Math.round(bottom), navTop: Math.round(nav.getBoundingClientRect().top) };
   });
   assert.ok(m.bottom <= m.navTop, `the page's last content ends at ${m.bottom}, under the menu bar that starts at ${m.navTop}`);
+});
+
+await step("Meter: while the last payout's wait runs, the photo button says how long", async () => {
+  // The owner, 8 December: "the button doesn't work?" — it scrolled to a photo step
+  // that was waiting, while it still said "Take the meter photo".
+  seenNextAt = Date.now() + 2 * 3600_000 + 30 * 60_000;
+  try {
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+    await page.locator(".bnav button").nth(1).click(); await wait(800);
+    const btn = page.locator("button[data-wait]");
+    await btn.waitFor({ timeout: 10000 });
+    assert.match(await btn.innerText(), /Next submission in 2h (29|30)m/, await btn.innerText());
+    assert.equal(await btn.isDisabled(), true, "it can't be pressed during the wait");
+  } finally {
+    seenNextAt = 0;
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+  }
 });
 
 await step("Home, History and Progress show it", async () => {
