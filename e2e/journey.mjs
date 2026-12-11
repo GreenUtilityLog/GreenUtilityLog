@@ -1025,6 +1025,8 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     const rows = await page.locator("[data-wallet-row]").count();
     assert.match(await page.locator('[data-funnel="total"]').innerText(), new RegExp(`${rows} wallets in total`), "the total is every wallet in the list");
     assert.match(await page.locator('[data-funnel="blocked"]').innerText(), /1/, "one wallet turned away");
+    // The grant milestones: active wallets, retention, and the net saving (11 December).
+    assert.match(await page.locator("[data-activity]").innerText(), /📈 \d+ active \(30 days\) · kept 30 d: – · 90 d: – · net saved -?[\d.]+ kWh over \d+ readings/, "active wallets and the net saving");
     assert.equal(await page.locator(`[data-wallet-row="${BLOCKED}"] [data-stage="blocked"]`).count(), 1);
     // A tap opens its dropdown, with the reason; another tap closes it.
     await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);

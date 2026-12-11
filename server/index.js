@@ -305,6 +305,11 @@ app.get("/health", async (req, res) => {
     // How far wallets get, counted (store.funnel): connected → meter typed in →
     // first photo → a reading after it → paid. Counts only, no addresses.
     funnel: store.funnel(),
+    // For the grant milestones (11 December): active wallets (a verified reading in
+    // the last 30 days), retention at 30 and 90 days, and the net saving against the
+    // target over every reading with a known span (readings above it count against).
+    activity: store.activity(),
+    netSaving: store.netSaving(),
     // Which wallets the backend authorises for /admin/* (already public in the client
     // bundle) — surfaced so admin access is easy to verify.
     adminWallets: ADMIN_USER_WALLETS,
