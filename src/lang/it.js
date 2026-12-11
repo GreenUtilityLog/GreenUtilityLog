@@ -544,6 +544,7 @@ export default {
     "r.p1": "Lettore P1",
     "r.paused": "📸 I pagamenti automatici sono sospesi — scatta una foto del contatore (scheda Contatore) e ripartono.",
     "r.photoDue": "📸 Scatta una foto del contatore entro il {date} per continuare a ricevere i pagamenti automatici.",
+    "r.held": "⏸️ I pagamenti automatici sono in pausa mentre controlliamo il tuo contatore: la tua ultima foto mostrava una lettura più alta di quella inviata dal tuo lettore. Un amministratore la controllerà presto.",
     "r.helperOld": "⚠️ Il tuo helper (gul.js{version}) non è aggiornato. Esegui una volta la riga qui sotto, nella cartella di gul.js: scarica quello nuovo e lo reinstalla. Token e impostazioni restano. Su Windows sparisce anche la finestra che si apre ogni ora.",
     "r.helperOldHa": "Usi l'add-on di Home Assistant o Docker? Aggiorna quello (Home Assistant: Impostazioni → Add-on).",
     "r.timeline": "Tempistica",
@@ -733,7 +734,7 @@ export default {
       },
       {
         "q": "Serve sempre una foto?",
-        "a": "Per una lettura inserita a mano la foto è obbligatoria. Un lettore P1 collegato può inviare senza foto, perché il suo token del dispositivo lega la lettura al tuo wallet. Una foto ogni 90 giorni mantiene attivi i pagamenti automatici; l'app ti avvisa una settimana prima. Un collegamento con Powerfox, Tibber o MojElektro non richiede la foto periodica: quelle letture arrivano direttamente dall'azienda."
+        "a": "Per una lettura inserita a mano la foto è obbligatoria. Un lettore P1 collegato può inviare senza foto, perché il suo token del dispositivo lega la lettura al tuo wallet. Una foto ogni 30 giorni mantiene attivi i pagamenti automatici; l'app ti avvisa una settimana prima. Un collegamento con Powerfox, Tibber o MojElektro non richiede la foto periodica: quelle letture arrivano direttamente dall'azienda."
       },
       {
         "q": "Sono soldi veri?",

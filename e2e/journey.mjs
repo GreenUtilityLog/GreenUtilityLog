@@ -181,6 +181,8 @@ let boardLogs = null, metaLogs = null;
 let seenDelayMs = 0;
 // When set, /meter/latest says automatic payouts wait for a photo (the 30-day rule).
 let photoOverdue = false;
+// When set, /meter/latest says a photo showed the meter ahead of the reader: payouts held.
+let readerHeld = false;
 // The server's answer for a reading too soon after the last paid one (AUTO_MIN_SPAN_MS).
 let spanWaitUntil = 0;
 // When set, /wallet/seen says this wallet may next be paid at this time (its cooldown).
@@ -206,6 +208,10 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
       if (photoOverdue && u.pathname === "/meter/latest") {
         const j = await res.json();
         return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, photoDueAt: Date.now() - 86400000 }) });
+      }
+      if (readerHeld && u.pathname === "/meter/latest") {
+        const j = await res.json();
+        return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, heldForReview: true }) });
       }
       if (seenNextAt && u.pathname === "/wallet/seen") {
         const j = await res.json();
@@ -534,6 +540,18 @@ await step("a reader whose payouts wait for a photo: the timeline says so, nothi
   } finally { photoOverdue = false; }
   await wait(17000);
   assert.doesNotMatch(await text(), /First a photo of your meter/, "back to normal once a photo isn't due");
+});
+
+await step("a photo showed the meter ahead of the reader: the card says payouts are held", async () => {
+  readerHeld = true;
+  try {
+    await wait(17000); // the card polls every 15 s
+    await shot("07c-reader-held");
+    assert.equal(await page.locator("[data-held]").count(), 1, "the held notice is shown");
+    assert.match(await text(), /Automatic payouts are paused while we check your meter/);
+  } finally { readerHeld = false; }
+  await wait(17000);
+  assert.equal(await page.locator("[data-held]").count(), 0, "gone once the admin resolved it");
 });
 
 await step("a reading too soon after the last paid one: the timeline says from when, not \"now\"", async () => {

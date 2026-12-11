@@ -17,7 +17,7 @@ describe("rules and the next allowed submission", () => {
   test("/health carries this deployment's rules", async () => {
     const h = await srv.get("/health");
     assert.deepEqual(h.body.rules, {
-      cooldownMs: 72000000, maxPayout: 1, utilities: ["electric"],
+      cooldownMs: 72000000, maxPayout: 1, utilities: ["electric"], autoPhotoDays: 30,
     });
   });
 

@@ -652,6 +652,13 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
                     : t("r.photoDue", { date: fmtDay(Number(latest.photoDueAt)) })}
                 </div>
               )}
+              {/* A photo showed the meter further ahead than this reader reported: the
+                  server stopped automatic payouts until an admin has looked (readerGap). */}
+              {latest?.heldForReview && (
+                <div role="status" data-held style={{ marginTop: 8, fontSize: 11, fontWeight: 700, lineHeight: 1.5, color: T.gas }}>
+                  {t("r.held")}
+                </div>
+              )}
               {/* The helper that sent this is out of date (the server tells from what it
                   sends). Its owner can't know otherwise: an old one on Windows opened a
                   window every hour, and the fix is the install line, run again. */}

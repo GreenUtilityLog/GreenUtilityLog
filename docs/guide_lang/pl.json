@@ -409,7 +409,7 @@
   ],
   [
    "automatic payouts are paused until you take one photo",
-   "Czytnik, który wysyła własne liczby (P1, Home Assistant, ten skrypt), potrzebuje jednego zdjęcia licznika co 90 dni; Powerfox, Tibber i MojElektro nie. Taka sama przerwa pojawia się jednorazowo po korekcie punktu startowego bez zdjęcia. Zrób zdjęcie w karcie Licznik, a wypłaty ruszą ponownie. Aplikacja przypomni o tym tydzień wcześniej."
+   "Czytnik, który wysyła własne liczby (P1, Home Assistant, ten skrypt), potrzebuje jednego zdjęcia licznika co 30 dni; Powerfox, Tibber i MojElektro nie. Taka sama przerwa pojawia się jednorazowo po korekcie punktu startowego bez zdjęcia. Zrób zdjęcie w karcie Licznik, a wypłaty ruszą ponownie. Aplikacja przypomni o tym tydzień wcześniej."
   ],
   [
    "already been corrected once",

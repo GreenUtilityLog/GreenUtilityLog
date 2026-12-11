@@ -410,7 +410,7 @@
   ],
   [
    "automatic payouts are paused until you take one photo",
-   "En avleser som sender sine egne tall (P1, Home Assistant, dette skriptet), trenger ett bilde av måleren din hver 90. dag; Powerfox, Tibber og MojElektro gjør ikke det. Den samme pausen kommer også én gang etter at startpunktet er rettet uten bilde. Ta et bilde i Måler-fanen, så starter de igjen. Appen minner deg på det en uke før."
+   "En avleser som sender sine egne tall (P1, Home Assistant, dette skriptet), trenger ett bilde av måleren din hver 30. dag; Powerfox, Tibber og MojElektro gjør ikke det. Den samme pausen kommer også én gang etter at startpunktet er rettet uten bilde. Ta et bilde i Måler-fanen, så starter de igjen. Appen minner deg på det en uke før."
   ],
   [
    "already been corrected once",

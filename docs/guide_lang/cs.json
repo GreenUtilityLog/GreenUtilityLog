@@ -409,7 +409,7 @@
   ],
   [
    "automatic payouts are paused until you take one photo",
-   "Čtečka, která posílá vlastní čísla (P1, Home Assistant, tento skript), potřebuje jednou za 90 dní jednu fotku elektroměru; Powerfox, Tibber a MojElektro ne. Stejná pauza přijde jednou i po opravě výchozího stavu bez fotky. Vyfoť ho na kartě Elektroměr a výplaty se znovu rozběhnou. Aplikace ti to týden předem připomene."
+   "Čtečka, která posílá vlastní čísla (P1, Home Assistant, tento skript), potřebuje jednou za 30 dní jednu fotku elektroměru; Powerfox, Tibber a MojElektro ne. Stejná pauza přijde jednou i po opravě výchozího stavu bez fotky. Vyfoť ho na kartě Elektroměr a výplaty se znovu rozběhnou. Aplikace ti to týden předem připomene."
   ],
   [
    "already been corrected once",

@@ -142,6 +142,7 @@ export default {
   "submit one photo reading first to set this meter's baseline": "prima invia una lettura con foto per fissare la lettura iniziale di questo contatore",
   "take one photo of your meter first — its starting point was set without one": "scatta prima una foto del contatore — il suo punto di partenza è stato fissato senza foto",
   "automatic payouts are paused until you take one photo of your meter — once every {days} days keeps them going": "i pagamenti automatici sono sospesi finché non scatti una foto del contatore — una ogni {days} giorni li mantiene attivi",
+  "automatic payouts are paused while we check your meter: your last photo showed it further ahead than your reader reported": "i pagamenti automatici sono in pausa mentre controlliamo il tuo contatore: la tua ultima foto mostrava una lettura più alta di quella inviata dal tuo lettore",
   "this reader has already paid out once, so its starting point is settled": "questo lettore ha già effettuato un pagamento, quindi il suo punto di partenza è definitivo",
   "this meter's starting point has already been corrected once — ask an admin if it is wrong again": "il punto di partenza di questo contatore è già stato corretto una volta — se è di nuovo sbagliato, chiedi a un admin",
   "your reader reports {reading}, below the current starting point of {prev} — a meter total cannot run backwards": "il tuo lettore riporta {reading}, meno dell'attuale punto di partenza di {prev} — il totale di un contatore non può tornare indietro",

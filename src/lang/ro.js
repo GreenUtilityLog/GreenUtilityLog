@@ -544,6 +544,7 @@ export default {
     "r.p1": "Cititor P1",
     "r.paused": "📸 Plățile automate sunt pe pauză — fă o poză contorului (fila Contor) și pornesc din nou.",
     "r.photoDue": "📸 Fă o poză contorului înainte de {date} ca plățile automate să continue.",
+    "r.held": "⏸️ Plățile automate sunt oprite cât timp îți verificăm contorul: ultima ta poză arăta o citire mai mare decât cea trimisă de cititorul tău. Un administrator se va uita în curând.",
     "r.helperOld": "⚠️ Asistentul tău (gul.js{version}) este învechit. Rulează o dată linia de mai jos, în folderul cu gul.js: descarcă versiunea nouă și o configurează din nou. Tokenul și setările se păstrează. Pe Windows dispare și fereastra care se deschide în fiecare oră.",
     "r.helperOldHa": "Folosești add-on-ul Home Assistant sau Docker? Actualizează-l pe acela (Home Assistant: Setări → Add-on-uri).",
     "r.timeline": "Cronologie",
@@ -733,7 +734,7 @@ export default {
       },
       {
         "q": "Am nevoie mereu de o poză?",
-        "a": "Pentru o citire introdusă de mână, poza e obligatorie. Un cititor P1 conectat poate trimite fără poză, pentru că tokenul dispozitivului leagă citirea de portofelul tău. O poză la fiecare 90 de zile ține plățile automate în funcțiune; aplicația îți spune cu o săptămână înainte. O conexiune Powerfox, Tibber sau MojElektro nu are nevoie de fotografie repetată: acele citiri vin direct de la companie."
+        "a": "Pentru o citire introdusă de mână, poza e obligatorie. Un cititor P1 conectat poate trimite fără poză, pentru că tokenul dispozitivului leagă citirea de portofelul tău. O poză la fiecare 30 de zile ține plățile automate în funcțiune; aplicația îți spune cu o săptămână înainte. O conexiune Powerfox, Tibber sau MojElektro nu are nevoie de fotografie repetată: acele citiri vin direct de la companie."
       },
       {
         "q": "Sunt bani adevărați?",

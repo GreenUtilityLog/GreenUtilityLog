@@ -410,7 +410,7 @@
   ],
   [
    "automatic payouts are paused until you take one photo",
-   "Kendi sayılarını gönderen bir okuyucu (P1, Home Assistant, bu yardımcı program) her 90 günde bir sayacının bir fotoğrafına ihtiyaç duyar; Powerfox, Tibber ve MojElektro duymaz. Başlangıç noktası fotoğrafsız düzeltildikten sonra da aynı duraklama bir kez gelir. Sayaç sekmesinde bir fotoğraf çek, ödemeler yeniden başlar. Uygulama sana bir hafta önceden hatırlatır."
+   "Kendi sayılarını gönderen bir okuyucu (P1, Home Assistant, bu yardımcı program) her 30 günde bir sayacının bir fotoğrafına ihtiyaç duyar; Powerfox, Tibber ve MojElektro duymaz. Başlangıç noktası fotoğrafsız düzeltildikten sonra da aynı duraklama bir kez gelir. Sayaç sekmesinde bir fotoğraf çek, ödemeler yeniden başlar. Uygulama sana bir hafta önceden hatırlatır."
   ],
   [
    "already been corrected once",

@@ -109,6 +109,7 @@ jobs:
             # The most one payout can be (MAX_PAYOUT_PER_SUBMISSION in Render): so a
             # change there can be checked from here.
             "maxPayout": (h.get("rules") or {}).get("maxPayout"),
+            "autoPhotoDays": (h.get("rules") or {}).get("autoPhotoDays"),
             "passes": h.get("passCount"), "phones": (h.get("device") or {}).get("known"),
             # Open flags only: ones the admin marked done (/admin/flags/resolve) are left out.
             "flagged": h.get("flaggedCount"), "waitingB3TR": waiting, "stateKB": round(size / 1000),

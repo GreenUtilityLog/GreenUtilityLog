@@ -142,6 +142,7 @@ export default {
   "submit one photo reading first to set this meter's baseline": "indsend først én aflæsning med billede for at sætte denne målers startpunkt",
   "take one photo of your meter first — its starting point was set without one": "tag først ét billede af din måler — dens startpunkt blev sat uden et",
   "automatic payouts are paused until you take one photo of your meter — once every {days} days keeps them going": "automatiske udbetalinger er sat på pause, indtil du tager ét billede af din måler — én gang hver {days}. dag holder dem i gang",
+  "automatic payouts are paused while we check your meter: your last photo showed it further ahead than your reader reported": "automatiske udbetalinger er sat på pause, mens vi tjekker din måler: dit seneste billede viste en højere stand, end din aflæser meldte",
   "this reader has already paid out once, so its starting point is settled": "denne aflæser har allerede udbetalt én gang, så dens startpunkt ligger fast",
   "this meter's starting point has already been corrected once — ask an admin if it is wrong again": "denne målers startpunkt er allerede rettet én gang — spørg en admin, hvis det er forkert igen",
   "your reader reports {reading}, below the current starting point of {prev} — a meter total cannot run backwards": "din aflæser melder {reading}, under det nuværende startpunkt på {prev} — en målerstand kan ikke gå baglæns",

@@ -544,6 +544,7 @@ export default {
     "r.p1": "P1 čitač",
     "r.paused": "📸 Automatske isplate su pauzirane — snimi jednu fotografiju brojila (kartica Brojilo) i opet će krenuti.",
     "r.photoDue": "📸 Snimi jednu fotografiju brojila prije {date} kako bi se automatske isplate nastavile.",
+    "r.held": "⏸️ Automatske isplate su pauzirane dok provjeravamo tvoje brojilo: tvoja zadnja fotografija pokazala je veće stanje nego što je poslao tvoj čitač. Administrator će to uskoro pogledati.",
     "r.helperOld": "⚠️ Tvoj pomoćnik (gul.js{version}) je zastario. Jednom pokreni redak ispod, u mapi gdje je gul.js: preuzima novi i ponovno ga postavlja. Token i postavke ostaju. Na Windowsu nestaje i prozor koji se otvara svaki sat.",
     "r.helperOldHa": "Koristiš Home Assistant dodatak ili Docker? Ažuriraj radije njega (Home Assistant: Postavke → Dodaci).",
     "r.timeline": "Vremenski tijek",
@@ -733,7 +734,7 @@ export default {
       },
       {
         "q": "Trebam li uvijek fotografiju?",
-        "a": "Za ručno upisano očitanje fotografija je obavezna. Povezani P1 čitač može slati i bez fotografije, jer njegov token uređaja veže očitanje uz tvoj novčanik. Jedna fotografija svakih 90 dana održava automatske isplate; aplikacija te na to upozorava tjedan dana unaprijed. Veza s Powerfox, Tibber ili MojElektro ne treba ponovnu fotografiju: ta očitanja dolaze izravno od tvrtke."
+        "a": "Za ručno upisano očitanje fotografija je obavezna. Povezani P1 čitač može slati i bez fotografije, jer njegov token uređaja veže očitanje uz tvoj novčanik. Jedna fotografija svakih 30 dana održava automatske isplate; aplikacija te na to upozorava tjedan dana unaprijed. Veza s Powerfox, Tibber ili MojElektro ne treba ponovnu fotografiju: ta očitanja dolaze izravno od tvrtke."
       },
       {
         "q": "Je li ovo pravi novac?",
