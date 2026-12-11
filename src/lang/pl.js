@@ -30,7 +30,7 @@ export default {
     "intro.p2.2.t": "Wyślij odczyt licznika",
     "intro.p2.2.s": "Zdjęcie albo automatycznie przez czytnik P1.",
     "intro.p2.3.t": "Odbierz B3TR",
-    "intro.p2.3.s": "Za każdą kWh poniżej 8 kWh dziennie.",
+    "intro.p2.3.s": "Za każdą kWh poniżej twojego celu: najpierw 8 kWh dziennie, potem 90% twojej własnej średniej.",
     "intro.p2.used": "Zużycie dzisiaj",
     "intro.p2.target": "Dzienna norma",
     "intro.p2.saved": "Zaoszczędzone, wypłacone w B3TR",
@@ -172,6 +172,8 @@ export default {
     "m.nearZero": "Prawie zerowe zużycie od ostatniego odczytu — zostanie zapisane bez nagrody. Sprawdzisz liczbę?",
     "m.target.span": "Cel {bench} {unit} — {perDay} dziennie za okres od ostatniego odczytu (dni: {days}).",
     "m.target.day": "Cel {bench} {unit} dziennie. Im dłuższa przerwa między odczytami, tym większy cel — maksymalnie za tyle dni: {max}.",
+    "m.target.own": "Twój własny cel: {perDay} {unit} dziennie — 90% twojej średniej z ostatnich 30 dni.",
+    "m.target.flat": "Na razie {perDay} {unit} dziennie — twój własny cel (90% średniej z 30 dni) zacznie się po kolejnych {left} zmierzonych dniach.",
     "m.btn.connect": "Połącz portfel, aby wysłać",
     "m.btn.register": "Zarejestruj ten licznik →",
     "m.btn.photo": "📸 Zrób zdjęcie licznika →",
@@ -712,7 +714,7 @@ export default {
       },
       {
         "t": "Zarabiaj B3TR",
-        "d": "Każda kWh zużyta poniżej celu (8 kWh dziennie) daje B3TR na Testnet. Pierwszy odczyt ustala twój punkt startowy; odczyt bez oszczędności jest zapisywany, ale nie nagradzany. Swoją sumę śledzisz na ekranie Start, a pozycję na karcie Ranking."
+        "d": "Każda kWh zużyta poniżej celu (8 kWh dziennie przez pierwsze 14 dni, potem 90% twojej własnej średniej z 30 dni) daje B3TR na Testnet. Pierwszy odczyt ustala twój punkt startowy; odczyt bez oszczędności jest zapisywany, ale nie nagradzany. Swoją sumę śledzisz na ekranie Start, a pozycję na karcie Ranking."
       }
     ],
     "faqs": [
@@ -742,7 +744,7 @@ export default {
       },
       {
         "q": "Odczyt wysłany, a B3TR brak — dlaczego?",
-        "a": "Pierwszy odczyt tylko ustala twój punkt startowy, a odczyt, przy którym zużycie było równe celowi (8 kWh dziennie) lub wyższe, jest zapisywany bez nagrody — B3TR daje tylko zaoszczędzona kWh. Zgłoszenie zostało całkiem odrzucone? Najczęstsze powody: nowy odczyt nie jest wyższy od poprzedniego, zdjęcie zostało użyte ponownie albo dla tego licznika trwa czas oczekiwania. Na tym telefonie wypłacono już na inny portfel? Jedna osoba, jeden portfel: zarabiać może tylko pierwszy portfel na danym telefonie. Spróbuj z nowym zdjęciem prawdziwego licznika."
+        "a": "Pierwszy odczyt tylko ustala twój punkt startowy, a odczyt, przy którym zużycie było równe celowi (8 kWh dziennie przez pierwsze 14 dni, potem 90% twojej własnej średniej z 30 dni) lub wyższe, jest zapisywany bez nagrody — B3TR daje tylko zaoszczędzona kWh. Zgłoszenie zostało całkiem odrzucone? Najczęstsze powody: nowy odczyt nie jest wyższy od poprzedniego, zdjęcie zostało użyte ponownie albo dla tego licznika trwa czas oczekiwania. Na tym telefonie wypłacono już na inny portfel? Jedna osoba, jeden portfel: zarabiać może tylko pierwszy portfel na danym telefonie. Spróbuj z nowym zdjęciem prawdziwego licznika."
       },
       {
         "q": "Kto może korzystać z aplikacji?",
@@ -780,7 +782,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Dotknij Połącz i otwórz VeWorld (ustawiony na Mainnet) lub WalletConnect.",
-    "earn": "Każda kWh zużyta poniżej celu (8 kWh dziennie) daje prawdziwe B3TR we własnym portfelu. Pierwszy odczyt ustala twój punkt startowy; odczyt bez oszczędności jest zapisywany, ale nie nagradzany. Swoją sumę śledzisz na ekranie Start, a pozycję na karcie Ranking.",
+    "earn": "Każda kWh zużyta poniżej celu (8 kWh dziennie przez pierwsze 14 dni, potem 90% twojej własnej średniej z 30 dni) daje prawdziwe B3TR we własnym portfelu. Pierwszy odczyt ustala twój punkt startowy; odczyt bez oszczędności jest zapisywany, ale nie nagradzany. Swoją sumę śledzisz na ekranie Start, a pozycję na karcie Ranking.",
     "real": "Tak. Aplikacja działa na VeChain Mainnet: zarabiane B3TR to prawdziwe tokeny we własnym portfelu. Kwota za zaoszczędzoną kWh zależy od tygodniowego budżetu VeBetterDAO.",
     "wallet": "Upewnij się, że VeWorld jest przełączony na Mainnet. Na telefonie użyj przeglądarki w aplikacji lub kodu QR WalletConnect."
   },

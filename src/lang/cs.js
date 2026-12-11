@@ -30,7 +30,7 @@ export default {
     "intro.p2.2.t": "Pošli stav elektroměru",
     "intro.p2.2.s": "Fotka, nebo automaticky přes čtečku P1.",
     "intro.p2.3.t": "Získej B3TR",
-    "intro.p2.3.s": "Za každou kWh pod 8 kWh denně.",
+    "intro.p2.3.s": "Za každou kWh pod tvým cílem: nejdřív 8 kWh denně, pak 90 % tvého vlastního průměru.",
     "intro.p2.used": "Dnešní spotřeba",
     "intro.p2.target": "Denní limit",
     "intro.p2.saved": "Ušetřeno, vyplaceno v B3TR",
@@ -172,6 +172,8 @@ export default {
     "m.nearZero": "Od posledního odečtu téměř žádná spotřeba — to se zapíše bez odměny. Zkontroluješ číslo?",
     "m.target.span": "Cíl {bench} {unit} — {perDay} denně za období od posledního odečtu (dny: {days}).",
     "m.target.day": "Cíl {bench} {unit} denně. Čím delší odstup mezi odečty, tím vyšší cíl (nejvyšší započítaný počet dní: {max}).",
+    "m.target.own": "Tvůj vlastní cíl: {perDay} {unit} denně — 90 % tvého průměru za posledních 30 dní.",
+    "m.target.flat": "Zatím {perDay} {unit} denně — tvůj vlastní cíl (90 % tvého 30denního průměru) začne po dalších {left} změřených dnech.",
     "m.btn.connect": "Připoj peněženku a odešli",
     "m.btn.register": "Zaregistrovat tento elektroměr →",
     "m.btn.photo": "📸 Vyfotit elektroměr →",
@@ -712,7 +714,7 @@ export default {
       },
       {
         "t": "Získávej B3TR",
-        "d": "Každá kWh spotřebovaná pod cílem (8 kWh denně) vynese B3TR na testnetu. První odečet nastaví tvůj výchozí stav; odečet bez úspory se zapíše, ale neodmění. Svůj součet sleduj na kartě Domů a své pořadí v Žebříčku."
+        "d": "Každá kWh spotřebovaná pod cílem (8 kWh denně během prvních 14 dnů, pak 90 % tvého vlastního 30denního průměru) vynese B3TR na testnetu. První odečet nastaví tvůj výchozí stav; odečet bez úspory se zapíše, ale neodmění. Svůj součet sleduj na kartě Domů a své pořadí v Žebříčku."
       }
     ],
     "faqs": [
@@ -742,7 +744,7 @@ export default {
       },
       {
         "q": "Stav je odeslaný, ale B3TR nepřišly — proč?",
-        "a": "První odečet jen nastaví tvůj výchozí stav a odečet se spotřebou na úrovni cíle (8 kWh denně) nebo vyšší se zapíše bez odměny — B3TR přicházejí jen za ušetřené kWh. Úplně odmítnuto? Nejčastější důvody: nový stav není vyšší než poslední, fotka už byla použitá, nebo pro tuto energii běží čekací doba. Na tomto telefonu už dostala výplatu jiná peněženka? Jedna osoba, jedna peněženka: vydělávat může jen první peněženka v telefonu. Zkus novou fotku skutečného elektroměru."
+        "a": "První odečet jen nastaví tvůj výchozí stav a odečet se spotřebou na úrovni cíle (8 kWh denně během prvních 14 dnů, pak 90 % tvého vlastního 30denního průměru) nebo vyšší se zapíše bez odměny — B3TR přicházejí jen za ušetřené kWh. Úplně odmítnuto? Nejčastější důvody: nový stav není vyšší než poslední, fotka už byla použitá, nebo pro tuto energii běží čekací doba. Na tomto telefonu už dostala výplatu jiná peněženka? Jedna osoba, jedna peněženka: vydělávat může jen první peněženka v telefonu. Zkus novou fotku skutečného elektroměru."
       },
       {
         "q": "Kdo může aplikaci používat?",
@@ -780,7 +782,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Klepni na Připojit a otevři VeWorld (přepnutý na Mainnet) nebo WalletConnect.",
-    "earn": "Každá kWh spotřebovaná pod cílem (8 kWh denně) vynese skutečné B3TR do tvé vlastní peněženky. První odečet nastaví tvůj výchozí stav; odečet bez úspory se zapíše, ale neodmění. Svůj součet sleduj na kartě Domů a své pořadí v Žebříčku.",
+    "earn": "Každá kWh spotřebovaná pod cílem (8 kWh denně během prvních 14 dnů, pak 90 % tvého vlastního 30denního průměru) vynese skutečné B3TR do tvé vlastní peněženky. První odečet nastaví tvůj výchozí stav; odečet bez úspory se zapíše, ale neodmění. Svůj součet sleduj na kartě Domů a své pořadí v Žebříčku.",
     "real": "Ano. Aplikace běží na mainnetu VeChain: získané B3TR jsou skutečné tokeny ve tvé vlastní peněžence. Částka za ušetřenou kWh se řídí týdenním rozpočtem VeBetterDAO.",
     "wallet": "Zkontroluj, že je VeWorld přepnutý na Mainnet. V mobilu použij prohlížeč v aplikaci nebo QR kód WalletConnect."
   },

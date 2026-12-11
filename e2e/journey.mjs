@@ -405,6 +405,26 @@ await step("Meter: while the last payout's wait runs, the photo button says how 
   }
 });
 
+await step("Meter: the target says it is the flat 8 kWh until the household's own average is measured", async () => {
+  // The grant review (11 December): each household is measured against 90% of its own
+  // 30-day average, the flat 8 kWh for its first 14 measured days. The app says which.
+  await page.locator(".bnav button").nth(1).click(); await wait(800);
+  await page.locator("#gul-meter-photo").setInputFiles({ name: "meter.jpg", mimeType: "image/jpeg", buffer: await meterPhoto("1004") });
+  await wait(1200);
+  const scan = page.getByRole("button", { name: /Scan this area/i }).first();
+  if (await scan.count()) await scan.click();
+  await page.getByText(/✓ Verified|Verification failed/i).first().waitFor({ timeout: 90000 });
+  await page.locator("input[inputmode=decimal]:visible").last().fill("1004");
+  await wait(300);
+  await shot("02c-own-target");
+  const own = page.locator("[data-own-target]");
+  assert.equal(await own.count(), 1, "the line about the target is shown");
+  assert.match(await own.innerText(), /^8 kWh a day for now — your own target \(90% of your 30-day average\) starts after 1[34] more measured days\.$/);
+  // Not sent. Back to Home without a reload, and a pause: the server allows 30
+  // requests a minute from one address, and the reader steps after this one need theirs.
+  await page.locator(".bnav button").nth(0).click(); await wait(30000);
+});
+
 await step("Home, History and Progress show it", async () => {
   await page.locator(".bnav button").nth(0).click(); await wait(1200); await shot("03-home");
   assert.match(await text(), /\+\d+\.\d\d B3TR/, "today's reward on Home");

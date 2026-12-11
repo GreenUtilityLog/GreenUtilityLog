@@ -30,7 +30,7 @@ export default {
     "intro.p2.2.t": "Küldd el a mérőállást",
     "intro.p2.2.s": "Egy fotó, vagy automatikusan egy P1-olvasóval.",
     "intro.p2.3.t": "Kapj B3TR-t",
-    "intro.p2.3.s": "Minden kWh-ért napi 8 kWh alatt.",
+    "intro.p2.3.s": "Minden kWh-ért a célod alatt: először napi 8 kWh, utána a saját átlagod 90%-a.",
     "intro.p2.used": "Mai fogyasztás",
     "intro.p2.target": "Napi cél",
     "intro.p2.saved": "Megspórolva, B3TR-ben kifizetve",
@@ -172,6 +172,8 @@ export default {
     "m.nearZero": "Az előző mérőállásod óta szinte nincs fogyasztás — ezt jutalom nélkül rögzítjük. Ellenőrzöd a számot?",
     "m.target.span": "Célérték: {bench} {unit} — napi {perDay}, az előző mérőállásod óta eltelt napok száma: {days}.",
     "m.target.day": "Célérték: napi {bench} {unit}. Ha több idő telik el két mérőállás között, a célérték is vele nő, legfeljebb {max} napig.",
+    "m.target.own": "A saját célod: napi {perDay} {unit} — az utolsó 30 nap átlagod 90%-a.",
+    "m.target.flat": "Egyelőre napi {perDay} {unit} — a saját célod (a 30 napos átlagod 90%-a) még {left} mért nap után indul.",
     "m.btn.connect": "Csatlakoztasd a tárcát a beküldéshez",
     "m.btn.register": "Mérő regisztrálása →",
     "m.btn.photo": "📸 Fotó a mérőről →",
@@ -712,7 +714,7 @@ export default {
       },
       {
         "t": "Szerezz B3TR-t",
-        "d": "A célérték (napi 8 kWh) alatt minden kWh B3TR-t ér a testneten. Az első mérőállásod a kiindulási érték; a megtakarítás nélküli mérőállást rögzítjük, de nem jutalmazzuk. Az összesített eredményedet a Főoldalon, a helyezésedet a Ranglistán követheted."
+        "d": "A célérték (napi 8 kWh az első 14 napban, utána a saját 30 napos átlagod 90%-a) alatt minden kWh B3TR-t ér a testneten. Az első mérőállásod a kiindulási érték; a megtakarítás nélküli mérőállást rögzítjük, de nem jutalmazzuk. Az összesített eredményedet a Főoldalon, a helyezésedet a Ranglistán követheted."
       }
     ],
     "faqs": [
@@ -742,7 +744,7 @@ export default {
       },
       {
         "q": "Beküldtem, de nem kaptam B3TR-t — miért?",
-        "a": "Az első mérőállásod csak a kiindulási értéket állítja be, és ha a célértéket (napi 8 kWh) elérted vagy túllépted, a mérőállást jutalom nélkül rögzítjük — B3TR csak a megspórolt kWh-ért jár. Teljesen elutasítottuk? A leggyakoribb okok: az új mérőállás nem nagyobb az előzőnél, a fotót már felhasználták, vagy ennél a közműnél várakozási idő van érvényben. Ezen a telefonon már egy másik tárca kapott kifizetést? Egy ember, egy tárca: egy telefonon csak az első tárca szerezhet jutalmat. Próbáld újra egy friss fotóval egy valódi mérőről."
+        "a": "Az első mérőállásod csak a kiindulási értéket állítja be, és ha a célértéket (napi 8 kWh az első 14 napban, utána a saját 30 napos átlagod 90%-a) elérted vagy túllépted, a mérőállást jutalom nélkül rögzítjük — B3TR csak a megspórolt kWh-ért jár. Teljesen elutasítottuk? A leggyakoribb okok: az új mérőállás nem nagyobb az előzőnél, a fotót már felhasználták, vagy ennél a közműnél várakozási idő van érvényben. Ezen a telefonon már egy másik tárca kapott kifizetést? Egy ember, egy tárca: egy telefonon csak az első tárca szerezhet jutalmat. Próbáld újra egy friss fotóval egy valódi mérőről."
       },
       {
         "q": "Ki használhatja az appot?",
@@ -780,7 +782,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Koppints a Csatlakozás gombra, és nyisd meg a VeWorldöt (Mainnet beállítással) vagy a WalletConnectet.",
-    "earn": "A célérték (napi 8 kWh) alatt minden kWh valódi B3TR-t ér a saját tárcádban. Az első mérőállásod a kiindulási érték; a megtakarítás nélküli mérőállást rögzítjük, de nem jutalmazzuk. Az összesített eredményedet a Főoldalon, a helyezésedet a Ranglistán követheted.",
+    "earn": "A célérték (napi 8 kWh az első 14 napban, utána a saját 30 napos átlagod 90%-a) alatt minden kWh valódi B3TR-t ér a saját tárcádban. Az első mérőállásod a kiindulási érték; a megtakarítás nélküli mérőállást rögzítjük, de nem jutalmazzuk. Az összesített eredményedet a Főoldalon, a helyezésedet a Ranglistán követheted.",
     "real": "Igen. Az app a VeChain mainneten fut: a szerzett B3TR valódi token a saját tárcádban. A megspórolt kWh-nkénti összeg a heti VeBetterDAO-kerettől függ.",
     "wallet": "Ellenőrizd, hogy a VeWorld Mainnetre van-e állítva. Mobilon használd az appon belüli böngészőt vagy a WalletConnect QR-kódot."
   },

@@ -30,7 +30,7 @@ export default {
     "intro.p2.2.t": "Pošlji stanje števca",
     "intro.p2.2.s": "Fotografija ali samodejno prek bralnika P1.",
     "intro.p2.3.t": "Prejmi B3TR",
-    "intro.p2.3.s": "Za vsako kWh pod 8 kWh na dan.",
+    "intro.p2.3.s": "Za vsako kWh pod tvojim ciljem: najprej 8 kWh na dan, nato 90 % tvojega lastnega povprečja.",
     "intro.p2.used": "Poraba danes",
     "intro.p2.target": "Dnevna norma",
     "intro.p2.saved": "Prihranjeno, izplačano v B3TR",
@@ -172,6 +172,8 @@ export default {
     "m.nearZero": "Od zadnjega odčitka skoraj ni porabe — to se zabeleži brez nagrade. Preveriš številko?",
     "m.target.span": "Cilj: {bench} {unit} — {perDay} na dan za čas od zadnjega odčitka (dni: {days}).",
     "m.target.day": "Cilj: {bench} {unit} na dan. Če med odčitki mine več časa, cilj sorazmerno zraste, največ do {max} dni.",
+    "m.target.own": "Tvoj lastni cilj: {perDay} {unit} na dan — 90 % tvojega povprečja zadnjih 30 dni.",
+    "m.target.flat": "Zaenkrat {perDay} {unit} na dan — tvoj lastni cilj (90 % tvojega 30-dnevnega povprečja) se začne po še {left} izmerjenih dneh.",
     "m.btn.connect": "Za oddajo poveži denarnico",
     "m.btn.register": "Registriraj ta števec →",
     "m.btn.photo": "📸 Fotografiraj števec →",
@@ -712,7 +714,7 @@ export default {
       },
       {
         "t": "Služi B3TR",
-        "d": "Vsaka kWh, ki jo porabiš pod ciljem (8 kWh na dan), prinese B3TR na Testnetu. Prvi odčitek določi tvoje izhodišče; odčitek brez prihranka se zabeleži, a ni nagrajen. Svoj skupni zaslužek spremljaj na zavihku Domov, svoje mesto pa na Lestvici."
+        "d": "Vsaka kWh, ki jo porabiš pod ciljem (8 kWh na dan prvih 14 dni, nato 90 % tvojega lastnega 30-dnevnega povprečja), prinese B3TR na Testnetu. Prvi odčitek določi tvoje izhodišče; odčitek brez prihranka se zabeleži, a ni nagrajen. Svoj skupni zaslužek spremljaj na zavihku Domov, svoje mesto pa na Lestvici."
       }
     ],
     "faqs": [
@@ -742,7 +744,7 @@ export default {
       },
       {
         "q": "Odčitek je oddan, B3TR pa ni — zakaj?",
-        "a": "Tvoj prvi odčitek samo določi izhodišče, odčitek, pri katerem je poraba dosegla cilj (8 kWh na dan) ali več, pa se zabeleži brez nagrade — B3TR prinese samo prihranjena kWh. Je bil odčitek povsem zavrnjen? Najpogostejši razlogi: novi odčitek ni višji od zadnjega, fotografija je bila uporabljena že prej ali za ta števec še teče čakalni čas. Je bila na tem telefonu že izplačana druga denarnica? Ena oseba, ena denarnica: služi lahko samo prva denarnica na telefonu. Poskusi z novo fotografijo pravega števca."
+        "a": "Tvoj prvi odčitek samo določi izhodišče, odčitek, pri katerem je poraba dosegla cilj (8 kWh na dan prvih 14 dni, nato 90 % tvojega lastnega 30-dnevnega povprečja) ali več, pa se zabeleži brez nagrade — B3TR prinese samo prihranjena kWh. Je bil odčitek povsem zavrnjen? Najpogostejši razlogi: novi odčitek ni višji od zadnjega, fotografija je bila uporabljena že prej ali za ta števec še teče čakalni čas. Je bila na tem telefonu že izplačana druga denarnica? Ena oseba, ena denarnica: služi lahko samo prva denarnica na telefonu. Poskusi z novo fotografijo pravega števca."
       },
       {
         "q": "Kdo lahko uporablja aplikacijo?",
@@ -780,7 +782,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Tapni Poveži in odpri VeWorld (nastavljen na Mainnet) ali WalletConnect.",
-    "earn": "Vsaka kWh, ki jo porabiš pod ciljem (8 kWh na dan), prinese prave B3TR v tvojo denarnico. Prvi odčitek določi tvoje izhodišče; odčitek brez prihranka se zabeleži, a ni nagrajen. Svoj skupni zaslužek spremljaj na zavihku Domov, svoje mesto pa na Lestvici.",
+    "earn": "Vsaka kWh, ki jo porabiš pod ciljem (8 kWh na dan prvih 14 dni, nato 90 % tvojega lastnega 30-dnevnega povprečja), prinese prave B3TR v tvojo denarnico. Prvi odčitek določi tvoje izhodišče; odčitek brez prihranka se zabeleži, a ni nagrajen. Svoj skupni zaslužek spremljaj na zavihku Domov, svoje mesto pa na Lestvici.",
     "real": "Da. Aplikacija teče na VeChain Mainnetu: B3TR, ki jih zaslužiš, so pravi žetoni v tvoji denarnici. Znesek na prihranjeno kWh sledi tedenskemu proračunu VeBetterDAO.",
     "wallet": "Preveri, ali je VeWorld preklopljen na Mainnet. Na telefonu uporabi brskalnik v aplikaciji ali kodo QR WalletConnect."
   },

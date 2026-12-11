@@ -86,9 +86,10 @@ export const UNITS = { electric: "kWh", gas: "m³", water: "L", solar: "kWh" };
 // (the first one, which only sets the starting point, or one above the benchmark)
 // is recorded — it becomes the starting point for the next — and pays nothing.
 //
-// USAGE_BENCHMARK is a fixed "efficient usage" threshold per day (NOT a rolling
-// personal average — intentionally the same for everyone and impossible to inflate:
-// a personal baseline rewards whoever used the most first). MUST match the frontend.
+// USAGE_BENCHMARK is the flat target per day: what a meter is judged against while
+// fewer than 14 days of its own use are measured. After that, its own target takes
+// over (targetFor below: 90% of its own 30-day average, capped), since the grant
+// review of 11 December 2026. MUST match the frontend.
 export const REWARD_BASE     = { electric: 0, gas: 0, water: 0, solar: 0 };
 export const USAGE_BENCHMARK = { electric: 8,   gas: 6,   water: 300, solar: 0   };
 // Solar is rewarded for production (more is better); everything else for saving.
@@ -133,13 +134,46 @@ export function spanDays(msSinceLastReading) {
   return Math.min(Math.max(d, MIN_SPAN_DAYS), MAX_SPAN_DAYS);
 }
 
-export function computeReward(utility, usage, days = 1) {
+// ── The household's own target (grant review, 11 December 2026) ──────────────
+// A flat 8 kWh a day let a one-person flat earn for doing nothing and left a heat
+// pump or an EV no chance. One rule instead: each household earns, per day, for
+// every unit it stays below 90% of its own daily average of the last 30 days. The
+// first 14 measured days (while that average builds up) keep the flat target.
+// The average is capped (a quarter of the plausible daily maximum: 20 kWh for
+// electricity), so using extra on purpose to raise it can't lift it without limit
+// and earns nothing while it lasts. The average follows the household, so seasons
+// follow too (a few weeks late).
+export const OWN_WINDOW_DAYS = Number(process.env.OWN_WINDOW_DAYS || 30);
+export const OWN_MIN_DAYS    = Number(process.env.OWN_MIN_DAYS || 14);
+export const OWN_MARGIN      = 0.9;
+export const ownCapPerDay = (utility) => (USAGE_BOUNDS[utility]?.[1] ?? 0) / 4;
+// `samples`: this meter's earlier rewarded-or-recorded readings as { t, usage, days }
+// (usage over `days` real days, ending at time t). → { perDay, personal, measuredDays, avg }.
+export function targetFor(utility, samples = [], now = Date.now()) {
+  const flat = USAGE_BENCHMARK[utility] ?? 0;
+  if (!SAVING_UTILS.has(utility)) return { perDay: flat, personal: false, measuredDays: 0, avg: null };
+  const from = now - OWN_WINDOW_DAYS * 86400000;
+  let used = 0, days = 0;
+  for (const x of Array.isArray(samples) ? samples : []) {
+    if (!(x && x.t >= from && x.t <= now && x.days > 0 && x.usage >= 0)) continue;
+    used += Number(x.usage); days += Number(x.days);
+  }
+  const measuredDays = +days.toFixed(2);
+  if (days < OWN_MIN_DAYS) return { perDay: flat, personal: false, measuredDays, avg: days > 0 ? +(used / days).toFixed(2) : null };
+  const avg = used / days;
+  const perDay = +(Math.min(avg, ownCapPerDay(utility)) * OWN_MARGIN).toFixed(3);
+  return { perDay, personal: true, measuredDays, avg: +avg.toFixed(2) };
+}
+
+// `perDay`: the target per day for this meter (targetFor); the flat one without it.
+export function computeReward(utility, usage, days = 1, perDay = null) {
   const span = Math.min(Math.max(Number(days) > 0 ? Number(days) : 1, MIN_SPAN_DAYS), MAX_SPAN_DAYS);
   const base = REWARD_BASE[utility] ?? 0;
   const rate = RATES[utility] ?? 0;
   let amount;
   if (SAVING_UTILS.has(utility)) {
-    const saved = Math.max(0, (USAGE_BENCHMARK[utility] ?? 0) * span - usage);
+    const target = Number.isFinite(Number(perDay)) && perDay != null ? Number(perDay) : (USAGE_BENCHMARK[utility] ?? 0);
+    const saved = Math.max(0, target * span - usage);
     amount = base + saved * rate;
   } else {
     // solar / production meters: reward the clean energy produced

@@ -3,7 +3,7 @@
 // every payout is re-validated here. The reward AMOUNT is always recomputed on
 // the server — a client-sent amount is never trusted.
 
-import { UNITS, isEnabledUtility, COOLDOWN_MS, computeReward, usageBoundsFor, spanDays, MAX_REWARD, USAGE_BENCHMARK, SAVING_UTILS, MAX_SPAN_DAYS, MIN_SPAN_DAYS } from "./config.js";
+import { UNITS, isEnabledUtility, COOLDOWN_MS, computeReward, usageBoundsFor, spanDays, MAX_REWARD, SAVING_UTILS, MAX_SPAN_DAYS, MIN_SPAN_DAYS, targetFor } from "./config.js";
 import { store } from "./store.js";
 
 const isAddress = (a) => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a);
@@ -108,16 +108,41 @@ export function validateSubmission(body, opts = {}) {
   // the starting point for the next one) with amount 0, and the caller records it
   // without a payout.
   const firstReading = last == null;
-  const amount = firstReading || nearZero ? 0 : computeReward(utility, usage, days);
+  // This meter's own target per day: 90% of its own average of the last 30 days,
+  // or the flat one while fewer than 14 days are measured (config.js targetFor).
+  const samples = store.usageSamples(utility, meterKey);
+  const own = targetFor(utility, samples, at);
+  const amount = firstReading || nearZero ? 0 : computeReward(utility, usage, days, own.perDay);
+  // A sudden fall right after a stretch of unusually high use: the pattern of using
+  // extra on purpose to raise the average and then earning on the drop. A flag for
+  // the admin, not a refusal (a household back from a full house looks the same).
+  let suddenFall = null;
+  if (own.personal && SAVING_UTILS.has(utility) && !firstReading && !nearZero && lastAt && at > lastAt) {
+    const weekAgo = at - 7 * 86400000, monthAgo = at - 30 * 86400000;
+    let rU = 0, rD = 0, oU = 0, oD = 0;
+    for (const x of samples) {
+      if (!(x && x.days > 0 && x.t <= at && x.t >= monthAgo)) continue;
+      if (x.t >= weekAgo) { rU += x.usage; rD += x.days; } else { oU += x.usage; oD += x.days; }
+    }
+    const perDayNow = usage / ((at - lastAt) / 86400000);
+    if (rD >= 3 && oD >= 3 && rU / rD > 1.3 * (oU / oD) && perDayNow < 0.6 * own.avg) {
+      suddenFall = `sudden fall: ${+perDayNow.toFixed(2)} ${UNITS[utility]}/day after a week of ${+(rU / rD).toFixed(2)}/day (before that ${+(oU / oD).toFixed(2)}/day)`;
+    }
+  }
   // Hard per-payout ceiling — a stateless sanity bound so a bug or a crafted
   // submission can never sign an absurd amount. Tune MAX_REWARD in config/env.
   if (amount > MAX_REWARD) return { ok: false, error: "computed reward exceeds the per-payout cap" };
-  const target = +((USAGE_BENCHMARK[utility] ?? 0) * span).toFixed(2);
+  const target = +(own.perDay * span).toFixed(2);
 
   return {
     ok: true,
     usage,
     days,
+    // The target per day this reading was judged against, and whether it is the
+    // household's own (for the on-chain saving and the app).
+    perDay: own.perDay,
+    ownTarget: own.personal,
+    suddenFall,
     prev, // server-authoritative baseline, so the on-chain proof reflects what we validated
     amount,
     firstReading,
@@ -140,6 +165,11 @@ export function validateSubmission(body, opts = {}) {
       store.setCooldown(key, Date.now());
       store.bindMeter(utility, meterKey, addr);
       store.setLastReading(utility, meterKey, r, at);
+      // Into the household's own average: a reading with a known span that isn't
+      // "almost nothing" (an empty house or a stale reader would drag it down).
+      if (SAVING_UTILS.has(utility) && !firstReading && !nearZero && lastAt && at > lastAt) {
+        store.addUsageSample(utility, meterKey, { t: at, usage, days: (at - lastAt) / 86400000 });
+      }
     },
   };
 }
