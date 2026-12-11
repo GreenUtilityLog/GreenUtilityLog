@@ -410,7 +410,7 @@
   ],
   [
    "automatic payouts are paused until you take one photo",
-   "Az olyan leolvasóhoz, amely a saját számait küldi (P1, Home Assistant, ez a szkript), 90 naponta kell egy fotó a mérődről; a Powerfoxhoz, a Tibberhez és a MojElektróhoz nem. Ugyanez a szünet egyszer akkor is bekövetkezik, ha a kiindulási értéket fotó nélkül javították. Készíts egy fotót a Mérő fülön, és a kifizetések újraindulnak. Az app egy héttel előtte szól."
+   "Az olyan leolvasóhoz, amely a saját számait küldi (P1, Home Assistant, ez a szkript), 30 naponta kell egy fotó a mérődről; a Powerfoxhoz, a Tibberhez és a MojElektróhoz nem. Ugyanez a szünet egyszer akkor is bekövetkezik, ha a kiindulási értéket fotó nélkül javították. Készíts egy fotót a Mérő fülön, és a kifizetések újraindulnak. Az app egy héttel előtte szól."
   ],
   [
    "already been corrected once",

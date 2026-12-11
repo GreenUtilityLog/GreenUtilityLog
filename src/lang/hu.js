@@ -544,6 +544,7 @@ export default {
     "r.p1": "P1-olvasó",
     "r.paused": "📸 Az automatikus kifizetések szünetelnek — készíts egy fotót a mérődről (Mérő fül), és újraindulnak.",
     "r.photoDue": "📸 Az automatikus kifizetések folytatásához készíts egy fotót a mérődről eddig: {date}.",
+    "r.held": "⏸️ Az automatikus kifizetések szünetelnek, amíg ellenőrizzük a mérődet: az utolsó fotód magasabb állást mutatott, mint amit az olvasód küldött. Egy adminisztrátor hamarosan megnézi.",
     "r.helperOld": "⚠️ A segédprogramod (gul.js{version}) elavult. Futtasd egyszer az alábbi sort abban a mappában, ahol a gul.js van: letölti az újat és újra beállítja. A token és a beállítások megmaradnak. Windowson az óránként felugró ablak is eltűnik.",
     "r.helperOldHa": "A Home Assistant-bővítményt vagy Dockert használod? Inkább azt frissítsd (Home Assistant: Beállítások → Bővítmények).",
     "r.timeline": "Idővonal",
@@ -733,7 +734,7 @@ export default {
       },
       {
         "q": "Mindig kell fotó?",
-        "a": "Kézzel beírt mérőálláshoz kötelező a fotó. Egy csatlakoztatott P1-olvasó fotó nélkül is beküldhet, mert az eszköztokenje a tárcádhoz köti a mérőállást. 90 naponta egy fotó szükséges ahhoz, hogy az automatikus kifizetések folytatódjanak; az app egy héttel előtte szól. A Powerfox-, Tibber- vagy MojElektro-kapcsolathoz nem kell ismételt fotó: ezek a mérőállások magától a cégtől jönnek."
+        "a": "Kézzel beírt mérőálláshoz kötelező a fotó. Egy csatlakoztatott P1-olvasó fotó nélkül is beküldhet, mert az eszköztokenje a tárcádhoz köti a mérőállást. 30 naponta egy fotó szükséges ahhoz, hogy az automatikus kifizetések folytatódjanak; az app egy héttel előtte szól. A Powerfox-, Tibber- vagy MojElektro-kapcsolathoz nem kell ismételt fotó: ezek a mérőállások magától a cégtől jönnek."
       },
       {
         "q": "Ez valódi pénz?",

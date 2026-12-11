@@ -544,6 +544,7 @@ export default {
     "r.p1": "Čtečka P1",
     "r.paused": "📸 Automatické výplaty jsou pozastavené — vyfoť jednou elektroměr (karta Elektroměr) a znovu se rozběhnou.",
     "r.photoDue": "📸 Vyfoť elektroměr před {date}, ať automatické výplaty pokračují.",
+    "r.held": "⏸️ Automatické výplaty jsou pozastavené, dokud nezkontrolujeme tvůj elektroměr: tvoje poslední fotka ukázala vyšší stav, než poslala tvoje čtečka. Správce se na to brzy podívá.",
     "r.helperOld": "⚠️ Tvůj pomocník (gul.js{version}) je zastaralý. Spusť jednou řádek níže ve složce s gul.js: stáhne nový a znovu ho nastaví. Token a nastavení zůstanou. Ve Windows zmizí i okno, které se otevírá každou hodinu.",
     "r.helperOldHa": "Používáš doplněk Home Assistant nebo Docker? Aktualizuj raději ten (Home Assistant: Nastavení → Doplňky).",
     "r.timeline": "Časová osa",
@@ -733,7 +734,7 @@ export default {
       },
       {
         "q": "Potřebuju vždycky fotku?",
-        "a": "U ručně zadaného stavu je fotka povinná. Připojená čtečka P1 může odesílat bez fotky, protože její token zařízení váže stav k tvé peněžence. Jedna fotka každých 90 dní udrží automatické výplaty v chodu; aplikace ti to připomene týden předem. Propojení s Powerfox, Tibber nebo MojElektro nepotřebuje opakovanou fotku: tyto odečty přicházejí přímo od firmy."
+        "a": "U ručně zadaného stavu je fotka povinná. Připojená čtečka P1 může odesílat bez fotky, protože její token zařízení váže stav k tvé peněžence. Jedna fotka každých 30 dní udrží automatické výplaty v chodu; aplikace ti to připomene týden předem. Propojení s Powerfox, Tibber nebo MojElektro nepotřebuje opakovanou fotku: tyto odečty přicházejí přímo od firmy."
       },
       {
         "q": "Jsou to skutečné peníze?",

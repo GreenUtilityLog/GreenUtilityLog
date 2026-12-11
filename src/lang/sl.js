@@ -544,6 +544,7 @@ export default {
     "r.p1": "Čitalnik P1",
     "r.paused": "📸 Samodejna izplačila so ustavljena — enkrat fotografiraj svoj števec (zavihek Števec) in znova stečejo.",
     "r.photoDue": "📸 Pred {date} enkrat fotografiraj svoj števec, da se samodejna izplačila nadaljujejo.",
+    "r.held": "⏸️ Samodejna izplačila so ustavljena, dokler ne preverimo tvojega števca: tvoja zadnja fotografija je pokazala višje stanje, kot ga je poslal tvoj čitalnik. Skrbnik si bo to kmalu ogledal.",
     "r.helperOld": "⚠️ Tvoj pomočnik (gul.js{version}) je zastarel. Enkrat zaženi spodnjo vrstico v mapi, kjer je gul.js: prenese novega in ga znova nastavi. Žeton in nastavitve ostanejo. V Windows izgine tudi okno, ki se odpre vsako uro.",
     "r.helperOldHa": "Uporabljaš dodatek za Home Assistant ali Docker? Posodobi raje tega (Home Assistant: Nastavitve → Dodatki).",
     "r.timeline": "Časovnica",
@@ -733,7 +734,7 @@ export default {
       },
       {
         "q": "Ali vedno potrebujem fotografijo?",
-        "a": "Za ročno vpisan odčitek je fotografija obvezna. Povezan čitalnik P1 lahko odda brez fotografije, ker žeton naprave odčitek poveže s tvojo denarnico. Ena fotografija vsakih 90 dni ohranja samodejna izplačila; aplikacija te na to opozori teden dni prej. Povezava s Powerfox, Tibber ali MojElektro ne potrebuje ponovne fotografije: ti odčitki prihajajo neposredno od podjetja."
+        "a": "Za ročno vpisan odčitek je fotografija obvezna. Povezan čitalnik P1 lahko odda brez fotografije, ker žeton naprave odčitek poveže s tvojo denarnico. Ena fotografija vsakih 30 dni ohranja samodejna izplačila; aplikacija te na to opozori teden dni prej. Povezava s Powerfox, Tibber ali MojElektro ne potrebuje ponovne fotografije: ti odčitki prihajajo neposredno od podjetja."
       },
       {
         "q": "Je to pravi denar?",

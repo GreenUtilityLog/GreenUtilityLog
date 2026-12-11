@@ -410,7 +410,7 @@
   ],
   [
    "automatic payouts are paused until you take one photo",
-   "Un cititor care trimite propriile cifre (P1, Home Assistant, acest script) are nevoie de o poză a contorului tău o dată la 90 de zile; Powerfox, Tibber și MojElektro nu. Aceeași pauză apare o dată și după ce punctul de plecare a fost corectat fără poză. Fă o poză în fila Contor și plățile pornesc din nou. Aplicația îți amintește cu o săptămână înainte."
+   "Un cititor care trimite propriile cifre (P1, Home Assistant, acest script) are nevoie de o poză a contorului tău o dată la 30 de zile; Powerfox, Tibber și MojElektro nu. Aceeași pauză apare o dată și după ce punctul de plecare a fost corectat fără poză. Fă o poză în fila Contor și plățile pornesc din nou. Aplicația îți amintește cu o săptămână înainte."
   ],
   [
    "already been corrected once",

@@ -544,6 +544,7 @@ export default {
     "r.p1": "P1-avleser",
     "r.paused": "📸 Automatiske utbetalinger er satt på pause – ta ett bilde av måleren (Måler-fanen), så starter de igjen.",
     "r.photoDue": "📸 Ta ett bilde av måleren før {date} for å holde de automatiske utbetalingene i gang.",
+    "r.held": "⏸️ Automatiske utbetalinger er satt på pause mens vi sjekker måleren din: det siste bildet ditt viste en høyere stand enn avleseren din sendte. En administrator ser på det snart.",
     "r.helperOld": "⚠️ Hjelperen din (gul.js{version}) er utdatert. Kjør linjen under én gang, i mappen der gul.js ligger: den henter den nye og setter den opp på nytt. Token og innstillinger beholdes. På Windows forsvinner også vinduet som åpnes hver time.",
     "r.helperOldHa": "Bruker du Home Assistant-tillegget eller Docker? Oppdater det i stedet (Home Assistant: Innstillinger → Tillegg).",
     "r.timeline": "Tidslinje",
@@ -733,7 +734,7 @@ export default {
       },
       {
         "q": "Trenger jeg alltid et bilde?",
-        "a": "Et bilde kreves for en målerstand du skriver inn selv. En tilkoblet P1-avleser kan sende inn uten bilde, fordi enhetstokenet knytter målerstanden til lommeboken din. Ett bilde hver 90. dag holder de automatiske utbetalingene i gang; appen sier fra en uke i forveien. En tilkobling til Powerfox, Tibber eller MojElektro trenger ikke nytt bilde: de avlesningene kommer fra selskapet selv."
+        "a": "Et bilde kreves for en målerstand du skriver inn selv. En tilkoblet P1-avleser kan sende inn uten bilde, fordi enhetstokenet knytter målerstanden til lommeboken din. Ett bilde hver 30. dag holder de automatiske utbetalingene i gang; appen sier fra en uke i forveien. En tilkobling til Powerfox, Tibber eller MojElektro trenger ikke nytt bilde: de avlesningene kommer fra selskapet selv."
       },
       {
         "q": "Er dette ekte penger?",

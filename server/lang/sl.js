@@ -142,6 +142,7 @@ export default {
   "submit one photo reading first to set this meter's baseline": "najprej oddaj en odčitek s fotografijo, da nastaviš izhodišče tega števca",
   "take one photo of your meter first — its starting point was set without one": "najprej enkrat fotografiraj števec — njegovo izhodišče je bilo določeno brez fotografije",
   "automatic payouts are paused until you take one photo of your meter — once every {days} days keeps them going": "samodejna izplačila so ustavljena, dokler enkrat ne fotografiraš števca — fotografija vsakih {days} dni jih ohranja",
+  "automatic payouts are paused while we check your meter: your last photo showed it further ahead than your reader reported": "samodejna izplačila so ustavljena, dokler ne preverimo tvojega števca: tvoja zadnja fotografija je pokazala višje stanje, kot ga je sporočil tvoj čitalnik",
   "this reader has already paid out once, so its starting point is settled": "ta čitalnik je že enkrat izplačal, zato je njegovo izhodišče določeno",
   "this meter's starting point has already been corrected once — ask an admin if it is wrong again": "izhodišče tega števca je bilo že enkrat popravljeno — če je spet napačno, vprašaj skrbnika",
   "your reader reports {reading}, below the current starting point of {prev} — a meter total cannot run backwards": "tvoj čitalnik sporoča {reading}, kar je pod trenutnim izhodiščem {prev} — stanje števca ne more teči nazaj",

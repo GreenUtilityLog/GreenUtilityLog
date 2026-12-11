@@ -544,6 +544,7 @@ export default {
     "r.p1": "P1 okuyucu",
     "r.paused": "📸 Otomatik ödemeler duraklatıldı — sayacının bir fotoğrafını çek (Sayaç sekmesi), ödemeler yeniden başlasın.",
     "r.photoDue": "📸 Otomatik ödemelerin sürmesi için {date} tarihinden önce sayacının bir fotoğrafını çek.",
+    "r.held": "⏸️ Sayacını kontrol ederken otomatik ödemeler duraklatıldı: son fotoğrafın, okuyucunun gönderdiğinden daha yüksek bir değer gösterdi. Bir yönetici yakında bakacak.",
     "r.helperOld": "⚠️ Yardımcın (gul.js{version}) güncel değil. Aşağıdaki satırı gul.js'nin bulunduğu klasörde bir kez çalıştır: yenisini indirir ve yeniden kurar. Token ve ayarların korunur. Windows'ta her saat açılan pencere de kaybolur.",
     "r.helperOldHa": "Home Assistant eklentisini ya da Docker'ı mı kullanıyorsun? Onu güncelle (Home Assistant: Ayarlar → Eklentiler).",
     "r.timeline": "Zaman çizelgesi",
@@ -733,7 +734,7 @@ export default {
       },
       {
         "q": "Her zaman fotoğraf gerekir mi?",
-        "a": "Elle girilen bir okuma için fotoğraf zorunludur. Bağlı bir P1 okuyucu fotoğrafsız gönderebilir, çünkü cihaz token'ı okumayı cüzdanına bağlar. Otomatik ödemelerin sürmesi için 90 günde bir fotoğraf yeterli; uygulama sana bir hafta önceden haber verir. Powerfox, Tibber veya MojElektro bağlantısı tekrar fotoğraf gerektirmez: bu okumalar doğrudan şirketten gelir."
+        "a": "Elle girilen bir okuma için fotoğraf zorunludur. Bağlı bir P1 okuyucu fotoğrafsız gönderebilir, çünkü cihaz token'ı okumayı cüzdanına bağlar. Otomatik ödemelerin sürmesi için 30 günde bir fotoğraf yeterli; uygulama sana bir hafta önceden haber verir. Powerfox, Tibber veya MojElektro bağlantısı tekrar fotoğraf gerektirmez: bu okumalar doğrudan şirketten gelir."
       },
       {
         "q": "Bu gerçek para mı?",

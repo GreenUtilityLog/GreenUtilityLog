@@ -142,6 +142,7 @@ export default {
   "submit one photo reading first to set this meter's baseline": "първо изпрати едно показание със снимка, за да зададеш началото на този електромер",
   "take one photo of your meter first — its starting point was set without one": "първо снимай електромера си веднъж — началното му показание е зададено без снимка",
   "automatic payouts are paused until you take one photo of your meter — once every {days} days keeps them going": "автоматичните изплащания са спрени, докато не снимаш електромера си — една снимка на всеки {days} дни ги поддържа",
+  "automatic payouts are paused while we check your meter: your last photo showed it further ahead than your reader reported": "автоматичните изплащания са спрени, докато проверим електромера ти: последната ти снимка показа по-високо показание от отчетеното от четеца ти",
   "this reader has already paid out once, so its starting point is settled": "този четец вече е изплатил веднъж, така че началното му показание е окончателно",
   "this meter's starting point has already been corrected once — ask an admin if it is wrong again": "началното показание на този електромер вече е коригирано веднъж — питай администратор, ако пак е грешно",
   "your reader reports {reading}, below the current starting point of {prev} — a meter total cannot run backwards": "четецът ти отчита {reading}, под текущото начално показание {prev} — показанието на електромер не може да върви назад",

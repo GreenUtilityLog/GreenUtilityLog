@@ -409,7 +409,7 @@
   ],
   [
    "automatic payouts are paused until you take one photo",
-   "Um leitor que envia os seus próprios números (P1, Home Assistant, este script) precisa de uma foto do teu contador a cada 90 dias; a Powerfox, a Tibber e a MojElektro não. A mesma pausa acontece uma vez depois de o ponto de partida ter sido corrigido sem foto. Tira uma no separador Contador e os pagamentos recomeçam. A app avisa-te uma semana antes."
+   "Um leitor que envia os seus próprios números (P1, Home Assistant, este script) precisa de uma foto do teu contador a cada 30 dias; a Powerfox, a Tibber e a MojElektro não. A mesma pausa acontece uma vez depois de o ponto de partida ter sido corrigido sem foto. Tira uma no separador Contador e os pagamentos recomeçam. A app avisa-te uma semana antes."
   ],
   [
    "already been corrected once",

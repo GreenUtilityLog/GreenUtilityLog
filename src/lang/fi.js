@@ -544,6 +544,7 @@ export default {
     "r.p1": "P1-lukija",
     "r.paused": "📸 Automaattiset maksut ovat tauolla — ota yksi kuva mittaristasi (Mittari-välilehti), niin ne jatkuvat.",
     "r.photoDue": "📸 Ota mittaristasi yksi kuva viimeistään {date}, niin automaattiset maksut jatkuvat.",
+    "r.held": "⏸️ Automaattiset maksut ovat tauolla, kun tarkistamme mittarisi: viimeisin kuvasi näytti suurempaa lukemaa kuin lukijasi lähetti. Ylläpitäjä katsoo asian pian.",
     "r.helperOld": "⚠️ Apuohjelmasi (gul.js{version}) on vanhentunut. Aja alla oleva rivi kerran kansiossa, jossa gul.js on: se lataa uuden ja asentaa sen uudelleen. Tunnus ja asetukset säilyvät. Windowsissa myös joka tunti avautuva ikkuna lakkaa.",
     "r.helperOldHa": "Käytätkö Home Assistant -lisäosaa tai Dockeria? Päivitä se sen sijaan (Home Assistant: Asetukset → Lisäosat).",
     "r.timeline": "Aikajana",
@@ -733,7 +734,7 @@ export default {
       },
       {
         "q": "Tarvitsenko aina kuvan?",
-        "a": "Käsin syötetty lukema vaatii kuvan. Yhdistetty P1-lukija voi lähettää ilman kuvaa, koska sen laitetoken sitoo lukeman lompakkoosi. Yksi kuva 90 päivän välein pitää automaattiset maksut käynnissä; sovellus muistuttaa sinua viikkoa etukäteen. Powerfox-, Tibber- tai MojElektro-yhteys ei tarvitse toistuvaa kuvaa: lukemat tulevat suoraan yhtiöltä."
+        "a": "Käsin syötetty lukema vaatii kuvan. Yhdistetty P1-lukija voi lähettää ilman kuvaa, koska sen laitetoken sitoo lukeman lompakkoosi. Yksi kuva 30 päivän välein pitää automaattiset maksut käynnissä; sovellus muistuttaa sinua viikkoa etukäteen. Powerfox-, Tibber- tai MojElektro-yhteys ei tarvitse toistuvaa kuvaa: lukemat tulevat suoraan yhtiöltä."
       },
       {
         "q": "Onko tämä oikeaa rahaa?",

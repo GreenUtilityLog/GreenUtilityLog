@@ -142,6 +142,7 @@ export default {
   "submit one photo reading first to set this meter's baseline": "lähetä ensin yksi kuvalukema tämän mittarin lähtölukeman asettamiseksi",
   "take one photo of your meter first — its starting point was set without one": "ota ensin yksi kuva mittaristasi — sen lähtölukema asetettiin ilman kuvaa",
   "automatic payouts are paused until you take one photo of your meter — once every {days} days keeps them going": "automaattiset maksut ovat tauolla, kunnes otat mittaristasi yhden kuvan — kuva {days} päivän välein pitää ne käynnissä",
+  "automatic payouts are paused while we check your meter: your last photo showed it further ahead than your reader reported": "automaattiset maksut ovat tauolla, kun tarkistamme mittarisi: viimeisin kuvasi näytti suurempaa lukemaa kuin lukijasi ilmoitti",
   "this reader has already paid out once, so its starting point is settled": "tämä lukija on jo maksanut kerran, joten sen lähtölukema on vahvistettu",
   "this meter's starting point has already been corrected once — ask an admin if it is wrong again": "tämän mittarin lähtölukema on jo korjattu kerran — kysy ylläpitäjältä, jos se on taas väärin",
   "your reader reports {reading}, below the current starting point of {prev} — a meter total cannot run backwards": "lukijasi ilmoittaa {reading}, mikä on alle nykyisen lähtölukeman {prev} — mittarin kokonaislukema ei voi kulkea taaksepäin",

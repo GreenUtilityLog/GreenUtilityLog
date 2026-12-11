@@ -410,7 +410,7 @@
   ],
   [
    "automatic payouts are paused until you take one photo",
-   "Un lettore che invia i propri numeri (P1, Home Assistant, questo programma) ha bisogno di una foto del contatore ogni 90 giorni; Powerfox, Tibber e MojElektro no. La stessa pausa arriva una volta anche dopo che il punto di partenza è stato corretto senza foto. Scattane una nella scheda Contatore e i pagamenti ripartono. L'app te lo ricorda una settimana prima."
+   "Un lettore che invia i propri numeri (P1, Home Assistant, questo programma) ha bisogno di una foto del contatore ogni 30 giorni; Powerfox, Tibber e MojElektro no. La stessa pausa arriva una volta anche dopo che il punto di partenza è stato corretto senza foto. Scattane una nella scheda Contatore e i pagamenti ripartono. L'app te lo ricorda una settimana prima."
   ],
   [
    "already been corrected once",

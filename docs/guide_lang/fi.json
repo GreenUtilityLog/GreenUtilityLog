@@ -410,7 +410,7 @@
   ],
   [
    "automatic payouts are paused until you take one photo",
-   "Lukija, joka lähettää omia lukujaan (P1, Home Assistant, tämä skripti), tarvitsee yhden kuvan mittaristasi 90 päivän välein; Powerfox, Tibber ja MojElektro eivät tarvitse. Sama tauko tulee kerran myös, jos lähtölukemaa on korjattu ilman kuvaa. Ota kuva Mittari-välilehdellä, niin maksut jatkuvat. Sovellus muistuttaa sinua viikkoa etukäteen."
+   "Lukija, joka lähettää omia lukujaan (P1, Home Assistant, tämä skripti), tarvitsee yhden kuvan mittaristasi 30 päivän välein; Powerfox, Tibber ja MojElektro eivät tarvitse. Sama tauko tulee kerran myös, jos lähtölukemaa on korjattu ilman kuvaa. Ota kuva Mittari-välilehdellä, niin maksut jatkuvat. Sovellus muistuttaa sinua viikkoa etukäteen."
   ],
   [
    "already been corrected once",

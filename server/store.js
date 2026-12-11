@@ -1286,13 +1286,16 @@ export const store = {
   // which left the app telling users a submission was "flagged for review" when
   // nothing was recorded and nobody could review anything. Keeping them makes the
   // word true: paid, and visible to an admin afterwards.
-  addFlag: (txid, addr, reason) => {
+  // `extra.hold` ({ utility, meterNo }) makes the flag stop that meter's automatic
+  // payouts until it is resolved (index.js readerGap).
+  addFlag: (txid, addr, reason, extra = null) => {
     const k = String(txid || "").toLowerCase();
     if (!k) return;
     state.flags[k] = {
       at: Date.now(),
       addr: String(addr || "").toLowerCase(),
       reason: String(reason || "").slice(0, 200),
+      ...(extra?.hold ? { hold: { utility: String(extra.hold.utility), meterNo: String(extra.hold.meterNo).toLowerCase() } } : {}),
     };
     // Bound it like the seen-roster: this grows once per flagged payout forever.
     const keys = Object.keys(state.flags);
@@ -1303,6 +1306,14 @@ export const store = {
     persist();
   },
   listFlags: () => Object.entries(state.flags).map(([txid, v]) => ({ txid, ...v })),
+  // An unresolved flag that holds this meter's automatic payouts, or null.
+  readerHold: (utility, meterNo) => {
+    const u = String(utility), m = String(meterNo || "").toLowerCase();
+    for (const [txid, v] of Object.entries(state.flags)) {
+      if (isMap(v) && !v.resolved && v.hold && v.hold.utility === u && v.hold.meterNo === m) return { txid, ...v };
+    }
+    return null;
+  },
   // The owner, 3 December: "a way to clear flags". A flag the admin has dealt with
   // is marked resolved, not deleted: it leaves the lists and counts, while the
   // record stays (the KYC-reset flag is only raised when none exists for the wallet,

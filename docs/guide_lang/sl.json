@@ -410,7 +410,7 @@
   ],
   [
    "automatic payouts are paused until you take one photo",
-   "Čitalnik, ki pošilja lastne številke (P1, Home Assistant, ta skripta), potrebuje eno fotografijo tvojega števca vsakih 90 dni; Powerfox, Tibber in MojElektro je ne. Enak premor nastopi enkrat tudi po tem, ko je bilo izhodišče popravljeno brez fotografije. Posnemi eno na zavihku Števec in izplačila znova stečejo. Aplikacija te teden prej opomni."
+   "Čitalnik, ki pošilja lastne številke (P1, Home Assistant, ta skripta), potrebuje eno fotografijo tvojega števca vsakih 30 dni; Powerfox, Tibber in MojElektro je ne. Enak premor nastopi enkrat tudi po tem, ko je bilo izhodišče popravljeno brez fotografije. Posnemi eno na zavihku Števec in izplačila znova stečejo. Aplikacija te teden prej opomni."
   ],
   [
    "already been corrected once",

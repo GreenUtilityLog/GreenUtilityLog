@@ -544,6 +544,7 @@ export default {
     "r.p1": "P1-aflæser",
     "r.paused": "📸 Automatiske udbetalinger er sat på pause — tag ét billede af din måler (fanen Måler), så starter de igen.",
     "r.photoDue": "📸 Tag ét billede af din måler inden {date}, så de automatiske udbetalinger fortsætter.",
+    "r.held": "⏸️ Automatiske udbetalinger er sat på pause, mens vi tjekker din måler: dit seneste billede viste en højere stand, end din aflæser sendte. En administrator kigger på det snart.",
     "r.helperOld": "⚠️ Din hjælper (gul.js{version}) er forældet. Kør linjen herunder én gang, i mappen hvor gul.js ligger: den henter den nye og sætter den op igen. Token og indstillinger bevares. På Windows forsvinder vinduet, der åbner hver time, også.",
     "r.helperOldHa": "Bruger du Home Assistant-tilføjelsen eller Docker? Opdater den i stedet (Home Assistant: Indstillinger → Tilføjelser).",
     "r.timeline": "Tidslinje",
@@ -733,7 +734,7 @@ export default {
       },
       {
         "q": "Skal jeg altid bruge et billede?",
-        "a": "Et billede er påkrævet for en aflæsning, du indtaster selv. En forbundet P1-aflæser kan indsende uden billede, fordi dens enhedstoken knytter aflæsningen til din wallet. Ét billede hver 90. dag holder de automatiske udbetalinger i gang; appen giver dig besked en uge før. En forbindelse til Powerfox, Tibber eller MojElektro kræver intet gentaget foto: de aflæsninger kommer fra selve virksomheden."
+        "a": "Et billede er påkrævet for en aflæsning, du indtaster selv. En forbundet P1-aflæser kan indsende uden billede, fordi dens enhedstoken knytter aflæsningen til din wallet. Ét billede hver 30. dag holder de automatiske udbetalinger i gang; appen giver dig besked en uge før. En forbindelse til Powerfox, Tibber eller MojElektro kræver intet gentaget foto: de aflæsninger kommer fra selve virksomheden."
       },
       {
         "q": "Er det rigtige penge?",

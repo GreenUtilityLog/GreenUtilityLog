@@ -7,7 +7,7 @@ import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import express from "express";
 import cors from "cors";
 import { COOLDOWN_MS } from "./config.js";
-import { PORT, ALLOWED_ORIGINS, NETWORK, NODE_URL, APP_ID, OCR_ENABLED, isBanned, REQUIRE_PASS, PASSPORT_GRANTS_ACCESS, ACCESS_MODES, defaultAccess, UNITS, pickUtility, pickAnyUtility, isEnabledUtility, MAX_PAYOUT_PER_SUBMISSION, ENABLED_UTILITIES, REWARD_BASE } from "./config.js";
+import { PORT, ALLOWED_ORIGINS, NETWORK, NODE_URL, APP_ID, OCR_ENABLED, isBanned, REQUIRE_PASS, PASSPORT_GRANTS_ACCESS, ACCESS_MODES, defaultAccess, UNITS, pickUtility, pickAnyUtility, isEnabledUtility, MAX_PAYOUT_PER_SUBMISSION, ENABLED_UTILITIES, REWARD_BASE, USAGE_BOUNDS } from "./config.js";
 import { validateSubmission, validMeterNo } from "./verify.js";
 import { verifyPhoto, checkReadingOnPhoto, readingCheckMode, meterNoOnPhoto, meterNoCheckMode, photoPrint, printDistance } from "./media.js";
 import { store, refCodeOf } from "./store.js";
@@ -278,6 +278,8 @@ app.get("/health", async (req, res) => {
       cooldownMs: COOLDOWN_MS,
       maxPayout: MAX_PAYOUT_PER_SUBMISSION,
       utilities: [...ENABLED_UTILITIES],
+      // Days between photos that keep a self-built reader's automatic payouts going.
+      autoPhotoDays: Math.round(AUTO_PHOTO_EVERY_MS / 86400000),
     },
     // Whether the typed reading must be on the photo (off without an OCR provider).
     readingCheck: readingCheckMode(ocrEnabled()),
@@ -1594,6 +1596,7 @@ app.post("/reward", async (req, res) => {
     v.markPaid();
     store.noteReading(req.body.address, { paid: !recordOnly, first: !!v.firstReading });
     store.setPhotoAt(req.body.utility, String(req.body.meterNo).trim().toLowerCase());
+    try { holdReaderAfterPhoto({ address: req.body.address, utility: req.body.utility, meterNo: req.body.meterNo, reading: req.body.reading }); } catch (e) { console.error("[reader-gap]", e?.message || e); }
     if (regSeen) store.setMeterRegs(req.body.utility, String(req.body.meterNo).trim().toLowerCase(), registers, regSeen);
     if (!recordOnly) recordPayout(v.amount);
     store.addPrint(req.body.address, "meter", print);
@@ -2297,6 +2300,9 @@ app.get("/meter/latest", (req, res) => {
     // The helper that sent this reading is out of date: the app asks its owner to
     // run the install line again (null when it is current, or not gul.js).
     outdatedHelper: helperStatus(r),
+    // Automatic payouts stopped because a photo showed the meter further ahead than
+    // the reader reported (readerGap): until an admin resolves the flag.
+    heldForReview: !!(link?.meterNo && store.readerHold(utility, String(link.meterNo).toLowerCase())),
     // When automatic payouts pause until the next photo (null: no limit, or no
     // photo-proven reading yet).
     photoDueAt: (() => {
@@ -2364,13 +2370,46 @@ const tooOld = (latest) => Date.now() - (latest.at || 0) > (latest.meterTime ? M
 // is needed every so often to keep automatic payouts going: a photo can't be lower
 // than what was paid, so pushed numbers that ran ahead of the real meter are caught
 // the moment the photo is taken. 0 switches it off.
-const AUTO_PHOTO_EVERY_MS = Number(process.env.AUTO_PHOTO_EVERY_DAYS || 90) * 86400000; // owner's choice, 2026-11-18 (was 30)
+const AUTO_PHOTO_EVERY_MS = Number(process.env.AUTO_PHOTO_EVERY_DAYS || 30) * 86400000; // 30 days since 11 December (grant review: self-built readers are software the user controls); was 90
 // The repeat photo is for readers that push their own numbers (a P1 reader, Home
 // Assistant, a script): only a token stands behind them. Powerfox, Tibber and
 // MojElektro readings come from those companies' own systems, so they need no
 // repeat photo (owner's choice, 2026-11-18). The first photo, which sets the
 // meter's starting point, is still needed for every source.
 const photoRuleApplies = (source) => AUTO_PHOTO_EVERY_MS > 0 && !CLOUD_SOURCES.has(String(source || ""));
+
+// A repeat photo catches a reader that reported too MUCH (the photo can't be lower
+// than what was paid), but not one that reported too little: a script pushing
+// "a little less than the real meter" every day is paid a saving that never
+// happened, and the next photo just shows a high reading that pays nothing. So
+// each photo is held against the reader's last reading: when the real meter is
+// further ahead than a household could plausibly have used since then (half the
+// utility's plausible daily maximum, plus one unit), the meter is flagged and its
+// automatic payouts stop until an admin resolves the flag. Readings from a
+// company's own system (Powerfox, Tibber, MojElektro) aren't held to it.
+function readerGap({ address, utility, meterNo, reading, at = Date.now() }) {
+  const link = store.getLinkByAddress(address);
+  const latest = store.getLinkReading(address);
+  if (!link?.meterNo || !latest || CLOUD_SOURCES.has(String(latest.source || ""))) return null;
+  if (String(link.meterNo).toLowerCase() !== String(meterNo).trim().toLowerCase()) return null;
+  if (link.utility && pickUtility(link.utility) !== pickUtility(utility)) return null;
+  const readerValue = Number(latest.reading), photoValue = Number(reading);
+  if (!Number.isFinite(readerValue) || !Number.isFinite(photoValue)) return null;
+  const days = Math.max(0, at - (Number(latest.at) || at)) / 86400000;
+  const perDay = (USAGE_BOUNDS[pickUtility(utility)]?.[1] ?? 0) / 2;
+  const allowed = 1 + perDay * days;
+  const ahead = +(photoValue - readerValue).toFixed(3);
+  return ahead > allowed ? { ahead, allowed: +allowed.toFixed(3), readerValue, photoValue, source: latest.source || "reader" } : null;
+}
+function holdReaderAfterPhoto({ address, utility, meterNo, reading }) {
+  const gap = readerGap({ address, utility, meterNo, reading });
+  if (!gap) return null;
+  const mk = String(meterNo).trim().toLowerCase(), u = pickUtility(utility);
+  store.addFlag(`reader-gap-${String(address).toLowerCase().slice(2, 10)}-${Date.now()}`, address,
+    `photo ${gap.photoValue} is ${gap.ahead} ${UNITS[u] || ""} ahead of the reader's last reading ${gap.readerValue} (${gap.source}; more than ${gap.allowed} could be used since) — automatic payouts paused until this flag is resolved`,
+    { hold: { utility: u, meterNo: mk } });
+  return gap;
+}
 
 // Core settle logic shared by the manual endpoint (Step 2) and the scheduled
 // auto-submit (Step 3). Returns { ok, ... } or { ok:false, code, error }; it does
@@ -2406,6 +2445,9 @@ async function settleMeterReading({ address, utility = "electric", meterNo }) {
   }
   if (store.photoOwed(utility, meterNo.toLowerCase()) != null) {
     return { ok: false, code: 400, needsPhoto: true, error: "take one photo of your meter first — its starting point was set without one" };
+  }
+  if (store.readerHold(utility, meterNo.toLowerCase())) {
+    return { ok: false, code: 400, held: true, error: "automatic payouts are paused while we check your meter: your last photo showed it further ahead than your reader reported" };
   }
   if (photoRuleApplies(latest.source)) {
     const mk = meterNo.toLowerCase();
@@ -2513,7 +2555,7 @@ app.post("/reward-from-meter", async (req, res) => {
   }
   try {
     const r = await settleMeterReading({ address, utility: String(req.body.utility || "electric"), meterNo: req.body.meterNo });
-    if (!r.ok) return res.status(r.code || 400).json({ error: r.error, ...(r.needsPhoto ? { needsPhoto: true } : {}) });
+    if (!r.ok) return res.status(r.code || 400).json({ error: r.error, ...(r.needsPhoto ? { needsPhoto: true } : {}), ...(r.held ? { held: true } : {}) });
     console.log(`[payout:${r.source || "reader"}] ${shortAddr(address)} ${r.recorded ? `recorded, no reward (${r.reason})` : `+${r.amount} B3TR (${r.txid})`} · ${r.usage} kWh`);
     res.json({ txid: r.txid, amount: r.amount, usage: r.usage, days: r.days, savedKwh: r.savedKwh, reading: r.reading, source: r.source, pending: !!r.pending, ...(r.recorded ? { recorded: true, reason: r.reason } : {}) });
   } catch (e) {
@@ -2774,7 +2816,7 @@ async function autoSettle(link, why = "timer") {
   try {
     const r = await settleMeterReading({ address: link.address, utility, meterNo });
     if (r.ok) console.log(`[auto-pay:${why}] ${shortAddr(link.address)} ${r.recorded ? `recorded, no reward (${r.reason})` : `+${r.amount} B3TR (${r.txid})`}`);
-    else if (r.needsPhoto) store.noteRefusal(link.address, `automatic reading not paid: ${r.error}`);
+    else if (r.needsPhoto || r.held) store.noteRefusal(link.address, `automatic reading not paid: ${r.error}`);
     // A server-side refusal (storage, chain, journal) is worth a line; the ordinary
     // skips (cooldown, nothing new) are not.
     else if (r.code >= 409) console.warn(`[auto-pay:${why}] ${shortAddr(link.address)} not paid: ${r.error}`);

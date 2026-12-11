@@ -410,7 +410,7 @@
   ],
   [
    "automatic payouts are paused until you take one photo",
-   "Čitač koji šalje vlastite brojke (P1, Home Assistant, ova skripta) treba jednu fotografiju tvog brojila svakih 90 dana; Powerfox, Tibber i MojElektro ne trebaju. Ista pauza dođe jednom i nakon što je početno stanje ispravljeno bez fotografije. Snimi jednu na kartici Brojilo i isplate opet kreću. Aplikacija te podsjeti tjedan dana unaprijed."
+   "Čitač koji šalje vlastite brojke (P1, Home Assistant, ova skripta) treba jednu fotografiju tvog brojila svakih 30 dana; Powerfox, Tibber i MojElektro ne trebaju. Ista pauza dođe jednom i nakon što je početno stanje ispravljeno bez fotografije. Snimi jednu na kartici Brojilo i isplate opet kreću. Aplikacija te podsjeti tjedan dana unaprijed."
   ],
   [
    "already been corrected once",

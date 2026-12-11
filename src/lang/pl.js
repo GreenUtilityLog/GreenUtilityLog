@@ -544,6 +544,7 @@ export default {
     "r.p1": "Czytnik P1",
     "r.paused": "📸 Automatyczne wypłaty są wstrzymane — zrób jedno zdjęcie licznika (karta Licznik), a wznowią się.",
     "r.photoDue": "📸 Zrób jedno zdjęcie licznika przed {date}, aby automatyczne wypłaty trwały dalej.",
+    "r.held": "⏸️ Automatyczne wypłaty są wstrzymane, dopóki nie sprawdzimy twojego licznika: twoje ostatnie zdjęcie pokazało wyższy stan, niż wysłał twój czytnik. Administrator wkrótce to sprawdzi.",
     "r.helperOld": "⚠️ Twój pomocnik (gul.js{version}) jest nieaktualny. Uruchom raz poniższą linię w folderze z gul.js: pobierze nowy i skonfiguruje go ponownie. Token i ustawienia zostają. W Windows zniknie też okno otwierające się co godzinę.",
     "r.helperOldHa": "Używasz dodatku Home Assistant lub Dockera? Zaktualizuj go zamiast tego (Home Assistant: Ustawienia → Dodatki).",
     "r.timeline": "Oś czasu",
@@ -733,7 +734,7 @@ export default {
       },
       {
         "q": "Czy zawsze potrzebuję zdjęcia?",
-        "a": "Zdjęcie jest wymagane przy odczycie wpisanym ręcznie. Połączony czytnik P1 może wysyłać bez zdjęcia, bo jego token urządzenia wiąże odczyt z twoim portfelem. Jedno zdjęcie co 90 dni podtrzymuje automatyczne wypłaty; aplikacja przypomni ci o tym tydzień wcześniej. Połączenie z Powerfox, Tibber lub MojElektro nie wymaga powtórnego zdjęcia: te odczyty pochodzą bezpośrednio od firmy."
+        "a": "Zdjęcie jest wymagane przy odczycie wpisanym ręcznie. Połączony czytnik P1 może wysyłać bez zdjęcia, bo jego token urządzenia wiąże odczyt z twoim portfelem. Jedno zdjęcie co 30 dni podtrzymuje automatyczne wypłaty; aplikacja przypomni ci o tym tydzień wcześniej. Połączenie z Powerfox, Tibber lub MojElektro nie wymaga powtórnego zdjęcia: te odczyty pochodzą bezpośrednio od firmy."
       },
       {
         "q": "Czy to prawdziwe pieniądze?",

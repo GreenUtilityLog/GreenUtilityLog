@@ -544,6 +544,7 @@ export default {
     "r.p1": "P1-avläsare",
     "r.paused": "📸 Automatiska utbetalningar är pausade — ta ett foto av din mätare (fliken Mätare) så startar de igen.",
     "r.photoDue": "📸 Ta ett foto av din mätare före {date} så fortsätter de automatiska utbetalningarna.",
+    "r.held": "⏸️ Automatiska utbetalningar är pausade medan vi kontrollerar din mätare: ditt senaste foto visade en högre ställning än din avläsare skickade. En administratör tittar på det snart.",
     "r.helperOld": "⚠️ Din hjälpare (gul.js{version}) är föråldrad. Kör raden nedan en gång, i mappen där gul.js ligger: den hämtar den nya och installerar om den. Token och inställningar behålls. På Windows försvinner också fönstret som öppnas varje timme.",
     "r.helperOldHa": "Använder du Home Assistant-tillägget eller Docker? Uppdatera det i stället (Home Assistant: Inställningar → Tillägg).",
     "r.timeline": "Tidslinje",
@@ -733,7 +734,7 @@ export default {
       },
       {
         "q": "Behöver jag alltid ett foto?",
-        "a": "Ett foto krävs för en mätarställning du skriver in själv. En ansluten P1-avläsare kan skicka in utan foto, eftersom dess enhetstoken knyter avläsningen till din plånbok. Ett foto var 90:e dag håller de automatiska utbetalningarna igång; appen påminner dig en vecka innan. En koppling till Powerfox, Tibber eller MojElektro behöver inget nytt foto: de avläsningarna kommer från företaget självt."
+        "a": "Ett foto krävs för en mätarställning du skriver in själv. En ansluten P1-avläsare kan skicka in utan foto, eftersom dess enhetstoken knyter avläsningen till din plånbok. Ett foto var 30:e dag håller de automatiska utbetalningarna igång; appen påminner dig en vecka innan. En koppling till Powerfox, Tibber eller MojElektro behöver inget nytt foto: de avläsningarna kommer från företaget självt."
       },
       {
         "q": "Är det här riktiga pengar?",
