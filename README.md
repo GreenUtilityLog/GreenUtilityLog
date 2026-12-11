@@ -86,6 +86,14 @@ node --test bridge/test.js               # bridge tests
 
 ---
 
+## 🔒 Security
+
+The code is checked with a full internal, AI-assisted audit before every major
+step; every audit so far, with its findings and fixes, is in
+[`docs/AUDITS.md`](docs/AUDITS.md). Found a problem? See [`SECURITY.md`](SECURITY.md).
+
+---
+
 ## 📄 License
 
 Copyright (C) 2026 Green Utility Log.
