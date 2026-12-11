@@ -300,6 +300,10 @@ export async function fetchImpact({ node, contract, appId, max = 10000, signal }
 const X2EARN_APPS_FN = {
   appAdmin:       { name: "appAdmin", type: "function", stateMutability: "view", inputs: [{ name: "appId", type: "bytes32" }], outputs: [{ name: "", type: "address" }] },
   isAppModerator: { name: "isAppModerator", type: "function", stateMutability: "view", inputs: [{ name: "appId", type: "bytes32" }, { name: "moderator", type: "address" }], outputs: [{ name: "", type: "bool" }] },
+  // The team share of each round's allocation (0–100) and the wallet it goes to.
+  // Names and types as in @vechain/vebetterdao-contracts 10.0.0 (X2EarnApps ABI).
+  teamAllocationPercentage: { name: "teamAllocationPercentage", type: "function", stateMutability: "view", inputs: [{ name: "appId", type: "bytes32" }], outputs: [{ name: "", type: "uint256" }] },
+  teamWalletAddress: { name: "teamWalletAddress", type: "function", stateMutability: "view", inputs: [{ name: "appId", type: "bytes32" }], outputs: [{ name: "", type: "address" }] },
 };
 
 async function callView(node, to, fragment, args, signal) {
@@ -372,7 +376,7 @@ const IS_DISTRIBUTION_PAUSED_FN = { name: "isDistributionPaused", type: "functio
 const firstVal = (v) => (Array.isArray(v) ? v[0] : (v && typeof v === "object" ? Object.values(v)[0] : v));
 
 export async function fetchDiagnostics({ node, poolContract, appsContract, appId, distributor, signal } = {}) {
-  const out = { poolB3TR: null, distributorAuthorized: null, distributorVTHO: null, payoutCount: null, lastPayoutAt: null, rewardsPoolEnabled: null, rewardsPoolB3TR: null, appAdmin: null, distributionPaused: null };
+  const out = { poolB3TR: null, distributorAuthorized: null, distributorVTHO: null, payoutCount: null, lastPayoutAt: null, rewardsPoolEnabled: null, rewardsPoolB3TR: null, appAdmin: null, distributionPaused: null, teamPct: null, teamWallet: null };
   if (!node || isUnsetAppId(appId)) return out;
   // 0. who is the on-chain APP ADMIN (the only wallet the contract lets manage
   //    the rewards-pool buckets)
@@ -380,6 +384,19 @@ export async function fetchDiagnostics({ node, poolContract, appsContract, appId
     if (appsContract) {
       const a = firstVal(await callView(node, appsContract, X2EARN_APPS_FN.appAdmin, [appId], signal));
       if (a) out.appAdmin = String(a);
+    }
+  } catch {}
+  // 0b. the team share of each allocation, and where it goes
+  try {
+    if (appsContract) {
+      const p = firstVal(await callView(node, appsContract, X2EARN_APPS_FN.teamAllocationPercentage, [appId], signal));
+      if (p != null) out.teamPct = Number(p);
+    }
+  } catch {}
+  try {
+    if (appsContract) {
+      const w = firstVal(await callView(node, appsContract, X2EARN_APPS_FN.teamWalletAddress, [appId], signal));
+      if (w) out.teamWallet = String(w);
     }
   } catch {}
   // 1. pool funds

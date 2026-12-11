@@ -1015,6 +1015,16 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.equal(await page.getByText(/Who can use this version/i).count(), 0, "settings folded away");
     await page.locator("[data-settings-toggle]").click(); await wait(400);
     assert.ok(await page.getByText(/Who can use this version/i).count() >= 1, "settings open on a tap");
+    // The team share of each allocation (11 December): read from the chain (the
+    // stand-in answers 0), with a check on what is typed before anything is signed.
+    await page.getByRole("button", { name: /Setup & diagnostics/ }).click();
+    const team = page.locator("[data-team-share]");
+    await team.waitFor({ timeout: 20000 });
+    assert.match(await team.innerText(), /Team share: 0% of each allocation \(100% to the rewards pool\)/);
+    await team.locator("[data-team-pct]").fill("150");
+    await team.getByRole("button", { name: "Set team share %" }).click(); await wait(400);
+    assert.match(await text(), /The team share is a whole number from 0 to 100/, "150% is refused before anything is signed");
+    await page.getByRole("button", { name: /Setup & diagnostics/ }).click(); await wait(300);
     await page.locator("[data-settings-toggle]").click(); await wait(300);
     // A step is a filter: only those wallets, with a chip to undo it.
     await page.locator('[data-funnel="typed"]').click(); await wait(300);
