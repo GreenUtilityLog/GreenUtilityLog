@@ -493,6 +493,7 @@ export default {
     "imp.kwh": "kWh spart",
     "imp.payouts": "utbetalinger",
     "imp.b3tr": "B3TR utbetalt",
+    "imp.perB3tr": "{kwh} kWh spart per utbetalt B3TR",
     "imp.since": "Siden {date}",
     "imp.join": "Åpne appen",
     "imp.share": "Del",

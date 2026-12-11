@@ -605,6 +605,7 @@ const ROWS = [
   ["imp.kwh", "kWh saved", "kWh bespaard", "kWh gespart", "kWh économisés", "kWh ahorrados"],
   ["imp.payouts", "payouts", "uitbetalingen", "Auszahlungen", "paiements", "pagos"],
   ["imp.b3tr", "B3TR paid out", "B3TR uitbetaald", "B3TR ausgezahlt", "B3TR versés", "B3TR pagados"],
+  ["imp.perB3tr", "{kwh} kWh saved for every B3TR paid out", "{kwh} kWh bespaard per uitbetaalde B3TR", "{kwh} kWh gespart pro ausgezahltem B3TR", "{kwh} kWh économisés par B3TR versé", "{kwh} kWh ahorrados por cada B3TR pagado"],
   ["imp.since", "Since {date}", "Sinds {date}", "Seit {date}", "Depuis le {date}", "Desde el {date}"],
   ["imp.join", "Open the app", "Open de app", "App öffnen", "Ouvrir l'app", "Abrir la app"],
   ["imp.share", "Share", "Delen", "Teilen", "Partager", "Compartir"],

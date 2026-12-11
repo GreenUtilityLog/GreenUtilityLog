@@ -127,6 +127,11 @@ export function validateSubmission(body, opts = {}) {
     const perDayNow = usage / ((at - lastAt) / 86400000);
     if (rD >= 3 && oD >= 3 && rU / rD > 1.3 * (oU / oD) && perDayNow < 0.6 * own.avg) {
       suddenFall = `sudden fall: ${+perDayNow.toFixed(2)} ${UNITS[utility]}/day after a week of ${+(rU / rD).toFixed(2)}/day (before that ${+(oU / oD).toFixed(2)}/day)`;
+    } else if ((at - lastAt) >= 18 * 3600000 && perDayNow < 0.4 * own.avg) {
+      // Far below the household's own pattern, without a high week before it: worth
+      // a look (a reader reporting too little, or a household away). Not over a few
+      // hours: a night alone uses far less than a day's average.
+      suddenFall = `sudden drop: ${+perDayNow.toFixed(2)} ${UNITS[utility]}/day against its own average of ${own.avg}/day`;
     }
   }
   // Hard per-payout ceiling — a stateless sanity bound so a bug or a crafted

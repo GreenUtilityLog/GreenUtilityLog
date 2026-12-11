@@ -493,6 +493,7 @@ export default {
     "imp.kwh": "ušetřených kWh",
     "imp.payouts": "výplat",
     "imp.b3tr": "vyplacených B3TR",
+    "imp.perB3tr": "{kwh} kWh ušetřeno na každý vyplacený B3TR",
     "imp.since": "Od {date}",
     "imp.join": "Otevřít aplikaci",
     "imp.share": "Sdílet",

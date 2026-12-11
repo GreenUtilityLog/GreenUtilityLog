@@ -493,6 +493,7 @@ export default {
     "imp.kwh": "megspórolt kWh",
     "imp.payouts": "kifizetés",
     "imp.b3tr": "kifizetett B3TR",
+    "imp.perB3tr": "{kwh} kWh megtakarítás minden kifizetett B3TR-ért",
     "imp.since": "{date} óta",
     "imp.join": "Az app megnyitása",
     "imp.share": "Megosztás",

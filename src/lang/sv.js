@@ -493,6 +493,7 @@ export default {
     "imp.kwh": "kWh sparade",
     "imp.payouts": "utbetalningar",
     "imp.b3tr": "B3TR utbetalt",
+    "imp.perB3tr": "{kwh} kWh sparat per utbetald B3TR",
     "imp.since": "Sedan {date}",
     "imp.join": "Öppna appen",
     "imp.share": "Dela",

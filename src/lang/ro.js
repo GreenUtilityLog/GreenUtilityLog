@@ -493,6 +493,7 @@ export default {
     "imp.kwh": "kWh economisiți",
     "imp.payouts": "plăți",
     "imp.b3tr": "B3TR plătiți",
+    "imp.perB3tr": "{kwh} kWh economisiți pentru fiecare B3TR plătit",
     "imp.since": "Din {date}",
     "imp.join": "Deschide aplicația",
     "imp.share": "Distribuie",

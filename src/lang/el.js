@@ -493,6 +493,7 @@ export default {
     "imp.kwh": "kWh εξοικονομήθηκαν",
     "imp.payouts": "πληρωμές",
     "imp.b3tr": "B3TR πληρώθηκαν",
+    "imp.perB3tr": "{kwh} kWh εξοικονόμηση ανά B3TR που πληρώθηκε",
     "imp.since": "Από {date}",
     "imp.join": "Άνοιξε την εφαρμογή",
     "imp.share": "Κοινοποίηση",

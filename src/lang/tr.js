@@ -493,6 +493,7 @@ export default {
     "imp.kwh": "tasarruf edilen kWh",
     "imp.payouts": "ödeme",
     "imp.b3tr": "ödenen B3TR",
+    "imp.perB3tr": "Ödenen her B3TR için {kwh} kWh tasarruf",
     "imp.since": "{date} tarihinden beri",
     "imp.join": "Uygulamayı aç",
     "imp.share": "Paylaş",
