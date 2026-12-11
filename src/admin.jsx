@@ -807,7 +807,7 @@ function FunnelSummary({ T, rows, active = null, onPick = null, activity = null,
   );
 }
 
-export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDisableRewardsPool, onSetDistributionPaused, onAssignSignaler, onClaimB3TR, onAdminApi, onAdminRead, onAdminSignOut, onToast }) {
+export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDisableRewardsPool, onSetDistributionPaused, onSetTeamShare, onSetTeamWallet, onAssignSignaler, onClaimB3TR, onAdminApi, onAdminRead, onAdminSignOut, onToast }) {
   const dlg = useDialog(onClose, "Admin");
   // The read-only lists go through the admin session (sign once, App.jsx adminRead);
   // without it, through a signature each time as before.
@@ -858,6 +858,10 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
   // day-to-day view (participants + search) stays uncluttered.
   const [opsOpen, setOpsOpen] = useState(false);
   const [pausing, setPausing] = useState(false);
+  // The team share of each allocation and its wallet (X2EarnApps): what is typed in.
+  const [teamPctIn, setTeamPctIn] = useState("20");
+  const [teamWalletIn, setTeamWalletIn] = useState("");
+  const [teamBusy, setTeamBusy] = useState(false);
 
   async function runDiagnostics(signal) {
     const d = { status: "done", backend: null, health: null, chain: null };
@@ -1344,6 +1348,42 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
                       </button>
                     </div>
                   )}
+                  {/* The team share of each round's allocation, and the wallet it goes to
+                      (X2EarnApps; only the app admin can change them). The rest goes to
+                      the rewards pool. The distributor's key is on the server, so a
+                      team wallet of its own keeps that money off it. */}
+                  {(c?.teamPct != null || c?.teamWallet) && (() => {
+                    const dist = String(h?.distributor || "").toLowerCase();
+                    const tw = String(c.teamWallet || "");
+                    const sameAsDist = !!(tw && dist && tw.toLowerCase() === dist);
+                    const refresh = (tx) => { if (tx) { setDiag({ status: "loading" }); runDiagnostics().catch(() => {}); } };
+                    const inp = {flex:1,minWidth:0,fontSize:12,padding:"7px 9px",border:`1px solid ${T.border}`,borderRadius:6,background:T.bg,color:T.text,fontFamily:"inherit"};
+                    const btn = {background:T.green3,color:"#fff",border:"none",borderRadius:6,padding:"8px 12px",fontSize:11,fontWeight:700,cursor:teamBusy ? "default" : "pointer",opacity:teamBusy ? 0.6 : 1,whiteSpace:"nowrap"};
+                    return (
+                      <div data-team-share style={{marginTop:12,paddingTop:10,borderTop:`1px solid ${T.border}`}}>
+                        <div style={{fontSize:12,fontWeight:700,color:T.text}}>
+                          Team share: {c.teamPct != null ? `${c.teamPct}%` : "?"} of each allocation{c.teamPct != null ? ` (${100 - c.teamPct}% to the rewards pool)` : ""}
+                        </div>
+                        <div style={{fontSize:11,color:T.textMid,marginTop:3,wordBreak:"break-all"}}>
+                          Team wallet: {tw || "?"}{sameAsDist ? " — the distributor wallet, whose key is on the server" : ""}
+                        </div>
+                        {sameAsDist && <div style={{fontSize:10.5,color:"#a04000",marginTop:3}}>Tip: a team wallet of your own keeps the team share off the server's key.</div>}
+                        {onSetTeamShare && (
+                          <div style={{display:"flex",gap:6,marginTop:8}}>
+                            <input data-team-pct aria-label="Team share in %" type="text" inputMode="numeric" value={teamPctIn} onChange={(e) => setTeamPctIn(e.target.value.replace(/[^0-9]/g, "").slice(0, 3))} style={inp} />
+                            <button disabled={teamBusy} onClick={async () => { setTeamBusy(true); try { refresh(await onSetTeamShare(Number(teamPctIn))); } finally { setTeamBusy(false); } }} style={btn}>Set team share %</button>
+                          </div>
+                        )}
+                        {onSetTeamWallet && (
+                          <div style={{display:"flex",gap:6,marginTop:6}}>
+                            <input data-team-wallet aria-label="New team wallet" type="text" placeholder="0x… new team wallet" value={teamWalletIn} onChange={(e) => setTeamWalletIn(e.target.value.trim())} style={inp} />
+                            <button disabled={teamBusy || !teamWalletIn} onClick={async () => { setTeamBusy(true); try { refresh(await onSetTeamWallet(teamWalletIn)); } finally { setTeamBusy(false); } }} style={{...btn, opacity: teamBusy || !teamWalletIn ? 0.6 : 1}}>Change team wallet</button>
+                          </div>
+                        )}
+                        <div style={{fontSize:10,color:T.textSoft,marginTop:6,lineHeight:1.45}}>Needs the app admin wallet. Checked on the chain before you sign; applies to the next allocation that is claimed.</div>
+                      </div>
+                    );
+                  })()}
                 </>
               )}
             </div>

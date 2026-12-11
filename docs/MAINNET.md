@@ -93,7 +93,9 @@ Dezelfde wallets als op testnet (keuze eigenaar, november 2026):
 | Reward distributor | `0x1390b2cac3b73419bbac32342e9b9ff22df0d7c2` — de server-wallet; de sleutel staat alleen in Render |
 
 **Teamdeel (team allocation percentage): 20%** (keuze eigenaar, 4-12-2026; eerder 10–15%), in te stellen
-met de beheerwallet bij de app-instellingen op VeBetterDAO. Standaard staat het op 0%: dan gaat
+met de beheerwallet in ons eigen adminpaneel: **Settings & checks → Setup & diagnostics → Team share**
+(X2EarnApps `setTeamAllocationPercentage`; daar ook de team-wallet, `updateTeamWalletAddress`; eerst
+een controle op de chain, dan pas tekenen). Standaard staat het op 0%: dan gaat
 alles naar de beloningspot. Het teamdeel gaat naar de schatkist en dekt de kosten, vooral de
 VTHO (gas) voor elke uitbetaling. Bij het ophalen van een ronde (de server doet dat zelf,
 `budget.js`) stuurt het contract het teamdeel rechtstreeks naar de schatkist; de server rekent

@@ -5407,13 +5407,17 @@ export default function App() {
   // Run an admin transaction HONESTLY: simulate first (so a doomed call shows
   // the contract's own revert reason BEFORE signing), then broadcast and wait
   // for the receipt — success is only reported when the tx actually landed.
-  const runAdminTx = async ({ fn, args, label, to = CONTRACTS.X2EarnRewardsPool }) => {
+  // `requireSim`: refuse to ask for a signature when the simulation can't be run.
+  const runAdminTx = async ({ fn, args, label, to = CONTRACTS.X2EarnRewardsPool, requireSim = false }) => {
     if (!wallet) { openConnectModal(); return; }
     const clause = Clause.callFunction(Address.of(to), new ABIFunction(fn), args);
     try {
       const sim = await simulateAsCaller(clause, wallet);
       if (sim.reverted) { showToast(`❌ ${label} would revert: ${sim.reason}`); return; }
-    } catch { /* simulation unavailable — proceed and rely on the receipt */ }
+    } catch {
+      if (requireSim) { showToast(`⚠️ ${label}: couldn't check it on the chain first — nothing was signed. Try again in a minute.`); return; }
+      /* simulation unavailable — proceed and rely on the receipt */
+    }
     // 2. Sign + broadcast, then wait for the on-chain receipt.
     let txid;
     try {
@@ -5564,6 +5568,31 @@ export default function App() {
       fn: { name: pause ? "pauseDistribution" : "unpauseDistribution", type: "function", stateMutability: "nonpayable", inputs: [{ name: "appId", type: "bytes32" }], outputs: [] },
       args: [VEBETTER_APP_ID],
       label: pause ? "Pause payouts" : "Resume payouts",
+    });
+  };
+
+  // Admin: the team share of each round's allocation (0–100%) and the wallet it goes
+  // to (X2EarnApps, app admin only). Checked on the chain first; nothing is signed
+  // if that check can't run or says it would fail.
+  const handleSetTeamShare = async (pct) => {
+    const p = Number(pct);
+    if (!Number.isInteger(p) || p < 0 || p > 100) { showToast("⚠️ The team share is a whole number from 0 to 100."); return; }
+    if (!window.confirm(`Set the team share to ${p}%?\n\nFrom the next allocation that is claimed, ${p}% goes to the team wallet and ${100 - p}% to the rewards pool.`)) return;
+    return runAdminTx({
+      to: CONTRACTS.X2EarnApps, requireSim: true,
+      fn: { name: "setTeamAllocationPercentage", type: "function", stateMutability: "nonpayable", inputs: [{ name: "_appId", type: "bytes32" }, { name: "_percentage", type: "uint256" }], outputs: [] },
+      args: [VEBETTER_APP_ID, p],
+      label: `Set team share to ${p}%`,
+    });
+  };
+  const handleSetTeamWallet = async (addr) => {
+    if (!/^0x[0-9a-fA-F]{40}$/.test(addr || "")) { showToast("⚠️ That is not a wallet address (0x + 40 characters)."); return; }
+    if (!window.confirm(`Send the team share to ${addr}?\n\nCheck the address carefully: B3TR sent to a wrong address can't be recovered.`)) return;
+    return runAdminTx({
+      to: CONTRACTS.X2EarnApps, requireSim: true,
+      fn: { name: "updateTeamWalletAddress", type: "function", stateMutability: "nonpayable", inputs: [{ name: "_appId", type: "bytes32" }, { name: "_newReceiverAddress", type: "address" }], outputs: [] },
+      args: [VEBETTER_APP_ID, addr],
+      label: "Change team wallet",
     });
   };
 
@@ -5930,7 +5959,7 @@ export default function App() {
         if (firstTime) setTab("submit");
       }} utils={regUtils} editMode={regEdit} existingBaselines={baselines} existingMeters={meters} canRestore={serverHasMeter && !regEdit} onRestore={restoreSetup} restoring={restoring}
         onAdmin={isAdmin && !regEdit ? () => { closeRegistration(); setShowAdmin(true); } : null} T={T} />}
-      {showAdmin && isAdmin && <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.4)",color:"#fff",zIndex:400}}>Loading…</div>}><AdminScreen onClose={() => setShowAdmin(false)} T={T} wallet={wallet} onFundPool={handleFundPool} onMoveToRewardsPool={handleMoveToRewardsPool} onDisableRewardsPool={handleDisableRewardsPool} onSetDistributionPaused={handleSetDistributionPaused} onAssignSignaler={handleAssignSignaler} onClaimB3TR={FAUCET_ENABLED ? handleClaimB3TR : null} onAdminApi={adminApi} onAdminRead={adminRead} onAdminSignOut={adminSignOut} onToast={showToast} /></Suspense></ChunkBoundary>}
+      {showAdmin && isAdmin && <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.4)",color:"#fff",zIndex:400}}>Loading…</div>}><AdminScreen onClose={() => setShowAdmin(false)} T={T} wallet={wallet} onFundPool={handleFundPool} onMoveToRewardsPool={handleMoveToRewardsPool} onDisableRewardsPool={handleDisableRewardsPool} onSetDistributionPaused={handleSetDistributionPaused} onSetTeamShare={handleSetTeamShare} onSetTeamWallet={handleSetTeamWallet} onAssignSignaler={handleAssignSignaler} onClaimB3TR={FAUCET_ENABLED ? handleClaimB3TR : null} onAdminApi={adminApi} onAdminRead={adminRead} onAdminSignOut={adminSignOut} onToast={showToast} /></Suspense></ChunkBoundary>}
       {showHelp && <HelpScreen onLang={changeLang} onClose={() => setShowHelp(false)} onFeedback={() => { setShowHelp(false); setShowFeedback(true); }} T={T} />}
       {showFeedback && <FeedbackScreen onClose={() => setShowFeedback(false)} onToast={showToast} wallet={wallet} tab={tab} T={T} />}
       {toast && (toast.sticky ? (

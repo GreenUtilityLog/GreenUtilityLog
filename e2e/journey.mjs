@@ -161,6 +161,14 @@ const GM_ANSWERS = {
   // 25,000 B3TR (18 decimals) still to go to the next level.
   [selector("getB3TRtoUpgrade", ["uint256"])]: "0x" + word(25000n * 10n ** 18n),
 };
+// The testnet X2EarnApps contract: the team share of each allocation (0%) and its
+// wallet, for the admin panel's System check. Anything else reads as reverted, as before.
+const X2APPS_TESTNET = "0x0b54a094b877a25bdc95b4431eaa1e2206b1ddfe";
+const TEAM_WALLET = "0x" + "ab".repeat(20);
+const APPS_ANSWERS = {
+  [selector("teamAllocationPercentage", ["bytes32"])]: "0x" + word(0),
+  [selector("teamWalletAddress", ["bytes32"])]: "0x" + TEAM_WALLET.slice(2).padStart(64, "0"),
+};
 // A 1×1 PNG, for the NFT's picture.
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 
@@ -245,6 +253,11 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
     if (u.hostname === "mainnet.vechain.org" && u.pathname.toLowerCase() === `/accounts/${GM_CONTRACT}` && route.request().method() === "POST") {
       const data = String(JSON.parse(route.request().postData() || "{}").data || "");
       const out = GM_ANSWERS[data.slice(0, 10)];
+      return json({ data: out || "0x", events: [], transfers: [], gasUsed: 0, reverted: !out, vmError: out ? "" : "execution reverted" });
+    }
+    if (u.hostname === "testnet.vechain.org" && u.pathname.toLowerCase() === `/accounts/${X2APPS_TESTNET}` && route.request().method() === "POST") {
+      const data = String(JSON.parse(route.request().postData() || "{}").data || "");
+      const out = APPS_ANSWERS[data.slice(0, 10)];
       return json({ data: out || "0x", events: [], transfers: [], gasUsed: 0, reverted: !out, vmError: out ? "" : "execution reverted" });
     }
     if (u.pathname.startsWith("/accounts/")) return json({ balance: "0x0", energy: "0x0", hasCode: false });
@@ -1015,6 +1028,17 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.equal(await page.getByText(/Who can use this version/i).count(), 0, "settings folded away");
     await page.locator("[data-settings-toggle]").click(); await wait(400);
     assert.ok(await page.getByText(/Who can use this version/i).count() >= 1, "settings open on a tap");
+    // The team share of each allocation (11 December): read from the chain (the
+    // stand-in answers 0), with a check on what is typed before anything is signed.
+    await page.getByRole("button", { name: /Setup & diagnostics/ }).click();
+    const team = page.locator("[data-team-share]");
+    await team.waitFor({ timeout: 20000 });
+    assert.match(await team.innerText(), /Team share: 0% of each allocation \(100% to the rewards pool\)/);
+    assert.match(await team.innerText(), new RegExp(`Team wallet: ${TEAM_WALLET}`, "i"));
+    await team.locator("[data-team-pct]").fill("150");
+    await team.getByRole("button", { name: "Set team share %" }).click(); await wait(400);
+    assert.match(await text(), /The team share is a whole number from 0 to 100/, "150% is refused before anything is signed");
+    await page.getByRole("button", { name: /Setup & diagnostics/ }).click(); await wait(300);
     await page.locator("[data-settings-toggle]").click(); await wait(300);
     // A step is a filter: only those wallets, with a chip to undo it.
     await page.locator('[data-funnel="typed"]').click(); await wait(300);
