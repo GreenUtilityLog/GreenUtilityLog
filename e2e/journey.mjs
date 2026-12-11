@@ -935,6 +935,8 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     assert.match(await imp.locator('[data-impact="payouts"]').innerText(), /^3\s+uitbetalingen/, "three payouts");
     assert.match(await imp.locator('[data-impact="b3tr"]').innerText(), /^43,00\s+B3TR uitbetaald/, "43 B3TR in all");
     assert.match(await imp.locator('[data-impact="kwh"]').innerText(), /^4,3\s+kWh bespaard/, "2.5 + 1.75 kWh, from the metadata");
+    // The grant milestone figure: kWh saved for every B3TR paid out (4.25 / 43).
+    assert.equal((await imp.locator("[data-imp-per-b3tr]").innerText()).trim(), "0,10 kWh bespaard per uitbetaalde B3TR");
     assert.match(await imp.innerText(), /Sinds \d+ \w+ \d{4}/, "since the first payout");
     await imp.getByRole("button", { name: "Open de app" }).click(); await wait(400);
     assert.equal(await page.locator("[data-impact-page]").count(), 0, "closed, back in the app");

@@ -493,6 +493,7 @@ export default {
     "imp.kwh": "prihranjenih kWh",
     "imp.payouts": "izplačil",
     "imp.b3tr": "izplačanih B3TR",
+    "imp.perB3tr": "{kwh} kWh prihranka na vsak izplačan B3TR",
     "imp.since": "Od {date}",
     "imp.join": "Odpri aplikacijo",
     "imp.share": "Deli",

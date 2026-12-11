@@ -111,7 +111,7 @@ describe("a sudden fall right after a week of unusually high use", () => {
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.ok(r.body.fullAmount > 0);
     const st = await srv.waitForState((s) => Object.values(s.flags || {}).some((f) => /sudden fall/.test(f.reason)));
-    assert.ok(st);
+    assert.ok(Object.values(st.flags || {}).some((f) => /sudden fall/.test(f.reason)), "flagged as a sudden fall");
   });
 });
 
@@ -124,5 +124,35 @@ describe("a steady household that saves a little: no sudden-fall flag", () => {
     await new Promise((r) => setTimeout(r, 1500));
     const st = await srv.waitForState(() => true);
     assert.ok(!Object.values(st.flags || {}).some((f) => /sudden fall/.test(f.reason)));
+  });
+});
+
+describe("a sudden drop far below the own average, without a high week before it", () => {
+  let srv;
+  before(async () => { srv = await startServer({ state: stateWith(days(25, 5)), env: { COOLDOWN_MS: "0" } }); });
+  after(async () => { await srv.stop(); });
+  test("1 kWh in a day against an average of 5: paid, and flagged", async () => {
+    const r = await submit(srv, 1001, "d1");
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.ok(r.body.fullAmount > 0);
+    const hit = (s) => Object.values(s.flags || {}).some((f) => /sudden drop: 1 kWh\/day against its own average of 5\/day/.test(f.reason));
+    const st = await srv.waitForState(hit);
+    assert.ok(hit(st), "flagged as a sudden drop");
+  });
+});
+
+describe("a low reading over a few hours (a night) is no sudden drop", () => {
+  let srv;
+  before(async () => {
+    const s = stateWithBaseline({ agoMs: 3 * 3600e3 });
+    s.usageHist = { "electric:e1000": days(25, 5) };
+    srv = await startServer({ state: s, env: { COOLDOWN_MS: "0" } });
+  });
+  after(async () => { await srv.stop(); });
+  test("0.2 kWh in 3 hours: not flagged", async () => {
+    assert.equal((await submit(srv, 1000.2, "d2")).status, 200);
+    await new Promise((r) => setTimeout(r, 1500));
+    const st = await srv.waitForState(() => true);
+    assert.ok(!Object.values(st.flags || {}).some((f) => /sudden (drop|fall)/.test(f.reason)));
   });
 });

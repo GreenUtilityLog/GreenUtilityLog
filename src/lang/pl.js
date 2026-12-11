@@ -493,6 +493,7 @@ export default {
     "imp.kwh": "zaoszczędzonych kWh",
     "imp.payouts": "wypłat",
     "imp.b3tr": "wypłaconych B3TR",
+    "imp.perB3tr": "{kwh} kWh zaoszczędzone na każdy wypłacony B3TR",
     "imp.since": "Od {date}",
     "imp.join": "Otwórz aplikację",
     "imp.share": "Udostępnij",

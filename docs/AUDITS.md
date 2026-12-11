@@ -92,6 +92,8 @@ touch the money path or fraud checks:
 - **11 December 2026, #266:** each household is measured against 90% of its own
   30-day average (the flat 8 kWh for its first 14 days), with a cap and a flag
   for a sudden fall after unusually high use.
+- **11 December 2026, #269:** a reading far below the household's own pattern
+  (under 40% of its own average, over at least 18 hours) is flagged for review.
 
 ## Next audits
 

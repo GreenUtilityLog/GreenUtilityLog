@@ -493,6 +493,7 @@ export default {
     "imp.kwh": "kWh poupados",
     "imp.payouts": "pagamentos",
     "imp.b3tr": "B3TR pagos",
+    "imp.perB3tr": "{kwh} kWh poupados por cada B3TR pago",
     "imp.since": "Desde {date}",
     "imp.join": "Abrir a app",
     "imp.share": "Partilhar",

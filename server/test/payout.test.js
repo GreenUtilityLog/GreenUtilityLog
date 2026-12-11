@@ -326,7 +326,7 @@ describe("almost no usage", () => {
       assert.equal(r.body.recorded, true);
       assert.equal(r.body.flagged, true);
       const st = await srv.waitForState((s) => Object.values(s.flags || {}).some((f) => /almost no usage/.test(f.reason)));
-      assert.ok(st);
+      assert.ok(Object.values(st.flags || {}).some((f) => /almost no usage/.test(f.reason)), "the flag is recorded");
     } finally { await srv.stop(); }
   });
 

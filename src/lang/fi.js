@@ -493,6 +493,7 @@ export default {
     "imp.kwh": "säästettyä kWh:ta",
     "imp.payouts": "maksua",
     "imp.b3tr": "maksettua B3TR:ää",
+    "imp.perB3tr": "{kwh} kWh säästetty jokaista maksettua B3TR:ää kohden",
     "imp.since": "{date} alkaen",
     "imp.join": "Avaa sovellus",
     "imp.share": "Jaa",

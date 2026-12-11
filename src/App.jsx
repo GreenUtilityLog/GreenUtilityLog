@@ -1909,6 +1909,8 @@ function ImpactScreen({ onClose, onToast }) {
               {tile("payouts", num(st.payouts), t("imp.payouts"))}
               {tile("b3tr", num(st.b3tr, 2), t("imp.b3tr"))}
             </div>
+            {/* The grant milestone figure: kWh saved for every B3TR paid out. */}
+            {st.b3tr > 0 && st.kwh > 0 && <div data-imp-per-b3tr style={{ marginTop:12, fontSize:13, fontWeight:700, color:"#fff" }}>{t("imp.perB3tr", { kwh: num(st.kwh / st.b3tr, 2) })}</div>}
             {st.since && <div style={{ marginTop:12, fontSize:11.5, color:"rgba(255,255,255,0.7)" }}>{t("imp.since", { date: new Date(st.since).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }) })}</div>}
           </>
         )}

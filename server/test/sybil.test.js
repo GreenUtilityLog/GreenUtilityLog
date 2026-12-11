@@ -77,7 +77,7 @@ describe("one meter photographed for two wallets", () => {
     assert.equal(r.status, 400, JSON.stringify(r.body));
     assert.match(r.body.error, /another wallet/);
     const st = await srv.waitForState((s) => Object.values(s.flags || {}).some((f) => /refused: photo nearly identical/.test(f.reason)));
-    assert.ok(st);
+    assert.ok(Object.values(st.flags || {}).some((f) => /refused: photo nearly identical/.test(f.reason)), "the flag is recorded");
   });
 
   test("a different meter for that wallet is fine", async () => {
