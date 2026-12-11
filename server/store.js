@@ -839,9 +839,11 @@ export const store = {
     const a = String(addr || "").toLowerCase();
     if (!/^0x[0-9a-f]{40}$/.test(a)) return;
     const prev = isMap(state.progress[a]) ? state.progress[a] : {};
+    // `start`: this wallet's first verified reading here, for retention (statsOf).
+    const start = Math.min(Number(prev.start) || at, Number(prev.firstPhoto) || at, at);
     state.progress[a] = first
-      ? { ...prev, firstPhoto: prev.firstPhoto || at, last: at }
-      : { ...prev, last: at, n: (Number(prev.n) || 0) + 1, paid: (Number(prev.paid) || 0) + (paid ? 1 : 0), lastPaid: paid ? at : (prev.lastPaid || null) };
+      ? { ...prev, start, firstPhoto: prev.firstPhoto || at, last: at }
+      : { ...prev, start, last: at, n: (Number(prev.n) || 0) + 1, paid: (Number(prev.paid) || 0) + (paid ? 1 : 0), lastPaid: paid ? at : (prev.lastPaid || null) };
     if (!isMap(state.settings)) state.settings = {};
     if (!state.settings.progressSince) state.settings.progressSince = at;
     boundProgress();
@@ -890,6 +892,40 @@ export const store = {
   //   firstPhoto  — the server holds a meter for it (the first photo, the starting point);
   //   reading     — a reading after the starting point was recorded (since `since`);
   //   paid        — a reading was paid (since `since`).
+  // Net saving over every reading with a known span (grant review, 11 December):
+  // the target minus what was used, so a reading ABOVE the target counts against
+  // it. Rewards only pay the part below 90% of the own average; this is the
+  // honest total. Added once per recorded reading (verify.js markPaid).
+  addNetSaving: (utility, kwh) => {
+    const v = Number(kwh);
+    if (!Number.isFinite(v)) return;
+    if (!isMap(state.settings)) state.settings = {};
+    const all = isMap(state.settings.netSaving) ? state.settings.netSaving : { since: Date.now() };
+    const u = isMap(all[utility]) ? all[utility] : { net: 0, readings: 0 };
+    all[utility] = { net: +(u.net + v).toFixed(3), readings: u.readings + 1 };
+    state.settings.netSaving = all;
+    persist();
+  },
+  netSaving: () => (isMap(state.settings?.netSaving) ? state.settings.netSaving : null),
+  // Active wallets and retention, as agreed with VeBetter (11 December): active =
+  // a wallet with at least one verified reading in the last 30 days; retention at N
+  // days = of the wallets that started at least N days ago, the share still sending
+  // readings N days or more after their first.
+  activity: (now = Date.now()) => {
+    const DAY = 86400000;
+    const progress = Object.values(state.progress).filter(isMap);
+    const startOf = (p) => Number(p.start) || Number(p.firstPhoto) || null;
+    const retention = (n) => {
+      const cohort = progress.filter((p) => startOf(p) && now - startOf(p) >= n * DAY);
+      const kept = cohort.filter((p) => (Number(p.last) || 0) - startOf(p) >= n * DAY);
+      return { cohort: cohort.length, kept: kept.length, rate: cohort.length ? +(kept.length / cohort.length).toFixed(3) : null };
+    };
+    return {
+      active30: progress.filter((p) => (Number(p.last) || 0) >= now - 30 * DAY).length,
+      retention30: retention(30),
+      retention90: retention(90),
+    };
+  },
   funnel: () => {
     const owners = new Set(Object.values(state.meterOwners).map((o) => String(o || "").toLowerCase()));
     const seen = Object.entries(state.seen);

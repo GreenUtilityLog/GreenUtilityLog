@@ -168,7 +168,10 @@ export function validateSubmission(body, opts = {}) {
       // Into the household's own average: a reading with a known span that isn't
       // "almost nothing" (an empty house or a stale reader would drag it down).
       if (SAVING_UTILS.has(utility) && !firstReading && !nearZero && lastAt && at > lastAt) {
-        store.addUsageSample(utility, meterKey, { t: at, usage, days: (at - lastAt) / 86400000 });
+        const realDays = (at - lastAt) / 86400000;
+        store.addUsageSample(utility, meterKey, { t: at, usage, days: realDays });
+        // The net saving against the target over the real span (can be negative).
+        store.addNetSaving(utility, own.perDay * realDays - usage);
       }
     },
   };

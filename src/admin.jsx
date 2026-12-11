@@ -766,7 +766,7 @@ function FlagsSummary({ T, flags, open, onToggle, onPick, onResolve, busy, readA
   );
 }
 
-function FunnelSummary({ T, rows, active = null, onPick = null }) {
+function FunnelSummary({ T, rows, active = null, onPick = null, activity = null, netSaving = null }) {
   const n = { blocked: 0, opened: 0, typed: 0, started: 0, reading: 0, paid: 0 };
   for (const r of rows) n[stageOf(r).id]++;
   const refused = rows.filter(recentRefusal).length;
@@ -790,6 +790,18 @@ function FunnelSummary({ T, rows, active = null, onPick = null }) {
         {cell("💰", n.paid, "paid", "paid")}
       </div>
       {onPick && <div style={{fontSize:9.5,color:T.textSoft,textAlign:"center",paddingBottom:refused ? 2 : 4}}>Tap a step to see only those wallets</div>}
+      {/* The grant milestones (11 December): active = a verified reading in the last
+          30 days; retention = of the wallets that started N days ago or more, the
+          share still sending readings N days after; net saving counts readings
+          above the target against it. */}
+      {activity && (
+        <div data-activity style={{fontSize:10.5,color:T.textMid,textAlign:"center",padding:"2px 6px 4px",lineHeight:1.5}}>
+          📈 {activity.active30} active (30 days)
+          {" · "}kept 30 d: {activity.retention30?.cohort ? `${activity.retention30.kept}/${activity.retention30.cohort}` : "–"}
+          {" · "}90 d: {activity.retention90?.cohort ? `${activity.retention90.kept}/${activity.retention90.cohort}` : "–"}
+          {netSaving?.electric && <>{" · "}net saved {Number(netSaving.electric.net).toFixed(1)} kWh over {netSaving.electric.readings} readings</>}
+        </div>
+      )}
       {refused > 0 && <div style={{fontSize:10.5,color:"#a04000",textAlign:"center",paddingBottom:4}} data-funnel="refused">⛔ {refused} wallet{refused !== 1 ? "s" : ""} had a submission refused in the last 7 days — tap its line for why</div>}
     </div>
   );
@@ -1117,7 +1129,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
             this phone), each with how far it got, so nothing has to be added by hand. */}
         {readApi && (
           <div style={{marginBottom:12}}>
-            {knownWallets && <FunnelSummary T={T} rows={allRows} active={stageFilter} onPick={(id) => { setStageFilter(stageFilter === id ? null : id); setExpanded(null); }} />}
+            {knownWallets && <FunnelSummary T={T} rows={allRows} activity={diag?.health?.activity || null} netSaving={diag?.health?.netSaving || null} active={stageFilter} onPick={(id) => { setStageFilter(stageFilter === id ? null : id); setExpanded(null); }} />}
             {flags && (
               <FlagsSummary T={T} flags={flags} open={flagsOpen} onToggle={() => setFlagsOpen(!flagsOpen)}
                 onResolve={readApi ? resolveFlags : null} busy={flagBusy} readApi={readApi}

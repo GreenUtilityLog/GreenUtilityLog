@@ -119,6 +119,7 @@ jobs:
             "keepAwake": h.get("keepAwake"),
             # How far wallets get: connected → registered → first photo → reading → paid.
             "funnel": h.get("funnel"),
+            "activity": h.get("activity"), "netSaving": h.get("netSaving"),
           }
           print("SNAPSHOT " + json.dumps(snap))
           # Also as an annotation: readable from the public API without a login.
