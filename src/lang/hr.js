@@ -30,7 +30,7 @@ export default {
     "intro.p2.2.t": "Pošalji stanje brojila",
     "intro.p2.2.s": "Fotografija ili automatski preko P1 čitača.",
     "intro.p2.3.t": "Primi B3TR",
-    "intro.p2.3.s": "Za svaki kWh ispod 8 kWh dnevno.",
+    "intro.p2.3.s": "Za svaki kWh ispod tvog cilja: prvo 8 kWh dnevno, zatim 90 % tvog vlastitog prosjeka.",
     "intro.p2.used": "Potrošnja danas",
     "intro.p2.target": "Dnevna norma",
     "intro.p2.saved": "Ušteđeno, isplaćeno u B3TR",
@@ -172,6 +172,8 @@ export default {
     "m.nearZero": "Gotovo nikakva potrošnja od tvog zadnjeg očitanja — to se bilježi bez nagrade. Je li broj točan?",
     "m.target.span": "Cilj {bench} {unit} — {perDay} dnevno za razdoblje od {days} dana otkad je bilo tvoje zadnje očitanje.",
     "m.target.day": "Cilj je {bench} {unit} dnevno. Što je duži razmak između očitanja, to je i cilj veći, do najviše {max} dana.",
+    "m.target.own": "Tvoj vlastiti cilj: {perDay} {unit} dnevno — 90 % tvog prosjeka u zadnjih 30 dana.",
+    "m.target.flat": "Zasad {perDay} {unit} dnevno — tvoj vlastiti cilj (90 % tvog 30-dnevnog prosjeka) počinje nakon još {left} izmjerenih dana.",
     "m.btn.connect": "Poveži novčanik za slanje",
     "m.btn.register": "Registriraj ovo brojilo →",
     "m.btn.photo": "📸 Fotografiraj brojilo →",
@@ -712,7 +714,7 @@ export default {
       },
       {
         "t": "Zarađuj B3TR",
-        "d": "Svaki kWh koji potrošiš ispod cilja (8 kWh dnevno) donosi B3TR na testnetu. Tvoje prvo očitanje postavlja početno stanje; očitanje bez uštede se bilježi, ali ne nagrađuje. Ukupnu zaradu prati na Početnoj, a svoje mjesto na Ljestvici."
+        "d": "Svaki kWh koji potrošiš ispod cilja (8 kWh dnevno u prvih 14 dana, zatim 90 % tvog vlastitog prosjeka za 30 dana) donosi B3TR na testnetu. Tvoje prvo očitanje postavlja početno stanje; očitanje bez uštede se bilježi, ali ne nagrađuje. Ukupnu zaradu prati na Početnoj, a svoje mjesto na Ljestvici."
       }
     ],
     "faqs": [
@@ -742,7 +744,7 @@ export default {
       },
       {
         "q": "Očitanje je poslano, ali nema B3TR — zašto?",
-        "a": "Tvoje prvo očitanje samo postavlja početno stanje, a očitanje u kojem je potrošnja jednaka cilju (8 kWh dnevno) ili veća bilježi se bez nagrade — B3TR dolazi samo od ušteđenih kWh. Slanje je potpuno odbijeno? Najčešći razlozi: novo očitanje nije veće od zadnjeg, fotografija je već korištena ili je za to brojilo aktivno razdoblje čekanja. Na ovom mobitelu već je bilo isplata na drugi novčanik? Jedna osoba, jedan novčanik: zarađivati može samo prvi novčanik na mobitelu. Pokušaj s novom fotografijom stvarnog brojila."
+        "a": "Tvoje prvo očitanje samo postavlja početno stanje, a očitanje u kojem je potrošnja jednaka cilju (8 kWh dnevno u prvih 14 dana, zatim 90 % tvog vlastitog prosjeka za 30 dana) ili veća bilježi se bez nagrade — B3TR dolazi samo od ušteđenih kWh. Slanje je potpuno odbijeno? Najčešći razlozi: novo očitanje nije veće od zadnjeg, fotografija je već korištena ili je za to brojilo aktivno razdoblje čekanja. Na ovom mobitelu već je bilo isplata na drugi novčanik? Jedna osoba, jedan novčanik: zarađivati može samo prvi novčanik na mobitelu. Pokušaj s novom fotografijom stvarnog brojila."
       },
       {
         "q": "Tko može koristiti aplikaciju?",
@@ -780,7 +782,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Dodirni Poveži i otvori VeWorld (postavljen na Mainnet) ili WalletConnect.",
-    "earn": "Svaki kWh koji potrošiš ispod cilja (8 kWh dnevno) donosi pravi B3TR u tvoj vlastiti novčanik. Tvoje prvo očitanje postavlja početno stanje; očitanje bez uštede se bilježi, ali ne nagrađuje. Ukupnu zaradu prati na Početnoj, a svoje mjesto na Ljestvici.",
+    "earn": "Svaki kWh koji potrošiš ispod cilja (8 kWh dnevno u prvih 14 dana, zatim 90 % tvog vlastitog prosjeka za 30 dana) donosi pravi B3TR u tvoj vlastiti novčanik. Tvoje prvo očitanje postavlja početno stanje; očitanje bez uštede se bilježi, ali ne nagrađuje. Ukupnu zaradu prati na Početnoj, a svoje mjesto na Ljestvici.",
     "real": "Da. Aplikacija radi na VeChain mainnetu: B3TR koje zaradiš pravi su tokeni u tvom vlastitom novčaniku. Iznos po ušteđenom kWh prati tjedni budžet VeBetterDAO-a.",
     "wallet": "Provjeri je li VeWorld prebačen na Mainnet. Na mobitelu koristi preglednik unutar aplikacije ili WalletConnect QR."
   },

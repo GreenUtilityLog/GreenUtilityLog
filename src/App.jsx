@@ -790,11 +790,23 @@ export const UTILS = [
 // We reward USING LESS, and only that — every B3TR is saved kWh × rate:
 //   reward = max(0, benchmark × days - usage) * rate     (consumption meters)
 //   reward = usage * rate                                (solar — produced energy)
-// USAGE_BENCHMARK is a fixed "efficient usage" threshold per day (not an average
-// — works from the first submission). A reading that saves nothing, and a meter's
+// USAGE_BENCHMARK is the flat target per day, used from the first submission until
+// 14 days of the meter's own use are measured; then the server's own target for the
+// meter (OWN_TARGETS below) replaces it. A reading that saves nothing, and a meter's
 // first reading (it only sets the starting point), is recorded without a reward.
 const REWARD_BASE     = { electric: 0, gas: 0, water: 0, solar: 0 };
 const USAGE_BENCHMARK = { electric: 8,   gas: 6,   water: 300, solar: 0   };
+// Each meter's own target per day, from the server (/wallet/seen → lastReadings[].target):
+// 90% of the household's own daily average of the last 30 days, or the flat one above
+// while fewer than 14 days are measured (server/config.js targetFor). Filled when the
+// server answers; until then, and for a meter it doesn't know, the flat target.
+export const OWN_TARGETS = {};
+// A target as people say it: 8, not 8.0; 4.5 stays 4.5.
+const nfTarget = (v) => nf(v, Math.abs(Number(v) - Math.round(Number(v))) < 0.05 ? 0 : 1);
+const targetPerDay = (utilId) => {
+  const n = Number(OWN_TARGETS[utilId]?.perDay);
+  return Number.isFinite(n) && n >= 0 ? n : (USAGE_BENCHMARK[utilId] ?? 0);
+};
 const SAVING_UTILS    = new Set(["electric", "gas", "water"]); // solar rewards production
 // MUST mirror server/config.js — the preview here and the payout there have to
 // agree, or the app promises a number it doesn't deliver.
@@ -828,14 +840,14 @@ function spanDays(msSinceLastReading) {
   return Math.min(Math.max(d, MIN_SPAN_DAYS), MAX_SPAN_DAYS);
 }
 
-function computeReward(utilId, usage, days = 1) {
+function computeReward(utilId, usage, days = 1, perDay = targetPerDay(utilId)) {
   const u = UTILS.find(x => x.id === utilId) || {};
   const span = Math.min(Math.max(Number(days) > 0 ? Number(days) : 1, MIN_SPAN_DAYS), MAX_SPAN_DAYS);
   const base = REWARD_BASE[utilId] ?? 0;
   const rate = u.rate ?? 0;
   let amount;
   if (SAVING_UTILS.has(utilId)) {
-    const saved = Math.max(0, (USAGE_BENCHMARK[utilId] ?? 0) * span - usage);
+    const saved = Math.max(0, perDay * span - usage);
     amount = base + saved * rate;
   } else {
     amount = base + Math.max(0, usage) * rate;
@@ -3161,7 +3173,7 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
 
         {readingReady && (() => {
           const span  = Math.min(Math.max(Number(days) > 0 ? Number(days) : 1, MIN_SPAN_DAYS), MAX_SPAN_DAYS);
-          const bench = +((USAGE_BENCHMARK[u.id] ?? 0) * span).toFixed(1);
+          const bench = +(targetPerDay(u.id) * span).toFixed(1);
           const saved = Math.max(0, bench - usage());
           const isSaving = SAVING_UTILS.has(u.id);
           // Almost no usage pays nothing (as the server does), so the line must not
@@ -3219,8 +3231,17 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
             {isSaving && (
               <div style={{fontSize:10,color:T.textSoft,lineHeight:1.5,margin:"-6px 0 12px 2px"}}>
                 {span > 1
-                  ? t("m.target.span", { bench, unit: u.unit, perDay: USAGE_BENCHMARK[u.id], days: nf(span, span % 1 ? 1 : 0) })
+                  ? t("m.target.span", { bench, unit: u.unit, perDay: nfTarget(targetPerDay(u.id)), days: nf(span, span % 1 ? 1 : 0) })
                   : t("m.target.day", { bench, unit: u.unit, max: MAX_SPAN_DAYS })}
+                {/* Where the target comes from: the household's own average, or the
+                    flat one while its own is still being measured. */}
+                {OWN_TARGETS[u.id] && (
+                  <div data-own-target style={{marginTop:3}}>
+                    {OWN_TARGETS[u.id].personal
+                      ? t("m.target.own", { perDay: nfTarget(targetPerDay(u.id)), unit: u.unit })
+                      : t("m.target.flat", { perDay: nfTarget(targetPerDay(u.id)), unit: u.unit, left: Math.max(1, Math.ceil((Number(OWN_TARGETS[u.id].minDays) || 14) - (Number(OWN_TARGETS[u.id].measuredDays) || 0))) })}
+                  </div>
+                )}
               </div>
             )}
           </>);
@@ -3514,7 +3535,7 @@ function ChartsScreen({ subs, T, part }) {
         </div>
         <div style={{fontSize:11.5,color:T.textMid,marginTop:10,lineHeight:1.45}} data-testid="period-now">
           {nowP.n
-            ? t(period === "month" ? "c.periodNowM" : "c.periodNowW", { kwh: nf(nowP.saved, 1), avg: nowP.avg != null ? nf(nowP.avg, 1) : "–", target: USAGE_BENCHMARK.electric })
+            ? t(period === "month" ? "c.periodNowM" : "c.periodNowW", { kwh: nf(nowP.saved, 1), avg: nowP.avg != null ? nf(nowP.avg, 1) : "–", target: nfTarget(targetPerDay("electric")) })
             : t(period === "month" ? "c.periodNoneM" : "c.periodNoneW")}
         </div>
       </div>
@@ -3563,7 +3584,7 @@ function ChartsScreen({ subs, T, part }) {
         // left out.
         const myS = subs.filter(s => s.type === u.id && s.status !== "failed" && (!saving || spanOfSub.get(s))).slice(0, 7).reverse();
         const series = myS.map(s => ({ v: saving ? usageOf(s) / spanOfSub.get(s) : usageOf(s), label: fmtDay(s.date || "") }));
-        const bench = saving ? (USAGE_BENCHMARK[u.id] ?? 0) : 0;
+        const bench = saving ? targetPerDay(u.id) : 0;
         const avg = series.length ? series.reduce((a, d) => a + d.v, 0) / series.length : 0;
         // Scale so the target line is always on-canvas, even when every bar is below it.
         const maxScale = Math.max(...series.map(d => d.v), bench * 1.15, 0.001);
@@ -4830,7 +4851,11 @@ export default function App() {
           for (const [u, t] of Object.entries(d.nextAt)) SERVER_NEXT_AT[u] = Number(t) || 0;
           setRulesVer(v => v + 1);
         }
-        if (Array.isArray(d.lastReadings)) setServerLast(d.lastReadings);
+        if (Array.isArray(d.lastReadings)) {
+          for (const k of Object.keys(OWN_TARGETS)) delete OWN_TARGETS[k];
+          for (const r of d.lastReadings) if (r?.target && r.utility) OWN_TARGETS[r.utility] = r.target;
+          setServerLast(d.lastReadings);
+        }
         // The server has seen this wallet now: an invite on this phone has done its
         // work (it only counts for a wallet seen for the first time).
         try { localStorage.removeItem(REF_KEY); } catch { /* no storage */ }
@@ -4984,6 +5009,7 @@ export default function App() {
     // server said about its meters, and its token balance.
     setDualTariff(false); setRegLow(""); setRegNormal(""); setFixBasis(null);
     setServerLast(null); setRegHint({}); setServerHasMeter(false); setWalletB3tr(null);
+    for (const k of Object.keys(OWN_TARGETS)) delete OWN_TARGETS[k];
     setVerifyKey(k => k + 1);
     setTab("home");
 

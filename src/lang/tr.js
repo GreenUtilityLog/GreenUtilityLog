@@ -30,7 +30,7 @@ export default {
     "intro.p2.2.t": "Sayaç okumanı gönder",
     "intro.p2.2.s": "Bir fotoğraf ya da P1 okuyucuyla otomatik.",
     "intro.p2.3.t": "B3TR al",
-    "intro.p2.3.s": "Günde 8 kWh'nin altındaki her kWh için.",
+    "intro.p2.3.s": "Hedefinin altındaki her kWh için: önce günde 8 kWh, sonra kendi ortalamanın %90'ı.",
     "intro.p2.used": "Bugünkü tüketim",
     "intro.p2.target": "Günlük hedef",
     "intro.p2.saved": "Tasarruf, B3TR olarak ödendi",
@@ -172,6 +172,8 @@ export default {
     "m.nearZero": "Son okumandan bu yana neredeyse hiç kullanım yok — bu, ödülsüz olarak kaydedilir. Sayıyı kontrol eder misin?",
     "m.target.span": "Hedef {bench} {unit} — son okumandan bu yana geçen {days} gün için günde {perDay}.",
     "m.target.day": "Hedef günde {bench} {unit}. Okumalar arasında daha uzun beklersen hedef de buna göre büyür, en fazla {max} güne kadar.",
+    "m.target.own": "Kendi hedefin: günde {perDay} {unit} — son 30 günlük ortalamanın %90'ı.",
+    "m.target.flat": "Şimdilik günde {perDay} {unit} — kendi hedefin (30 günlük ortalamanın %90'ı) {left} ölçülen gün daha sonra başlar.",
     "m.btn.connect": "Göndermek İçin Cüzdanı Bağla",
     "m.btn.register": "Bu sayacı kaydet →",
     "m.btn.photo": "📸 Sayaç fotoğrafını çek →",
@@ -712,7 +714,7 @@ export default {
       },
       {
         "t": "B3TR kazan",
-        "d": "Hedefin (günde 8 kWh) altında kullandığın her kWh, testnet'te B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et."
+        "d": "Hedefin (ilk 14 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, testnet'te B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et."
       }
     ],
     "faqs": [
@@ -742,7 +744,7 @@ export default {
       },
       {
         "q": "Gönderdim ama B3TR almadım — neden?",
-        "a": "İlk okuman yalnızca başlangıç noktanı belirler; hedefi (günde 8 kWh) ya da daha fazlasını kullandığın bir okuma ise ödülsüz kaydedilir — B3TR yalnızca tasarruf edilen kWh'den gelir. Tamamen mi reddedildi? En yaygın nedenler: yeni okuma bir öncekinden yüksek değil, fotoğraf daha önce kullanılmış ya da o sayaç için bekleme süresi devam ediyor. Bu telefonda daha önce başka bir cüzdana mı ödeme yapıldı? Bir kişi, bir cüzdan: bir telefonda yalnızca ilk cüzdan kazanabilir. Gerçek bir sayacın yeni bir fotoğrafını çekmeyi dene."
+        "a": "İlk okuman yalnızca başlangıç noktanı belirler; hedefi (ilk 14 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) ya da daha fazlasını kullandığın bir okuma ise ödülsüz kaydedilir — B3TR yalnızca tasarruf edilen kWh'den gelir. Tamamen mi reddedildi? En yaygın nedenler: yeni okuma bir öncekinden yüksek değil, fotoğraf daha önce kullanılmış ya da o sayaç için bekleme süresi devam ediyor. Bu telefonda daha önce başka bir cüzdana mı ödeme yapıldı? Bir kişi, bir cüzdan: bir telefonda yalnızca ilk cüzdan kazanabilir. Gerçek bir sayacın yeni bir fotoğrafını çekmeyi dene."
       },
       {
         "q": "Uygulamayı kimler kullanabilir?",
@@ -780,7 +782,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Bağlan'a dokun ve VeWorld'ü (Mainnet'e ayarlı) veya WalletConnect'i aç.",
-    "earn": "Hedefin (günde 8 kWh) altında kullandığın her kWh, kendi cüzdanına gerçek B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et.",
+    "earn": "Hedefin (ilk 14 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, kendi cüzdanına gerçek B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et.",
     "real": "Evet. Uygulama VeChain mainnet üzerinde çalışıyor: kazandığın B3TR'ler kendi cüzdanındaki gerçek token'lar. Tasarruf edilen kWh başına miktar, haftalık VeBetterDAO bütçesine bağlıdır.",
     "wallet": "VeWorld'ün Mainnet'e ayarlı olduğundan emin ol. Mobilde uygulama içi tarayıcıyı veya WalletConnect QR kodunu kullan."
   },

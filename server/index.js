@@ -7,7 +7,7 @@ import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import express from "express";
 import cors from "cors";
 import { COOLDOWN_MS } from "./config.js";
-import { PORT, ALLOWED_ORIGINS, NETWORK, NODE_URL, APP_ID, OCR_ENABLED, isBanned, REQUIRE_PASS, PASSPORT_GRANTS_ACCESS, ACCESS_MODES, defaultAccess, UNITS, pickUtility, pickAnyUtility, isEnabledUtility, MAX_PAYOUT_PER_SUBMISSION, ENABLED_UTILITIES, REWARD_BASE, USAGE_BOUNDS } from "./config.js";
+import { PORT, ALLOWED_ORIGINS, NETWORK, NODE_URL, APP_ID, OCR_ENABLED, isBanned, REQUIRE_PASS, PASSPORT_GRANTS_ACCESS, ACCESS_MODES, defaultAccess, UNITS, pickUtility, pickAnyUtility, isEnabledUtility, MAX_PAYOUT_PER_SUBMISSION, ENABLED_UTILITIES, REWARD_BASE, USAGE_BOUNDS, targetFor, OWN_MIN_DAYS } from "./config.js";
 import { validateSubmission, validMeterNo } from "./verify.js";
 import { verifyPhoto, checkReadingOnPhoto, readingCheckMode, meterNoOnPhoto, meterNoCheckMode, photoPrint, printDistance } from "./media.js";
 import { store, refCodeOf } from "./store.js";
@@ -1579,6 +1579,7 @@ app.post("/reward", async (req, res) => {
       prevRead: v.prev,    // server baseline, not the client-sent prevRead
       usage:    v.usage,   // server-validated usage
       days:     v.days,    // the span it covers, for the on-chain saving
+      perDay:   v.perDay,  // the target per day it was judged against
       amount:   pay.amount,
       receiver: req.body.address,
       source:   "photo",
@@ -1622,6 +1623,7 @@ app.post("/reward", async (req, res) => {
     const reasons = [];
     if (readingFlag) reasons.push(readingFlag);
     if (v.nearZero) reasons.push(v.nearZero);
+    if (v.suddenFall) reasons.push(v.suddenFall);
     reasons.push(...sybilFlags, ...deviceFlags);
     // The app's own text recognition is weaker than the server's: when the server
     // found the reading on the photo, the app's "not in the photo" / "unreadable"
@@ -1657,9 +1659,9 @@ app.post("/reward", async (req, res) => {
     if (recordOnly) {
       return res.json({ txid: null, amount: 0, fullAmount: 0, recorded: true, reason: v.noReward || "recorded, no reward this time", usage: v.usage,
         // Nothing was paid, so nothing counts as saved (also when the wallet check held it to 0).
-        ...savingOf({ utility: req.body.utility, usage: v.usage, days: v.days, noImpact: true, firstReading: !!v.firstReading }), flagged: reasons.length > 0, pending: false });
+        ...savingOf({ utility: req.body.utility, usage: v.usage, days: v.days, noImpact: true, firstReading: !!v.firstReading, perDay: v.perDay }), flagged: reasons.length > 0, pending: false });
     }
-    res.json({ txid, amount: pay.amount, fullAmount: v.amount, factor: pay.factor, flagged: reasons.length > 0, usage: v.usage, ...savingOf({ utility: req.body.utility, usage: v.usage, days: v.days, noImpact: !!(v.firstReading || v.nearZero) }), pending: payoutPending(txid) });
+    res.json({ txid, amount: pay.amount, fullAmount: v.amount, factor: pay.factor, flagged: reasons.length > 0, usage: v.usage, ...savingOf({ utility: req.body.utility, usage: v.usage, days: v.days, noImpact: !!(v.firstReading || v.nearZero), perDay: v.perDay }), pending: payoutPending(txid) });
   } catch (e) {
     console.error("[/reward]", scrub(e?.message || e));
     if (!res.headersSent) {
@@ -2205,7 +2207,13 @@ app.post("/wallet/seen", async (req, res) => {
     // its first submission; the server measures from its own record either way.
     lastReadings: !knownDevice(address, req.body?.device) ? [] : store.metersForWallet(address)
       .filter((m) => ENABLED_UTILITIES.has(m.utility) && m.last != null)
-      .map((m) => ({ utility: m.utility, meterNo: m.meterNo, reading: m.last, at: store.lastReadingAt(m.utility, m.meterNo) || null })),
+      .map((m) => {
+        // The target this meter's next reading is judged against: its own (90% of its
+        // 30-day average) or, while fewer than 14 days are measured, the flat one.
+        const own = targetFor(m.utility, store.usageSamples(m.utility, m.meterNo));
+        return { utility: m.utility, meterNo: m.meterNo, reading: m.last, at: store.lastReadingAt(m.utility, m.meterNo) || null,
+          target: { perDay: own.perDay, personal: own.personal, measuredDays: own.measuredDays, minDays: OWN_MIN_DAYS } };
+      }),
   });
 });
 
@@ -2495,6 +2503,7 @@ async function settleMeterReading({ address, utility = "electric", meterNo }) {
       prevRead: v.prev,
       usage:    v.usage,
       days:     v.days,
+      perDay:   v.perDay,
       amount:   pay.amount,
       receiver: addr,
       // "push" for a reader, "powerfox"/"tibber" for a cloud source; no photo either way.
@@ -2508,6 +2517,7 @@ async function settleMeterReading({ address, utility = "electric", meterNo }) {
     store.noteReading(addr, { paid: !recordOnly, first: !!v.firstReading });
     if (!recordOnly) recordPayout(v.amount);
     if (v.nearZero) { try { store.addFlag(txid || `rec-${addr.toLowerCase().slice(2, 10)}-${Date.now()}`, addr, `${v.nearZero} (reader)`); } catch {} }
+    if (v.suddenFall) { try { store.addFlag(`fall-${addr.toLowerCase().slice(2, 10)}-${Date.now()}`, addr, `${v.suddenFall} (reader)`); } catch {} }
     // This pairing has now produced a real payout, which means its readings and the
     // stored baseline are on the same scale. That closes /meter/rebaseline: the
     // escape hatch exists for a starting point that was never comparable, not for
@@ -2520,7 +2530,7 @@ async function settleMeterReading({ address, utility = "electric", meterNo }) {
     journalApplied(txid);
     await store.flush(); // durable before returning, so a crash can't replay this reading
     await guard.commit();
-    return { ok: true, txid, amount: pay.amount, fullAmount: recordOnly ? 0 : v.amount, factor: pay.factor, usage: v.usage, ...savingOf({ utility, usage: v.usage, days: v.days, noImpact: recordOnly || !!(v.firstReading || v.nearZero), firstReading: !!v.firstReading }), reading: Number(latest.reading), source: latest.source || "meter",
+    return { ok: true, txid, amount: pay.amount, fullAmount: recordOnly ? 0 : v.amount, factor: pay.factor, usage: v.usage, ...savingOf({ utility, usage: v.usage, days: v.days, noImpact: recordOnly || !!(v.firstReading || v.nearZero), firstReading: !!v.firstReading, perDay: v.perDay }), reading: Number(latest.reading), source: latest.source || "meter",
       pending: txid ? payoutPending(txid) : false, ...(recordOnly ? { recorded: true, reason: v.noReward || "recorded, no reward this time" } : {}) };
   } catch (e) {
     // Once paid, a throw in the bookkeeping after it must not reach the caller as

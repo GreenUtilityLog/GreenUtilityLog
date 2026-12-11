@@ -30,7 +30,7 @@ export default {
     "intro.p2.2.t": "Skicka din mätarställning",
     "intro.p2.2.s": "Ett foto, eller automatiskt via en P1-läsare.",
     "intro.p2.3.t": "Få B3TR",
-    "intro.p2.3.s": "För varje kWh under 8 kWh per dag.",
+    "intro.p2.3.s": "För varje kWh under ditt mål: först 8 kWh per dag, sedan 90 % av ditt eget snitt.",
     "intro.p2.used": "Förbrukning idag",
     "intro.p2.target": "Dagsmål",
     "intro.p2.saved": "Sparat, utbetalt i B3TR",
@@ -172,6 +172,8 @@ export default {
     "m.nearZero": "Nästan ingen förbrukning sedan din senaste avläsning — det registreras utan belöning. Stämmer siffran?",
     "m.target.span": "Mål {bench} {unit} — {perDay} per dag under de {days} dagarna sedan din senaste avläsning.",
     "m.target.day": "Mål {bench} {unit} per dag. Går det längre tid mellan avläsningarna växer målet med, upp till {max} dagar.",
+    "m.target.own": "Ditt eget mål: {perDay} {unit} per dag — 90 % av ditt snitt de senaste 30 dagarna.",
+    "m.target.flat": "Tills vidare {perDay} {unit} per dag — ditt eget mål (90 % av ditt 30-dagarssnitt) börjar efter {left} uppmätta dagar till.",
     "m.btn.connect": "Anslut plånbok för att skicka in",
     "m.btn.register": "Registrera den här mätaren →",
     "m.btn.photo": "📸 Fotografera mätaren →",
@@ -712,7 +714,7 @@ export default {
       },
       {
         "t": "Tjäna B3TR",
-        "d": "Varje kWh du använder under målet (8 kWh per dag) ger B3TR på Testnet. Din första avläsning sätter ditt startvärde; en avläsning utan besparing registreras men belönas inte. Följ din total under Hem och din placering på Topplista."
+        "d": "Varje kWh du använder under målet (8 kWh per dag de första 14 dagarna, sedan 90 % av ditt eget snitt över 30 dagar) ger B3TR på Testnet. Din första avläsning sätter ditt startvärde; en avläsning utan besparing registreras men belönas inte. Följ din total under Hem och din placering på Topplista."
       }
     ],
     "faqs": [
@@ -742,7 +744,7 @@ export default {
       },
       {
         "q": "Jag skickade in men fick inga B3TR — varför?",
-        "a": "Din första avläsning sätter bara ditt startvärde, och en avläsning där du använde målet (8 kWh per dag) eller mer registreras utan belöning — B3TR kommer bara från sparade kWh. Nekades den helt? Vanligaste orsakerna: den nya mätarställningen är inte högre än den förra, fotot har använts förut, eller så pågår en väntetid för den mätaren. Har en annan plånbok redan fått betalt på den här telefonen? En person, en plånbok: bara den första plånboken på en telefon kan tjäna. Prova ett nytt foto av en riktig mätare."
+        "a": "Din första avläsning sätter bara ditt startvärde, och en avläsning där du använde målet (8 kWh per dag de första 14 dagarna, sedan 90 % av ditt eget snitt över 30 dagar) eller mer registreras utan belöning — B3TR kommer bara från sparade kWh. Nekades den helt? Vanligaste orsakerna: den nya mätarställningen är inte högre än den förra, fotot har använts förut, eller så pågår en väntetid för den mätaren. Har en annan plånbok redan fått betalt på den här telefonen? En person, en plånbok: bara den första plånboken på en telefon kan tjäna. Prova ett nytt foto av en riktig mätare."
       },
       {
         "q": "Vem kan använda appen?",
@@ -780,7 +782,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Tryck på Anslut och öppna VeWorld (inställt på Mainnet) eller WalletConnect.",
-    "earn": "Varje kWh du använder under målet (8 kWh per dag) ger riktiga B3TR i din egen plånbok. Din första avläsning sätter ditt startvärde; en avläsning utan besparing registreras men belönas inte. Följ din total under Hem och din placering på Topplista.",
+    "earn": "Varje kWh du använder under målet (8 kWh per dag de första 14 dagarna, sedan 90 % av ditt eget snitt över 30 dagar) ger riktiga B3TR i din egen plånbok. Din första avläsning sätter ditt startvärde; en avläsning utan besparing registreras men belönas inte. Följ din total under Hem och din placering på Topplista.",
     "real": "Ja. Appen körs på VeChain Mainnet: de B3TR du tjänar är riktiga tokens i din egen plånbok. Beloppet per sparad kWh följer VeBetterDAO:s veckobudget.",
     "wallet": "Se till att VeWorld är inställt på Mainnet. På mobilen: använd webbläsaren i appen eller WalletConnect-QR."
   },

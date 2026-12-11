@@ -30,7 +30,7 @@ export default {
     "intro.p2.2.t": "Invia la tua lettura",
     "intro.p2.2.s": "Una foto, o in automatico con un lettore P1.",
     "intro.p2.3.t": "Ricevi B3TR",
-    "intro.p2.3.s": "Per ogni kWh sotto 8 kWh al giorno.",
+    "intro.p2.3.s": "Per ogni kWh sotto il tuo obiettivo: prima 8 kWh al giorno, poi il 90% della tua media.",
     "intro.p2.used": "Consumo di oggi",
     "intro.p2.target": "Obiettivo giornaliero",
     "intro.p2.saved": "Risparmiato, pagato in B3TR",
@@ -172,6 +172,8 @@ export default {
     "m.nearZero": "Consumo quasi nullo dalla tua ultima lettura — viene registrata senza ricompensa. Vuoi controllare il numero?",
     "m.target.span": "Obiettivo {bench} {unit} — {perDay} al giorno per i {days} giorni dalla tua ultima lettura.",
     "m.target.day": "Obiettivo {bench} {unit} al giorno. Se passa più tempo tra una lettura e l'altra, l'obiettivo cresce di conseguenza, fino a {max} giorni.",
+    "m.target.own": "Il tuo obiettivo: {perDay} {unit} al giorno — il 90% della tua media degli ultimi 30 giorni.",
+    "m.target.flat": "Per ora {perDay} {unit} al giorno — il tuo obiettivo personale (il 90% della media di 30 giorni) parte dopo altri {left} giorni misurati.",
     "m.btn.connect": "Connetti il wallet per inviare",
     "m.btn.register": "Registra questo contatore →",
     "m.btn.photo": "📸 Fotografa il contatore →",
@@ -712,7 +714,7 @@ export default {
       },
       {
         "t": "Guadagna B3TR",
-        "d": "Ogni kWh che consumi sotto l'obiettivo (8 kWh al giorno) ti fa guadagnare B3TR su Testnet. La prima lettura fissa il tuo punto di partenza; una lettura senza risparmio viene registrata, ma non premiata. Segui il tuo totale nella Home e la tua posizione nella Classifica."
+        "d": "Ogni kWh che consumi sotto l'obiettivo (8 kWh al giorno nei primi 14 giorni, poi il 90% della tua media degli ultimi 30 giorni) ti fa guadagnare B3TR su Testnet. La prima lettura fissa il tuo punto di partenza; una lettura senza risparmio viene registrata, ma non premiata. Segui il tuo totale nella Home e la tua posizione nella Classifica."
       }
     ],
     "faqs": [
@@ -742,7 +744,7 @@ export default {
       },
       {
         "q": "Ho inviato ma non ho ricevuto B3TR — perché?",
-        "a": "La tua prima lettura fissa solo il punto di partenza, e una lettura in cui hai consumato quanto l'obiettivo (8 kWh al giorno) o di più viene registrata senza ricompensa — i B3TR arrivano solo dai kWh risparmiati. Invio rifiutato del tutto? I motivi più comuni: la nuova lettura non è più alta dell'ultima, la foto era già stata usata, oppure è attiva un'attesa per quell'utenza. Su questo telefono è già stato pagato un altro wallet? Una persona, un wallet: solo il primo wallet su un telefono può guadagnare. Prova con una foto nuova di un contatore vero."
+        "a": "La tua prima lettura fissa solo il punto di partenza, e una lettura in cui hai consumato quanto l'obiettivo (8 kWh al giorno nei primi 14 giorni, poi il 90% della tua media degli ultimi 30 giorni) o di più viene registrata senza ricompensa — i B3TR arrivano solo dai kWh risparmiati. Invio rifiutato del tutto? I motivi più comuni: la nuova lettura non è più alta dell'ultima, la foto era già stata usata, oppure è attiva un'attesa per quell'utenza. Su questo telefono è già stato pagato un altro wallet? Una persona, un wallet: solo il primo wallet su un telefono può guadagnare. Prova con una foto nuova di un contatore vero."
       },
       {
         "q": "Chi può usare l'app?",
@@ -780,7 +782,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Tocca Connetti e apri VeWorld (impostato su Mainnet) o WalletConnect.",
-    "earn": "Ogni kWh che consumi sotto l'obiettivo (8 kWh al giorno) ti fa guadagnare B3TR veri nel tuo wallet. La prima lettura fissa il tuo punto di partenza; una lettura senza risparmio viene registrata, ma non premiata. Segui il tuo totale nella Home e la tua posizione nella Classifica.",
+    "earn": "Ogni kWh che consumi sotto l'obiettivo (8 kWh al giorno nei primi 14 giorni, poi il 90% della tua media degli ultimi 30 giorni) ti fa guadagnare B3TR veri nel tuo wallet. La prima lettura fissa il tuo punto di partenza; una lettura senza risparmio viene registrata, ma non premiata. Segui il tuo totale nella Home e la tua posizione nella Classifica.",
     "real": "Sì. L'app gira su VeChain Mainnet: i B3TR che guadagni sono token veri nel tuo wallet. L'importo per kWh risparmiato segue il budget settimanale di VeBetterDAO.",
     "wallet": "Assicurati che VeWorld sia impostato su Mainnet. Da telefono, usa il browser interno dell'app o il QR di WalletConnect."
   },

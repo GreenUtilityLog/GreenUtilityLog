@@ -195,7 +195,9 @@ const CO2_PER_UNIT = { electric: 400, gas: 1900, water: 0.34, solar: 400 };
 // `days` the span it covers: the benchmark covers the same days, exactly as in the
 // reward (config.js computeReward), so the chain records the saving that was paid.
 const spanOf = (days) => Math.min(Math.max(Number(days) > 0 ? Number(days) : 1, MIN_SPAN_DAYS), MAX_SPAN_DAYS);
-const savedBelowBenchmark = (utility, usage, days) => Math.max(0, (USAGE_BENCHMARK[utility] ?? 0) * spanOf(days) - usage);
+// `perDay`: the meter's own target per day (config.js targetFor); the flat one without it.
+const perDayOf = (utility, perDay) => (perDay != null && Number.isFinite(Number(perDay)) ? Number(perDay) : (USAGE_BENCHMARK[utility] ?? 0));
+const savedBelowBenchmark = (utility, usage, days, perDay = null) => Math.max(0, perDayOf(utility, perDay) * spanOf(days) - usage);
 // The span a reading covers and what it saved below the benchmark over that span:
 // written into the on-chain metadata, and sent back to the app with the answer so
 // Progress shows the saving that was paid on (the app can't always work it out: it
@@ -204,19 +206,21 @@ const savedBelowBenchmark = (utility, usage, days) => Math.max(0, (USAGE_BENCHMA
 // A meter's first reading has no span: it only sets the starting point, so `days`
 // is left out (the app would otherwise draw its whole usage since the typed
 // baseline as one day's use).
-export function savingOf({ utility, usage, days = 1, noImpact = false, firstReading = false }) {
+export function savingOf({ utility, usage, days = 1, noImpact = false, firstReading = false, perDay = null }) {
   const u = Math.max(0, Number(usage) || 0);
   return {
     ...(firstReading ? {} : { days: +spanOf(days).toFixed(2) }),
-    ...(SAVING_UTILS.has(utility) ? { savedKwh: noImpact ? 0 : +savedBelowBenchmark(utility, u, days).toFixed(3) } : {}),
+    ...(SAVING_UTILS.has(utility) ? { savedKwh: noImpact ? 0 : +savedBelowBenchmark(utility, u, days, perDay).toFixed(3) } : {}),
+    // The target per day the saving was measured against (the household's own, or the flat one).
+    ...(SAVING_UTILS.has(utility) && !firstReading ? { target: +perDayOf(utility, perDay).toFixed(3) } : {}),
   };
 }
-function computeImpact({ utility, usage, days = 1 }) {
+function computeImpact({ utility, usage, days = 1, perDay = null }) {
   const factor = CO2_PER_UNIT[utility];
   if (!factor || !(usage >= 0)) return {};
   let avoidedUnits;
   if (!SAVING_UTILS.has(utility)) avoidedUnits = usage;                          // solar: clean energy produced
-  else avoidedUnits = savedBelowBenchmark(utility, usage, days);                 // saved below the benchmark
+  else avoidedUnits = savedBelowBenchmark(utility, usage, days, perDay);         // saved below the target
   const grams = Math.round(avoidedUnits * factor);
   return grams > 0 ? { carbon: grams } : {};
 }
@@ -552,21 +556,21 @@ const proofNum = (v) => (Number.isFinite(Number(v)) ? String(Number(v)) : "?");
 // `noImpact`: a payout held to the base amount (a meter's first reading, almost no
 // usage) claims no saving — its "usage" is the submitter's word or a stale value,
 // and the chain record shouldn't present it as kilograms of CO2 avoided.
-export async function distributeReward({ utility, meterNo, reading, prevRead, usage, days = 1, amount, receiver, source, noImpact = false, onSigned }) {
+export async function distributeReward({ utility, meterNo, reading, prevRead, usage, days = 1, perDay = null, amount, receiver, source, noImpact = false, onSigned }) {
   const label = UTILITY_LABELS[utility] || utility;
   const u = Math.max(0, Number(usage) || 0);
   // Units as VeBetterDAO defines them (vechain-ai-skills, sustainability-proofs):
   // carbon g CO2e, energy Wh saved, water ml, clean_energy_production_wh Wh made.
   const impacts = {};
   if (!noImpact) {
-    Object.assign(impacts, computeImpact({ utility, usage: u, days })); // { carbon: grams } or {}
+    Object.assign(impacts, computeImpact({ utility, usage: u, days, perDay })); // { carbon: grams } or {}
     if (utility === "electric") {
-      const savedKwh = savedBelowBenchmark("electric", u, days);
+      const savedKwh = savedBelowBenchmark("electric", u, days, perDay);
       if (savedKwh > 0) impacts.energy = savedKwh * 1000; // Wh
     } else if (utility === "solar") {
       impacts.clean_energy_production_wh = u * 1000; // Wh produced
     } else if (utility === "water") {
-      const savedL = savedBelowBenchmark("water", u, days);
+      const savedL = savedBelowBenchmark("water", u, days, perDay);
       if (savedL > 0) impacts.water = savedL * 1000; // ml
     }
   }
@@ -576,7 +580,7 @@ export async function distributeReward({ utility, meterNo, reading, prevRead, us
     usage: u, b3tr: amount, timestamp: new Date().toISOString(), appVersion: APP_VERSION,
     // The span this reading covers and what was saved below the benchmark over it:
     // the figure the reward is paid on, so anyone reading the chain can redo the sum.
-    ...savingOf({ utility, usage: u, days, noImpact }),
+    ...savingOf({ utility, usage: u, days, noImpact, perDay }),
     // Where the number came from. An admin reviewing a payout could not tell a
     // photographed reading from one a reader pushed, which matters: only the first
     // has a photo to check, and only the second was never seen by a human. Written
