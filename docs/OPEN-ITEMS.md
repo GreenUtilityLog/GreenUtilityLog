@@ -252,6 +252,7 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: de taal, 
 - [x] Doorlopende bridge (Docker, Home Assistant-add-on): na een stand in de wachttijd stuurt hij de volgende op het moment dat de server zegt dat hij betaald kan worden (`nextAt`), niet pas 12 uur later. Helper en add-on 1.5.8 (#272)
 - [x] Menubalk: Androids knoppenbalk (48 px) bedekte de labels in een in-app-browser die tot onderaan tekent; tot 56 px telt nu mee (#272)
 - [x] Meterkaart: de titel noemt Home Assistant net als de instellink; knop "📸 Maak nu de foto" onder de fotomelding; "nu" in de tijdlijn in dezelfde stijl als GISTEREN/VANDAAG (#272)
+- [x] "Volledig klassement ↓" op Voortgang opende de lijst ver onder beeld, zodat het leek alsof de knop niets deed; hij scrolt er nu ook heen (#274)
 - [ ] De Home Assistant-integratie (HACS, Python) kijkt nog niet naar `nextAt`: na een stand in de wachttijd komt de volgende pas na het ingestelde interval (standaard 12 uur)
 
 ## Bewust zo gelaten

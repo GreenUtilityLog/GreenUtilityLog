@@ -936,8 +936,16 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     await shot("13d-board-all");
     rows = (await top.innerText()).split("\n").join(" | ");
     assert.match(rows, /🥇[\s|]*0xaaaa[^B]*40,00/, `all time: the long-timer first: ${rows}`);
+    // "Full leaderboard" opens the list AND brings it into view: it used to switch
+    // a tab far below the screen, so on a phone nothing seemed to happen.
+    await page.evaluate(() => window.scrollTo(0, 0)); await wait(200);
+    await top.getByRole("button", { name: /Volledig klassement/ }).click(); await wait(1200);
+    const boardTab = page.getByRole("tab", { name: "Klassement" });
+    assert.equal(await boardTab.getAttribute("aria-selected"), "true", "the full list is open");
+    const box = await boardTab.boundingBox(), vh = page.viewportSize().height;
+    assert.ok(box && box.y >= 0 && box.y + box.height <= vh, `the full list is on screen: ${JSON.stringify(box)} of ${vh}`);
     // The full list follows the same switch, and names the streak.
-    await page.getByRole("tab", { name: "Klassement" }).click(); await wait(400);
+    await boardTab.click(); await wait(400);
     assert.match(await text(), /2 dagen op rij/, "the streak in the full list");
     // The impact page (4 December), from Profile: the same payouts, added up.
     await page.locator(".bnav button").nth(3).click(); await wait(600);
