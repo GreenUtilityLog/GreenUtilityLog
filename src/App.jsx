@@ -3752,6 +3752,14 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
   ].map((b) => ({ ...b, unlocked: b.unlocked ?? b.have >= b.need }));
   const earnedN = badges.filter((b) => b.unlocked).length;
   const [view, setView] = useState("usage");
+  // "Full leaderboard" switched the tab far below without moving the page, so on a
+  // phone nothing seemed to happen (owner, 12 December: "button doesn't work"). It
+  // now also scrolls to the tabs, where the full list opens.
+  const tabsRef = useRef(null);
+  const openFullBoard = () => {
+    setView("board");
+    setTimeout(() => { try { tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); } catch { /* old browser */ } }, 0);
+  };
   const label = { fontSize:11.5, fontWeight:700, letterSpacing:0, color: T.textSoft };
   const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 10 };
   const meterReadings = countReadings(subs);
@@ -3819,7 +3827,7 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
               <span style={{ fontWeight: 800, color: T.text }}>{nf(item.b3tr)} <span style={{ fontSize: 10, color: T.textSoft }}>B3TR</span></span>
             </div>
           ))}
-          <button type="button" onClick={() => setView("board")} style={{ marginTop: 8, minHeight: 40, width: "100%", border: `1px solid ${T.border}`, borderRadius: 6, background: "transparent", color: T.textMid, fontWeight: 700, fontSize: 12, cursor: "pointer" }}>{t("p.fullBoard")}</button>
+          <button type="button" data-full-board onClick={openFullBoard} style={{ marginTop: 8, minHeight: 40, width: "100%", border: `1px solid ${T.border}`, borderRadius: 6, background: "transparent", color: T.textMid, fontWeight: 700, fontSize: 12, cursor: "pointer" }}>{t("p.fullBoard")}</button>
         </div>
       )}
 
@@ -3836,7 +3844,7 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
         ))}
       </div>
 
-      <div role="tablist" aria-label={t("p.tabs")} style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 3, padding: 3, margin: "0 14px 12px", background: T.bgAlt, borderRadius: 6 }}>
+      <div ref={tabsRef} role="tablist" aria-label={t("p.tabs")} style={{ scrollMarginTop: 90, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 3, padding: 3, margin: "0 14px 12px", background: T.bgAlt, borderRadius: 6 }}>
         {[["usage", t("p.tab.usage")], ["board", t("p.tab.board")], ["badges", t("p.tab.badges")]].map(([id, name]) => {
           const on = view === id;
           return (
