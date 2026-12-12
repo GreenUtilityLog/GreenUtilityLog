@@ -565,6 +565,7 @@ await step("a reader whose payouts wait for a photo: the timeline says so, nothi
     assert.match(t, /First a photo of your meter/, "the timeline's next step is a photo");
     assert.match(t, /automatic payouts wait for one photo/);
     assert.equal(await page.getByRole("button", { name: /^(Claim now|Submit)/ }).count(), 0, "no claim button while paused");
+    assert.equal(await page.getByRole("button", { name: /Take the photo now/ }).count(), 1, "one tap to the photo, next to the notice");
     assert.doesNotMatch(t, /Next reward possible/, "no 'next reward' promise while paused");
     // A reading that saved nothing isn't "Paid +0.00"; and the time isn't split
     // mid-way ("TODAY 06: | 18:42") when the clock is 12-hour.

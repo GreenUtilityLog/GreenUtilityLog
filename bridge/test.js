@@ -696,6 +696,26 @@ test("running on, a refused token waits hours before asking again; other failure
   } finally { homewizard.close(); be.close(); }
 });
 
+test("running on, a reading during the cooldown is followed by one at nextAt, not a whole interval later", async () => {
+  const homewizard = await fake(hw);
+  const pushes = [];
+  let nextAt = 0;
+  const be = await fake((req, res) => { req.resume(); req.on("end", () => { pushes.push(Date.now()); res.end(JSON.stringify({ ok: true, nextAt })); }); });
+  // The first push: payable again in 1.5 s (still in the cooldown). The second: payable now, so 20 h.
+  nextAt = Date.now() + 1500;
+  const p = spawn(process.execPath, [GUL, "--token=t-next", `--ip=127.0.0.1:${homewizard.address().port}`, `--ingest=http://127.0.0.1:${be.address().port}/x`],
+    { env: { ...process.env, GUL_NEXT_MARGIN_MS: "100", GUL_RETRY_WAIT_MS: "50", GUL_DATA_DIR: mkdtempSync(join(tmpdir(), "gul next ")) } });
+  let out = ""; p.stdout.on("data", (c) => (out += c)); p.stderr.on("data", (c) => (out += c));
+  try {
+    await new Promise((r) => { const iv = setInterval(() => { if (pushes.length) { clearInterval(iv); r(); } }, 20); });
+    nextAt = Date.now() + 20 * 3600e3;
+    await new Promise((r) => setTimeout(r, 3500));
+    assert.equal(pushes.length, 2, `a second push at nextAt, and no third: ${out}`);
+    assert.ok(pushes[1] - pushes[0] >= 1400, "not before nextAt");
+    assert.match(out, /sending the next one then/);
+  } finally { p.kill(); homewizard.close(); be.close(); }
+});
+
 test("one tariff register alone is no reading: nothing is pushed", async () => {
   const reader = await fake((req, res) => { res.setHeader("content-type", "application/json"); res.end(JSON.stringify({ total_power_import_t1_kwh: 100.5 })); });
   let pushed = false;

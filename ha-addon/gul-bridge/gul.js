@@ -48,7 +48,7 @@ const https = require("node:https");
 // Sent with every request as the User-Agent, so the server can tell which bridge
 // versions are still out there. The Home Assistant add-on carries the same number
 // (ha-addon/gul-bridge/config.yaml); CI checks they match.
-const BRIDGE_VERSION = "1.5.7";
+const BRIDGE_VERSION = "1.5.8";
 const USER_AGENT = `GreenUtilityLog-bridge/${BRIDGE_VERSION} (node ${process.versions.node}; ${process.platform})`;
 // No meter, reader or server answer is anywhere near this. A device or proxy that
 // streams without end used to fill the bridge's memory.
@@ -938,8 +938,21 @@ async function main() {
   // new token means a restart (it is read at start), which starts over anyway. Not
   // never again, though: a refusal the server takes back is still caught that day.
   const TOKEN_REFUSED_WAIT_MS = 6 * 60 * 60 * 1000;
+  // After a reading the server couldn't pay yet (it came during the cooldown), it
+  // says when one can be paid (nextAt). Running on, the next push waited the whole
+  // interval regardless — 12 hours — while the payout only needed the reader's next
+  // reading at nextAt (the owner, 12 December: "next reward possible", and nothing
+  // until the evening). So the next push goes at nextAt, a minute after it, when
+  // that comes before the interval. GUL_NEXT_MARGIN_MS exists for the tests only.
+  const NEXT_MARGIN_MS = Number(process.env.GUL_NEXT_MARGIN_MS) || 60 * 1000;
+  const okWait = () => {
+    const at = Number(readSaved().nextAt) || 0;
+    const until = at - Date.now();
+    return until > 0 && until + NEXT_MARGIN_MS < INTERVAL_MS ? until + NEXT_MARGIN_MS : INTERVAL_MS;
+  };
   const next = (wasOk) => {
-    const wait = wasOk ? INTERVAL_MS : tokenRefused ? TOKEN_REFUSED_WAIT_MS : RETRY_SOON_MS;
+    const wait = wasOk ? okWait() : tokenRefused ? TOKEN_REFUSED_WAIT_MS : RETRY_SOON_MS;
+    if (wasOk && wait < INTERVAL_MS) log(`the server can pay a reading from ${new Date(Date.now() + wait).toLocaleString()} — sending the next one then`);
     if (!wasOk && tokenRefused) log("trying again in 6 hours, not sooner — the token has to be renewed first (restart after putting the new one in)");
     setTimeout(async () => next(await cycle()), wait);
   };

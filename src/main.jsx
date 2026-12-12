@@ -92,6 +92,10 @@ class ErrorBoundary extends React.Component {
 // see .bnav in App.jsx). An iPhone's home indicator is up to 34px. VeWorld on
 // Android reports about 60px while its system buttons already sit below the page,
 // which left a band of empty space under the menu; a value that large is ignored.
+// Android's three-button bar is 48px and draws OVER the page in an edge-to-edge
+// in-app browser: capped at 40, it was dropped and the buttons covered the menu
+// labels (owner's screenshot, 2026-12-12). So up to 56px counts.
+const SAFE_BOTTOM_MAX = 56
 function setSafeBottom() {
   try {
     const probe = document.createElement('div')
@@ -99,7 +103,7 @@ function setSafeBottom() {
     document.body.appendChild(probe)
     const v = probe.getBoundingClientRect().height
     probe.remove()
-    document.documentElement.style.setProperty('--gul-safe-bottom', `${v > 0 && v <= 40 ? v : 0}px`)
+    document.documentElement.style.setProperty('--gul-safe-bottom', `${v > 0 && v <= SAFE_BOTTOM_MAX ? v : 0}px`)
   } catch { /* no layout yet: the default, 0 */ }
 }
 setSafeBottom()
