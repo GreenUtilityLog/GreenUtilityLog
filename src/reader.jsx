@@ -404,7 +404,7 @@ ${fetchCmd(`--ask-token --powerfox=YOUR_POWERFOX_EMAIL --install${INGEST_FLAG}`)
   );
 }
 
-export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, autoBusy, meterNo, embedded = false }) {
+export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, autoBusy, meterNo, embedded = false, onTakePhoto }) {
   const { requestCertificate } = useWallet();
   const API = REWARD_API.replace(/\/$/, "");
   const ingestUrl = `${API}/meter-ingest`;
@@ -650,6 +650,12 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
                   {Date.now() > Number(latest.photoDueAt)
                     ? t("r.paused")
                     : t("r.photoDue", { date: fmtDay(Number(latest.photoDueAt)) })}
+                  {/* One tap to the photo, instead of finding the Photo tab above. */}
+                  {onTakePhoto && (
+                    <button type="button" data-take-photo onClick={onTakePhoto} style={{ ...btn(Date.now() > Number(latest.photoDueAt) ? T.gas : (T.eco || T.electric)), display: "block", width: "100%", marginTop: 8 }}>
+                      {t("r.takePhoto")}
+                    </button>
+                  )}
                 </div>
               )}
               {/* A photo showed the meter further ahead than this reader reported: the
@@ -698,7 +704,9 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
                 <div key={i} style={{ display: "grid", gridTemplateColumns: "72px 14px 1fr", gap: 8, alignItems: "stretch", minHeight: i === timeline.length - 1 ? 0 : 40 }}>
                   <div style={{ paddingTop: 1 }}>
                     {s.day && <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".4px", color: T.textSoft }}>{s.day}</div>}
-                    <div style={{ ...mono, fontSize: 12, fontWeight: 700, color: T.textMid, whiteSpace: "nowrap" }}>{s.time}</div>
+                    {/* A step without a clock time ("now") is set like the day above
+                        it, not in the clock's typeface — it read as a stray word. */}
+                    <div style={s.day || /\d/.test(s.time) ? { ...mono, fontSize: 12, fontWeight: 700, color: T.textMid, whiteSpace: "nowrap" } : { fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".4px", color: T.textSoft, whiteSpace: "nowrap" }}>{s.time}</div>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                     <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "50%", boxSizing: "border-box", marginTop: 3, flexShrink: 0, background: s.done ? (T.green3 || T.eco) : T.bg, border: `2px solid ${T.green3 || T.eco}` }} />

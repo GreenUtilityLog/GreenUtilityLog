@@ -248,6 +248,12 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: de taal, 
 - [x] Foto's in het adminpaneel (de eigenaar, 3 december): "📷 Photo" bij elke melding met een foto, en in de dropdown van een wallet "📷 Show photos" met zijn bewaarde foto's (nieuwste eerst, gemelde met een oranje rand en de reden). Bekijken gaat met de admin-sessie, zonder handtekening; verwijderen vraagt er nog wel een. Foto's worden op mainnet 7 dagen bewaard (`PHOTO_RETENTION_DAYS`) (#250)
 - [x] VeDelegate: wie zijn GM NFT bij VeDelegate heeft staan, valt af (de NFT zit niet in de eigen wallet). Keuze eigenaar 3 december: niet nodig, blijft zo (#244, #245)
 
+## Meterkaart en volgende beloning (12 december)
+- [x] Doorlopende bridge (Docker, Home Assistant-add-on): na een stand in de wachttijd stuurt hij de volgende op het moment dat de server zegt dat hij betaald kan worden (`nextAt`), niet pas 12 uur later. Helper en add-on 1.5.8 (#272)
+- [x] Menubalk: Androids knoppenbalk (48 px) bedekte de labels in een in-app-browser die tot onderaan tekent; tot 56 px telt nu mee (#272)
+- [x] Meterkaart: de titel noemt Home Assistant net als de instellink; knop "📸 Maak nu de foto" onder de fotomelding; "nu" in de tijdlijn in dezelfde stijl als GISTEREN/VANDAAG (#272)
+- [ ] De Home Assistant-integratie (HACS, Python) kijkt nog niet naar `nextAt`: na een stand in de wachttijd komt de volgende pas na het ingestelde interval (standaard 12 uur)
+
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)
 - Captcha staat uit

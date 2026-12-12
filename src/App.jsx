@@ -1514,7 +1514,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 /* Room under the content for the fixed menu bar (.bnav: about 70px, plus the phone's
    gesture-bar area), with some air, so the last thing on a page (the photo tips) is
    never behind the bar. The gesture-bar area is --gul-safe-bottom (main.jsx): the
-   phone's own, up to 40px (an iPhone's home indicator). VeWorld on Android reports
+   phone's own, up to 56px (an iPhone's home indicator, Android's button bar). VeWorld on Android reports
    about 60px while its system buttons already sit below the page, and the bar had a
    band of empty space under it (owner's screenshot, 2026-11-15). */
 .scr{padding-bottom:calc(100px + var(--gul-safe-bottom, 0px));}
@@ -3293,7 +3293,7 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
       )}
       </>) : (
         <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{margin:"14px",padding:"18px",textAlign:"center",fontSize:12,color:T.textSoft}}>…</div>}>
-          <SmartMeterCard embedded wallet={wallet} setReading={setReading} T={T} onAutoSubmit={onMeterAutoSubmit} autoBusy={meterAutoBusy} meterNo={meterNo} />
+          <SmartMeterCard embedded wallet={wallet} setReading={setReading} T={T} onAutoSubmit={onMeterAutoSubmit} autoBusy={meterAutoBusy} meterNo={meterNo} onTakePhoto={() => setMethod("photo")} />
         </Suspense></ChunkBoundary>
       )}
     </>
