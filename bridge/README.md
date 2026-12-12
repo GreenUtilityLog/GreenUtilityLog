@@ -81,7 +81,7 @@ then the token saved by a previous run.
 | `--token=` | `GUL_TOKEN` | asked for, then saved | Your device token from the app |
 | `--ask-token` | — | — | Always ask for the token (Enter keeps the saved one). The app's setup lines use this instead of `--token=`, so the token never lands in your shell history |
 | `--ip=` | `HW_IP` | auto-discover | Your HomeWizard’s IP, to skip mDNS discovery |
-| `--interval=` | `INTERVAL_SEC` | `43200` | Seconds between pushes, min 60. Twice a day by default: a reading can only be claimed once per 20 h, and only the newest one is kept. |
+| `--interval=` | `INTERVAL_SEC` | `43200` | Seconds between pushes, min 60. Twice a day by default: a reading can only be claimed once per 20 h, and only the newest one is kept. Running on (not `--once`), a reading sent during that wait is followed by one at the moment the server names (`nextAt`) when that comes sooner (1.5.8+). |
 | `--ingest=` | `GUL_INGEST_URL` | public backend | Override the ingest endpoint |
 | `--url=` | `READ_URL` | — | Generic mode: read your kWh total from this HTTP/JSON endpoint (skips HomeWizard discovery) |
 | `--field=` | `READ_FIELD` | auto-detect | Dot-path to the number in that JSON (e.g. `data.total_kwh`). Several joined with `+` send their sum: `--field=0.CONSUMPTION_KWH_LOW+0.CONSUMPTION_KWH_HIGH` for a reader that only reports the two tariff registers |
