@@ -160,6 +160,7 @@ export default {
     "m.edit": "Upravit",
     "m.current": "Aktuální stav",
     "m.current.short": "Aktuální",
+    "m.current.total": "Celkový stav",
     "m.rate.near": "Bez odměny — zaznamenána téměř nulová spotřeba",
     "m.rate.saved": "Ušetřeno {saved} {unit} × {rate} B3TR (cíl ≤ {bench} {unit})",
     "m.rate.none": "Bez úspory — spotřeba {used} {unit}, cíl je ≤ {bench} {unit}. Zapsáno, bez odměny",

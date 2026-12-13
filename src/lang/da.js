@@ -160,6 +160,7 @@ export default {
     "m.edit": "Redigér",
     "m.current": "Aktuel aflæsning",
     "m.current.short": "Aktuel",
+    "m.current.total": "Samlet aflæsning",
     "m.rate.near": "Ingen belønning — næsten intet forbrug registreret",
     "m.rate.saved": "{saved} {unit} sparet × {rate} B3TR (mål ≤ {bench} {unit})",
     "m.rate.none": "Ingen besparelse — brugt {used} {unit}, målet er ≤ {bench} {unit}. Registreret, ingen belønning",

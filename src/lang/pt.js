@@ -160,6 +160,7 @@ export default {
     "m.edit": "Editar",
     "m.current": "Leitura atual",
     "m.current.short": "Atual",
+    "m.current.total": "Leitura total",
     "m.rate.near": "Sem recompensa — quase nenhum consumo registado",
     "m.rate.saved": "{saved} {unit} poupados × {rate} B3TR (objetivo ≤ {bench} {unit})",
     "m.rate.none": "Sem poupança — gastaste {used} {unit}, o objetivo é ≤ {bench} {unit}. Registado, sem recompensa",

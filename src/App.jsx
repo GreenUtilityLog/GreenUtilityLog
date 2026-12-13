@@ -3155,8 +3155,10 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
               <button onClick={()=>setEditPrev(true)} style={{background:"none",border:"none",color:T.green3||T[u.id]||T.electric,fontSize:11,fontWeight:700,cursor:"pointer",padding:"12px 10px",margin:"-12px -10px"}}>{t("m.edit")}</button>
             </div>
             <div className="igroup">
-              <div className="ilabel">{t("m.current")} <span className="utag">{u.unit}</span></div>
-              <input className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={Number.isFinite(parseFloat(prevRead)) ? t("m.above", { n: prevRead }) : u.ph[1]} value={reading} onChange={e=>setReading(normDecimal(e.target.value))} disabled={!!dualTariff} style={{width:"100%",boxSizing:"border-box"}}/>
+              {/* With two tariff registers this field is their sum, worked out by the app:
+                  "Total reading", not a reading to type "above" the last one. */}
+              <div className="ilabel">{dualTariff ? t("m.current.total") : t("m.current")} <span className="utag">{u.unit}</span></div>
+              <input data-current-reading className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={dualTariff ? "1.8.1 + 1.8.2" : Number.isFinite(parseFloat(prevRead)) ? t("m.above", { n: prevRead }) : u.ph[1]} value={reading} onChange={e=>setReading(normDecimal(e.target.value))} disabled={!!dualTariff} style={{width:"100%",boxSizing:"border-box"}}/>
             </div>
           </>
         ) : (
@@ -3166,8 +3168,8 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
               <input className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={u.ph[0]} value={prevRead} onChange={e=>setPrevRead(normDecimal(e.target.value))}/>
             </div>
             <div className="igroup">
-              <div className="ilabel">{t("m.current.short")} <span className="utag">{u.unit}</span></div>
-              <input className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={Number.isFinite(parseFloat(prevRead)) ? t("m.above", { n: prevRead }) : u.ph[1]} value={reading} onChange={e=>setReading(normDecimal(e.target.value))} disabled={!!dualTariff}/>
+              <div className="ilabel">{dualTariff ? t("m.current.total") : t("m.current.short")} <span className="utag">{u.unit}</span></div>
+              <input data-current-reading className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={dualTariff ? "1.8.1 + 1.8.2" : Number.isFinite(parseFloat(prevRead)) ? t("m.above", { n: prevRead }) : u.ph[1]} value={reading} onChange={e=>setReading(normDecimal(e.target.value))} disabled={!!dualTariff}/>
             </div>
           </div>
         )}

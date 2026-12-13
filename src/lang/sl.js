@@ -160,6 +160,7 @@ export default {
     "m.edit": "Uredi",
     "m.current": "Trenutno stanje",
     "m.current.short": "Trenutno",
+    "m.current.total": "Skupno stanje",
     "m.rate.near": "Brez nagrade — zabeležene skoraj ni porabe",
     "m.rate.saved": "Prihranek {saved} {unit} × {rate} B3TR (cilj ≤ {bench} {unit})",
     "m.rate.none": "Ni prihranka — porabljeno {used} {unit}, cilj je ≤ {bench} {unit}. Zabeleženo, brez nagrade",

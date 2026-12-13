@@ -433,6 +433,15 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   const own = page.locator("[data-own-target]");
   assert.equal(await own.count(), 1, "the line about the target is shown");
   assert.match(await own.innerText(), /^8 kWh a day for now — your own target \(90% of your 30-day average\) starts after 1[34] more measured days\.$/);
+  // Two tariff registers: the field below is their sum, worked out by the app, so it
+  // says "Total reading", not "above <last reading>" (the owner, 13 December).
+  const dual = page.getByRole("checkbox", { name: /My meter shows two readings/ });
+  await dual.check(); await wait(300);
+  const cur = page.locator("[data-current-reading]:visible").first();
+  assert.equal(await cur.getAttribute("placeholder"), "1.8.1 + 1.8.2", "the field says it is the sum of both");
+  assert.ok(await page.getByText(/^Total reading/).count() >= 1, "labelled Total reading");
+  await dual.uncheck(); await wait(300);
+  assert.match(await page.locator("[data-current-reading]:visible").first().getAttribute("placeholder"), /^above /, "one register: above the last reading, as before");
   // Not sent. Back to Home without a reload, and a pause: the server allows 30
   // requests a minute from one address, and the reader steps after this one need theirs.
   await page.locator(".bnav button").nth(0).click(); await wait(30000);

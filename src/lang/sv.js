@@ -160,6 +160,7 @@ export default {
     "m.edit": "Ändra",
     "m.current": "Nuvarande mätarställning",
     "m.current.short": "Nuvarande",
+    "m.current.total": "Total mätarställning",
     "m.rate.near": "Ingen belöning — nästan ingen förbrukning registrerad",
     "m.rate.saved": "{saved} {unit} sparat × {rate} B3TR (mål ≤ {bench} {unit})",
     "m.rate.none": "Ingen besparing — du använde {used} {unit}, målet är ≤ {bench} {unit}. Registrerat, ingen belöning",

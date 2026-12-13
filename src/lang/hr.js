@@ -160,6 +160,7 @@ export default {
     "m.edit": "Uredi",
     "m.current": "Trenutačno stanje",
     "m.current.short": "Trenutačno",
+    "m.current.total": "Ukupno stanje",
     "m.rate.near": "Bez nagrade — zabilježena je gotovo nikakva potrošnja",
     "m.rate.saved": "{saved} {unit} ušteđeno × {rate} B3TR (cilj ≤ {bench} {unit})",
     "m.rate.none": "Nema uštede — potrošeno {used} {unit}, cilj je ≤ {bench} {unit}. Zabilježeno, bez nagrade",

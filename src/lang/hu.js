@@ -160,6 +160,7 @@ export default {
     "m.edit": "Szerkesztés",
     "m.current": "Aktuális mérőállás",
     "m.current.short": "Aktuális",
+    "m.current.total": "Összesített állás",
     "m.rate.near": "Nincs jutalom — szinte nincs rögzített fogyasztás",
     "m.rate.saved": "Megspórolva: {saved} {unit} × {rate} B3TR (célérték ≤ {bench} {unit})",
     "m.rate.none": "Nincs megtakarítás — fogyasztás: {used} {unit}, célérték: ≤ {bench} {unit}. Rögzítve, jutalom nélkül",

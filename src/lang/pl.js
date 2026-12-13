@@ -160,6 +160,7 @@ export default {
     "m.edit": "Edytuj",
     "m.current": "Aktualny odczyt",
     "m.current.short": "Aktualny",
+    "m.current.total": "Stan łączny",
     "m.rate.near": "Brak nagrody — prawie zerowe zużycie",
     "m.rate.saved": "Zaoszczędzone {saved} {unit} × {rate} B3TR (cel ≤ {bench} {unit})",
     "m.rate.none": "Brak oszczędności — zużycie {used} {unit}, cel to ≤ {bench} {unit}. Zapisano, bez nagrody",

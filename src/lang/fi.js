@@ -160,6 +160,7 @@ export default {
     "m.edit": "Muokkaa",
     "m.current": "Nykyinen lukema",
     "m.current.short": "Nykyinen",
+    "m.current.total": "Kokonaislukema",
     "m.rate.near": "Ei palkkiota — kulutusta ei juuri kirjattu",
     "m.rate.saved": "{saved} {unit} säästetty × {rate} B3TR (tavoite ≤ {bench} {unit})",
     "m.rate.none": "Ei säästöä — kulutus {used} {unit}, tavoite ≤ {bench} {unit}. Kirjattu, ei palkkiota",

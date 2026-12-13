@@ -262,6 +262,7 @@ const ROWS = [
   ["m.edit", "Edit", "Wijzigen", "Ändern", "Modifier", "Editar"],
   ["m.current", "Current reading", "Huidige stand", "Aktueller Stand", "Relevé actuel", "Lectura actual"],
   ["m.current.short", "Current", "Huidig", "Aktuell", "Actuel", "Actual"],
+  ["m.current.total", "Total reading", "Totale stand", "Gesamtstand", "Relevé total", "Lectura total"],
   ["m.rate.near", "No reward — almost no usage recorded", "Geen beloning — bijna geen verbruik", "Keine Belohnung — fast kein Verbrauch", "Pas de récompense — presque aucune consommation", "Sin recompensa — casi sin consumo"],
   ["m.rate.saved", "{saved} {unit} saved × {rate} B3TR (target ≤ {bench} {unit})", "{saved} {unit} bespaard × {rate} B3TR (norm ≤ {bench} {unit})", "{saved} {unit} gespart × {rate} B3TR (Ziel ≤ {bench} {unit})", "{saved} {unit} économisés × {rate} B3TR (objectif ≤ {bench} {unit})", "{saved} {unit} ahorrados × {rate} B3TR (objetivo ≤ {bench} {unit})"],
   ["m.rate.none", "No saving — used {used} {unit}, target is ≤ {bench} {unit}. Recorded, no reward", "Geen besparing — {used} {unit} verbruikt, norm is ≤ {bench} {unit}. Vastgelegd, geen beloning", "Keine Einsparung — {used} {unit} verbraucht, Ziel ist ≤ {bench} {unit}. Erfasst, keine Belohnung", "Pas d'économie — {used} {unit} consommés, objectif ≤ {bench} {unit}. Enregistré, sans récompense", "Sin ahorro — {used} {unit} consumidos, objetivo ≤ {bench} {unit}. Registrado, sin recompensa"],

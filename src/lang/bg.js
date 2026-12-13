@@ -160,6 +160,7 @@ export default {
     "m.edit": "Промени",
     "m.current": "Текущо показание",
     "m.current.short": "Текущо",
+    "m.current.total": "Общо показание",
     "m.rate.near": "Без награда — почти няма записано потребление",
     "m.rate.saved": "{saved} {unit} спестени × {rate} B3TR (норма ≤ {bench} {unit})",
     "m.rate.none": "Няма спестяване — похарчени {used} {unit}, нормата е ≤ {bench} {unit}. Записано, без награда",

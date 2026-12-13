@@ -160,6 +160,7 @@ export default {
     "m.edit": "Editează",
     "m.current": "Citirea actuală",
     "m.current.short": "Actuală",
+    "m.current.total": "Citire totală",
     "m.rate.near": "Fără recompensă — aproape niciun consum înregistrat",
     "m.rate.saved": "{saved} {unit} economisiți × {rate} B3TR (ținta ≤ {bench} {unit})",
     "m.rate.none": "Nicio economie — ai consumat {used} {unit}, ținta e ≤ {bench} {unit}. Înregistrat, fără recompensă",

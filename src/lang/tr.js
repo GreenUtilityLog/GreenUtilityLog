@@ -160,6 +160,7 @@ export default {
     "m.edit": "Düzenle",
     "m.current": "Güncel okuma",
     "m.current.short": "Güncel",
+    "m.current.total": "Toplam okuma",
     "m.rate.near": "Ödül yok — neredeyse hiç kullanım kaydedilmedi",
     "m.rate.saved": "{saved} {unit} tasarruf × {rate} B3TR (hedef ≤ {bench} {unit})",
     "m.rate.none": "Tasarruf yok — {used} {unit} kullanıldı, hedef ≤ {bench} {unit}. Kaydedildi, ödül yok",

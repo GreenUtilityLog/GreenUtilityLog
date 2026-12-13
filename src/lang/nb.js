@@ -160,6 +160,7 @@ export default {
     "m.edit": "Rediger",
     "m.current": "Nåværende målerstand",
     "m.current.short": "Nå",
+    "m.current.total": "Total målerstand",
     "m.rate.near": "Ingen belønning – nesten ikke noe forbruk registrert",
     "m.rate.saved": "{saved} {unit} spart × {rate} B3TR (mål ≤ {bench} {unit})",
     "m.rate.none": "Ingen besparelse – brukte {used} {unit}, målet er ≤ {bench} {unit}. Registrert, ingen belønning",

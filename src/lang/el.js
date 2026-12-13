@@ -160,6 +160,7 @@ export default {
     "m.edit": "Αλλαγή",
     "m.current": "Τρέχουσα ένδειξη",
     "m.current.short": "Τρέχουσα",
+    "m.current.total": "Συνολική ένδειξη",
     "m.rate.near": "Καμία ανταμοιβή — σχεδόν μηδενική κατανάλωση",
     "m.rate.saved": "{saved} {unit} εξοικονόμηση × {rate} B3TR (στόχος ≤ {bench} {unit})",
     "m.rate.none": "Καμία εξοικονόμηση — κατανάλωσες {used} {unit}, ο στόχος είναι ≤ {bench} {unit}. Καταγράφεται χωρίς ανταμοιβή",
