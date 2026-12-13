@@ -422,7 +422,16 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   // The grant review (11 December): each household is measured against 90% of its own
   // 30-day average, the flat 8 kWh for its first 14 measured days. The app says which.
   await page.locator(".bnav button").nth(1).click(); await wait(800);
-  await page.locator("#gul-meter-photo").setInputFiles({ name: "meter.jpg", mimeType: "image/jpeg", buffer: await meterPhoto("1004") });
+  // A real tap on the photo box opens the camera: nothing lies over it (the owner,
+  // 13 December: "the camera doesn't open when I tap").
+  const zone = page.locator("label.verify-zone");
+  await zone.scrollIntoViewIfNeeded();
+  const box = await zone.boundingBox();
+  const onTop = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return !!el?.closest("label.verify-zone"); }, [box.x + box.width / 2, box.y + box.height / 2]);
+  assert.ok(onTop, "the photo box is what a tap in its middle lands on");
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser", { timeout: 5000 }), zone.tap()]);
+  assert.equal(await chooser.element().getAttribute("capture"), "environment", "the back camera, not the gallery");
+  await chooser.setFiles({ name: "meter.jpg", mimeType: "image/jpeg", buffer: await meterPhoto("1004") });
   await wait(1200);
   const scan = page.getByRole("button", { name: /Scan this area/i }).first();
   if (await scan.count()) await scan.click();
