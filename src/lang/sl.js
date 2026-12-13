@@ -198,6 +198,7 @@ export default {
     "v.meter": "Števec št. {n}",
     "v.next": "Naslednja oddaja čez {time}",
     "v.tap": "Tapni za fotografiranje s kamero",
+    "v.pick": "Se kamera ne odpre? Fotografijo izberi tukaj",
     "v.align": "Poravnaj odčitek",
     "v.align.short": "Uokviri samo vrstico s številkami, nato skeniraj",
     "v.align.long": "Uokviri SAMO vrstico s številkami (npr. 003755) — brez besedila nad ali pod njo",

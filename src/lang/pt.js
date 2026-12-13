@@ -198,6 +198,7 @@ export default {
     "v.meter": "Contador n.º {n}",
     "v.next": "Próximo envio dentro de {time}",
     "v.tap": "Toca para fotografar com a câmara",
+    "v.pick": "A câmara não abre? Escolhe aqui a tua foto",
     "v.align": "Enquadra a leitura",
     "v.align.short": "Enquadra só a linha dos dígitos e lê",
     "v.align.long": "Enquadra SÓ a linha dos dígitos (p. ex. 003755) — deixa de fora qualquer texto por cima ou por baixo",

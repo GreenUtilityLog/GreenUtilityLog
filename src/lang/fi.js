@@ -198,6 +198,7 @@ export default {
     "v.meter": "Mittari #{n}",
     "v.next": "Seuraava lähetys: {time}",
     "v.tap": "Napauta ja kuvaa kameralla",
+    "v.pick": "Eikö kamera aukea? Valitse kuva tästä",
     "v.align": "Rajaa lukema",
     "v.align.short": "Rajaa vain numerorivi ja skannaa",
     "v.align.long": "Rajaa VAIN numerorivi (esim. 003755) — jätä pois kaikki teksti sen ylä- ja alapuolelta",

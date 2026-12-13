@@ -198,6 +198,7 @@ export default {
     "v.meter": "Mérő #{n}",
     "v.next": "Következő beküldés: {time} múlva",
     "v.tap": "Koppints a fotózáshoz a kamerával",
+    "v.pick": "Nem nyílik meg a kamera? Itt válaszd ki a fotót",
     "v.align": "Igazítsd be a mérőállást",
     "v.align.short": "Csak a számsort keretezd be, aztán olvasd be",
     "v.align.long": "CSAK a számsort keretezd be (pl. 003755) — a fölötte vagy alatta lévő szöveg maradjon ki",

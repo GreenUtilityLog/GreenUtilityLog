@@ -198,6 +198,7 @@ export default {
     "v.meter": "Mätare #{n}",
     "v.next": "Nästa inskick om {time}",
     "v.tap": "Tryck för att fotografera med kameran",
+    "v.pick": "Öppnas inte kameran? Välj ditt foto här",
     "v.align": "Rikta in mätarställningen",
     "v.align.short": "Rama in bara sifferraden och skanna",
     "v.align.long": "Rama in BARA sifferraden (t.ex. 003755) — ta inte med text ovanför eller under",

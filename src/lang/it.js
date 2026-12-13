@@ -198,6 +198,7 @@ export default {
     "v.meter": "Contatore n. {n}",
     "v.next": "Prossimo invio tra {time}",
     "v.tap": "Tocca per scattare con la fotocamera",
+    "v.pick": "La fotocamera non si apre? Scegli qui la tua foto",
     "v.align": "Allinea la lettura",
     "v.align.short": "Inquadra solo la riga di cifre, poi scansiona",
     "v.align.long": "Inquadra SOLO la riga di cifre (es. 003755) — lascia fuori qualsiasi testo sopra o sotto",

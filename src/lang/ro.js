@@ -198,6 +198,7 @@ export default {
     "v.meter": "Contorul #{n}",
     "v.next": "Următoarea trimitere peste {time}",
     "v.tap": "Apasă ca să fotografiezi cu camera",
+    "v.pick": "Nu se deschide camera? Alege poza aici",
     "v.align": "Încadrează citirea",
     "v.align.short": "Încadrează doar rândul de cifre, apoi scanează",
     "v.align.long": "Încadrează DOAR rândul de cifre (ex. 003755) — lasă afară orice text de deasupra sau de dedesubt",

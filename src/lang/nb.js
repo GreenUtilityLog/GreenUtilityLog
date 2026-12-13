@@ -198,6 +198,7 @@ export default {
     "v.meter": "Måler nr. {n}",
     "v.next": "Neste innsending om {time}",
     "v.tap": "Trykk for å ta bilde med kameraet",
+    "v.pick": "Åpnes ikke kameraet? Velg bildet ditt her",
     "v.align": "Juster målerstanden",
     "v.align.short": "Ramme inn bare tallraden, og skann",
     "v.align.long": "Ramme inn BARE tallraden (f.eks. 003755) – ta ikke med tekst over eller under",

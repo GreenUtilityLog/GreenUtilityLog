@@ -2564,11 +2564,21 @@ function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading, prevRe
     // so — rather than a control that looks tappable and then does nothing at all.
     if (cooldownMs > 0) return <div className="verify-zone" style={{cursor:"default"}}>{body}</div>;
     return (
-      <label className="verify-zone" htmlFor="gul-meter-photo" style={{display:"block"}}>
-        {body}
-        <input id="gul-meter-photo" type="file" ref={fileInputRef} onChange={handleFile}
-          accept="image/*" capture="environment" style={HIDDEN_FILE_INPUT} />
-      </label>
+      <>
+        <label className="verify-zone" htmlFor="gul-meter-photo" style={{display:"block"}}>
+          {body}
+          <input id="gul-meter-photo" type="file" ref={fileInputRef} onChange={handleFile}
+            accept="image/*" capture="environment" style={HIDDEN_FILE_INPUT} />
+        </label>
+        {/* A spare way in (the owner, 13 December: "the camera doesn't open when I
+            tap"): some in-app browsers won't open the camera straight away. Without
+            `capture`, Android offers its own choice (Camera or Files). The freshness
+            gate above still refuses a photo older than a few minutes. */}
+        <label data-photo-pick htmlFor="gul-meter-photo-pick" style={{display:"block",textAlign:"center",fontSize:12,fontWeight:700,color:T.green3,padding:"10px 8px",cursor:"pointer",minHeight:44,boxSizing:"border-box"}}>
+          {t("v.pick")}
+          <input id="gul-meter-photo-pick" type="file" onChange={handleFile} accept="image/*" style={HIDDEN_FILE_INPUT} />
+        </label>
+      </>
     );
   }
 

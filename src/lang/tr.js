@@ -198,6 +198,7 @@ export default {
     "v.meter": "Sayaç #{n}",
     "v.next": "Sonraki gönderime kalan: {time}",
     "v.tap": "Kamerayla fotoğraf çekmek için dokun",
+    "v.pick": "Kamera açılmıyor mu? Fotoğrafını buradan seç",
     "v.align": "Okumayı hizala",
     "v.align.short": "Yalnızca rakam satırını çerçevele, sonra tara",
     "v.align.long": "YALNIZCA rakam satırını çerçevele (örn. 003755) — üstündeki veya altındaki yazıları dışarıda bırak",

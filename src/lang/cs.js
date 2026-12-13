@@ -198,6 +198,7 @@ export default {
     "v.meter": "Elektroměr č. {n}",
     "v.next": "Další odeslání za {time}",
     "v.tap": "Klepni a vyfoť fotoaparátem",
+    "v.pick": "Neotevře se fotoaparát? Vyber fotku tady",
     "v.align": "Zarovnej stav",
     "v.align.short": "Ohraničuj jen řádek číslic, pak skenuj",
     "v.align.long": "Ohraničuj JEN řádek číslic (např. 003755) — text nad ním a pod ním vynech",

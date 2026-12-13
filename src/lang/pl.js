@@ -198,6 +198,7 @@ export default {
     "v.meter": "Licznik nr {n}",
     "v.next": "Następne zgłoszenie za {time}",
     "v.tap": "Dotknij, aby zrobić zdjęcie aparatem",
+    "v.pick": "Aparat się nie otwiera? Wybierz zdjęcie tutaj",
     "v.align": "Wyrównaj odczyt",
     "v.align.short": "Zaznacz tylko rząd cyfr, potem skanuj",
     "v.align.long": "Zaznacz TYLKO rząd cyfr (np. 003755) — bez tekstu nad nim i pod nim",

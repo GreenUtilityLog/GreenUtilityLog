@@ -198,6 +198,7 @@ export default {
     "v.meter": "Måler #{n}",
     "v.next": "Næste indsendelse om {time}",
     "v.tap": "Tryk for at tage et billede med kameraet",
+    "v.pick": "Åbner kameraet ikke? Vælg dit billede her",
     "v.align": "Indram aflæsningen",
     "v.align.short": "Indram kun talrækken, og scan",
     "v.align.long": "Indram KUN talrækken (f.eks. 003755) — udelad al tekst over eller under den",

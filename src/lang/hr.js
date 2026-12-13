@@ -198,6 +198,7 @@ export default {
     "v.meter": "Brojilo #{n}",
     "v.next": "Sljedeće slanje za {time}",
     "v.tap": "Dodirni za fotografiranje kamerom",
+    "v.pick": "Kamera se ne otvara? Odaberi fotografiju ovdje",
     "v.align": "Označi očitanje",
     "v.align.short": "Uokviri samo red znamenki, pa skeniraj",
     "v.align.long": "Uokviri SAMO red znamenki (npr. 003755) — izostavi tekst iznad ili ispod njega",
