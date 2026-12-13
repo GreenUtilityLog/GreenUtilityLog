@@ -2564,11 +2564,21 @@ function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading, prevRe
     // so — rather than a control that looks tappable and then does nothing at all.
     if (cooldownMs > 0) return <div className="verify-zone" style={{cursor:"default"}}>{body}</div>;
     return (
-      <label className="verify-zone" htmlFor="gul-meter-photo" style={{display:"block"}}>
-        {body}
-        <input id="gul-meter-photo" type="file" ref={fileInputRef} onChange={handleFile}
-          accept="image/*" capture="environment" style={HIDDEN_FILE_INPUT} />
-      </label>
+      <>
+        <label className="verify-zone" htmlFor="gul-meter-photo" style={{display:"block"}}>
+          {body}
+          <input id="gul-meter-photo" type="file" ref={fileInputRef} onChange={handleFile}
+            accept="image/*" capture="environment" style={HIDDEN_FILE_INPUT} />
+        </label>
+        {/* A spare way in (the owner, 13 December: "the camera doesn't open when I
+            tap"): some in-app browsers won't open the camera straight away. Without
+            `capture`, Android offers its own choice (Camera or Files). The freshness
+            gate above still refuses a photo older than a few minutes. */}
+        <label data-photo-pick htmlFor="gul-meter-photo-pick" style={{display:"block",textAlign:"center",fontSize:12,fontWeight:700,color:T.green3,padding:"10px 8px",cursor:"pointer",minHeight:44,boxSizing:"border-box"}}>
+          {t("v.pick")}
+          <input id="gul-meter-photo-pick" type="file" onChange={handleFile} accept="image/*" style={HIDDEN_FILE_INPUT} />
+        </label>
+      </>
     );
   }
 
@@ -3095,12 +3105,12 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
               <>
                 <div className="irow" style={{ marginTop: 8 }}>
                   <div className="igroup">
-                    <div className="ilabel">{t("m.dual.reading")} <span className="utag">1.8.1</span></div>
+                    <div className="ilabel">{t("m.dual.reading")} <span className="utag">{t("m.tariff.low")}</span></div>
                     <input className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder="3852.104"
                       value={regLow} onChange={e => setRegLow(normDecimal(e.target.value))} />
                   </div>
                   <div className="igroup">
-                    <div className="ilabel">{t("m.dual.reading")} <span className="utag">1.8.2</span></div>
+                    <div className="ilabel">{t("m.dual.reading")} <span className="utag">{t("m.tariff.high")}</span></div>
                     <input className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder="3853.410"
                       value={regNormal} onChange={e => setRegNormal(normDecimal(e.target.value))} />
                   </div>
@@ -3155,8 +3165,10 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
               <button onClick={()=>setEditPrev(true)} style={{background:"none",border:"none",color:T.green3||T[u.id]||T.electric,fontSize:11,fontWeight:700,cursor:"pointer",padding:"12px 10px",margin:"-12px -10px"}}>{t("m.edit")}</button>
             </div>
             <div className="igroup">
-              <div className="ilabel">{t("m.current")} <span className="utag">{u.unit}</span></div>
-              <input className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={Number.isFinite(parseFloat(prevRead)) ? t("m.above", { n: prevRead }) : u.ph[1]} value={reading} onChange={e=>setReading(normDecimal(e.target.value))} disabled={!!dualTariff} style={{width:"100%",boxSizing:"border-box"}}/>
+              {/* With two tariff registers this field is their sum, worked out by the app:
+                  "Total reading", not a reading to type "above" the last one. */}
+              <div className="ilabel">{dualTariff ? t("m.current.total") : t("m.current")} <span className="utag">{u.unit}</span></div>
+              <input data-current-reading className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={dualTariff ? `${t("m.tariff.low")} + ${t("m.tariff.high")}` : Number.isFinite(parseFloat(prevRead)) ? t("m.above", { n: prevRead }) : u.ph[1]} value={reading} onChange={e=>setReading(normDecimal(e.target.value))} disabled={!!dualTariff} style={{width:"100%",boxSizing:"border-box"}}/>
             </div>
           </>
         ) : (
@@ -3166,8 +3178,8 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
               <input className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={u.ph[0]} value={prevRead} onChange={e=>setPrevRead(normDecimal(e.target.value))}/>
             </div>
             <div className="igroup">
-              <div className="ilabel">{t("m.current.short")} <span className="utag">{u.unit}</span></div>
-              <input className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={Number.isFinite(parseFloat(prevRead)) ? t("m.above", { n: prevRead }) : u.ph[1]} value={reading} onChange={e=>setReading(normDecimal(e.target.value))} disabled={!!dualTariff}/>
+              <div className="ilabel">{dualTariff ? t("m.current.total") : t("m.current.short")} <span className="utag">{u.unit}</span></div>
+              <input data-current-reading className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={dualTariff ? `${t("m.tariff.low")} + ${t("m.tariff.high")}` : Number.isFinite(parseFloat(prevRead)) ? t("m.above", { n: prevRead }) : u.ph[1]} value={reading} onChange={e=>setReading(normDecimal(e.target.value))} disabled={!!dualTariff}/>
             </div>
           </div>
         )}

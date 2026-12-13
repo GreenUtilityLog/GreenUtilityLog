@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-12.
+Laatst bijgewerkt: 2026-12-13.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -166,6 +166,8 @@ VeChain reageerde op 11-12 met vragen en wijzigingen; het antwoord is dezelfde d
 - [x] Metingen voor de mijlpalen: actieve gebruikers (een wallet met een geverifieerde stand in de laatste 30 dagen), retentie na 30 en 90 dagen (van de wallets die minstens zo lang geleden begonnen, het deel dat daarna nog standen stuurt) en de netto besparing tegenover de norm over elke stand met bekende periode (een stand boven de norm telt negatief mee). In `/health` (`activity`, `netSaving`), in het adminpaneel onder de funnel en in de watchdog-snapshot. De netto teller begint bij de livegang (#267)
 - [x] Eén leesbaar rapport van de twee AI-audits (`docs/AUDITS.md`: hoe ze gedaan zijn, de belangrijkste bevindingen en oplossingen, wat toen niet te testen was, en de volgende audits) en `SECURITY.md` (melden via greenutilitylog@gmail.com, niet openbaar; geen bounty). README verwijst ernaar. Bovenaan PR #211 staat nu dat "independent reviewers" losse AI-rondes waren, geen mensen van buiten (#268)
 - [x] Laatste twee toezeggingen uit het antwoord aan VeChain: (1) een flag bij een plotselinge daling ver onder het eigen patroon (onder 40% van het eigen gemiddelde, over minstens 18 uur), ook zonder een week hoog verbruik ervoor; de uitbetaling gaat door. (2) De impactpagina toont kWh bespaard per uitbetaalde B3TR (20 talen). Daarbij bleek dat vier servertests de opgeslagen flag niet echt controleerden (`waitForState` geeft na de wachttijd gewoon de laatste stand terug); die controleren het nu wel (#269)
+- [x] Twee telwerken (de eigenaar, 13-12, 20 talen, #275): de vakken heten Laag en Hoog in plaats van 1.8.1 en 1.8.2; het vak eronder is hun som en heet "Totale stand" met "Laag + Hoog" als hint (was "Huidige stand" met "boven …"); de uitleg zegt welke code op het display waar hoort (1.8.1 laag, 1.8.2 hoog, of T1 en T2)
+- [x] Foto: onder het fotovak "Opent de camera niet? Kies hier je foto" (de eigenaar kon de camera in VeWorld niet openen, 13-12): dezelfde invoer zonder `capture`, zodat Android zelf Camera of Bestanden aanbiedt; de controle op de fotodatum blijft. De e2e-test tikt nu echt op het fotovak en de reserveknop (#275)
 - [ ] Interne audit 1 (vóór de groei naar 100 gebruikers), rapport in `docs/AUDITS.md`
 - [ ] Interne audit 2 (vóór de groei naar 250 gebruikers), rapport in `docs/AUDITS.md`
 - [ ] Later (na de dagregel): extra beloning als boost op de besparing, per GM NFT-niveau (keuze eigenaar, 11-12), uit de post extra beloningen

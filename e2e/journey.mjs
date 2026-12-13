@@ -422,7 +422,21 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   // The grant review (11 December): each household is measured against 90% of its own
   // 30-day average, the flat 8 kWh for its first 14 measured days. The app says which.
   await page.locator(".bnav button").nth(1).click(); await wait(800);
-  await page.locator("#gul-meter-photo").setInputFiles({ name: "meter.jpg", mimeType: "image/jpeg", buffer: await meterPhoto("1004") });
+  // A real tap on the photo box opens the camera: nothing lies over it (the owner,
+  // 13 December: "the camera doesn't open when I tap").
+  const zone = page.locator("label.verify-zone");
+  await zone.scrollIntoViewIfNeeded();
+  const box = await zone.boundingBox();
+  const onTop = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return !!el?.closest("label.verify-zone"); }, [box.x + box.width / 2, box.y + box.height / 2]);
+  assert.ok(onTop, "the photo box is what a tap in its middle lands on");
+  // The spare way in, for an in-app browser that won't open the camera directly: the
+  // phone's own choice (Camera or Files), so no `capture`.
+  const [spare] = await Promise.all([page.waitForEvent("filechooser", { timeout: 5000 }), page.locator("[data-photo-pick]").tap()]);
+  assert.equal(await spare.element().getAttribute("capture"), null, "the spare button lets the phone offer camera or files");
+  assert.match(await page.locator("[data-photo-pick]").innerText(), /Camera doesn't open\? Choose your photo here/);
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser", { timeout: 5000 }), zone.tap()]);
+  assert.equal(await chooser.element().getAttribute("capture"), "environment", "the back camera, not the gallery");
+  await chooser.setFiles({ name: "meter.jpg", mimeType: "image/jpeg", buffer: await meterPhoto("1004") });
   await wait(1200);
   const scan = page.getByRole("button", { name: /Scan this area/i }).first();
   if (await scan.count()) await scan.click();
@@ -433,6 +447,19 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   const own = page.locator("[data-own-target]");
   assert.equal(await own.count(), 1, "the line about the target is shown");
   assert.match(await own.innerText(), /^8 kWh a day for now — your own target \(90% of your 30-day average\) starts after 1[34] more measured days\.$/);
+  // Two tariff registers: the field below is their sum, worked out by the app, so it
+  // says "Total reading", not "above <last reading>" (the owner, 13 December).
+  const dual = page.getByRole("checkbox", { name: /My meter shows two readings/ });
+  await dual.check(); await wait(300);
+  const cur = page.locator("[data-current-reading]:visible").first();
+  assert.equal(await cur.getAttribute("placeholder"), "Low + High", "the field says it is the sum of both");
+  // The boxes say Low and High, not the meter's codes (the owner, 13 December); the
+  // explanation says which code on the display goes where.
+  assert.deepEqual(await page.locator(".ilabel .utag").evaluateAll((els) => els.map((e) => e.textContent).filter((x) => /^(Low|High)$/.test(x))), ["Low", "High"]);
+  assert.match(await text(), /Your meter often marks them 1\.8\.1 \(low\) and 1\.8\.2 \(high\), or T1 and T2/);
+  assert.ok(await page.getByText(/^Total reading/).count() >= 1, "labelled Total reading");
+  await dual.uncheck(); await wait(300);
+  assert.match(await page.locator("[data-current-reading]:visible").first().getAttribute("placeholder"), /^above /, "one register: above the last reading, as before");
   // Not sent. Back to Home without a reload, and a pause: the server allows 30
   // requests a minute from one address, and the reader steps after this one need theirs.
   await page.locator(".bnav button").nth(0).click(); await wait(30000);
