@@ -28,7 +28,7 @@ a day), and the panel's **Timeline** shows **Paid +… B3TR** — nothing to tap
 | Option | Default | What it does |
 |---|---|---|
 | `token` | — (required) | Your device token from the app |
-| `interval_sec` | `43200` (12 h) | Seconds between pushes (min 60) |
+| `interval_sec` | `43200` (12 h) | Seconds between pushes (min 60). After a reading sent while the server can't pay yet, the next one goes when it can (1.5.8+), if that is sooner |
 | `hw_ip` | auto-discover | Your HomeWizard's IP — only needed if discovery fails |
 | `read_url` | — | Read from **any** HTTP/JSON reader instead of a HomeWizard |
 | `read_field` | auto-detect | Dot-path to the kWh value in that JSON; several joined with `+` send their sum (for a reader that only reports the two tariff registers) |
