@@ -3105,12 +3105,12 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
               <>
                 <div className="irow" style={{ marginTop: 8 }}>
                   <div className="igroup">
-                    <div className="ilabel">{t("m.dual.reading")} <span className="utag">1.8.1</span></div>
+                    <div className="ilabel">{t("m.dual.reading")} <span className="utag">{t("m.tariff.low")}</span></div>
                     <input className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder="3852.104"
                       value={regLow} onChange={e => setRegLow(normDecimal(e.target.value))} />
                   </div>
                   <div className="igroup">
-                    <div className="ilabel">{t("m.dual.reading")} <span className="utag">1.8.2</span></div>
+                    <div className="ilabel">{t("m.dual.reading")} <span className="utag">{t("m.tariff.high")}</span></div>
                     <input className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder="3853.410"
                       value={regNormal} onChange={e => setRegNormal(normDecimal(e.target.value))} />
                   </div>
@@ -3168,7 +3168,7 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
               {/* With two tariff registers this field is their sum, worked out by the app:
                   "Total reading", not a reading to type "above" the last one. */}
               <div className="ilabel">{dualTariff ? t("m.current.total") : t("m.current")} <span className="utag">{u.unit}</span></div>
-              <input data-current-reading className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={dualTariff ? "1.8.1 + 1.8.2" : Number.isFinite(parseFloat(prevRead)) ? t("m.above", { n: prevRead }) : u.ph[1]} value={reading} onChange={e=>setReading(normDecimal(e.target.value))} disabled={!!dualTariff} style={{width:"100%",boxSizing:"border-box"}}/>
+              <input data-current-reading className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={dualTariff ? `${t("m.tariff.low")} + ${t("m.tariff.high")}` : Number.isFinite(parseFloat(prevRead)) ? t("m.above", { n: prevRead }) : u.ph[1]} value={reading} onChange={e=>setReading(normDecimal(e.target.value))} disabled={!!dualTariff} style={{width:"100%",boxSizing:"border-box"}}/>
             </div>
           </>
         ) : (
@@ -3179,7 +3179,7 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
             </div>
             <div className="igroup">
               <div className="ilabel">{dualTariff ? t("m.current.total") : t("m.current.short")} <span className="utag">{u.unit}</span></div>
-              <input data-current-reading className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={dualTariff ? "1.8.1 + 1.8.2" : Number.isFinite(parseFloat(prevRead)) ? t("m.above", { n: prevRead }) : u.ph[1]} value={reading} onChange={e=>setReading(normDecimal(e.target.value))} disabled={!!dualTariff}/>
+              <input data-current-reading className="ifield" type="text" inputMode="decimal" autoComplete="off" placeholder={dualTariff ? `${t("m.tariff.low")} + ${t("m.tariff.high")}` : Number.isFinite(parseFloat(prevRead)) ? t("m.above", { n: prevRead }) : u.ph[1]} value={reading} onChange={e=>setReading(normDecimal(e.target.value))} disabled={!!dualTariff}/>
             </div>
           </div>
         )}

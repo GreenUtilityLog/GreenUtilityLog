@@ -452,7 +452,11 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   const dual = page.getByRole("checkbox", { name: /My meter shows two readings/ });
   await dual.check(); await wait(300);
   const cur = page.locator("[data-current-reading]:visible").first();
-  assert.equal(await cur.getAttribute("placeholder"), "1.8.1 + 1.8.2", "the field says it is the sum of both");
+  assert.equal(await cur.getAttribute("placeholder"), "Low + High", "the field says it is the sum of both");
+  // The boxes say Low and High, not the meter's codes (the owner, 13 December); the
+  // explanation says which code on the display goes where.
+  assert.deepEqual(await page.locator(".ilabel .utag").evaluateAll((els) => els.map((e) => e.textContent).filter((x) => /^(Low|High)$/.test(x))), ["Low", "High"]);
+  assert.match(await text(), /Your meter often marks them 1\.8\.1 \(low\) and 1\.8\.2 \(high\), or T1 and T2/);
   assert.ok(await page.getByText(/^Total reading/).count() >= 1, "labelled Total reading");
   await dual.uncheck(); await wait(300);
   assert.match(await page.locator("[data-current-reading]:visible").first().getAttribute("placeholder"), /^above /, "one register: above the last reading, as before");
