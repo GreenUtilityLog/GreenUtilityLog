@@ -1066,6 +1066,13 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.ok(await page.getByText(/Who can use this version/i).count() >= 1, "settings open on a tap");
     // The team share of each allocation (11 December): read from the chain (the
     // stand-in answers 0), with a check on what is typed before anything is signed.
+    // Room under the last section, so Android's button bar can't cover it (the owner's
+    // screenshot, 14 December: Setup & diagnostics sat under it).
+    const padBottom = await page.getByRole("button", { name: /Setup & diagnostics/ }).evaluate((el) => {
+      for (let e = el.parentElement; e; e = e.parentElement) if (getComputedStyle(e).overflowY === "auto") return parseFloat(getComputedStyle(e).paddingBottom);
+      return 0;
+    });
+    assert.ok(padBottom >= 64, `room under the admin panel: ${padBottom}px`);
     await page.getByRole("button", { name: /Setup & diagnostics/ }).click();
     const team = page.locator("[data-team-share]");
     await team.waitFor({ timeout: 20000 });

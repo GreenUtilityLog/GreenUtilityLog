@@ -4467,7 +4467,7 @@ function HelpScreen({ onClose, onFeedback, onLang, T }) {
         </select>
       </div>
 
-      <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"16px 14px 28px"}}>
+      <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"16px 14px calc(64px + var(--gul-safe-bottom, 0px))"}}>
         <div style={{fontSize:12,fontWeight:800,letterSpacing:0,color:T.textSoft,margin:"4px 2px 10px"}}>{L.quick}</div>
         {steps.map(s => (
           <div key={s.n} style={{...row, display:"flex", gap:12, alignItems:"flex-start"}}>
@@ -4557,7 +4557,7 @@ function FeedbackScreen({ onClose, onToast, wallet, tab, T }) {
         <button onClick={onClose} style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"6px 14px",minHeight:44,fontSize:12,fontWeight:700,color:T.textMid,cursor:"pointer"}}>{t("f.close")}</button>
       </div>
 
-      <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"16px 14px 28px"}}>
+      <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"16px 14px calc(64px + var(--gul-safe-bottom, 0px))"}}>
         <div style={{display:"flex",gap:8,marginBottom:14}}>
           {kinds.map(k => (
             <button key={k.id} onClick={()=>setKind(k.id)} style={{flex:1,padding:"10px 6px",borderRadius:6,fontSize:12,fontWeight:700,cursor:"pointer",border:`1px solid ${kind===k.id?(T.green4||T.green3):T.border}`,background:kind===k.id?(T.green5||T.bgAlt):T.card,color:kind===k.id?T.green3:T.textMid}}>{k.label}</button>
