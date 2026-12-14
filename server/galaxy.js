@@ -107,6 +107,27 @@ async function lastRound() {
   return roundCache;
 }
 
+// For the app's vote reminder: has this wallet voted in the round that is open now?
+// The current round's own number (the member rule above reads the one before it).
+// → { round: "<id>", voted: true|false } or null when the chain couldn't be read.
+// Cached per wallet: 10 minutes once voted, 2 minutes until then.
+const voteCache = new Map();
+export async function voteStatus(address) {
+  const w = String(address || "").toLowerCase();
+  if (!/^0x[0-9a-f]{40}$/.test(w) || !memberCheckConfigured()) return null;
+  const round = await lastRound();
+  if (!round) return null;
+  const cur = round.prev == null ? 1n : round.prev + 1n;
+  const hit = voteCache.get(w);
+  if (hit && hit.round === String(cur) && Date.now() - hit.at < (hit.voted ? 600000 : 120000)) return { round: hit.round, voted: hit.voted };
+  const has = await read(CONTRACTS.XAllocationVoting, MEMBER_ABI.hasVoted, [cur, w]);
+  if (has === undefined) return null;
+  const out = { round: String(cur), voted: has === true };
+  voteCache.set(w, { ...out, at: Date.now() });
+  if (voteCache.size > 5000) voteCache.delete(voteCache.keys().next().value);
+  return out;
+}
+
 const memberCache = new Map();
 export const memberCheckConfigured = () => Boolean(CONTRACTS.GalaxyMember && CONTRACTS.VoterRewards && CONTRACTS.XAllocationVoting && CONTRACTS.VeBetterPassport);
 
