@@ -197,6 +197,7 @@ let spanWaitUntil = 0;
 let seenNextAt = 0;
 // When set, /wallet/seen says this about the voting round open now (the vote reminder).
 let seenVote = null;
+const seenVoteLog = [];
 // Outside requests: the API goes to the local server, the VeChain node to the
 // stand-in, the rest is dropped (fonts, WalletConnect, …) so the run needs no network.
 const GENESIS = { id: "0x000000000b2bce3c70bc649a02749e8687721b09ed2e15997f466536b20bb127", number: 0, timestamp: 1530014400, gasLimit: 10000000, parentID: "0xffffffff00000000000000000000000000000000000000000000000000000000", size: 170, beneficiary: "0x0000000000000000000000000000000000000000", gasUsed: 0, totalScore: 0, txsRoot: "0x" + "0".repeat(64), txsFeatures: 0, stateRoot: "0x" + "0".repeat(64), receiptsRoot: "0x" + "0".repeat(64), signer: "0x0000000000000000000000000000000000000000", isTrunk: true, transactions: [] };
@@ -225,6 +226,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
       }
       if (seenVote && u.pathname === "/wallet/seen") {
         const j = await res.json();
+        seenVoteLog.push({ status: res.status(), vote: seenVote, keys: Object.keys(j || {}).length });
         return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, vote: seenVote }) });
       }
       if (seenNextAt && u.pathname === "/wallet/seen") {
@@ -477,7 +479,8 @@ await step("Home: a new voting round, not voted yet: a reminder, put off per rou
     seenVote = { round: "51", voted: false };
     await home();
     const card = page.locator("[data-vote-reminder]");
-    assert.equal(await card.count(), 1, "the reminder is shown");
+    await card.waitFor({ timeout: 10000 }).catch(() => {});
+    assert.equal(await card.count(), 1, `the reminder is shown (seen answers: ${JSON.stringify(seenVoteLog.slice(-2))})`);
     assert.match(await card.innerText(), /A new voting round is open[\s|]*Vote for Green Utility Log in VeBetterDAO/);
     assert.equal(await card.getByRole("link", { name: "Vote now" }).getAttribute("href"), "https://governance.vebetterdao.org");
     await card.getByRole("button", { name: "Later" }).click(); await wait(300);
@@ -486,6 +489,7 @@ await step("Home: a new voting round, not voted yet: a reminder, put off per rou
     assert.equal(await page.locator("[data-vote-reminder]").count(), 0, "and it stays hidden this round");
     seenVote = { round: "52", voted: false };
     await home();
+    await page.locator("[data-vote-reminder]").waitFor({ timeout: 10000 }).catch(() => {});
     assert.equal(await page.locator("[data-vote-reminder]").count(), 1, "back for the next round");
     seenVote = { round: "52", voted: true };
     await home();
