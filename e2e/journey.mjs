@@ -474,7 +474,9 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
 });
 
 await step("Home: a new voting round, not voted yet: a reminder, put off per round", async () => {
-  const home = async () => { await page.reload({ waitUntil: "networkidle" }); await wait(1500); await page.locator(".bnav button").nth(0).click(); await wait(600); };
+  // Each reload asks the server several things; the server allows 30 requests a minute
+  // from one address, so the reloads are spread out (a 429 here dropped the answer).
+  const home = async () => { await wait(20000); await page.reload({ waitUntil: "networkidle" }); await wait(1500); await page.locator(".bnav button").nth(0).click(); await wait(600); };
   try {
     seenVote = { round: "51", voted: false };
     await home();
