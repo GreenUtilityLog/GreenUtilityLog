@@ -92,7 +92,7 @@ Dezelfde wallets als op testnet (keuze eigenaar, november 2026):
 | Schatkist (treasury / team wallet) | `0x1390b2cac3b73419bbac32342e9b9ff22df0d7c2` |
 | Reward distributor | `0x1390b2cac3b73419bbac32342e9b9ff22df0d7c2` — de server-wallet; de sleutel staat alleen in Render |
 
-**Teamdeel (team allocation percentage): 20%** (keuze eigenaar, 4-12-2026; eerder 10–15%), in te stellen
+**Teamdeel (team allocation percentage): 0%** (keuze eigenaar, 14-12-2026; eerder was 20% gepland). Als het ooit nodig is, in te stellen
 met de beheerwallet in ons eigen adminpaneel: **Settings & checks → Setup & diagnostics → Team share**
 (X2EarnApps `setTeamAllocationPercentage`; daar ook de team-wallet, `updateTeamWalletAddress`; eerst
 een controle op de chain, dan pas tekenen). Standaard staat het op 0%: dan gaat
