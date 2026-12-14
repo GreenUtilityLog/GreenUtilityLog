@@ -195,6 +195,9 @@ let readerHeld = false;
 let spanWaitUntil = 0;
 // When set, /wallet/seen says this wallet may next be paid at this time (its cooldown).
 let seenNextAt = 0;
+// When set, /wallet/seen says this about the voting round open now (the vote reminder).
+let seenVote = null;
+const seenVoteLog = [];
 // Outside requests: the API goes to the local server, the VeChain node to the
 // stand-in, the rest is dropped (fonts, WalletConnect, …) so the run needs no network.
 const GENESIS = { id: "0x000000000b2bce3c70bc649a02749e8687721b09ed2e15997f466536b20bb127", number: 0, timestamp: 1530014400, gasLimit: 10000000, parentID: "0xffffffff00000000000000000000000000000000000000000000000000000000", size: 170, beneficiary: "0x0000000000000000000000000000000000000000", gasUsed: 0, totalScore: 0, txsRoot: "0x" + "0".repeat(64), txsFeatures: 0, stateRoot: "0x" + "0".repeat(64), receiptsRoot: "0x" + "0".repeat(64), signer: "0x0000000000000000000000000000000000000000", isTrunk: true, transactions: [] };
@@ -220,6 +223,11 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
       if (readerHeld && u.pathname === "/meter/latest") {
         const j = await res.json();
         return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, heldForReview: true }) });
+      }
+      if (seenVote && u.pathname === "/wallet/seen") {
+        const j = await res.json();
+        seenVoteLog.push({ status: res.status(), vote: seenVote, keys: Object.keys(j || {}).length });
+        return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, vote: seenVote }) });
       }
       if (seenNextAt && u.pathname === "/wallet/seen") {
         const j = await res.json();
@@ -463,6 +471,33 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   // Not sent. Back to Home without a reload, and a pause: the server allows 30
   // requests a minute from one address, and the reader steps after this one need theirs.
   await page.locator(".bnav button").nth(0).click(); await wait(30000);
+});
+
+await step("Home: a new voting round, not voted yet: a reminder, put off per round", async () => {
+  // Each reload asks the server several things; the server allows 30 requests a minute
+  // from one address, so the reloads are spread out (a 429 here dropped the answer).
+  const home = async () => { await wait(20000); await page.reload({ waitUntil: "networkidle" }); await wait(1500); await page.locator(".bnav button").nth(0).click(); await wait(600); };
+  try {
+    seenVote = { round: "51", voted: false };
+    await home();
+    const card = page.locator("[data-vote-reminder]");
+    await card.waitFor({ timeout: 10000 }).catch(() => {});
+    assert.equal(await card.count(), 1, `the reminder is shown (seen answers: ${JSON.stringify(seenVoteLog.slice(-2))})`);
+    assert.match(await card.innerText(), /A new voting round is open[\s|]*Vote for Green Utility Log in VeBetterDAO/);
+    assert.equal(await card.getByRole("link", { name: "Vote now" }).getAttribute("href"), "https://governance.vebetterdao.org");
+    await card.getByRole("button", { name: "Later" }).click(); await wait(300);
+    assert.equal(await page.locator("[data-vote-reminder]").count(), 0, "Later hides it");
+    await home();
+    assert.equal(await page.locator("[data-vote-reminder]").count(), 0, "and it stays hidden this round");
+    seenVote = { round: "52", voted: false };
+    await home();
+    await page.locator("[data-vote-reminder]").waitFor({ timeout: 10000 }).catch(() => {});
+    assert.equal(await page.locator("[data-vote-reminder]").count(), 1, "back for the next round");
+    seenVote = { round: "52", voted: true };
+    await home();
+    assert.equal(await page.locator("[data-vote-reminder]").count(), 0, "gone once voted");
+  } finally { seenVote = null; }
+  await wait(30000); // the server allows 30 requests a minute from one address
 });
 
 await step("Home, History and Progress show it", async () => {

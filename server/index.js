@@ -14,7 +14,7 @@ import { store, refCodeOf } from "./store.js";
 import { putPhoto, getPhotoDataUrl, deletePhoto, photoStoreEnabled } from "./photostore.js";
 import { distributeReward, savingOf, distributorAddress, chainDiagnostics, moveToRewardsPool, DRY_RUN, hasDistributorKey, payoutPending, pendingPayoutCount, recheckPendingPayouts, txStatus } from "./reward.js";
 import { signalStatus, passportFor, signalUser, passportVouches } from "./passport.js";
-import { holdsGalaxyMember, memberCheck, kycSignalReset } from "./galaxy.js";
+import { holdsGalaxyMember, memberCheck, kycSignalReset, voteStatus } from "./galaxy.js";
 import { budgetState, scaledAmount, recordPayout, autoClaimAllocation, autoMoveToRewardsPool } from "./budget.js";
 import { ocrImage, ocrEnabled, ocrProviders } from "./ocr.js";
 import { verifyWalletCertificate, REQUIRE_CERT, CERT_MAX_AGE_MS, certDomainsSeen } from "./auth.js";
@@ -2202,6 +2202,9 @@ app.post("/wallet/seen", async (req, res) => {
     pass: pass ? { no: pass.no, tier: pass.tier, issuedAt: pass.issuedAt } : null,
     // This wallet's own invite code, for its "invite a friend" link.
     refCode: refCodeOf(address),
+    // For the app's vote reminder: the round open now, and whether this wallet voted
+    // in it (null when it couldn't be read, or this server doesn't check members).
+    vote: await withTimeout(voteStatus(address).catch(() => null), 3000, null),
     // The last reading recorded for each of this wallet's meters: what the next
     // reading is measured from. A reading recorded without a reward never reaches
     // the chain, so another device could only guess it. (Readings and meter

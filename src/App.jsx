@@ -13,6 +13,8 @@ import { fetchOnChainLeaderboard, fetchWalletHistory, fetchIsAppAdmin, fetchToke
 // link brought a wallet it sees for the first time), and taken out of the address
 // bar so a shared screenshot or bookmark doesn't carry it on.
 const REF_KEY = "greenlog_ref";
+// The voting round whose reminder was put off with "Later" (VoteReminder).
+const VOTE_LATER_KEY = "greenlog_vote_later";
 try {
   const q = new URLSearchParams(window.location.search);
   if (q.has("ref")) {
@@ -2867,13 +2869,37 @@ function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
   );
 }
 
-function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onOpenReader, T }) {
+// A new VeBetterDAO voting round, and this wallet hasn't voted in it yet (the server
+// reads it from XAllocationVoting, /wallet/seen → vote). More votes mean a bigger
+// weekly allocation for the app; on mainnet a vote also keeps the wallet earning
+// next week (VeBetterDAO's rule). "Later" hides it for this round only.
+function VoteReminder({ vote, wallet, T }) {
+  const [later, setLater] = useState(() => { try { return localStorage.getItem(VOTE_LATER_KEY) || ""; } catch { return ""; } });
+  if (!vote || vote.wallet !== wallet || vote.voted !== false || later === String(vote.round)) return null;
+  const putOff = () => { const r = String(vote.round); setLater(r); try { localStorage.setItem(VOTE_LATER_KEY, r); } catch { /* no storage */ } };
+  return (
+    <div data-vote-reminder style={{ margin: "0 14px 14px", padding: "14px 16px", borderRadius: 10, background: T.card, border: `1px solid ${T.green4 || T.border}` }}>
+      <div style={{ fontSize: 15, fontWeight: 800, color: T.text, marginBottom: 4 }}>🗳️ {t("home.vote.t")}</div>
+      <div style={{ fontSize: 13, lineHeight: 1.5, color: T.textMid, marginBottom: 12 }}>
+        {t("home.vote.d")}{NETWORK === "mainnet" ? ` ${t("home.vote.keep")}` : ""}
+      </div>
+      <div style={{ display: "flex", gap: 8 }}>
+        <a href={GM_PAGE} target="_blank" rel="noopener noreferrer" className="sbtn" style={{ flex: 1, margin: 0, textAlign: "center", textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "center", minHeight: 44 }}>{t("home.vote.cta")}</a>
+        <button type="button" onClick={putOff} style={{ minHeight: 44, padding: "0 16px", background: "transparent", border: `1px solid ${T.border}`, borderRadius: 8, color: T.textMid, fontWeight: 700, cursor: "pointer" }}>{t("home.vote.later")}</button>
+      </div>
+    </div>
+  );
+}
+
+function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onOpenReader, vote, T }) {
   return (
     <>
       <div className="sub-header">
         <div className="sub-title">{t("home.title")}</div>
         <div className="sub-sub">{t("home.sub")}</div>
       </div>
+
+      <VoteReminder vote={vote} wallet={wallet} T={T} />
 
       {/* A new user landed here after registering to an empty dashboard — "— B3TR",
           an empty chart, a blank calendar — with nothing pointing at the one thing
@@ -4688,6 +4714,8 @@ export default function App() {
   // This wallet's invite code (/wallet/seen), for "Invite a friend" in Profile; kept
   // with the wallet it belongs to, so a switch never shares the previous one's.
   const [refCode, setRefCode]       = useState(null);
+  // The voting round open now and whether this wallet voted in it (/wallet/seen).
+  const [voteInfo, setVoteInfo]     = useState(null);
   const [showImpact, setShowImpact] = useState(wantsImpact);
   const closeImpact = () => {
     setShowImpact(false);
@@ -4882,6 +4910,7 @@ export default function App() {
         // work (it only counts for a wallet seen for the first time).
         try { localStorage.removeItem(REF_KEY); } catch { /* no storage */ }
         setRefCode(/^[0-9a-f]{10}$/.test(d.refCode || "") ? { wallet, code: d.refCode } : null);
+        setVoteInfo(d.vote && typeof d.vote === "object" && d.vote.round != null ? { wallet, round: String(d.vote.round), voted: d.vote.voted === true ? true : d.vote.voted === false ? false : null } : null);
       })
       .catch(() => { if (!cancelled) setPassInfo(p => ({ ...p, loaded: true })); });
     return () => { cancelled = true; };
@@ -5030,7 +5059,7 @@ export default function App() {
     // "reconcile" card (which would sign for its meter with this wallet), what the
     // server said about its meters, and its token balance.
     setDualTariff(false); setRegLow(""); setRegNormal(""); setFixBasis(null);
-    setServerLast(null); setRegHint({}); setServerHasMeter(false); setWalletB3tr(null);
+    setServerLast(null); setRegHint({}); setServerHasMeter(false); setWalletB3tr(null); setVoteInfo(null);
     for (const k of Object.keys(OWN_TARGETS)) delete OWN_TARGETS[k];
     setVerifyKey(k => k + 1);
     setTab("home");
@@ -6067,7 +6096,7 @@ export default function App() {
           )}
 
           {!noAccess && !checkingAccess && <>
-          {tab==="home"      && <HomeScreen b3tr={b3tr} walletB3tr={walletB3tr} streak={streak} subs={subs} setTab={setTab} wallet={wallet} onOpenReader={() => { setStartOnReader(true); setTab("submit"); }} T={T}/>}
+          {tab==="home"      && <HomeScreen b3tr={b3tr} walletB3tr={walletB3tr} streak={streak} subs={subs} setTab={setTab} wallet={wallet} onOpenReader={() => { setStartOnReader(true); setTab("submit"); }} vote={voteInfo} T={T}/>}
           {tab==="submit"    && <SubmitScreen isFirst={firstForUtil()} startOnReader={startOnReader} onStartedReader={() => setStartOnReader(false)} rewardFactor={rewardFactor} u={u} selUtil={selUtil} setSelUtil={handleSelUtil} aiOk={aiOk} setAiOk={setAiOk} setPhoto={setPhoto} reading={reading} setReading={setReading} prevRead={prevRead} setPrevRead={setPrevReadByUser} dualTariff={dualTariff} fixBasis={fixBasis} fixBusy={fixBusy} runFixBasis={runFixBasis} dismissFixBasis={() => setFixBasis(null)} setDualTariff={setDualTariff} regLow={regLow} setRegLow={setRegLow} regNormal={regNormal} setRegNormal={setRegNormal} photoRegister={regHint[selUtil] || null} busy={busy} usage={usage} reward={reward} days={daysSinceLast()} handleSubmit={handleSubmit} verifyKey={verifyKey} wallet={wallet} setShowWallet={openConnectModal} subs={subs} meters={meters} T={T} setTab={setTab} onMeterAutoSubmit={handleMeterAutoSubmit} meterAutoBusy={meterAutoBusy} onRegisterMeter={(utils) => openRegistration(utils, true)}/>}
           {tab==="progress"  && <ProgressScreen b3tr={b3tr} streak={streak} subs={subs} wallet={wallet} T={T}/>}
           {tab==="history"   && <HistoryScreen subs={subs} T={T}/>}
