@@ -807,6 +807,9 @@ function FunnelSummary({ T, rows, active = null, onPick = null, activity = null,
   );
 }
 
+// The last section (Setup & diagnostics, with the team share) sat under Android's
+// button bar, which an edge-to-edge in-app browser draws over the page (the owner's
+// screenshot, 14 December): room at the end, plus the phone's own bar where it says.
 export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDisableRewardsPool, onSetDistributionPaused, onSetTeamShare, onSetTeamWallet, onAssignSignaler, onClaimB3TR, onAdminApi, onAdminRead, onAdminSignOut, onToast }) {
   const dlg = useDialog(onClose, "Admin");
   // The read-only lists go through the admin session (sign once, App.jsx adminRead);
@@ -1001,7 +1004,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     return (
       <div {...dlg} style={{position:"fixed",inset:OVERLAY_INSET,background:T.bg,zIndex:320,display:"flex",flexDirection:"column"}}>
         {headerBar("🛡️ Wallet detail", `On-chain · ${NETWORK_LABEL}`, () => setSelected(null))}
-        <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"14px"}}>
+        <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"14px 14px calc(64px + var(--gul-safe-bottom, 0px))"}}>
           <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",marginBottom:14}}>
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}>
               <div style={{fontSize:13,fontWeight:700,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",color:T.text}}>{shortAddr(selected)}</div>
@@ -1124,7 +1127,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
   return (
     <div {...dlg} style={{position:"fixed",inset:OVERLAY_INSET,background:T.bg,zIndex:320,display:"flex",flexDirection:"column"}}>
       {headerBar("🛡️ Admin", NETWORK_LABEL, null)}
-      <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"14px"}}>
+      <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"14px 14px calc(64px + var(--gul-safe-bottom, 0px))"}}>
         <HealthLine T={T} diag={diag} onOpen={() => { setSettingsOpen(true); setOpsOpen(true); setTimeout(() => document.querySelector("[data-admin-settings]")?.scrollIntoView({ block: "start", behavior: "smooth" }), 50); }} />
         {/* On top, so it is the first thing the admin sees (the owner, 2 December:
             "make it easy to find"): the total, the steps, the flags.
