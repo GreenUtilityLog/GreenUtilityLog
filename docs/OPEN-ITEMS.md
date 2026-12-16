@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-15.
+Laatst bijgewerkt: 2026-12-16.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -124,7 +124,7 @@ Laatst bijgewerkt: 2026-12-15.
 - [x] Mainnet-stappen uit `docs/MAINNET.md` (serverwissel in Render, sleutels, `CERT_DOMAINS`, eerste week `MAX_PAYOUT_PER_SUBMISSION=1`). Route 28-11 (keuze eigenaar): geen testnet meer, geen testversie, één Upstash-database met eigen `STATE_KEY` (#226)
 - [x] Maandag 7-12, na de stemronde: de eerste allocatie is binnen (beloningspot van 483 naar 3.171 B3TR, ±2.688 erbij); `MAX_PAYOUT_PER_SUBMISSION` staat in Render op `4` (keuze eigenaar, 7-12). De watchdog toont de waarde nu als `maxPayout` (#261). De dagelijkse ochtendcheck is na de eerste week gestopt, zoals afgesproken; sinds 12-12 weer elke ochtend om 08:41 (keuze eigenaar): watchdog starten, stand vergelijken met de vorige ochtend, mislukte runs en open PR's nalopen, op maandag de allocatie en het teamdeel
 - [x] Teamdeel (team allocation): **blijft 0%** (keuze eigenaar, 14-12-2026; eerder 20% gepland, zo stond het in de grant-aanvraag). Alles gaat naar de beloningspot. Mocht het later toch nodig zijn: adminpaneel → Settings & checks → Setup & diagnostics → Team share, met de beheerwallet (#270)
-- [x] VeWorld app-hub: ingediend als vechain/app-hub#520 (28-11-2026, manifest + logo uit `brand/app-hub/`). Tot de merge blokkeert VeWorld de app op mainnet als "niet geverifieerd" (gemeld 3 december). Afgesloten door de eigenaar op 3 december: niet nodig, geen verdere actie (#245)
+- [x] VeWorld app-hub: ingediend als vechain/app-hub#520 (28-11-2026, manifest + logo uit `brand/app-hub/`). Tot de merge blokkeert VeWorld de app op mainnet als "niet geverifieerd" (gemeld 3 december). Afgesloten door de eigenaar op 3 december: niet nodig, geen verdere actie (#245) — **Op 16-12 alsnog goedgekeurd en gemerged** door VeChain: de app staat in de VeWorld App Hub (vindbaar in VeWorld, en de melding "niet geverifieerd" hoort te verdwijnen zodra VeWorld de lijst ophaalt). De beschrijving in het manifest klopt nog
 - [x] README en `docs/TESTING.md` (nu "Aan de slag") naar mainnet: toegangsregel, max 1 de eerste week, herstel-knop, geen testnet meer (#232)
 - [x] Testers hoeven bij de livegang niets opnieuw te doen (keuze eigenaar, 20-11-2026): de huidige server wordt mainnet (uitlezers blijven daarheen sturen), testnet krijgt een nieuwe server. De mainnet-server neemt bij de eerste start meters, beginstanden, uitlezer-tokens en cloudkoppelingen over (`CARRY_OVER_KEY`); de mainnet-app neemt op de telefoon meternummer, beginstand, token, telefoon-ID en taal over. Getest op de server (met tegenproef) en in de browser (testnet → zelfde telefoon op mainnet)
 - [x] Grant-aanvraag VeBetter Grants (x2earn-spoor): ingediend op 4 december 2026. $15.000 in drie tranches van $5.000: bij goedkeuring (M1 mainnet is af), bij 250 actieve gebruikers (M2, Q2 2027) en na Q4 2027 als gas, water (M3) en zon (M4) live zijn. Budget: Claude Code $3.000, marketing $4.250, Claude API fotocheck $2.000, extra beloningen $2.000, beveiligingsreview $2.000, VTHO $750 (gerekend op een koers 90% boven die van nu), hosting $1.000. Contact via greenutilitylog@gmail.com
