@@ -1,0 +1,56 @@
+# Scheduled social posts to Telegram, Discord and X (social/post.mjs).
+#
+# Every 15 minutes it sends the posts in social/posts.json that the owner approved
+# and whose time has come (within 6 hours, so nothing old goes out of the blue).
+# What each post reached is kept per channel in the Actions cache
+# (social-state/posted.json): nothing is sent twice, and a channel that failed is
+# tried again on the next run. A failed channel is a ::warning:: on the run, not a
+# red run: a red run mails the owner every 15 minutes.
+#
+# The keys are repository secrets (Settings → Secrets and variables → Actions),
+# never in the repository: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, DISCORD_WEBHOOK_URL,
+# X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET. A channel without its
+# keys is skipped. With only TELEGRAM_BOT_TOKEN set, a run lists the chats the bot
+# has seen, to copy the group's id into TELEGRAM_CHAT_ID.
+name: Social posts
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+# One run at a time: two at once could both send the same post.
+concurrency:
+  group: social-posts
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: What was already sent
+        uses: actions/cache/restore@v4
+        with:
+          path: social-state
+          key: social-posted-${{ github.run_id }}
+          restore-keys: social-posted-
+      - name: Send what is due
+        id: send
+        run: node social/post.mjs
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+      - name: Remember what was sent
+        if: always() && steps.send.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: social-state
+          key: social-posted-${{ github.run_id }}
