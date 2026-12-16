@@ -59,6 +59,10 @@ jobs:
       - run: node scripts/check-langs.mjs
       # The leaderboard's "this week" and streak (src/board.js).
       - run: node scripts/test-board.mjs
+      # Scheduled social posts (social/post.mjs): the queue is valid, and posting works
+      # against a stand-in for Telegram, Discord and X.
+      - run: node social/post.mjs --check
+      - run: node --test social/test.mjs
       # The same checks the Pages deploy makes before it publishes (deploy.yml), on
       # every PR too: a missed version bump in #200 stopped every deploy, unnoticed
       # until the failure mails. scripts/check-release.sh says what is checked.

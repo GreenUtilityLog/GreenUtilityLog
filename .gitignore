@@ -30,3 +30,6 @@ __pycache__/
 e2e-dist/
 e2e-dist-mainnet/
 e2e-out/
+
+# What the scheduled social posts reached (social/post.mjs); kept in the workflow's cache.
+social-state/
