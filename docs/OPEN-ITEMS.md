@@ -265,6 +265,7 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: de taal, 
 
 ## Walletcheck (17 december)
 - [x] `WALLET_CHECK=flag` in Render (keuze eigenaar, 17-12): een wallet die uit dezelfde bron gevuld is als 3 andere (vaak een beurs) krijgt nu gewoon zijn beloning en komt alleen bij de meldingen. De watchdog toont de instelling (`walletCheck`) (#282)
+- [x] Afgevinkte walletcheck-flags kwamen elke week terug (de controle draait elke 7 dagen opnieuw); nu geeft alleen een nieuwe bevinding weer een flag, dezelfde niet (#283)
 - [ ] Admin: bij een bronmelding het volledige bronadres met explorer-link, hoeveel wallets uit die bron komen, en een knop "bekende afzender" (voorstel, nog niet gevraagd)
 
 ## Bewust zo gelaten

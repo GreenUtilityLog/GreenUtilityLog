@@ -476,9 +476,13 @@ async function walletVerdict(addr) {
   if (cached && Date.now() - (cached.at || 0) < WALLET_CHECK_DAYS * DAY_MS) return { suspicious: !!cached.s };
   const check = await Promise.race([inspectWallet(a), new Promise((r) => setTimeout(() => r(null), 12000).unref?.())]);
   if (!check || check.error) return { suspicious: false, unknown: true };   // try again next time
-  const { suspicious, reasons } = judgeWallet(check, store.walletsFundedBy(check.funder, a), WALLET_FUNDER_FLAG);
-  store.setWalletCheck(a, { at: Date.now(), f: check.funder || null, s: suspicious ? 1 : 0 });
-  if (reasons.length) {
+  const { suspicious, reasons, keys } = judgeWallet(check, store.walletsFundedBy(check.funder, a), WALLET_FUNDER_FLAG);
+  store.setWalletCheck(a, { at: Date.now(), f: check.funder || null, s: suspicious ? 1 : 0, k: keys });
+  // The check runs again every WALLET_CHECK_DAYS: the same findings are not flagged
+  // again (the owner, 17 December: flags ticked off came back every week), only a new
+  // one is. A check from before `k` was kept flags once more.
+  const seen = Array.isArray(cached?.k) ? cached.k : null;
+  if (reasons.length && (!seen || keys.some((k) => !seen.includes(k)))) {
     try { store.addFlag(`wallet-${a.slice(2, 10)}-${Date.now()}`, a, `wallet check: ${reasons.join("; ")}${suspicious && WALLET_CHECK === "base" ? " — meter readings recorded without a reward" : ""}`); } catch {}
   }
   return { suspicious, reasons };

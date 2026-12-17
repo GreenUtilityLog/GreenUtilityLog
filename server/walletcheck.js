@@ -72,20 +72,26 @@ export async function inspectWallet(address) {
 
 // What an admin should see about a check, and whether it is suspicious enough for
 // WALLET_CHECK=base. `sameFunder` = other wallets here funded by the same source.
+// `keys` names each finding without the parts that drift from week to week (how
+// many other wallets share the funder, the wallet's age), so a re-check can tell a
+// new finding from one the admin has already seen (index.js walletVerdict).
 export function judgeWallet(check, sameFunder = 0, funderFlagAt = 3) {
-  const reasons = [];
+  const reasons = [], keys = [];
   let suspicious = false;
   const p = check?.passport;
-  if (p?.blacklisted) { reasons.push("blacklisted by VeBetterDAO"); suspicious = true; }
-  if (Number(p?.signals) > 0) { reasons.push(`signalled ${p.signals}x by VeBetterDAO apps`); suspicious = true; }
+  if (p?.blacklisted) { reasons.push("blacklisted by VeBetterDAO"); keys.push("blacklisted"); suspicious = true; }
+  if (Number(p?.signals) > 0) { reasons.push(`signalled ${p.signals}x by VeBetterDAO apps`); keys.push(`signals:${Number(p.signals)}`); suspicious = true; }
   if (check?.funder && sameFunder + 1 >= funderFlagAt) {
     reasons.push(`funded by ${check.funder.slice(0, 6)}…${check.funder.slice(-4)}, like ${sameFunder} other wallet${sameFunder === 1 ? "" : "s"} here`);
+    keys.push(`funder:${String(check.funder).toLowerCase()}`);
     suspicious = true;
   }
   if (check && check.firstSeen == null && check.activity === 0 && !check.error) {
     reasons.push(`new wallet, no history on chain${p && p.isPerson === false ? ", not a person to the VeBetterDAO passport" : ""}`);
+    keys.push("new");
   } else if (check?.ageDays != null && check.ageDays < 2) {
     reasons.push(`wallet first seen ${check.ageDays} day(s) ago`);
+    keys.push("young");
   }
-  return { suspicious, reasons };
+  return { suspicious, reasons, keys };
 }
