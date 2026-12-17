@@ -89,3 +89,42 @@ describe("wallet check, node unreadable", () => {
     assert.equal(srv.readState().walletChecks?.[W[3]], undefined);
   });
 });
+
+// The owner, 17 December: flags ticked off came back. The check runs again every
+// WALLET_CHECK_DAYS; a finding the admin has already seen is not flagged again,
+// a new one is.
+describe("wallet check, the weekly re-check", () => {
+  let srv, node;
+  const old = Date.now() - 8 * 86400000;
+  const F = FUNDER.toLowerCase();
+  before(async () => {
+    node = await fakeNode();
+    const s = state();
+    s.walletChecks = {
+      [W[0]]: { at: Date.now(), f: F, s: 0 },
+      [W[1]]: { at: Date.now(), f: F, s: 0 },
+      // Checked 8 days ago with the same findings: funded from FUNDER, a young wallet.
+      [W[2]]: { at: old, f: F, s: 1, k: [`funder:${F}`, "young"] },
+      // Checked 8 days ago when only its age stood out.
+      [W[3]]: { at: old, f: F, s: 0, k: ["young"] },
+    };
+    srv = await startServer({ state: s, env: { WALLET_CHECK: "flag", WALLET_FUNDER_FLAG: "3", NODE_URL: node.url } });
+  });
+  after(async () => { await srv.stop(); node.srv.close(); });
+
+  test("the same findings again: checked anew, no new flag", async () => {
+    const r = await submit(srv, 2);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const st = await srv.waitForState((s) => (s.walletChecks?.[W[2]]?.at || 0) > old);
+    assert.ok((st.walletChecks[W[2]].at || 0) > old, "the wallet was checked again");
+    assert.deepEqual(st.walletChecks[W[2]].k, [`funder:${F}`, "young"]);
+    assert.equal(flagsOf(srv, W[2]), "");
+  });
+
+  test("a new finding (now funded like 3 others) is flagged", async () => {
+    const r = await submit(srv, 3);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    await srv.waitForState((s) => Object.values(s.flags || {}).some((f) => f.addr === W[3]));
+    assert.match(flagsOf(srv, W[3]), /funded by 0xffff…ffff, like 3 other wallets here/);
+  });
+});
