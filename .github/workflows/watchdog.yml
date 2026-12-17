@@ -116,6 +116,8 @@ jobs:
             "powerfoxLinked": (h.get("powerfox") or {}).get("linked"),
             "tibberLinked": (h.get("tibber") or {}).get("linked"),
             "aiPhotoCheck": h.get("aiPhotoCheck"),
+            # WALLET_CHECK in Render: base holds a suspicious wallet to the base amount, flag only reports.
+            "walletCheck": h.get("walletCheck"),
             "keepAwake": h.get("keepAwake"),
             # How far wallets get: connected → registered → first photo → reading → paid.
             "funnel": h.get("funnel"),

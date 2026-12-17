@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-16.
+Laatst bijgewerkt: 2026-12-17.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -262,6 +262,10 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: de taal, 
 - [x] Meterkaart: de titel noemt Home Assistant net als de instellink; knop "📸 Maak nu de foto" onder de fotomelding; "nu" in de tijdlijn in dezelfde stijl als GISTEREN/VANDAAG (#272)
 - [x] "Volledig klassement ↓" op Voortgang opende de lijst ver onder beeld, zodat het leek alsof de knop niets deed; hij scrolt er nu ook heen (#274)
 - [ ] De Home Assistant-integratie (HACS, Python) kijkt nog niet naar `nextAt`: na een stand in de wachttijd komt de volgende pas na het ingestelde interval (standaard 12 uur)
+
+## Walletcheck (17 december)
+- [x] `WALLET_CHECK=flag` in Render (keuze eigenaar, 17-12): een wallet die uit dezelfde bron gevuld is als 3 andere (vaak een beurs) krijgt nu gewoon zijn beloning en komt alleen bij de meldingen. De watchdog toont de instelling (`walletCheck`) (#282)
+- [ ] Admin: bij een bronmelding het volledige bronadres met explorer-link, hoeveel wallets uit die bron komen, en een knop "bekende afzender" (voorstel, nog niet gevraagd)
 
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)

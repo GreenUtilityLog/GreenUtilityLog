@@ -190,7 +190,7 @@ Render → `greenutilitylog-rewards`:
 | `DISTRIBUTOR_ADDRESS` | alleen bij `DISTRIBUTOR_MNEMONIC`: welk adres uit die woorden de distributor is |
 | `CERT_DOMAINS` | **verplicht** (zonder start mainnet niet): de site-naam waarmee handtekeningen binnenkomen — waarschijnlijk `greenutilitylog.github.io`. **Controleer hem vooraf op testnet**: open `https://greenutilitylog-rewards.onrender.com/health` en kijk onder `certDomains.seen` (beide app-versies staan op dezelfde site, dus het is dezelfde naam). Een verkeerde waarde sluit iedereen buiten, jou als admin ook |
 | `PAYOUTS_PAUSED` | **niet** invullen. Dit is de noodstop (zie onderaan): `true` stopt alle uitbetalingen |
-| `WALLET_CHECK` | niet invullen (= `base`): wallets die uit dezelfde bron gevuld zijn of door VeBetterDAO gesignaleerd, krijgen alleen het basisbedrag en komen bij de meldingen. `flag` = alleen melden |
+| `WALLET_CHECK` | `flag` (keuze eigenaar, 17-12): verdachte wallets (uit dezelfde bron gevuld of door VeBetterDAO gesignaleerd) komen alleen bij de meldingen. De bronregel ving nieuwkomers die vanaf een beurs gevuld waren; GM + Passport, alleen de hoofdwallet en één telefoon/meter per persoon houden dubbele wallets al tegen. Niet invullen (= `base`) = verdachte wallets krijgen alleen het basisbedrag |
 | `POWERFOX_SECRET` | **laten staan, niet veranderen**: de overgenomen Powerfox-, Tibber- en MojElektro-koppelingen zijn ermee versleuteld. Een andere waarde = die koppelingen werken niet meer |
 | `REQUIRE_PASS`, `TESTNET_*` en andere testinstellingen | weghalen als ze er staan |
 | `NODE_URL`, `DELEGATION_URL` | weghalen als ze naar een **testnet**-node of -sponsor wijzen (anders standaard mainnet). Een testnet-`NODE_URL` laat de mainnet-server weigeren te starten (verkeerde chain) |
