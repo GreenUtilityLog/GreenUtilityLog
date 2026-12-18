@@ -91,7 +91,7 @@ export function validateSubmission(body, opts = {}) {
   const elapsed = Date.now() - store.getCooldown(key);
   if (elapsed < COOLDOWN_MS) {
     const mins = Math.ceil((COOLDOWN_MS - elapsed) / 60000);
-    return { ok: false, error: `cooldown active — try again in ~${mins} min` };
+    return { ok: false, cooldown: true, error: `cooldown active — try again in ~${mins} min` };
   }
 
   // Server is the source of truth for the reward amount, and it is saved kWh × rate

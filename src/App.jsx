@@ -984,6 +984,12 @@ function rememberHash(h) {
 // which covers payouts made elsewhere: another device, or a reader paid on arrival.
 // Until it has answered, this device's own last payout is the guide.
 export const SERVER_NEXT_AT = {};   // utility → epoch ms (0 = now), for the connected wallet
+// Utilities whose meter this wallet's own reader reports for (/wallet/seen
+// checkPhoto): a photo during the wait is taken as a check photo — no reward, it
+// keeps the reader's automatic payouts going. The reader sends the moment the wait
+// ends, so otherwise a photo never fitted in (the owner, 18 December).
+export const SERVER_CHECK_PHOTO = {};
+const checkPhotoOk = (utilId) => getCooldownRemaining(utilId) > 0 && !!SERVER_CHECK_PHOTO[utilId];
 // Which wallet SERVER_NEXT_AT and the local fallback belong to. Set by App while it
 // renders (setCooldownWallet), so a switched-to wallet never sees the previous
 // one's "next submission in 6h" — not even for the one render before an effect.
@@ -993,6 +999,7 @@ function setCooldownWallet(wallet) {
   if (w === COOLDOWN_WALLET) return;
   COOLDOWN_WALLET = w;
   for (const k of Object.keys(SERVER_NEXT_AT)) delete SERVER_NEXT_AT[k];   // another wallet's
+  for (const k of Object.keys(SERVER_CHECK_PHOTO)) delete SERVER_CHECK_PHOTO[k];
 }
 // Keyed by wallet: one wallet's payout says nothing about another's cooldown.
 const cooldownsKey = () => `greenlog_cooldowns_${COOLDOWN_WALLET}`;
@@ -2374,6 +2381,8 @@ function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading, prevRe
   // re-rendered, and the photo box could stay locked after the cooldown had ended.
   const [, setCdTick] = useState(0);
   const coolingDown = cooldownMs > 0;
+  // The wait is on, but a check photo can be taken (SERVER_CHECK_PHOTO).
+  const checkOnly = checkPhotoOk(utilId);
   useEffect(() => {
     if (!coolingDown) return undefined;
     const id = setInterval(() => setCdTick((x) => x + 1), Math.min(30000, Math.max(1000, cooldownMs + 500)));
@@ -2556,15 +2565,15 @@ function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading, prevRe
   if (phase === "idle") {
     const body = (
       <div className="vz-idle">
-        <div className="vz-icon">{cooldownMs > 0 ? "⏳" : "📸"}</div>
-        <div className="vz-title">{t("v.title")}</div>
+        <div className="vz-icon">{cooldownMs > 0 && !checkOnly ? "⏳" : "📸"}</div>
+        <div className="vz-title">{checkOnly ? t("v.check.t") : t("v.title")}</div>
         {meterNo && <div className="vz-meter">{t("v.meter", { n: meterNo })}</div>}
-        <div className="vz-sub">{cooldownMs > 0 ? t("v.next", { time: fmtCooldown(cooldownMs) }) : t("v.tap")}</div>
+        <div className="vz-sub" {...(checkOnly ? { "data-check-photo": "" } : {})}>{checkOnly ? t("v.check.d") : cooldownMs > 0 ? t("v.next", { time: fmtCooldown(cooldownMs) }) : t("v.tap")}</div>
       </div>
     );
     // During the cooldown there is nothing to open, so this is a plain box that says
     // so — rather than a control that looks tappable and then does nothing at all.
-    if (cooldownMs > 0) return <div className="verify-zone" style={{cursor:"default"}}>{body}</div>;
+    if (cooldownMs > 0 && !checkOnly) return <div className="verify-zone" style={{cursor:"default"}}>{body}</div>;
     return (
       <>
         <label className="verify-zone" htmlFor="gul-meter-photo" style={{display:"block"}}>
@@ -3292,7 +3301,7 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
           : !meterNo
             ? <button className="sbtn" onClick={() => onRegisterMeter?.([selUtil])}>{t("m.btn.register")}</button>
             : !aiOk
-              ? (waitMs > 0
+              ? (waitMs > 0 && !checkPhotoOk(selUtil)
                 ? <button className="sbtn" disabled data-wait style={{opacity:.55}}>{t("v.next", { time: fmtCooldown(waitMs) })}</button>
                 : <button className="sbtn" onClick={() => document.getElementById("gul-photo-step")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
                   {IS_MOBILE ? t("m.btn.photo") : t("m.btn.qr")}
@@ -3302,7 +3311,7 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
                 : !readingReady
                 ? <button className="sbtn" disabled style={{opacity:.55}}>{t("m.btn.enter")}</button>
                 : <button className="sbtn" disabled={busy} onClick={handleSubmit}>
-                    {busy ? <><span className="spin-sm"/> {t("m.btn.busy")}</> : t("m.btn.submit")}
+                    {busy ? <><span className="spin-sm"/> {t("m.btn.busy")}</> : checkPhotoOk(selUtil) ? t("m.btn.check") : t("m.btn.submit")}
                   </button>
         }
       </div>
@@ -3331,7 +3340,7 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
       )}
       </>) : (
         <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{margin:"14px",padding:"18px",textAlign:"center",fontSize:12,color:T.textSoft}}>…</div>}>
-          <SmartMeterCard embedded wallet={wallet} setReading={setReading} T={T} onAutoSubmit={onMeterAutoSubmit} autoBusy={meterAutoBusy} meterNo={meterNo} onTakePhoto={() => setMethod("photo")} />
+          <SmartMeterCard embedded wallet={wallet} setReading={setReading} T={T} onAutoSubmit={onMeterAutoSubmit} autoBusy={meterAutoBusy} meterNo={meterNo} onTakePhoto={() => { setMethod("photo"); setTimeout(() => document.getElementById("gul-photo-step")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }} />
         </Suspense></ChunkBoundary>
       )}
     </>
@@ -4901,6 +4910,10 @@ export default function App() {
           for (const [u, t] of Object.entries(d.nextAt)) SERVER_NEXT_AT[u] = Number(t) || 0;
           setRulesVer(v => v + 1);
         }
+        for (const k of Object.keys(SERVER_CHECK_PHOTO)) delete SERVER_CHECK_PHOTO[k];
+        if (d.checkPhoto && typeof d.checkPhoto === "object") {
+          for (const [u, on] of Object.entries(d.checkPhoto)) if (on === true) SERVER_CHECK_PHOTO[u] = true;
+        }
         if (Array.isArray(d.lastReadings)) {
           for (const k of Object.keys(OWN_TARGETS)) delete OWN_TARGETS[k];
           for (const r of d.lastReadings) if (r?.target && r.utility) OWN_TARGETS[r.utility] = r.target;
@@ -5809,7 +5822,7 @@ export default function App() {
     // Enforce the per-meter cooldown on the submission itself, not just the
     // camera UI (which is bypassable).
     const cdRem = getCooldownRemaining(selUtil);
-    if (cdRem > 0) {
+    if (cdRem > 0 && !SERVER_CHECK_PHOTO[selUtil]) {
       setBusy(false);
       showToast(t("s.cooldown", { time: fmtCooldown(cdRem) }));
       return;
@@ -5925,6 +5938,13 @@ export default function App() {
       }, PAYOUT_MS);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw httpError(data.error || t("s.serviceErr", { status: res.status }), res.status, data.errorEn);
+      // A check photo: nothing paid, nothing to add to the history; the reader goes on.
+      if (data.checkPhoto) {
+        setAiOk(false); setPhoto(null); setReading(""); setVerifyKey(k => k + 1);
+        showToast(data.held ? t("r.held") : t("s.check.ok", { date: fmtDay(Number(data.photoDueAt) || Date.now()) }));
+        setBusy(false);
+        return;
+      }
       txid = data.txid;
       saving = serverSaving(data);
       onChainPending = !!data.pending;

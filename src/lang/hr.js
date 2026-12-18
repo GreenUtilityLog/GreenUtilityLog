@@ -205,6 +205,10 @@ export default {
     "v.meter": "Brojilo #{n}",
     "v.next": "Sljedeće slanje za {time}",
     "v.tap": "Dodirni za fotografiranje kamerom",
+    "v.check.t": "Kontrolna fotografija",
+    "v.check.d": "Tvoj čitač dobiva isplate. Fotografija sada ne donosi nagradu, ali zadržava automatske isplate 30 dana. Dodirni za fotografiranje.",
+    "s.check.ok": "📸 Kontrolna fotografija primljena — tvoj čitač i dalje dobiva isplate. Sljedeća fotografija do {date}.",
+    "m.btn.check": "Pošalji kontrolnu fotografiju",
     "v.pick": "Kamera se ne otvara? Odaberi fotografiju ovdje",
     "v.align": "Označi očitanje",
     "v.align.short": "Uokviri samo red znamenki, pa skeniraj",
@@ -747,7 +751,7 @@ export default {
       },
       {
         "q": "Trebam li uvijek fotografiju?",
-        "a": "Za ručno upisano očitanje fotografija je obavezna. Povezani P1 čitač može slati i bez fotografije, jer njegov token uređaja veže očitanje uz tvoj novčanik. Jedna fotografija svakih 30 dana održava automatske isplate; aplikacija te na to upozorava tjedan dana unaprijed. Veza s Powerfox, Tibber ili MojElektro ne treba ponovnu fotografiju: ta očitanja dolaze izravno od tvrtke."
+        "a": "Za ručno upisano očitanje fotografija je obavezna. Povezani P1 čitač može slati i bez fotografije, jer njegov token uređaja veže očitanje uz tvoj novčanik. Jedna fotografija svakih 30 dana održava automatske isplate; aplikacija te na to upozorava tjedan dana unaprijed. Možeš je napraviti i ranije, bilo kojeg dana: dok tvoj čitač dobiva isplate, računa se kao kontrolna fotografija, bez nagrade. Veza s Powerfox, Tibber ili MojElektro ne treba ponovnu fotografiju: ta očitanja dolaze izravno od tvrtke."
       },
       {
         "q": "Je li ovo pravi novac?",

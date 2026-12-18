@@ -205,6 +205,10 @@ export default {
     "v.meter": "Mérő #{n}",
     "v.next": "Következő beküldés: {time} múlva",
     "v.tap": "Koppints a fotózáshoz a kamerával",
+    "v.check.t": "Ellenőrző fotó",
+    "v.check.d": "Az olvasód kifizetést kap. Egy fotó most nem hoz jutalmat, de 30 napig fenntartja az automatikus kifizetéseket. Koppints a fotózáshoz.",
+    "s.check.ok": "📸 Ellenőrző fotó megérkezett — az olvasód továbbra is kifizetést kap. Következő fotó legkésőbb: {date}.",
+    "m.btn.check": "Ellenőrző fotó küldése",
     "v.pick": "Nem nyílik meg a kamera? Itt válaszd ki a fotót",
     "v.align": "Igazítsd be a mérőállást",
     "v.align.short": "Csak a számsort keretezd be, aztán olvasd be",
@@ -747,7 +751,7 @@ export default {
       },
       {
         "q": "Mindig kell fotó?",
-        "a": "Kézzel beírt mérőálláshoz kötelező a fotó. Egy csatlakoztatott P1-olvasó fotó nélkül is beküldhet, mert az eszköztokenje a tárcádhoz köti a mérőállást. 30 naponta egy fotó szükséges ahhoz, hogy az automatikus kifizetések folytatódjanak; az app egy héttel előtte szól. A Powerfox-, Tibber- vagy MojElektro-kapcsolathoz nem kell ismételt fotó: ezek a mérőállások magától a cégtől jönnek."
+        "a": "Kézzel beírt mérőálláshoz kötelező a fotó. Egy csatlakoztatott P1-olvasó fotó nélkül is beküldhet, mert az eszköztokenje a tárcádhoz köti a mérőállást. 30 naponta egy fotó szükséges ahhoz, hogy az automatikus kifizetések folytatódjanak; az app egy héttel előtte szól. Korábban is elkészítheted, bármelyik nap: amíg az olvasód kifizetést kap, ellenőrző fotónak számít, jutalom nélkül. A Powerfox-, Tibber- vagy MojElektro-kapcsolathoz nem kell ismételt fotó: ezek a mérőállások magától a cégtől jönnek."
       },
       {
         "q": "Ez valódi pénz?",

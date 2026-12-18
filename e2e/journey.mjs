@@ -195,6 +195,9 @@ let readerHeld = false;
 let spanWaitUntil = 0;
 // When set, /wallet/seen says this wallet may next be paid at this time (its cooldown).
 let seenNextAt = 0;
+// With seenNextAt: /wallet/seen says this wallet's own reader reports for its meter,
+// so a photo during the wait is a check photo.
+let seenCheckPhoto = false;
 // When set, /wallet/seen says this about the voting round open now (the vote reminder).
 let seenVote = null;
 const seenVoteLog = [];
@@ -231,7 +234,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
       }
       if (seenNextAt && u.pathname === "/wallet/seen") {
         const j = await res.json();
-        return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, nextAt: { ...(j.nextAt || {}), electric: seenNextAt } }) });
+        return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, nextAt: { ...(j.nextAt || {}), electric: seenNextAt }, ...(seenCheckPhoto ? { checkPhoto: { electric: true } } : {}) }) });
       }
       if (spanWaitUntil && u.pathname === "/meter/latest") {
         const j = await res.json();
@@ -420,8 +423,19 @@ await step("Meter: while the last payout's wait runs, the photo button says how 
     await btn.waitFor({ timeout: 10000 });
     assert.match(await btn.innerText(), /Next submission in 2h (29|30)m/, await btn.innerText());
     assert.equal(await btn.isDisabled(), true, "it can't be pressed during the wait");
+    // A wallet whose own reader reports for this meter: the photo box stays open
+    // for a check photo (the owner, 18 December: the reader sends the moment the
+    // wait ends, so a photo never fitted in).
+    seenCheckPhoto = true;
+    await wait(20000);
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+    await page.locator(".bnav button").nth(1).click(); await wait(800);
+    await page.locator("[data-check-photo]").waitFor({ timeout: 10000 });
+    assert.equal(await page.locator("label.verify-zone").count(), 1, "the photo box can be tapped");
+    assert.equal(await page.locator("button[data-wait]").count(), 0, "no locked button");
   } finally {
-    seenNextAt = 0;
+    seenNextAt = 0; seenCheckPhoto = false;
+    await wait(20000);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
   }
 });

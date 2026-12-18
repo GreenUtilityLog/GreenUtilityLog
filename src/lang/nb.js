@@ -205,6 +205,10 @@ export default {
     "v.meter": "Måler nr. {n}",
     "v.next": "Neste innsending om {time}",
     "v.tap": "Trykk for å ta bilde med kameraet",
+    "v.check.t": "Kontrollbilde",
+    "v.check.d": "Avleseren din får utbetalinger. Et bilde nå gir ingen belønning, men holder automatiske utbetalinger i gang i 30 dager. Trykk for å ta bilde.",
+    "s.check.ok": "📸 Kontrollbilde mottatt — avleseren din får fortsatt utbetalinger. Neste bilde innen {date}.",
+    "m.btn.check": "Send kontrollbilde",
     "v.pick": "Åpnes ikke kameraet? Velg bildet ditt her",
     "v.align": "Juster målerstanden",
     "v.align.short": "Ramme inn bare tallraden, og skann",
@@ -747,7 +751,7 @@ export default {
       },
       {
         "q": "Trenger jeg alltid et bilde?",
-        "a": "Et bilde kreves for en målerstand du skriver inn selv. En tilkoblet P1-avleser kan sende inn uten bilde, fordi enhetstokenet knytter målerstanden til lommeboken din. Ett bilde hver 30. dag holder de automatiske utbetalingene i gang; appen sier fra en uke i forveien. En tilkobling til Powerfox, Tibber eller MojElektro trenger ikke nytt bilde: de avlesningene kommer fra selskapet selv."
+        "a": "Et bilde kreves for en målerstand du skriver inn selv. En tilkoblet P1-avleser kan sende inn uten bilde, fordi enhetstokenet knytter målerstanden til lommeboken din. Ett bilde hver 30. dag holder de automatiske utbetalingene i gang; appen sier fra en uke i forveien. Du kan også ta det tidligere, hvilken som helst dag: mens avleseren din får utbetalinger, teller det som et kontrollbilde, uten belønning. En tilkobling til Powerfox, Tibber eller MojElektro trenger ikke nytt bilde: de avlesningene kommer fra selskapet selv."
       },
       {
         "q": "Er dette ekte penger?",

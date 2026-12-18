@@ -27,6 +27,8 @@ checks it and pays out on-chain.
   to tap in the app.
 - Automatic payouts need one photo of the meter every 30 days; a photo can't be
   lower than what was paid, so a reader that ran ahead of the real meter is caught.
+  It can be taken any day: during the reader's wait it is a check photo, without a
+  reward.
 - You earn only for using *less* than your target: 8 kWh a day for a meter's first
   14 measured days, then 90% of the household's own daily average over the last 30
   days (that average capped at 20 kWh a day). Every B3TR is kWh saved × 0.61. There is no fixed amount for submitting; a reading that saves

@@ -1478,7 +1478,15 @@ app.post("/reward", async (req, res) => {
   // 1) Structural checks + server-recomputed amount.
   if (req.body.meterNo != null) req.body.meterNo = sameMeterSpelling(req.body.utility, req.body.meterNo, req.body.address);
   const v = validateSubmission(req.body);
-  if (!v.ok) return res.status(400).json({ error: v.error });
+  // A check photo: inside the cooldown, of the meter this wallet's own reader
+  // reports for. It pays nothing (the reader is paid), and keeps that reader's
+  // automatic payouts going: the photo clock starts again, and the photo is held
+  // against the reader (readerGap), just as the monthly photo is. Every photo check
+  // below runs on it all the same. Only the cooldown is waived: a reading below the
+  // last one paid, or out of range, is refused as ever.
+  const checkOnly = !v.ok && !!v.cooldown && req.body.meterNo != null
+    && checkPhotoMeter(req.body.address, req.body.utility) === String(req.body.meterNo).trim().toLowerCase();
+  if (!v.ok && !checkOnly) return res.status(400).json({ error: v.error });
 
   // 1b) Wallet ownership proof, bound to THIS submission and spendable once.
   {
@@ -1563,6 +1571,30 @@ app.post("/reward", async (req, res) => {
         return res.status(400).json({ error: "this photo looks like one another wallet already submitted — one meter belongs to one wallet" });
       }
       if (near && near.d <= PRINT_FLAG) sybilFlags.push(`photo resembles one paid to ${shortAddr(near.a)} (${near.d}/64)`);
+    }
+
+    if (checkOnly) {
+      if (shuttingDown || !store.ready()) return res.status(503).json({ error: shuttingDown ? "the server is restarting — nothing was used up, please try again in a minute" : notReadyMessage() });
+      counted = true; payoutsInFlight++;
+      // The photo is spent: it can't be sent again later for a reward.
+      guard = await guardPayout([photoPayoutKey(photo.hash)]);
+      if (guard.error) { const g = guard; guard = null; return res.status(g.code).json({ error: g.error }); }
+      committed = true;
+      const mk = String(req.body.meterNo).trim().toLowerCase();
+      confirmDevice(req.body.address, req.body.device);
+      store.setPhotoAt(req.body.utility, mk);
+      let gap = null;
+      try { gap = holdReaderAfterPhoto({ address: req.body.address, utility: req.body.utility, meterNo: req.body.meterNo, reading: req.body.reading }); } catch (e) { console.error("[reader-gap]", e?.message || e); }
+      if (regSeen) store.setMeterRegs(req.body.utility, mk, registers, regSeen);
+      store.addPrint(req.body.address, "meter", print);
+      await store.flush();
+      await guard.commit();
+      const recordId = `check-${String(req.body.address).toLowerCase().slice(2, 10)}-${Date.now()}`;
+      archivePhoto(recordId, req.body.photo, req.body.photoMime, req.body.address);
+      const reasons = [readingFlag, ...sybilFlags, ...deviceFlags].filter(Boolean);
+      if (reasons.length) { try { store.addFlag(recordId, req.body.address, `check photo: ${reasons.join(" · ")}`); } catch {} }
+      console.log(`[photo:check] ${shortAddr(req.body.address)} · ${req.body.reading}${gap ? " · reader behind, held" : ""}${reasons.length ? " · flagged" : ""}`);
+      return res.json({ txid: null, amount: 0, checkPhoto: true, photoDueAt: Date.now() + AUTO_PHOTO_EVERY_MS, held: !!gap, flagged: reasons.length > 0, pending: false });
     }
 
     // 3) Scale to this week's budget (budget.js), pay out, then commit cooldown +
@@ -2193,9 +2225,14 @@ app.post("/wallet/seen", async (req, res) => {
       if (!pb || !/right now|try again in a minute/.test(pb)) store.setSeenGate(address, pb || null);
     } catch {}
   } else store.setSeenGate(address, null);
+  // Per utility: a photo inside the cooldown is taken as a check photo (/reward):
+  // this wallet's own reader reports for that meter.
+  const checkPhoto = {};
+  for (const u of ENABLED_UTILITIES) if (checkPhotoMeter(address, u)) checkPhoto[u] = true;
   res.json({
     ok: true,
     nextAt,
+    checkPhoto,
     // Admins always get in (see accessOk); the app also shows them the admin panel.
     isAdmin: admin,
     access: accessMode(),
@@ -2397,6 +2434,15 @@ const AUTO_PHOTO_EVERY_MS = Number(process.env.AUTO_PHOTO_EVERY_DAYS || 30) * 86
 // repeat photo (owner's choice, 2026-11-18). The first photo, which sets the
 // meter's starting point, is still needed for every source.
 const photoRuleApplies = (source) => AUTO_PHOTO_EVERY_MS > 0 && !CLOUD_SOURCES.has(String(source || ""));
+// The meter this wallet's own reader reports for, when that reader is held to the
+// photo rule (not a cloud source): the meter a check photo can be taken of. Such a
+// reader sends the moment the cooldown ends (nextAt), so a photo always fell inside
+// it and was refused (the owner, 18 December). → lower-case meter number, or null.
+function checkPhotoMeter(address, utility) {
+  const link = store.getLinkByAddress(address);
+  if (!link?.meterNo || pickUtility(link.utility) !== pickUtility(utility)) return null;
+  return photoRuleApplies(store.getLinkReading(address)?.source || link.source) ? String(link.meterNo).toLowerCase() : null;
+}
 
 // A repeat photo catches a reader that reported too MUCH (the photo can't be lower
 // than what was paid), but not one that reported too little: a script pushing

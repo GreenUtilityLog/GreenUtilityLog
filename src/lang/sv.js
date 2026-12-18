@@ -205,6 +205,10 @@ export default {
     "v.meter": "Mätare #{n}",
     "v.next": "Nästa inskick om {time}",
     "v.tap": "Tryck för att fotografera med kameran",
+    "v.check.t": "Kontrollfoto",
+    "v.check.d": "Din avläsare får utbetalningar. Ett foto nu ger ingen belöning, men håller automatiska utbetalningar igång i 30 dagar. Tryck för att fotografera.",
+    "s.check.ok": "📸 Kontrollfoto mottaget — din avläsare fortsätter att få utbetalningar. Nästa foto senast {date}.",
+    "m.btn.check": "Skicka kontrollfoto",
     "v.pick": "Öppnas inte kameran? Välj ditt foto här",
     "v.align": "Rikta in mätarställningen",
     "v.align.short": "Rama in bara sifferraden och skanna",
@@ -747,7 +751,7 @@ export default {
       },
       {
         "q": "Behöver jag alltid ett foto?",
-        "a": "Ett foto krävs för en mätarställning du skriver in själv. En ansluten P1-avläsare kan skicka in utan foto, eftersom dess enhetstoken knyter avläsningen till din plånbok. Ett foto var 30:e dag håller de automatiska utbetalningarna igång; appen påminner dig en vecka innan. En koppling till Powerfox, Tibber eller MojElektro behöver inget nytt foto: de avläsningarna kommer från företaget självt."
+        "a": "Ett foto krävs för en mätarställning du skriver in själv. En ansluten P1-avläsare kan skicka in utan foto, eftersom dess enhetstoken knyter avläsningen till din plånbok. Ett foto var 30:e dag håller de automatiska utbetalningarna igång; appen påminner dig en vecka innan. Du kan också ta det tidigare, vilken dag som helst: medan din avläsare får utbetalningar räknas det som ett kontrollfoto, utan belöning. En koppling till Powerfox, Tibber eller MojElektro behöver inget nytt foto: de avläsningarna kommer från företaget självt."
       },
       {
         "q": "Är det här riktiga pengar?",

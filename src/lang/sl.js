@@ -205,6 +205,10 @@ export default {
     "v.meter": "Števec št. {n}",
     "v.next": "Naslednja oddaja čez {time}",
     "v.tap": "Tapni za fotografiranje s kamero",
+    "v.check.t": "Kontrolna fotografija",
+    "v.check.d": "Tvoj čitalnik dobiva izplačila. Fotografija zdaj ne prinese nagrade, a ohrani samodejna izplačila za 30 dni. Tapni za fotografiranje.",
+    "s.check.ok": "📸 Kontrolna fotografija prejeta — tvoj čitalnik še naprej dobiva izplačila. Naslednja fotografija do {date}.",
+    "m.btn.check": "Pošlji kontrolno fotografijo",
     "v.pick": "Se kamera ne odpre? Fotografijo izberi tukaj",
     "v.align": "Poravnaj odčitek",
     "v.align.short": "Uokviri samo vrstico s številkami, nato skeniraj",
@@ -747,7 +751,7 @@ export default {
       },
       {
         "q": "Ali vedno potrebujem fotografijo?",
-        "a": "Za ročno vpisan odčitek je fotografija obvezna. Povezan čitalnik P1 lahko odda brez fotografije, ker žeton naprave odčitek poveže s tvojo denarnico. Ena fotografija vsakih 30 dni ohranja samodejna izplačila; aplikacija te na to opozori teden dni prej. Povezava s Powerfox, Tibber ali MojElektro ne potrebuje ponovne fotografije: ti odčitki prihajajo neposredno od podjetja."
+        "a": "Za ročno vpisan odčitek je fotografija obvezna. Povezan čitalnik P1 lahko odda brez fotografije, ker žeton naprave odčitek poveže s tvojo denarnico. Ena fotografija vsakih 30 dni ohranja samodejna izplačila; aplikacija te na to opozori teden dni prej. Lahko jo narediš tudi prej, kateri koli dan: dokler tvoj čitalnik dobiva izplačila, šteje kot kontrolna fotografija, brez nagrade. Povezava s Powerfox, Tibber ali MojElektro ne potrebuje ponovne fotografije: ti odčitki prihajajo neposredno od podjetja."
       },
       {
         "q": "Je to pravi denar?",
