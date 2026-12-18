@@ -1,0 +1,541 @@
+{
+ "name": "日本語",
+ "kicker": "設定ガイド",
+ "h1": "メーターを撮影せずに報酬を獲得",
+ "lede": "通常は、メーターを撮影して B3TR を獲得します。ご自宅にすでにメーターを読み取れる機器があれば、その機器が代わりに検針値を送信してくれるので、もう撮影する必要はありません。まずは下の一覧からお使いの環境を探してください。",
+ "s_routes": "お使いの環境はどれですか？",
+ "s_token": "すべての自動ルート共通：トークンを取得する",
+ "s_a": "ルート A — Home Assistant（どのメーターでも）",
+ "s_b": "ルート B — HomeWizard P1（Home Assistant なし）",
+ "b_buy": "<b>HomeWizard P1 をまだお持ちでないですか？</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">HomeWizard P1 メーターを注文する</a> — Green Utility Log を支援する紹介リンクです。",
+ "s_c": "ルート C — その他のリーダー（P1 リーダー、Tasmota 読み取りヘッド）",
+ "s_claim": "最後に：報酬は自動で支払われます",
+ "s_trouble": "うまくいかない場合",
+ "routes": [
+  [
+   "Home Assistant を使っています",
+   "HA がすでに読み取っているメーターなら、ほぼどれでも使えます。当社のインテグレーションをインストールするか、数行の YAML を貼り付けてください。",
+   1,
+   "いちばん簡単"
+  ],
+  [
+   "HomeWizard P1 を持っています",
+   "Home Assistant は不要です。🇳🇱 🇧🇪 🇱🇺 🇩🇰 🇸🇪 🇭🇺 で使えます。小さなヘルパーがネットワーク上のメーターを自動で見つけます。",
+   2,
+   "少し技術的"
+  ],
+  [
+   "別のリーダーを持っています",
+   "P1 Monitor、Tasmota 読み取りヘッド（Hichi）、またはメーターの kWh 合計値をネットワーク上で JSON として提供するリーダーなら何でも使えます。",
+   3,
+   "技術的"
+  ],
+  [
+   "Powerfox（poweropti）を持っています",
+   "ドイツで普及しています。Powerfox のクラウドから検針値を取得するので、インストールも、機器の電源を入れたままにしておく必要もありません。",
+   1,
+   "いちばん簡単"
+  ],
+  [
+   "Tibber Pulse を持っています",
+   "スウェーデン、ノルウェー、デンマーク、フィンランドで普及しています。あなた専用のトークンを使って Tibber から検針値を取得します。インストールは不要です。",
+   1,
+   "いちばん簡単"
+  ],
+  [
+   "どれにも当てはまらない",
+   "その場合は、これまでどおりメーターを撮影してください。同じようにしっかり機能し、獲得できる報酬もまったく同じです。設定は不要です。",
+   0,
+   "設定不要"
+  ]
+ ],
+ "baseline_t": "最初に一度だけ：開始値を設定する",
+ "baseline_b": "どのルートを選ぶ場合でも、まずアプリで<strong>通常の写真による送信を1回</strong>行ってください。これでアプリがメーターの開始値を把握します。これがないと、自動の検針値に対する報酬を支払うことができません。",
+ "token": [
+  [
+   "デバイストークンをコピーする",
+   "アプリで <span class=\"k\">「メーター」→ ⚡ メーターリーダーをお持ちですか？ → ⚙️ 自動設定 → 「デバイストークンを取得」</span> を開き、トークンをコピーしてください。",
+   "これは何？",
+   "「これらの検針値は私のウォレットのものです」ということを示す長いコードです。他人には教えないでください。これを持っている人は誰でも、あなたの名前で検針値を送信できてしまいます。"
+  ]
+ ],
+ "a_intro": "方法は2つあります。当社のインテグレーションがいちばん簡単で、Home Assistant にすでに表示されている<em>どの</em>メーターでも使えます。何もインストールしたくない場合は、YAML で同じことを手作業で行えます。",
+ "a1_t": "当社のインテグレーションを使う（おすすめ）",
+ "a1": [
+  [
+   "HACS に追加する",
+   "Home Assistant で <span class=\"k\">HACS → ⋮（右上）→ Custom repositories</span> を開きます。下のアドレスを貼り付け、タイプに <strong>Integration</strong> を選んで「Add」を押します。",
+   "code",
+   "https://github.com/GreenUtilityLog/GreenUtilityLog",
+   "リポジトリのアドレス"
+  ],
+  [
+   "インストールして再起動する",
+   "HACS の一覧で <strong>GreenUtilityLog</strong> を開き、<strong>Download</strong> を押してから、Home Assistant を再起動します。",
+   null,
+   null,
+   null
+  ],
+  [
+   "インテグレーションを追加する",
+   "<span class=\"k\">Settings → Devices &amp; services → Add integration</span> を開き、<strong>GreenUtilityLog</strong> を検索します。トークンを貼り付け、<strong>累積 kWh</strong> を保持しているセンサーを選び、送信する頻度を選択します。",
+   "see",
+   "動作を確認する",
+   "<span class=\"k\">Last sent reading</span> というセンサーが現れ、メーターの合計値が表示されます。その属性には、送信した時刻と、エラーがあればその内容が表示されます。"
+  ]
+ ],
+ "a2_t": "独自のセンサーを使う（どのメーターでも）",
+ "a2": [
+  [
+   "メーターのセンサーを探す",
+   "Home Assistant で <span class=\"k\">Developer tools → States</span> を開きます。<em>import</em> で絞り込み、単位が kWh で値が増え続けているものを選んでください。それが合計値です。エンティティ ID は環境ごとに異なるため、ご自身のものを使ってください。",
+   null,
+   null,
+   null
+  ],
+  [
+   "次の行を追加する",
+   "<span class=\"k\">configuration.yaml</span> に次の内容を記述し、エンティティとトークンをご自身のものに置き換えてから、Home Assistant を再起動します。",
+   "code",
+   "rest_command:\n  gul_push:\n    url: \"https://greenutilitylog-rewards.onrender.com/meter-ingest\"\n    method: POST\n    content_type: \"application/json\"\n    timeout: 90  # 秒：サーバーの起動に1分ほどかかることがあります\n    payload: '{\"token\":\"YOUR_TOKEN\",\"reading\":{{ states(\"sensor.YOUR_ENTITY\") | float }}}'\n\n# automations.yaml — 1日2回（受け取りは20時間に1回まで）\n- alias: Push meter to GreenUtilityLog\n  trigger: { platform: time_pattern, hours: \"/12\" }\n  # 実際の kWh 合計値のみ：再起動直後の 0 や unavailable は除外\n  condition:\n    - condition: template\n      value_template: '{{ is_number(states(\"sensor.YOUR_ENTITY\")) and states(\"sensor.YOUR_ENTITY\") | float > 0 and state_attr(\"sensor.YOUR_ENTITY\", \"unit_of_measurement\") == \"kWh\" }}'\n  action: { service: rest_command.gul_push }",
+   "configuration.yaml + automations.yaml"
+  ]
+ ],
+ "b": [
+  [
+   "Local API をオンにする",
+   "<strong>HomeWizard Energy</strong> アプリで <span class=\"k\">Settings → Meters → お使いの P1 → Local API → ON</span> にします。これで、ご自宅のネットワークからメーターを読み取れるようになります。",
+   null,
+   null,
+   null
+  ],
+  [
+   "PowerShell（またはターミナル）を開く",
+   "<strong>Windows：</strong>スタートを押し、<em>PowerShell</em> と入力して Enter を押します。<strong>Mac：</strong><em>ターミナル</em>を開きます。<strong>Raspberry Pi / NAS：</strong>その機器のターミナル、または SSH 経由で操作します。以下はすべてそのウィンドウに入力します。Mac では、ターミナルを開いたときのホームフォルダーから移動しないでください（手順 5 を参照）。",
+   null,
+   null,
+   null
+  ],
+  [
+   "Node がすでに入っているか確認する",
+   "次のように入力して Enter を押します。バージョン番号（<span class=\"k\">v22</span> 以上）が表示されれば準備完了で、次の手順は飛ばせます（それより古い場合は、セキュリティ更新が提供されなくなっているため、次の手順も行ってください）。代わりにエラーが表示された場合は、Node がまだインストールされていません。",
+   "code",
+   "node -v",
+   "Windows · Mac · Linux"
+  ],
+  [
+   "エラーが出た場合は Node.js をインストールする",
+   "<strong>Windows：</strong>下の行を貼り付けます。ソースの利用規約への同意を求められたら <span class=\"k\">Y</span> を押します。<strong>Mac：</strong>nodejs.org の LTS インストーラー、または <span class=\"k\">brew install node</span>。<strong>Raspberry Pi / Debian：</strong><span class=\"k\">sudo apt install nodejs</span>（Node 22 以上が必要です。古いバージョンにはセキュリティ更新が提供されなくなっています。Debian/Ubuntu には古いバージョンが含まれていることが多いので、その場合は nodesource.com のインストーラーを使ってください）。その後、<strong>そのウィンドウを閉じて新しいウィンドウを開いてください</strong>。すでに開いていたウィンドウは古い PATH のままなので、<span class=\"k\">node</span> が見つからないままになります。もう一度 <span class=\"k\">node -v</span> で確認してください。",
+   "code",
+   "winget install OpenJS.NodeJS.LTS",
+   "Windows — PowerShell"
+  ],
+  [
+   "1行を貼り付けて Enter を押す",
+   "ヘルパーをダウンロードし、最初の検針値を送信します。さらに、1日2回報告するよう自動でスケジュールを登録します（Windows：タスク スケジューラ · Mac / Linux / Pi：cron）。そのため、終わったらウィンドウを閉じても動き続け、再起動後も動作します。実行するのはこの1回だけです。<strong>Mac：</strong>新しく開いたターミナルで、ホームフォルダーのまま貼り付けてください。先に <span class=\"k\">cd</span> でデスクトップ、書類、ダウンロードに移動しないでください。macOS ではスケジュール（cron）がそれらのフォルダー内のファイルを読み取れないため、一度も実行されなくなってしまいます。",
+   "code2",
+   [
+    "iwr -UseBasicParsing https://greenutilitylog.github.io/GreenUtilityLog/gul.js -OutFile gul.js; node gul.js --install",
+    "curl -fsSL https://greenutilitylog.github.io/GreenUtilityLog/gul.js -o gul.js && node gul.js --install"
+   ],
+   [
+    "Windows — PowerShell",
+    "Mac · Linux · Raspberry Pi"
+   ]
+  ],
+  [
+   "求められたらトークンを貼り付ける",
+   "一度だけ尋ねられ、その後は記憶されます。以降、スケジュール実行では保存されたトークンが使われます。続いてスケジュールを設定し、メーターを見つけて、最初の検針値を送信します。",
+   "see",
+   "表示される内容（順番どおり）",
+   "<span class=\"k\">Paste your device token…</span> → <span class=\"k\">Scheduled…</span> → <span class=\"k\">found HomeWizard at 192.168.…</span> → <span class=\"k\">pushed 8421.3 kWh ✓</span>"
+  ]
+ ],
+ "c_intro": "同じヘルパーで、メーターの kWh 合計値をログインなしの HTTP で JSON として提供する、ネットワーク上のあらゆる機器を読み取れます。場所を指定するだけです。ただし、すべてのリーダーが対応しているわけではありません。dsmr-reader の API にはキーが必要で、Shelly はメーターのレジスタではなく、自身で計測した電力量をカウントします。まずルート B の手順 2〜4（ターミナルと Node）を行ってください。異なるのは下のコマンドだけです。",
+ "c": [
+  [
+   "リーダーのデータ URL を探す",
+   "リーダーの Web ページを開き、生の JSON を返すアドレスを探します（多くの場合 <span class=\"k\">/api/v1/data</span> や <span class=\"k\">/api/v2/sm/actual</span> のような形です）。正確なパスはメーカーごとに異なるため、お使いのリーダーのドキュメントを確認してください。",
+   null,
+   null,
+   null
+  ],
+  [
+   "その URL でヘルパーを起動する",
+   "例のアドレスをご自身のアドレスに置き換えてください。トークンはヘルパーが自分で尋ねます。検針値が自動で見つからない場合は、<span class=\"k\">--field=</span> に、その JSON 内の kWh 値へのドット区切りのパスを指定して追加します。料金レジスタが2つだけで合計値がない場合（P1 Monitor など）は、両方のパスを <span class=\"k\">+</span> でつなぐと、その合計が送信されます。例：<span class=\"k\">--field=0.CONSUMPTION_KWH_LOW+0.CONSUMPTION_KWH_HIGH</span>。",
+   "code2",
+   [
+    "iwr -UseBasicParsing https://greenutilitylog.github.io/GreenUtilityLog/gul.js -OutFile gul.js; node gul.js --install --url=http://192.168.1.60/api/v1/data",
+    "curl -fsSL https://greenutilitylog.github.io/GreenUtilityLog/gul.js -o gul.js && node gul.js --install --url=http://192.168.1.60/api/v1/data"
+   ],
+   [
+    "Windows — PowerShell",
+    "Mac · Linux · Raspberry Pi"
+   ]
+  ],
+  [
+   "Tasmota 読み取りヘッド（Hichi）の場合は？",
+   "<span class=\"k\">--url=</span> の代わりに、その IP を指定して <span class=\"k\">--tasmota=</span> を使います。ヘルパーがメーターの合計値（<span class=\"k\">Total_in</span>）を自動で読み取ります。ドイツ、オーストリア、スイスのメーターでよく使われています。",
+   "code2",
+   [
+    "iwr -UseBasicParsing https://greenutilitylog.github.io/GreenUtilityLog/gul.js -OutFile gul.js; node gul.js --tasmota=192.168.1.70 --install",
+    "curl -fsSL https://greenutilitylog.github.io/GreenUtilityLog/gul.js -o gul.js && node gul.js --tasmota=192.168.1.70 --install"
+   ],
+   [
+    "Windows — PowerShell",
+    "Mac · Linux · Raspberry Pi"
+   ]
+  ],
+  [
+   "動作を確認する",
+   "ヘルパーが送信した内容を表示します。",
+   "see",
+   "期待される出力",
+   "<span class=\"k\">pushed 8421.3 kWh ✓</span>"
+  ]
+ ],
+ "claim": [
+  [
+   "検針値が自動で表示されます",
+   "アプリで<strong>「メーター」</strong>を開きます。<strong>⚡ 自動検針</strong>パネルに <span class=\"k\">接続済み — … kWh を受信</span> と表示され、メーターの合計値と受信した時刻が示されます。",
+   null,
+   null,
+   null
+  ],
+  [
+   "報酬は自動で支払われます",
+   "タップする必要はありません。各検針値は届いた時点で自動的に支払われ（1日最大1回）、パネルの<strong>タイムライン</strong>に <span class=\"k\">+… B3TR 支払い済み</span> と表示されます。待ちたくない場合は、<strong>今すぐ受け取る</strong>で同じことができます。",
+   null,
+   null,
+   null
+  ]
+ ],
+ "s_country": "お住まいの地域で使えますか？",
+ "country_intro": "メーターの端子は国によって異なるため、すべてのリーダーがどこでも使えるわけではありません。必ず使える方法：<strong>Home Assistant にすでにメーターの合計値が表示されていれば、ルート A が使えます</strong>。どの国にお住まいでも同じです。",
+ "country_th": [
+  "国",
+  "メーターの端子",
+  "使うもの"
+ ],
+ "country_rows": [
+  [
+   "🇳🇱 オランダ",
+   "P1 ポート（RJ12）",
+   "どのルートでも使えます。HomeWizard はそのまま使えます。"
+  ],
+  [
+   "🇧🇪 ベルギー",
+   "P1 ポート（RJ12、初期設定ではオフ）",
+   "ポートをオンにすれば、どのルートでも使えます。Fluvius のポータルで無料でオンにできます（その他の送配電事業者の場合は、ご利用の事業者にお問い合わせください）。"
+  ],
+  [
+   "🇱🇺 ルクセンブルク",
+   "P1 ポート（Smarty、暗号化）",
+   "HomeWizard P1：送配電事業者に一度だけ P1 キーを請求してください。または Home Assistant。"
+  ],
+  [
+   "🇸🇪 スウェーデン · 🇫🇮 フィンランド",
+   "HAN ポート（RJ12）",
+   "🇸🇪 HomeWizard P1（ルート B）— 先に送配電事業者がポートをオンにする必要がある場合があります。Tibber Pulse：ルート E。それ以外は P1/HAN リーダー、または Home Assistant。"
+  ],
+  [
+   "🇩🇰 デンマーク",
+   "P1（初期設定ではオフ）または HAN",
+   "HomeWizard P1（ルート B）。送配電事業者が P1 ポートをオンにした後に使えます。HAN ポートには変換アダプターが必要です。Tibber Pulse：ルート E。それ以外は適切なコネクターを備えたリーダー、または Home Assistant。"
+  ],
+  [
+   "🇭🇺 ハンガリー",
+   "P1 ポート（送配電事業者による）",
+   "一部のメーターでは HomeWizard P1 が使えます。まず HomeWizard の対応リストを確認してください。または Home Assistant、もしくは写真。"
+  ],
+  [
+   "🇳🇴 ノルウェー",
+   "HAN（RJ45、M-BUS）",
+   "Tibber Pulse：ルート E。それ以外はノルウェー向けの HAN リーダー + Home Assistant。"
+  ],
+  [
+   "🇩🇪 ドイツ",
+   "Smart-Meter-Gateway / 光学読み取りヘッド",
+   "Powerfox poweropti：ルート D。Tasmota 読み取りヘッド（Hichi）：ルート C。それ以外は Home Assistant。"
+  ],
+  [
+   "🇸🇮 スロベニア",
+   "多くのメーターに P1 ポート（暗号化されている場合あり）",
+   "おそらく Home Assistant と P1 リーダーで使えます。まだテストしていません。"
+  ],
+  [
+   "🇬🇷 ギリシャ · 🇭🇷 クロアチア · 🇹🇷 トルコ",
+   "利用者向けポートはまだ見つかっていません",
+   "現時点では写真をご利用ください。"
+  ],
+  [
+   "🇷🇴 ルーマニア · 🇧🇬 ブルガリア · その他のバルカン諸国",
+   "利用者向けポートはまだ見つかっていません",
+   "現時点では写真をご利用ください。"
+  ],
+  [
+   "🇦🇹 オーストリア",
+   "利用者向けインターフェース（M-Bus）/ 光学ポート",
+   "Tibber Pulse：ルート E。Tasmota 読み取りヘッド（Hichi）：ルート C。それ以外は Home Assistant。"
+  ],
+  [
+   "🇨🇭 スイス",
+   "利用者向けインターフェース / 光学ポート",
+   "Tasmota 読み取りヘッド（Hichi）：ルート C。それ以外は Home Assistant。"
+  ],
+  [
+   "🇫🇷 フランス",
+   "Linky：TIC ポート",
+   "P1 ポートがないため、現時点では Home Assistant のみ（例：ZLinky を使用）。または写真。"
+  ],
+  [
+   "🇬🇧 イギリス",
+   "SMETS2：ポートなし（Zigbee）",
+   "P1 ポートがないため、現時点では Home Assistant のみ（例：Hildebrand Glow を使用）。または写真。"
+  ],
+  [
+   "🇪🇸 スペイン",
+   "ポートなし",
+   "P1 ポートがないため、現時点では Home Assistant のみ（例：Datadis を使用）。または写真。"
+  ],
+  [
+   "🇮🇹 イタリア",
+   "Chain 2（Sinapsi Alfa などの機器が必要）",
+   "P1 ポートがないため、現時点では Home Assistant のみ。または写真。"
+  ],
+  [
+   "🇺🇸 🇨🇦 アメリカ・カナダ",
+   "P1 ポートなし（Zigbee、電力会社が有効にした場合のみ）",
+   "表示部に kWh 合計値が表示されていれば写真。電力会社が許可している地域では Home Assistant と Rainforest EAGLE。ケベック州（Hydro-Québec）：写真のみ。"
+  ],
+  [
+   "その他の地域",
+   "さまざま",
+   "Home Assistant でメーターを読み取れれば、ルート A が使えます。"
+  ]
+ ],
+ "country_close": "よくわからない場合は、Home Assistant を開き、開発者ツール → 状態 でメーターを探してください。kWh の値があり、増え続けていれば準備は完了です。HomeWizard P1 をお使いの場合は、<a href=\"https://helpdesk.homewizard.com/nl/articles/5935311-werkt-de-p1-meter-met-mijn-slimme-meter\">HomeWizard の一覧</a>でお使いのメーターを確認してください。",
+ "be_t": "🇧🇪 ベルギー（Fluvius のメーター）",
+ "be_b": "ベルギーのメーターの P1 ポートは、初期設定ではオフになっています。Fluvius の場合は、オンラインポータルで無料でオンにできます。ほかの送配電事業者の場合は、その事業者に依頼してください。その後の手順はすべて同じです。",
+ "once_t": "常に電源が入っている機器がない場合は？",
+ "once_b": "なくても大丈夫です。コンピューターの電源が切れていて予定の時刻を逃しても、次に電源が入ったときにすぐ送信されます。そのため、ときどき開くノートパソコンで十分です。届きしだい支払われます（1日最大1回）。",
+ "th": [
+  "表示される内容",
+  "対処方法"
+ ],
+ "trouble": [
+  [
+   "'node' が認識されません（'node' is not recognized）",
+   "Node.js がインストールされていないか、インストールしたときにそのウィンドウがすでに開いていました。Windows の場合：<span class=\"k\">winget install OpenJS.NodeJS.LTS</span>。それ以外の場合：nodejs.org。その後、<strong>新しい</strong>ターミナルを開き、もう一度その行を貼り付けてください。git は必要ありません。"
+  ],
+  [
+   "何も表示されない（出力がなく、すぐにプロンプトに戻る）",
+   "9月19日より前の古いヘルパーです。Windows で何も表示せずに終了してしまう不具合がありました。上の行でもう一度ダウンロードしてください。新しいヘルパーはトークンの入力を求めます。"
+  ],
+  [
+   "no HomeWizard found on the network",
+   "お使いのネットワークが自動検出をブロックしています。ゲスト用 Wi-Fi や VLAN でよくあることです。HomeWizard アプリで P1 の IP アドレスを確認し、<span class=\"k\">node gul.js --install --ip=192.168.1.50</span> を実行してください。Home Assistant アドオンの場合は、代わりに <span class=\"k\">hw_ip</span> を入力してください。"
+  ],
+  [
+   "couldn't find a total import kWh",
+   "機器には接続できましたが、使える値が返ってきませんでした。HomeWizard アプリで<strong>ローカル API がまだオフ</strong>になっているか、P1 メーターではありません。ほかのメーカーのリーダーの場合は、<span class=\"k\">--url=</span> を使ってください。"
+  ],
+  [
+   "couldn't find a kWh number at …",
+   "お使いのリーダーの JSON が、ヘルパーの知らない名前を使っています。値へのドット区切りのパスを指定して <span class=\"k\">--field=</span> を追加してください。例：<span class=\"k\">--field=electricity.import_kwh</span>。"
+  ],
+  [
+   "server said 401",
+   "トークンが間違っているか、不完全です。アプリからもう一度コピーし、<span class=\"k\">node gul.js --ask-token --install</span> を一度実行して、保存されているトークンを置き換えてください。"
+  ],
+  [
+   "まず写真で検針値を1回送信してください",
+   "お使いのメーターにはまだ開始値がありません。アプリで通常どおり写真を1回送信してください。機器が自分で基準値を作り出せないよう、自動検針値が最初の値を設定することはありません。その後は支払いが行われます。"
+  ],
+  [
+   "使用量 … は妥当な範囲外です",
+   "ほとんどの場合、<strong>2料金制のメーター</strong>が原因です。表示には2つのレジスター（<span class=\"k\">1.8.1</span> と <span class=\"k\">1.8.2</span>）があり、写真にはその片方が写っていますが、リーダーは両方の合計を送っています。そのため、開始値とリーダーの値の基準が異なっています。アプリの <span class=\"k\">⚡ 自動検針</span> パネルで、<strong>「この検針値を開始値にする」</strong>を押してください。支払いは発生せず、カウントを始める位置を設定するだけです。最初の自動支払いまで実行できます。"
+  ],
+  [
+   "今回は料金レジスター2を撮影してください",
+   "お使いのメーターは2つのレジスターを交互に表示し、写真も交互に使われます。毎回、前回の写真に写っていなかった方を撮影してください。アプリが指定するレジスター（<span class=\"k\">1.8.1</span> または <span class=\"k\">1.8.2</span>）に表示が切り替わるまで待ってから、撮影してください。"
+  ],
+  [
+   "料金レジスター1の値が減りました",
+   "どのレジスターも増える一方です。オフピーク料金と通常料金がそれぞれ別の欄に、前回と同じ順番で入力されているか確認してください。"
+  ],
+  [
+   "自動検針値が古くなっています",
+   "受け取る時点で、検針値は48時間以内のものである必要があります。スケジュールは1時間ごとに試行します。失敗の理由は <span class=\"k\">gul.js</span> と同じ場所にある <span class=\"k\">.gul-bridge.log</span> で確認するか、もう一度 <span class=\"k\">node gul.js --install</span> を実行してください。ログに <span class=\"k\">pushed … ✓</span> と表示されれば、すぐに支払われます。"
+  ],
+  [
+   "「⚡ 自動検針」に検針値がない",
+   "ヘルパーの送信がまだ一度も成功していません。ヘルパーのウィンドウを確認するか、gul.js と同じフォルダーにある <span class=\"k\">.gul-bridge.log</span> を開いてください。実行のたびに <span class=\"k\">pushed … ✓</span> か、失敗した理由が書き込まれます。"
+  ],
+  [
+   "スケジュールされているかわからない場合",
+   "Windows：PowerShell で <span class=\"k\">schtasks /Query /TN GreenUtilityLog</span> を実行します。<em>GreenUtilityLog</em> と次回の実行時刻を含む行があれば、スケジュールされています。Mac / Linux / Pi：<span class=\"k\">crontab -l</span> で、<em># GreenUtilityLog</em> で終わる行が表示されるはずです。何も表示されない場合は、セットアップ用の行をもう一度貼り付けてください。"
+  ],
+  [
+   "9月24日より前にセットアップした場合",
+   "同じ行をもう一度だけ貼り付けてください。新しいヘルパーは、起動中のサーバーをあきらめずに待ち、実行のたびに <span class=\"k\">.gul-bridge.log</span> に記録し、Windows ではバッテリー駆動中にも実行されます。"
+  ],
+  [
+   "Powerfox がメールアドレスとパスワードを受け付けませんでした",
+   "Powerfox アプリのメールアドレスとパスワードをそのまま使ってください（入力ミスや空白に注意してください）。Powerfox のパスワードを変更した場合は、方法1：新しいパスワードでもう一度<strong>Powerfox に接続</strong>してください。方法2：セットアップ用の行をもう一度貼り付けてください。パスワードの入力を求められます。"
+  ],
+  [
+   "データ転送（Datenfreigabe）をオンにしてください",
+   "Powerfox が検針値の共有を拒否しています。Powerfox アプリでデータ転送（Datenfreigabe）をオンにしてから、もう一度お試しください。"
+  ],
+  [
+   "Powerfox には古い検針値しかありません",
+   "poweropti がしばらく Powerfox に何も送っていません。Powerfox アプリで、poweropti がオンラインになっているか（Wi-Fi、バッテリー）確認してください。新しい検針値が届くまで、送信も支払いも行われません。"
+  ],
+  [
+   "Tibber がこのトークンを受け付けませんでした",
+   "developer.tibber.com から、空白を含めずにもう一度トークンをコピーしてください。そこで新しいトークンを作成した場合、古いトークンは使えなくなります。新しいトークンでもう一度接続してください。"
+  ],
+  [
+   "このアカウントに Tibber Pulse が見つかりません",
+   "Pulse は、トークンと同じアカウントで Tibber アプリから設定されている必要があります。"
+  ],
+  [
+   "Pulse からライブデータは届いていますが、メーターの積算値がありません",
+   "すべてのメーターが HAN ポートから積算値を送るわけではありません。その場合は、写真かほかのリーダーをお使いください。"
+  ],
+  [
+   "この端末はすでに別のウォレット1件で使われています",
+   "1人につき1ウォレットです。1台の端末で報酬を獲得できるウォレットは1つだけです。この端末で最初に支払いを受けたウォレットは引き続き使えます。新しいウォレットに完全に切り替えた場合は、アプリの「フィードバックを送る」から管理者にご連絡ください。"
+  ],
+  [
+   "写真を1枚撮影するまで、自動支払いは一時停止されます",
+   "独自に数値を送るリーダー（P1、Home Assistant、このヘルパー）では、30日ごとにメーターの写真が1枚必要です。Powerfox、Tibber、MojElektro では不要です。写真なしで開始値を修正した後にも、同じ一時停止が一度だけ発生します。「メーター」タブで1枚撮影すれば、支払いが再開されます。アプリが1週間前にお知らせします。"
+  ],
+  [
+   "すでに1回修正されています",
+   "メーターの開始値を修正できるのは1回だけです。修正するたびに、前回の支払い以降の使用量が消去されるためです。再び間違っている場合は、アプリの「フィードバックを送る」から管理者にご連絡ください。"
+  ]
+ ],
+ "close": "それでも解決しない場合は、「ログ」タブ（またはターミナル）に表示されている内容を添えてメッセージをお送りください。たいていは、何が足りないかがはっきり書かれています。",
+ "foot": "GreenUtilityLog · セットアップガイド · 報酬は VeChain 上の B3TR で支払われます。",
+ "s_pf": "ルート D — Powerfox（poweropti）",
+ "pf_intro": "poweropti はメーターを読み取り、合計値を Powerfox クラウドに送ります。当社に届ける方法は以下の3つで、<strong>必要なのはどれか1つだけ</strong>です。迷ったら方法1を選んでください。",
+ "pf_first_t": "まず Powerfox アプリで",
+ "pf_first_b": "<strong>データ転送</strong>（Datenfreigabe）をオンにしてください。オフのままだと、Powerfox は検針値を誰とも共有しません。当社とも、Home Assistant とも共有されません。",
+ "pf1_t": "方法1 — こちらで取得します（いちばん簡単）",
+ "pf1": [
+  [
+   "アプリで Powerfox を開く",
+   "アプリで <span class=\"k\">メーター → ⚡ P1 リーダーをお持ちですか？ → ⚙️ 自動設定 → Powerfox</span> を開き、<strong>「こちらで取得します」</strong>を選びます。見つからない場合は、このバージョンではまだ利用できません。方法2か3をお使いください。",
+   null,
+   null,
+   null
+  ],
+  [
+   "Powerfox アカウントでログイン",
+   "Powerfox アプリで使っているメールアドレスとパスワードを入力し、チェックを入れて<strong>Powerfox に接続</strong>を押します。ログイン情報は暗号化して保存され、メーターの読み取りにのみ使われます。ヒント：ほかでは使っていないパスワードをお使いください。",
+   null,
+   null,
+   null
+  ],
+  [
+   "完了 — コンピューターはオフのままで大丈夫です",
+   "当社のサーバーが約1時間ごとに Powerfox からメーターの合計値を取得し、通常の検針値と同じように支払います。やめたい場合は、<strong>Powerfox の接続を解除</strong>すると、ログイン情報がすぐに削除されます。",
+   "see",
+   "動作を確認",
+   "上部のステータスに <span class=\"k\">✅ 接続済み — … kWh を受信</span> と表示されます。"
+  ]
+ ],
+ "pf2_t": "方法2 — ご自身のコンピューターで",
+ "pf2": [
+  [
+   "ターミナルと Node.js を準備",
+   "まずルート B の手順2〜4を行ってください。PowerShell またはターミナルを開き、Node.js 22 以降がインストールされているか確認します。",
+   null,
+   null,
+   null
+  ],
+  [
+   "Powerfox のメールアドレスを入れて1行を貼り付け",
+   "<span class=\"k\">YOUR_POWERFOX_EMAIL</span> の部分を、Powerfox アカウントのメールアドレスに置き換えてください。トークンと Powerfox のパスワードを一度だけ尋ねられ（パスワードは入力中に表示されません）、どちらも gul.js と同じ場所にある非公開のファイルに保存されます。その後はルート B と同じように、自動でスケジュールが設定されます。コンピューターは少なくとも1日1回、電源が入っている必要があります。",
+   "code2",
+   [
+    "iwr -UseBasicParsing https://greenutilitylog.github.io/GreenUtilityLog/gul.js -OutFile gul.js; node gul.js --powerfox=YOUR_POWERFOX_EMAIL --install",
+    "curl -fsSL https://greenutilitylog.github.io/GreenUtilityLog/gul.js -o gul.js && node gul.js --powerfox=YOUR_POWERFOX_EMAIL --install"
+   ],
+   [
+    "Windows — PowerShell",
+    "Mac · Linux · Raspberry Pi"
+   ]
+  ],
+  [
+   "動作を確認",
+   "ヘルパーが送信した内容を表示します。",
+   "see",
+   "期待される出力",
+   "<span class=\"k\">pushed 8421.3 kWh ✓</span>"
+  ]
+ ],
+ "pf3_t": "方法3 — Home Assistant を使う",
+ "pf3": [
+  [
+   "Home Assistant に Powerfox を追加",
+   "Home Assistant で：<span class=\"k\">設定 → デバイスとサービス → 統合を追加 → Powerfox</span>。Powerfox アカウントでログインします。",
+   null,
+   null,
+   null
+  ],
+  [
+   "当社のインテグレーションを追加",
+   "ルート A の<em>「当社のインテグレーションを使う」</em>の手順に従ってください。HACS に当社を追加し、インストールして再起動し、トークンを貼り付けます。",
+   null,
+   null,
+   null
+  ],
+  [
+   "Powerfox のメーターセンサーを選ぶ",
+   "センサーには、Powerfox のセンサー <strong>Energy usage</strong>（kWh）を選んでください。2料金制のメーターで、このセンサーが空のままの場合は、高料金と低料金のセンサーを合計するヘルパーを作成し（<span class=\"k\">設定 → デバイスとサービス → ヘルパー → ヘルパーを作成 → グループ → センサーグループ</span>、タイプは<strong>合計</strong>（Sum）。「Combine the state of several sensors」ではありません。こちらは当社のインテグレーションがメーターの合計値として受け付けません）、そのヘルパーを選んでください。",
+   null,
+   null,
+   null
+  ]
+ ],
+ "s_tb": "ルート E — Tibber Pulse",
+ "tb_intro": "Tibber Pulse はメーターの HAN ポートまたは P1 ポートを読み取り、合計値を Tibber に送ります。当社に届ける方法は2つで、<strong>必要なのはどちらか1つだけ</strong>です。",
+ "tb1_t": "方法1 — こちらで取得します（いちばん簡単）",
+ "tb1": [
+  [
+   "Tibber のトークンをコピー",
+   "<span class=\"k\">developer.tibber.com</span> を開き、Tibber アカウントでログインし、<strong>Access token</strong> を開いて個人用トークンをコピーします。",
+   null,
+   null,
+   null
+  ],
+  [
+   "アプリに貼り付け",
+   "アプリで <span class=\"k\">メーター → ⚡ P1 リーダーをお持ちですか？ → ⚙️ 自動設定 → Tibber → 「こちらで取得します」</span> を開きます。トークンを貼り付け、チェックを入れて<strong>Tibber に接続</strong>を押します。最大30秒ほどかかることがあります。見つからない場合は、このバージョンではまだ利用できません。方法2をお使いください。",
+   "see",
+   "動作を確認",
+   "アプリに <span class=\"k\">接続済み — Tibber の値は … kWh です</span> と表示されます。この値がメーターの合計値と一致しているか確認してください。"
+  ]
+ ],
+ "tb2_t": "方法2 — Home Assistant を使う",
+ "tb2": [
+  [
+   "Home Assistant に Tibber を追加",
+   "<span class=\"k\">設定 → デバイスとサービス → 統合を追加 → Tibber</span>。Tibber のトークンを貼り付けます。",
+   null,
+   null,
+   null
+  ],
+  [
+   "当社のインテグレーションを追加してセンサーを選ぶ",
+   "ルート A の<em>「当社のインテグレーションを使う」</em>の手順に従い、センサーには Tibber のセンサー <strong>Last meter consumption</strong>（kWh）を選んでください。メーター自体の合計値です。",
+   null,
+   null,
+   null
+  ]
+ ],
+ "_toc": "このページの内容"
+}
