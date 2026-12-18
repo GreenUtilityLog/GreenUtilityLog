@@ -205,6 +205,10 @@ export default {
     "v.meter": "Contador n.º {n}",
     "v.next": "Próximo envio dentro de {time}",
     "v.tap": "Toca para fotografar com a câmara",
+    "v.check.t": "Foto de controlo",
+    "v.check.d": "O teu leitor está a ser pago. Uma foto agora não dá recompensa, mas mantém os pagamentos automáticos durante 30 dias. Toca para fotografar.",
+    "s.check.ok": "📸 Foto de controlo recebida — o teu leitor continua a ser pago. Próxima foto até {date}.",
+    "m.btn.check": "Enviar foto de controlo",
     "v.pick": "A câmara não abre? Escolhe aqui a tua foto",
     "v.align": "Enquadra a leitura",
     "v.align.short": "Enquadra só a linha dos dígitos e lê",
@@ -747,7 +751,7 @@ export default {
       },
       {
         "q": "Preciso sempre de uma foto?",
-        "a": "Uma leitura introduzida à mão precisa sempre de uma foto. Um leitor P1 ligado pode enviar sem foto, porque o token do dispositivo associa a leitura à tua carteira. Uma foto a cada 30 dias mantém os pagamentos automáticos; a app avisa-te com uma semana de antecedência. Uma ligação Powerfox, Tibber ou MojElektro não precisa de foto repetida: essas leituras vêm da própria empresa."
+        "a": "Uma leitura introduzida à mão precisa sempre de uma foto. Um leitor P1 ligado pode enviar sem foto, porque o token do dispositivo associa a leitura à tua carteira. Uma foto a cada 30 dias mantém os pagamentos automáticos; a app avisa-te com uma semana de antecedência. Também a podes tirar mais cedo, em qualquer dia: enquanto o teu leitor está a ser pago, conta como foto de controlo, sem recompensa. Uma ligação Powerfox, Tibber ou MojElektro não precisa de foto repetida: essas leituras vêm da própria empresa."
       },
       {
         "q": "Isto é dinheiro a sério?",

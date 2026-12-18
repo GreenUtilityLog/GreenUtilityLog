@@ -205,6 +205,10 @@ export default {
     "v.meter": "Mittari #{n}",
     "v.next": "Seuraava lähetys: {time}",
     "v.tap": "Napauta ja kuvaa kameralla",
+    "v.check.t": "Tarkistuskuva",
+    "v.check.d": "Lukijasi saa maksut. Kuva nyt ei tuo palkkiota, mutta pitää automaattiset maksut käynnissä 30 päivää. Napauta ottaaksesi kuvan.",
+    "s.check.ok": "📸 Tarkistuskuva vastaanotettu — lukijasi saa edelleen maksut. Seuraava kuva viimeistään {date}.",
+    "m.btn.check": "Lähetä tarkistuskuva",
     "v.pick": "Eikö kamera aukea? Valitse kuva tästä",
     "v.align": "Rajaa lukema",
     "v.align.short": "Rajaa vain numerorivi ja skannaa",
@@ -747,7 +751,7 @@ export default {
       },
       {
         "q": "Tarvitsenko aina kuvan?",
-        "a": "Käsin syötetty lukema vaatii kuvan. Yhdistetty P1-lukija voi lähettää ilman kuvaa, koska sen laitetoken sitoo lukeman lompakkoosi. Yksi kuva 30 päivän välein pitää automaattiset maksut käynnissä; sovellus muistuttaa sinua viikkoa etukäteen. Powerfox-, Tibber- tai MojElektro-yhteys ei tarvitse toistuvaa kuvaa: lukemat tulevat suoraan yhtiöltä."
+        "a": "Käsin syötetty lukema vaatii kuvan. Yhdistetty P1-lukija voi lähettää ilman kuvaa, koska sen laitetoken sitoo lukeman lompakkoosi. Yksi kuva 30 päivän välein pitää automaattiset maksut käynnissä; sovellus muistuttaa sinua viikkoa etukäteen. Voit ottaa sen myös aiemmin, minä päivänä tahansa: kun lukijasi saa maksuja, se lasketaan tarkistuskuvaksi, ilman palkkiota. Powerfox-, Tibber- tai MojElektro-yhteys ei tarvitse toistuvaa kuvaa: lukemat tulevat suoraan yhtiöltä."
       },
       {
         "q": "Onko tämä oikeaa rahaa?",

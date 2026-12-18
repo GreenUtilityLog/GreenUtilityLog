@@ -205,6 +205,10 @@ export default {
     "v.meter": "Elektroměr č. {n}",
     "v.next": "Další odeslání za {time}",
     "v.tap": "Klepni a vyfoť fotoaparátem",
+    "v.check.t": "Kontrolní fotka",
+    "v.check.d": "Tvoje čtečka dostává výplaty. Fotka teď nic nevydělá, ale udrží automatické výplaty 30 dní. Klepni pro vyfocení.",
+    "s.check.ok": "📸 Kontrolní fotka přijata — tvoje čtečka dál dostává výplaty. Další fotka do {date}.",
+    "m.btn.check": "Odeslat kontrolní fotku",
     "v.pick": "Neotevře se fotoaparát? Vyber fotku tady",
     "v.align": "Zarovnej stav",
     "v.align.short": "Ohraničuj jen řádek číslic, pak skenuj",
@@ -747,7 +751,7 @@ export default {
       },
       {
         "q": "Potřebuju vždycky fotku?",
-        "a": "U ručně zadaného stavu je fotka povinná. Připojená čtečka P1 může odesílat bez fotky, protože její token zařízení váže stav k tvé peněžence. Jedna fotka každých 30 dní udrží automatické výplaty v chodu; aplikace ti to připomene týden předem. Propojení s Powerfox, Tibber nebo MojElektro nepotřebuje opakovanou fotku: tyto odečty přicházejí přímo od firmy."
+        "a": "U ručně zadaného stavu je fotka povinná. Připojená čtečka P1 může odesílat bez fotky, protože její token zařízení váže stav k tvé peněžence. Jedna fotka každých 30 dní udrží automatické výplaty v chodu; aplikace ti to připomene týden předem. Můžeš ji udělat i dřív, kterýkoli den: dokud tvoje čtečka dostává výplaty, počítá se jako kontrolní fotka, bez odměny. Propojení s Powerfox, Tibber nebo MojElektro nepotřebuje opakovanou fotku: tyto odečty přicházejí přímo od firmy."
       },
       {
         "q": "Jsou to skutečné peníze?",

@@ -205,6 +205,10 @@ export default {
     "v.meter": "Licznik nr {n}",
     "v.next": "Następne zgłoszenie za {time}",
     "v.tap": "Dotknij, aby zrobić zdjęcie aparatem",
+    "v.check.t": "Zdjęcie kontrolne",
+    "v.check.d": "Twój czytnik otrzymuje wypłaty. Zdjęcie teraz nie daje nagrody, ale utrzymuje automatyczne wypłaty przez 30 dni. Dotknij, aby zrobić zdjęcie.",
+    "s.check.ok": "📸 Zdjęcie kontrolne otrzymane — twój czytnik nadal otrzymuje wypłaty. Następne zdjęcie do {date}.",
+    "m.btn.check": "Wyślij zdjęcie kontrolne",
     "v.pick": "Aparat się nie otwiera? Wybierz zdjęcie tutaj",
     "v.align": "Wyrównaj odczyt",
     "v.align.short": "Zaznacz tylko rząd cyfr, potem skanuj",
@@ -747,7 +751,7 @@ export default {
       },
       {
         "q": "Czy zawsze potrzebuję zdjęcia?",
-        "a": "Zdjęcie jest wymagane przy odczycie wpisanym ręcznie. Połączony czytnik P1 może wysyłać bez zdjęcia, bo jego token urządzenia wiąże odczyt z twoim portfelem. Jedno zdjęcie co 30 dni podtrzymuje automatyczne wypłaty; aplikacja przypomni ci o tym tydzień wcześniej. Połączenie z Powerfox, Tibber lub MojElektro nie wymaga powtórnego zdjęcia: te odczyty pochodzą bezpośrednio od firmy."
+        "a": "Zdjęcie jest wymagane przy odczycie wpisanym ręcznie. Połączony czytnik P1 może wysyłać bez zdjęcia, bo jego token urządzenia wiąże odczyt z twoim portfelem. Jedno zdjęcie co 30 dni podtrzymuje automatyczne wypłaty; aplikacja przypomni ci o tym tydzień wcześniej. Możesz je też zrobić wcześniej, dowolnego dnia: dopóki twój czytnik otrzymuje wypłaty, liczy się jako zdjęcie kontrolne, bez nagrody. Połączenie z Powerfox, Tibber lub MojElektro nie wymaga powtórnego zdjęcia: te odczyty pochodzą bezpośrednio od firmy."
       },
       {
         "q": "Czy to prawdziwe pieniądze?",

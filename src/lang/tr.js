@@ -205,6 +205,10 @@ export default {
     "v.meter": "Sayaç #{n}",
     "v.next": "Sonraki gönderime kalan: {time}",
     "v.tap": "Kamerayla fotoğraf çekmek için dokun",
+    "v.check.t": "Kontrol fotoğrafı",
+    "v.check.d": "Okuyucun ödeme alıyor. Şimdi çekilen fotoğraf ödül getirmez ama otomatik ödemeleri 30 gün sürdürür. Fotoğraf çekmek için dokun.",
+    "s.check.ok": "📸 Kontrol fotoğrafı alındı — okuyucun ödeme almaya devam ediyor. Sonraki fotoğraf {date} tarihine kadar.",
+    "m.btn.check": "Kontrol fotoğrafını gönder",
     "v.pick": "Kamera açılmıyor mu? Fotoğrafını buradan seç",
     "v.align": "Okumayı hizala",
     "v.align.short": "Yalnızca rakam satırını çerçevele, sonra tara",
@@ -747,7 +751,7 @@ export default {
       },
       {
         "q": "Her zaman fotoğraf gerekir mi?",
-        "a": "Elle girilen bir okuma için fotoğraf zorunludur. Bağlı bir P1 okuyucu fotoğrafsız gönderebilir, çünkü cihaz token'ı okumayı cüzdanına bağlar. Otomatik ödemelerin sürmesi için 30 günde bir fotoğraf yeterli; uygulama sana bir hafta önceden haber verir. Powerfox, Tibber veya MojElektro bağlantısı tekrar fotoğraf gerektirmez: bu okumalar doğrudan şirketten gelir."
+        "a": "Elle girilen bir okuma için fotoğraf zorunludur. Bağlı bir P1 okuyucu fotoğrafsız gönderebilir, çünkü cihaz token'ı okumayı cüzdanına bağlar. Otomatik ödemelerin sürmesi için 30 günde bir fotoğraf yeterli; uygulama sana bir hafta önceden haber verir. Fotoğrafı daha önce de, herhangi bir gün çekebilirsin: okuyucun ödeme alırken bu bir kontrol fotoğrafı sayılır, ödülsüz. Powerfox, Tibber veya MojElektro bağlantısı tekrar fotoğraf gerektirmez: bu okumalar doğrudan şirketten gelir."
       },
       {
         "q": "Bu gerçek para mı?",

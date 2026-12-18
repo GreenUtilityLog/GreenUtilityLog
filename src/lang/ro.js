@@ -205,6 +205,10 @@ export default {
     "v.meter": "Contorul #{n}",
     "v.next": "Următoarea trimitere peste {time}",
     "v.tap": "Apasă ca să fotografiezi cu camera",
+    "v.check.t": "Fotografie de control",
+    "v.check.d": "Cititorul tău este plătit. O fotografie acum nu aduce recompensă, dar menține plățile automate 30 de zile. Atinge pentru a fotografia.",
+    "s.check.ok": "📸 Fotografia de control a fost primită — cititorul tău continuă să fie plătit. Următoarea fotografie până la {date}.",
+    "m.btn.check": "Trimite fotografia de control",
     "v.pick": "Nu se deschide camera? Alege poza aici",
     "v.align": "Încadrează citirea",
     "v.align.short": "Încadrează doar rândul de cifre, apoi scanează",
@@ -747,7 +751,7 @@ export default {
       },
       {
         "q": "Am nevoie mereu de o poză?",
-        "a": "Pentru o citire introdusă de mână, poza e obligatorie. Un cititor P1 conectat poate trimite fără poză, pentru că tokenul dispozitivului leagă citirea de portofelul tău. O poză la fiecare 30 de zile ține plățile automate în funcțiune; aplicația îți spune cu o săptămână înainte. O conexiune Powerfox, Tibber sau MojElektro nu are nevoie de fotografie repetată: acele citiri vin direct de la companie."
+        "a": "Pentru o citire introdusă de mână, poza e obligatorie. Un cititor P1 conectat poate trimite fără poză, pentru că tokenul dispozitivului leagă citirea de portofelul tău. O poză la fiecare 30 de zile ține plățile automate în funcțiune; aplicația îți spune cu o săptămână înainte. O poți face și mai devreme, în orice zi: cât timp cititorul tău este plătit, contează ca fotografie de control, fără recompensă. O conexiune Powerfox, Tibber sau MojElektro nu are nevoie de fotografie repetată: acele citiri vin direct de la companie."
       },
       {
         "q": "Sunt bani adevărați?",

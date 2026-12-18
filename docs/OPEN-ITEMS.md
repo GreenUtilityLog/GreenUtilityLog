@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-17.
+Laatst bijgewerkt: 2026-12-18.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -267,6 +267,10 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: de taal, 
 - [x] `WALLET_CHECK=flag` in Render (keuze eigenaar, 17-12): een wallet die uit dezelfde bron gevuld is als 3 andere (vaak een beurs) krijgt nu gewoon zijn beloning en komt alleen bij de meldingen. De watchdog toont de instelling (`walletCheck`) (#282)
 - [x] Afgevinkte walletcheck-flags kwamen elke week terug (de controle draait elke 7 dagen opnieuw); nu geeft alleen een nieuwe bevinding weer een flag, dezelfde niet (#283)
 - [ ] Admin: bij een bronmelding het volledige bronadres met explorer-link, hoeveel wallets uit die bron komen, en een knop "bekende afzender" (voorstel, nog niet gevraagd)
+
+## Controlefoto (18 december)
+- [x] Een zelfgebouwde lezer stuurt zijn stand precies als de wachttijd afloopt, dus een foto viel altijd in de wachttijd en werd geweigerd ("er is al een stand verstuurd"). Een foto van de meter van je eigen lezer telt tijdens de wachttijd nu als controlefoto: geen beloning, de 30-dagenklok begint opnieuw en de foto wordt met de lezer vergeleken. Alle fotocontroles gelden gewoon; een stand onder de laatst betaalde blijft geweigerd. Powerfox, Tibber en MojElektro hebben geen herhaalfoto nodig en houden de wachttijd. De knop "📸 Maak nu de foto" op de meterkaart opent nu de fotostap. FAQ in 20 talen (#284)
+- [ ] De eigenaar: op de telefoon nakijken welke fotoknop dubbel aanvoelt (meterkaart, fotovak, "Opent de camera niet?"-link of de knop onderaan)
 
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)

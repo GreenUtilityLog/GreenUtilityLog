@@ -205,6 +205,10 @@ export default {
     "v.meter": "Contatore n. {n}",
     "v.next": "Prossimo invio tra {time}",
     "v.tap": "Tocca per scattare con la fotocamera",
+    "v.check.t": "Foto di controllo",
+    "v.check.d": "Il tuo lettore viene pagato. Una foto ora non dà ricompensa, ma mantiene i pagamenti automatici per 30 giorni. Tocca per fotografare.",
+    "s.check.ok": "📸 Foto di controllo ricevuta — il tuo lettore continua a essere pagato. Prossima foto entro il {date}.",
+    "m.btn.check": "Invia foto di controllo",
     "v.pick": "La fotocamera non si apre? Scegli qui la tua foto",
     "v.align": "Allinea la lettura",
     "v.align.short": "Inquadra solo la riga di cifre, poi scansiona",
@@ -747,7 +751,7 @@ export default {
       },
       {
         "q": "Serve sempre una foto?",
-        "a": "Per una lettura inserita a mano la foto è obbligatoria. Un lettore P1 collegato può inviare senza foto, perché il suo token del dispositivo lega la lettura al tuo wallet. Una foto ogni 30 giorni mantiene attivi i pagamenti automatici; l'app ti avvisa una settimana prima. Un collegamento con Powerfox, Tibber o MojElektro non richiede la foto periodica: quelle letture arrivano direttamente dall'azienda."
+        "a": "Per una lettura inserita a mano la foto è obbligatoria. Un lettore P1 collegato può inviare senza foto, perché il suo token del dispositivo lega la lettura al tuo wallet. Una foto ogni 30 giorni mantiene attivi i pagamenti automatici; l'app ti avvisa una settimana prima. Puoi farla anche prima, in qualsiasi giorno: finché il tuo lettore viene pagato conta come foto di controllo, senza ricompensa. Un collegamento con Powerfox, Tibber o MojElektro non richiede la foto periodica: quelle letture arrivano direttamente dall'azienda."
       },
       {
         "q": "Sono soldi veri?",
