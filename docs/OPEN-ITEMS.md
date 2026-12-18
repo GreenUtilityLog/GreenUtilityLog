@@ -194,6 +194,7 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: de taal, 
 - [x] 7 talen erbij: Italiaans, Grieks, Turks, Sloveens, Kroatisch, Roemeens, Bulgaars (app, Help/FAQ, servermeldingen). Machinaal vertaald en automatisch gecontroleerd; nog niet nagelezen door iemand die de taal spreekt
 - [ ] Vertalingen laten nalezen door een moedertaalspreker (per taal)
 - [x] 8 talen erbij: Zweeds, Deens, Noors, Fins, Hongaars (daar werken meters al), Pools, Portugees, Tsjechisch — 20 talen in totaal; ook nog niet nagelezen
+- [x] Japans erbij (keuze eigenaar, 18 december, #285): de 21e taal, de eerste buiten Europa — app, Help/FAQ, servermeldingen en handleiding. Machinaal vertaald en automatisch gecontroleerd, nog niet nagelezen. In Japan werkt de app alleen met foto's: daar zijn geen P1/HAN-uitlezers die we ondersteunen
 - [x] Handleiding: schermnamen komen uit de app zelf (klopten in het Nederlands, Duits, Frans en Spaans niet: stonden in het Engels); fotoregel bijgewerkt (90 dagen, niet voor Powerfox/Tibber/MojElektro); extra talen als `docs/guide_lang/<code>.json`, door het script gecontroleerd op opbouw, opdrachten, links en HTML; taalkeuze als keuzelijst
 - [x] FAQ "Welke meters werken?" en de landentabel in de handleiding: Slovenië (P1, nog niet getest), Griekenland, Kroatië, Turkije, Roemenië, Bulgarije en de rest van de Balkan (voorlopig foto's), in 5 talen
 - [ ] Norm per land, vastgesteld door de beheerder of aan de hand van de meter (niet door de gebruiker zelf te kiezen)

@@ -66,7 +66,7 @@ members with a Galaxy Member NFT and a Passport.
 
 Features: automatic meter readers, savings charts and a calendar, levels by days
 with a reading, a yearly outlook, a leaderboard, offline logging with later
-sync, a PDF report, and the app in 20 languages.
+sync, a PDF report, and the app in 21 languages.
 ```
 
 **Sustainability impact** (vaak gevraagd)
