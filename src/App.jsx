@@ -2214,12 +2214,12 @@ function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, 
       <button className="ob-btn" onClick={handleDone} disabled={!allMetersFilled} style={!allMetersFilled?{opacity:.5,cursor:"not-allowed"}:undefined}>{allLocked ? t("reg.done.locked") : (isSolarOnly ? t("reg.done.solar") : t("reg.done"))}</button>
       {/* The owner, 3 December: "I must be able to log in with my admin wallet, but
           it makes me register a meter." An admin wallet doesn't need one to manage
-          the app: straight to the admin panel, nothing registered. In English, like
-          the admin panel itself. */}
+          the app: straight to the admin panel, nothing registered. In Dutch, like
+          the admin panel itself (the owner, 19 December). */}
       {onAdmin && (
         <button data-admin-skip onClick={onAdmin}
           style={{marginTop:12,width:"100%",maxWidth:320,background:"transparent",border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",fontSize:13,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
-          🛡️ Admin: open the admin panel without a meter
+          🛡️ Admin: open het adminpaneel zonder meter
         </button>
       )}
     </div>
@@ -4432,7 +4432,7 @@ function SettingsScreen({ lang, onLang, b3tr, subs, wallet, setShowWallet, dark,
       <div style={listCard(T)}>
         <RowButton T={T} icon="wallet" tint="purple" label={t("set.wallet")} sub={wallet ? t("set.wallet.switch", { addr: shortAddr(wallet) }) : t("set.wallet.connect")} onClick={() => setShowWallet(true)} />
         <RowButton T={T} icon="book" tint="teal" label={t("set.tutorial")} sub={t("set.tutorial.sub")} onClick={onTutorial} />
-        {isAdmin && <RowButton T={T} icon="shield" tint="grey" label="Admin panel" sub="Participants, roles and the pot" onClick={onOpenAdmin} />}
+        {isAdmin && <RowButton T={T} icon="shield" tint="grey" label="Adminpaneel" sub="Deelnemers, rollen en de pot" onClick={onOpenAdmin} />}
         {/* For everyone: on a shared phone the reader's device token and the history
             stayed behind, and only an admin could clear them. */}
         <RowButton T={T} icon="trash" label={t("set.forget")} sub={t("set.forget.sub")} danger last
@@ -5433,14 +5433,14 @@ export default function App() {
   // Admin: deposit B3TR from the connected wallet into the app's rewards pool.
   const handleFundPool = async (amount) => {
     const amt = parseFloat(amount);
-    if (!(amt > 0)) { showToast("⚠️ Enter a B3TR amount"); return; }
+    if (!(amt > 0)) { showToast("⚠️ Vul een aantal B3TR in"); return; }
     if (!wallet) { openConnectModal(); return; }
     try {
       const { txid } = await requestTransaction(buildFundClauses(amt));
-      showToast(`✅ Funding ${amt} B3TR — confirm in wallet (tx ${String(txid).slice(0, 8)}…)`);
+      showToast(`✅ ${amt} B3TR storten — bevestig in je wallet (tx ${String(txid).slice(0, 8)}…)`);
       return txid;
     } catch (e) {
-      showToast(`⚠️ ${e?.message || "Funding failed"}`);
+      showToast(`⚠️ ${e?.message || "Storten mislukt"}`);
     }
   };
 
@@ -5475,16 +5475,16 @@ export default function App() {
     const clause = Clause.callFunction(Address.of(to), new ABIFunction(fn), args);
     try {
       const sim = await simulateAsCaller(clause, wallet);
-      if (sim.reverted) { showToast(`❌ ${label} would revert: ${sim.reason}`); return; }
+      if (sim.reverted) { showToast(`❌ ${label} zou mislukken: ${sim.reason}`); return; }
     } catch {
-      if (requireSim) { showToast(`⚠️ ${label}: couldn't check it on the chain first — nothing was signed. Try again in a minute.`); return; }
+      if (requireSim) { showToast(`⚠️ ${label}: kon het niet eerst op de chain controleren — er is niets ondertekend. Probeer het over een minuut opnieuw.`); return; }
       /* simulation unavailable — proceed and rely on the receipt */
     }
     // 2. Sign + broadcast, then wait for the on-chain receipt.
     let txid;
     try {
       ({ txid } = await requestTransaction([{ to: clause.to, value: "0x0", data: clause.data, comment: label }]));
-    } catch (e) { showToast(`⚠️ ${e?.message || `${label} was not signed`}`); return; }
+    } catch (e) { showToast(`⚠️ ${e?.message || `${label} is niet ondertekend`}`); return; }
     for (let i = 0; i < 15; i++) {
       await new Promise(r => setTimeout(r, 2500));
       try {
@@ -5492,14 +5492,14 @@ export default function App() {
         if (r.ok) {
           const receipt = await r.json();
           if (receipt) {
-            if (receipt.reverted) showToast(`❌ ${label} REVERTED on-chain (tx ${String(txid).slice(0, 10)}…) — see ${EXPLORER}/transactions/${txid}`);
-            else showToast(`✅ ${label} confirmed on-chain!`);
+            if (receipt.reverted) showToast(`❌ ${label} MISLUKT op de chain (tx ${String(txid).slice(0, 10)}…) — zie ${EXPLORER}/transactions/${txid}`);
+            else showToast(`✅ ${label} bevestigd op de chain!`);
             return txid;
           }
         }
       } catch {}
     }
-    showToast(`⚠️ ${label}: still pending — check ${EXPLORER}/transactions/${txid}`);
+    showToast(`⚠️ ${label}: nog in behandeling — kijk op ${EXPLORER}/transactions/${txid}`);
     return txid;
   };
 
@@ -5518,17 +5518,17 @@ export default function App() {
       }, PAYOUT_MS);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `server ${res.status}`);
-      showToast(`✅ Moved ${amt} B3TR to the rewards pool via the server — confirmed on-chain! Re-run the System Check.`);
+      showToast(`✅ ${amt} B3TR via de server naar de beloningspot verplaatst — bevestigd op de chain! Doe de systeemcontrole opnieuw.`);
       return data.txid;
     } catch (e) {
-      showToast(`❌ Server-side move failed: ${e?.message || "unknown"}. The on-chain app admin (see System Check) must do this — connect with that wallet, or use the VeBetterDAO dashboard.`);
+      showToast(`❌ Verplaatsen via de server mislukt: ${e?.message || "onbekend"}. De app-beheerder op de chain (zie systeemcontrole) moet dit doen — verbind met die wallet, of gebruik het VeBetterDAO-dashboard.`);
     }
   };
 
   // Generic signed admin call — cert-proves the admin wallet, then POSTs to an
   // /admin/* endpoint. Used by the account tools (ban, fix baseline, lookup…).
   const adminApi = async (path, body) => {
-    if (!wallet) { openConnectModal(); throw new Error("connect your wallet"); }
+    if (!wallet) { openConnectModal(); throw new Error("verbind je wallet"); }
     const b = body || {};
     // Bind the signature to THIS action + its exact parameters (server re-derives the
     // same string and rejects a cert that doesn't authorise it, or that's re-used).
@@ -5556,7 +5556,7 @@ export default function App() {
   const readAdminSession = () => { try { return adminSessionKey ? localStorage.getItem(adminSessionKey) : null; } catch { return null; } };
   const writeAdminSession = (v) => { try { if (!adminSessionKey) return; if (v) localStorage.setItem(adminSessionKey, v); else localStorage.removeItem(adminSessionKey); } catch { /* private mode: sign again next time */ } };
   const adminRead = async (path, body, { sign = true } = {}) => {
-    if (!wallet) { openConnectModal(); throw new Error("connect your wallet"); }
+    if (!wallet) { openConnectModal(); throw new Error("verbind je wallet"); }
     const post = async (session) => {
       const res = await fetchT(`${REWARD_API.replace(/\/$/, "")}${path}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -5572,7 +5572,7 @@ export default function App() {
       if (data.session !== false) throw new Error(data.error || `server ${res.status}`);
       writeAdminSession(null);
     }
-    if (!sign) { const e = new Error("sign in once to load the admin lists"); e.needsSession = true; throw e; }
+    if (!sign) { const e = new Error("teken één keer om de adminlijsten te laden"); e.needsSession = true; throw e; }
     const opened = await adminApi("/admin/session", {});
     session = opened.session;
     writeAdminSession(session);
@@ -5593,7 +5593,7 @@ export default function App() {
   // admin, automatically falls back to the server (distributor) route.
   const handleMoveToRewardsPool = async (amount) => {
     const amt = parseFloat(amount);
-    if (!(amt > 0)) { showToast("⚠️ Enter a B3TR amount"); return; }
+    if (!(amt > 0)) { showToast("⚠️ Vul een aantal B3TR in"); return; }
     if (!wallet) { openConnectModal(); return; }
     const wei = BigInt(Math.round(amt * 1e6)) * 10n ** 12n; // 6-decimal-safe -> wei
     const fn = { name: "increaseRewardsPoolBalance", type: "function", stateMutability: "nonpayable", inputs: [{ name: "appId", type: "bytes32" }, { name: "amount", type: "uint256" }], outputs: [] };
@@ -5602,12 +5602,12 @@ export default function App() {
       const clause = Clause.callFunction(Address.of(CONTRACTS.X2EarnRewardsPool), new ABIFunction(fn), args);
       const sim = await simulateAsCaller(clause, wallet);
       if (sim.reverted && /app admin/i.test(sim.reason)) {
-        showToast("↪️ Your wallet isn't the on-chain app admin — trying via the server instead…");
+        showToast("↪️ Je wallet is niet de app-beheerder op de chain — ik probeer het via de server…");
         return serverMoveRewardsPool(amt);
       }
-      if (sim.reverted) { showToast(`❌ Move would revert: ${sim.reason}`); return; }
+      if (sim.reverted) { showToast(`❌ Verplaatsen zou mislukken: ${sim.reason}`); return; }
     } catch { /* simulation unavailable — fall through to the honest signed path */ }
-    return runAdminTx({ fn, args, label: `Move ${amt} B3TR to rewards pool` });
+    return runAdminTx({ fn, args, label: `${amt} B3TR naar de beloningspot verplaatsen` });
   };
 
   // Admin fallback: turn the rewards-pool feature OFF for this app, so payouts
@@ -5617,7 +5617,7 @@ export default function App() {
     return runAdminTx({
       fn: { name: "toggleRewardsPoolBalance", type: "function", stateMutability: "nonpayable", inputs: [{ name: "appId", type: "bytes32" }, { name: "enable", type: "bool" }], outputs: [] },
       args: [VEBETTER_APP_ID, false],
-      label: "Disable rewards-pool feature",
+      label: "Beloningspot-functie uitzetten",
     });
   };
 
@@ -5625,11 +5625,11 @@ export default function App() {
   // — photo, reader and eco alike. For a leaked distributor key or a hole in the
   // checks. Only the on-chain app admin can flip it; the simulation says so first.
   const handleSetDistributionPaused = async (pause) => {
-    if (pause && !window.confirm("Pause ALL payouts for this app?\n\nEvery claim will fail until you resume. Use this for an emergency, such as a leaked key or abuse.")) return;
+    if (pause && !window.confirm("ALLE uitbetalingen van deze app pauzeren?\n\nElke uitbetaling mislukt tot je ze weer hervat. Alleen voor een noodgeval, zoals een gelekte sleutel of misbruik.")) return;
     return runAdminTx({
       fn: { name: pause ? "pauseDistribution" : "unpauseDistribution", type: "function", stateMutability: "nonpayable", inputs: [{ name: "appId", type: "bytes32" }], outputs: [] },
       args: [VEBETTER_APP_ID],
-      label: pause ? "Pause payouts" : "Resume payouts",
+      label: pause ? "Uitbetalingen pauzeren" : "Uitbetalingen hervatten",
     });
   };
 
@@ -5638,23 +5638,23 @@ export default function App() {
   // if that check can't run or says it would fail.
   const handleSetTeamShare = async (pct) => {
     const p = Number(pct);
-    if (!Number.isInteger(p) || p < 0 || p > 100) { showToast("⚠️ The team share is a whole number from 0 to 100."); return; }
-    if (!window.confirm(`Set the team share to ${p}%?\n\nFrom the next allocation that is claimed, ${p}% goes to the team wallet and ${100 - p}% to the rewards pool.`)) return;
+    if (!Number.isInteger(p) || p < 0 || p > 100) { showToast("⚠️ Het teamaandeel is een heel getal van 0 tot en met 100."); return; }
+    if (!window.confirm(`Teamaandeel op ${p}% zetten?\n\nVanaf de volgende geclaimde toewijzing gaat ${p}% naar de teamwallet en ${100 - p}% naar de beloningspot.`)) return;
     return runAdminTx({
       to: CONTRACTS.X2EarnApps, requireSim: true,
       fn: { name: "setTeamAllocationPercentage", type: "function", stateMutability: "nonpayable", inputs: [{ name: "_appId", type: "bytes32" }, { name: "_percentage", type: "uint256" }], outputs: [] },
       args: [VEBETTER_APP_ID, p],
-      label: `Set team share to ${p}%`,
+      label: `Teamaandeel op ${p}% zetten`,
     });
   };
   const handleSetTeamWallet = async (addr) => {
-    if (!/^0x[0-9a-fA-F]{40}$/.test(addr || "")) { showToast("⚠️ That is not a wallet address (0x + 40 characters)."); return; }
-    if (!window.confirm(`Send the team share to ${addr}?\n\nCheck the address carefully: B3TR sent to a wrong address can't be recovered.`)) return;
+    if (!/^0x[0-9a-fA-F]{40}$/.test(addr || "")) { showToast("⚠️ Dat is geen walletadres (0x + 40 tekens)."); return; }
+    if (!window.confirm(`Het teamaandeel naar ${addr} sturen?\n\nControleer het adres goed: B3TR die naar een verkeerd adres gaat, krijg je niet terug.`)) return;
     return runAdminTx({
       to: CONTRACTS.X2EarnApps, requireSim: true,
       fn: { name: "updateTeamWalletAddress", type: "function", stateMutability: "nonpayable", inputs: [{ name: "_appId", type: "bytes32" }, { name: "_newReceiverAddress", type: "address" }], outputs: [] },
       args: [VEBETTER_APP_ID, addr],
-      label: "Change team wallet",
+      label: "Teamwallet wijzigen",
     });
   };
 
@@ -5662,12 +5662,12 @@ export default function App() {
   // app's own admin grant this (assignSignalerToAppByAppAdmin) — no request to
   // VeBetterDAO needed.
   const handleAssignSignaler = async ({ passport, signaler }) => {
-    if (!passport || !/^0x[0-9a-fA-F]{40}$/.test(signaler || "")) { showToast("⚠️ Distributor wallet unknown. Is the backend online?"); return; }
+    if (!passport || !/^0x[0-9a-fA-F]{40}$/.test(signaler || "")) { showToast("⚠️ Distributor-wallet onbekend. Is de backend online?"); return; }
     return runAdminTx({
       to: passport,
       fn: { name: "assignSignalerToAppByAppAdmin", type: "function", stateMutability: "nonpayable", inputs: [{ name: "app", type: "bytes32" }, { name: "user", type: "address" }], outputs: [] },
       args: [VEBETTER_APP_ID, signaler],
-      label: "Enable bot signalling",
+      label: "Botsignalering aanzetten",
     });
   };
 
@@ -5677,10 +5677,10 @@ export default function App() {
     if (!wallet) { openConnectModal(); return; }
     try {
       const { txid } = await requestTransaction(buildClaimClause());
-      showToast(`✅ Claiming test-B3TR — confirm in wallet (tx ${String(txid).slice(0, 8)}…)`);
+      showToast(`✅ Test-B3TR claimen — bevestig in je wallet (tx ${String(txid).slice(0, 8)}…)`);
       return txid;
     } catch (e) {
-      showToast(`⚠️ ${e?.message || "Claim failed — check the faucet address"}`);
+      showToast(`⚠️ ${e?.message || "Claimen mislukt — controleer het faucet-adres"}`);
     }
   };
 
@@ -6028,7 +6028,7 @@ export default function App() {
         if (firstTime) setTab("submit");
       }} utils={regUtils} editMode={regEdit} existingBaselines={baselines} existingMeters={meters} canRestore={serverHasMeter && !regEdit} onRestore={restoreSetup} restoring={restoring}
         onAdmin={isAdmin && !regEdit ? () => { closeRegistration(); setShowAdmin(true); } : null} T={T} />}
-      {showAdmin && isAdmin && <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.4)",color:"#fff",zIndex:400}}>Loading…</div>}><AdminScreen onClose={() => setShowAdmin(false)} T={T} wallet={wallet} onFundPool={handleFundPool} onMoveToRewardsPool={handleMoveToRewardsPool} onDisableRewardsPool={handleDisableRewardsPool} onSetDistributionPaused={handleSetDistributionPaused} onSetTeamShare={handleSetTeamShare} onSetTeamWallet={handleSetTeamWallet} onAssignSignaler={handleAssignSignaler} onClaimB3TR={FAUCET_ENABLED ? handleClaimB3TR : null} onAdminApi={adminApi} onAdminRead={adminRead} onAdminSignOut={adminSignOut} onToast={showToast} /></Suspense></ChunkBoundary>}
+      {showAdmin && isAdmin && <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.4)",color:"#fff",zIndex:400}}>Laden…</div>}><AdminScreen onClose={() => setShowAdmin(false)} T={T} wallet={wallet} onFundPool={handleFundPool} onMoveToRewardsPool={handleMoveToRewardsPool} onDisableRewardsPool={handleDisableRewardsPool} onSetDistributionPaused={handleSetDistributionPaused} onSetTeamShare={handleSetTeamShare} onSetTeamWallet={handleSetTeamWallet} onAssignSignaler={handleAssignSignaler} onClaimB3TR={FAUCET_ENABLED ? handleClaimB3TR : null} onAdminApi={adminApi} onAdminRead={adminRead} onAdminSignOut={adminSignOut} onToast={showToast} /></Suspense></ChunkBoundary>}
       {showHelp && <HelpScreen onLang={changeLang} onClose={() => setShowHelp(false)} onFeedback={() => { setShowHelp(false); setShowFeedback(true); }} T={T} />}
       {showFeedback && <FeedbackScreen onClose={() => setShowFeedback(false)} onToast={showToast} wallet={wallet} tab={tab} T={T} />}
       {toast && (toast.sticky ? (

@@ -1,7 +1,7 @@
 // ── Languages ────────────────────────────────────────────────────────────────
 // The app was English apart from Help. t(key, vars) returns the text in the
 // current language, falling back to English; {name} in a text is replaced from
-// vars. The language is the one picked in Settings (or in Help), else English. Admin screens stay English: only the owner sees them.
+// vars. The language is the one picked in Settings (or in Help), else English. Admin screens are Dutch, in admin.jsx itself: only the owner sees them (19 December).
 //
 // Five languages are built in (the table below). Any other language is one file,
 // src/lang/<code>.js, loaded only when someone picks it:

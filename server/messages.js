@@ -7,8 +7,9 @@
 // sent in English, as before. test/messages.test.js checks that every message a
 // user can get has a row, and that each row keeps its placeholders.
 //
-// Rows: [english, nl, de, fr, es]. Admin-only messages stay English (the admin
-// screen is English), as do provider texts passed through (Powerfox, the AI check).
+// Rows: [english, nl, de, fr, es]. Admin-only messages have no row (the admin
+// screen is Dutch, and /admin/wallets sends users' messages there in Dutch), nor do
+// provider texts passed through (Powerfox, the AI check).
 //
 // Any other language is one file, lang/<code>.js, read at start:
 //   export default { "<english text, as in a row below>": "<translation>", … }
