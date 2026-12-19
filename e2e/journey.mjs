@@ -1068,7 +1068,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
   // The owner, 2 December: "I want to see all wallets straight away, without signing
   // a certificate", and many wallets registered a meter and then stopped. This
   // wallet becomes an admin for the step; another wallet only typed its meter in.
-  const TYPED = "0x" + "cc".repeat(20), BLOCKED = "0x" + "dd".repeat(20);
+  const TYPED = "0x" + "cc".repeat(20), BLOCKED = "0x" + "dd".repeat(20), FUNDER = "0x" + "ef".repeat(20);
   // The server writes its state when it stops: change the file only after that.
   const restart = async (env, edit = null) => {
     const old = server; const exited = new Promise((r) => old.on("exit", r));
@@ -1089,6 +1089,8 @@ await step("admin: sign once, then every wallet with how far it got, without sig
         [TYPED]: { firstSeen: Date.now() - DAY, lastSeen: Date.now() - DAY, meters: ["E3000"] },
         [BLOCKED]: { firstSeen: Date.now() - DAY, lastSeen: Date.now() - DAY, meters: [], gate: { msg: "this version needs a vote in the last VeBetterDAO allocation round", at: Date.now() - DAY } } };
       st.flags = { ...(st.flags || {}), "rec-e2e-flag": { at: Date.now() - DAY, addr: TYPED, reason: "photo carried no EXIF capture date" } };
+      // Both topped up from one source (the wallet check), so the admin can see it.
+      st.walletChecks = { [TYPED]: { at: Date.now(), f: FUNDER, s: 0, k: [] }, [BLOCKED]: { at: Date.now(), f: FUNDER, s: 0, k: [] } };
     });
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     await openAdmin();
@@ -1151,6 +1153,15 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     const drop = page.locator(`[data-dropdown="${BLOCKED}"]`);
     assert.match(await drop.innerText(), /Why[\s\S]*needs a vote in the last VeBetterDAO allocation round/, "the dropdown says why");
     await shot("13f-admin-dropdown");
+    // Who funded it, in full (the owner, 19 December: the flag said "funded by
+    // 0xff5b…1406" and the full address was nowhere), and the other wallets from it.
+    assert.match(await drop.locator("[data-funder]").innerText(), new RegExp(`${FUNDER} · explorer ↗ · 1 other wallet here from this source`));
+    assert.match(await drop.locator("[data-funder] a").getAttribute("href"), new RegExp(`/accounts/${FUNDER}$`));
+    await drop.locator("[data-same-funder]").click(); await wait(300);
+    assert.equal(await page.locator("[data-wallet-row]").count(), 2, "both wallets from that source");
+    assert.equal(await page.locator(`[data-wallet-row="${TYPED}"]`).count(), 1);
+    await page.getByPlaceholder(/Search wallet address/).fill(""); await wait(300);
+    await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
     await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
     assert.equal(await drop.count(), 0, "closed again");
     // The typed-in wallet's dropdown leads to its full screen.

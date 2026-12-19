@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-18.
+Laatst bijgewerkt: 2026-12-19.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -267,7 +267,8 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: de taal, 
 ## Walletcheck (17 december)
 - [x] `WALLET_CHECK=flag` in Render (keuze eigenaar, 17-12): een wallet die uit dezelfde bron gevuld is als 3 andere (vaak een beurs) krijgt nu gewoon zijn beloning en komt alleen bij de meldingen. De watchdog toont de instelling (`walletCheck`) (#282)
 - [x] Afgevinkte walletcheck-flags kwamen elke week terug (de controle draait elke 7 dagen opnieuw); nu geeft alleen een nieuwe bevinding weer een flag, dezelfde niet (#283)
-- [ ] Admin: bij een bronmelding het volledige bronadres met explorer-link, hoeveel wallets uit die bron komen, en een knop "bekende afzender" (voorstel, nog niet gevraagd)
+- [x] Admin: de melding zei "funded by 0xff5b…1406" en het volledige adres stond nergens (de eigenaar, 19-12, bij de derde wallet uit die bron). De uitklapkaart van een wallet toont nu "Funded by" met het volledige bronadres, een explorer-link en "N other wallets here from this source"; een tik daarop toont die wallets in de lijst, en het zoekveld vindt wallets ook op bronadres (#286)
+- [ ] Admin: een knop "bekende afzender", zodat een bron (bijvoorbeeld een beurs) geen nieuwe meldingen meer geeft (voorstel, eigenaar beslist)
 
 ## Controlefoto (18 december)
 - [x] Een zelfgebouwde lezer stuurt zijn stand precies als de wachttijd afloopt, dus een foto viel altijd in de wachttijd en werd geweigerd ("er is al een stand verstuurd"). Een foto van de meter van je eigen lezer telt tijdens de wachttijd nu als controlefoto: geen beloning, de 30-dagenklok begint opnieuw en de foto wordt met de lezer vergeleken. Alle fotocontroles gelden gewoon; een stand onder de laatst betaalde blijft geweigerd. Powerfox, Tibber en MojElektro hebben geen herhaalfoto nodig en houden de wachttijd. De knop "📸 Maak nu de foto" op de meterkaart opent nu de fotostap. FAQ in 20 talen (#284)
