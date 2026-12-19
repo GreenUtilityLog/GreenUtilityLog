@@ -476,7 +476,7 @@ async function walletVerdict(addr) {
   if (cached && Date.now() - (cached.at || 0) < WALLET_CHECK_DAYS * DAY_MS) return { suspicious: !!cached.s };
   const check = await Promise.race([inspectWallet(a), new Promise((r) => setTimeout(() => r(null), 12000).unref?.())]);
   if (!check || check.error) return { suspicious: false, unknown: true };   // try again next time
-  const { suspicious, reasons, keys } = judgeWallet(check, store.walletsFundedBy(check.funder, a), WALLET_FUNDER_FLAG);
+  const { suspicious, reasons, keys } = judgeWallet(check, store.walletsFundedBy(check.funder, a), WALLET_FUNDER_FLAG, { knownFunder: !!store.knownFunder(check.funder) });
   store.setWalletCheck(a, { at: Date.now(), f: check.funder || null, s: suspicious ? 1 : 0, k: keys });
   // The check runs again every WALLET_CHECK_DAYS: the same findings are not flagged
   // again (the owner, 17 December: flags ticked off came back every week), only a new
@@ -1034,7 +1034,7 @@ app.post("/admin/lookup", async (req, res) => {
     // lookup too without needing it.
     walletCheck: isAddr(target) && req.body.check === true ? await (async () => {
       const c = await inspectWallet(target);
-      return { ...c, ...judgeWallet(c, store.walletsFundedBy(c.funder, target), WALLET_FUNDER_FLAG), sameFunder: store.walletsFundedBy(c.funder, target) };
+      return { ...c, ...judgeWallet(c, store.walletsFundedBy(c.funder, target), WALLET_FUNDER_FLAG, { knownFunder: !!store.knownFunder(c.funder) }), sameFunder: store.walletsFundedBy(c.funder, target) };
     })() : null,
   });
 });
@@ -1133,6 +1133,32 @@ app.post("/admin/flags/resolve", async (req, res) => {
   const resolved = store.resolveFlags(ids, a.addr);
   await store.flush();
   res.json({ ok: true, resolved, open: store.listFlags().filter((f) => !f.resolved).length });
+});
+
+// ── Admin: known senders ─────────────────────────────────────────────────────
+// The owner, 19 December: one source funded four wallets here, and a user said it
+// is Coinbase; every new Coinbase customer would bring another flag. A source marked
+// as a known sender no longer counts in the wallet check, and its open flags that
+// say nothing but "funded by" it are marked done. A flag with another finding in it
+// (signals, a new wallet) stays. Signed, like every change; `known: false` undoes it.
+const FUNDER_ONLY_FLAG = /^wallet check: funded by [^;]+$/;
+app.post("/admin/known-funder", async (req, res) => {
+  const a = await verifyAdmin(req, "/admin/known-funder");
+  if (!a.ok) return res.status(a.code).json({ error: a.error });
+  const funder = String(req.body.funder || "").toLowerCase();
+  if (!isAddr(funder)) return res.status(400).json({ error: "invalid funder address" });
+  let resolved = 0;
+  if (req.body.known === false) {
+    store.setKnownFunder(funder, null);
+  } else {
+    const label = String(req.body.label || "").trim().slice(0, 40);
+    store.setKnownFunder(funder, { label, at: Date.now(), by: a.addr });
+    const wallets = new Set(store.walletsWithFunder(funder));
+    const ids = store.listFlags().filter((f) => !f.resolved && wallets.has(String(f.addr).toLowerCase()) && FUNDER_ONLY_FLAG.test(String(f.reason || ""))).map((f) => f.txid);
+    if (ids.length) resolved = store.resolveFlags(ids, a.addr);
+  }
+  await store.flush();
+  res.json({ ok: true, funder, known: req.body.known !== false, resolved, knownFunders: store.listKnownFunders() });
 });
 
 // ── Admin: access passes ─────────────────────────────────────────────────────

@@ -75,13 +75,16 @@ export async function inspectWallet(address) {
 // `keys` names each finding without the parts that drift from week to week (how
 // many other wallets share the funder, the wallet's age), so a re-check can tell a
 // new finding from one the admin has already seen (index.js walletVerdict).
-export function judgeWallet(check, sameFunder = 0, funderFlagAt = 3) {
+// `knownFunder`: the admin marked the source as a known sender (an exchange such as
+// Coinbase funds many honest wallets; the owner, 19 December), so sharing it is no
+// finding at all.
+export function judgeWallet(check, sameFunder = 0, funderFlagAt = 3, { knownFunder = false } = {}) {
   const reasons = [], keys = [];
   let suspicious = false;
   const p = check?.passport;
   if (p?.blacklisted) { reasons.push("blacklisted by VeBetterDAO"); keys.push("blacklisted"); suspicious = true; }
   if (Number(p?.signals) > 0) { reasons.push(`signalled ${p.signals}x by VeBetterDAO apps`); keys.push(`signals:${Number(p.signals)}`); suspicious = true; }
-  if (check?.funder && sameFunder + 1 >= funderFlagAt) {
+  if (check?.funder && !knownFunder && sameFunder + 1 >= funderFlagAt) {
     reasons.push(`funded by ${check.funder.slice(0, 6)}…${check.funder.slice(-4)}, like ${sameFunder} other wallet${sameFunder === 1 ? "" : "s"} here`);
     keys.push(`funder:${String(check.funder).toLowerCase()}`);
     suspicious = true;

@@ -29,7 +29,7 @@ const REDIS_KEY = process.env.STATE_KEY || "greenutilitylog:state";
 // `passes` is the access-pass registry (address → pass); `passesInit` records that the
 // one-time grandfathering has run, so turning REQUIRE_PASS on can't silently cut off
 // every existing tester — and can't re-grant a pass an admin has since revoked.
-const EMPTY = { cooldowns: {}, hashes: {}, meterOwners: {}, readings: {}, ecoClaims: {}, meterLinks: {}, linkReadings: {}, bans: {}, photos: {}, usedCerts: {}, seen: {}, passes: {}, passesInit: 0, passSeq: 0, flags: {}, readingAts: {}, basisFixed: {}, rebased: {}, autoPaid: {}, payLog: [], prints: [], payDays: {}, meterRegs: {}, settings: {}, powerfox: {}, tibber: {}, mojelektro: {}, photoOwed: {}, readDevices: {}, devices: {}, photoAts: {}, walletChecks: {}, payouts: {}, progress: {}, adminSessions: {}, usageHist: {} };
+const EMPTY = { cooldowns: {}, hashes: {}, meterOwners: {}, readings: {}, ecoClaims: {}, meterLinks: {}, linkReadings: {}, bans: {}, photos: {}, usedCerts: {}, seen: {}, passes: {}, passesInit: 0, passSeq: 0, flags: {}, readingAts: {}, basisFixed: {}, rebased: {}, autoPaid: {}, payLog: [], prints: [], payDays: {}, meterRegs: {}, settings: {}, powerfox: {}, tibber: {}, mojelektro: {}, photoOwed: {}, readDevices: {}, devices: {}, photoAts: {}, walletChecks: {}, knownFunders: {}, payouts: {}, progress: {}, adminSessions: {}, usageHist: {} };
 // A fresh copy each time. Spreading EMPTY copies only its top level: every
 // "empty" state then shared EMPTY's own maps, so writing to one wrote to all of
 // them — and to the next "empty" state read from Redis.
@@ -1002,7 +1002,7 @@ export const store = {
     if (isMap(state.walletChecks)) {
       const per = new Map();
       for (const v of Object.values(state.walletChecks)) if (v?.f) per.set(v.f, (per.get(v.f) || 0) + 1);
-      for (const [a, v] of Object.entries(state.walletChecks)) if (v?.f && out.has(String(a).toLowerCase())) add(a, { funder: v.f, sameFunder: per.get(v.f) - 1 });
+      for (const [a, v] of Object.entries(state.walletChecks)) if (v?.f && out.has(String(a).toLowerCase())) add(a, { funder: v.f, sameFunder: per.get(v.f) - 1, funderKnown: isMap(state.knownFunders) && state.knownFunders[v.f] ? (state.knownFunders[v.f].label || "") : null });
     }
     for (const [a, p] of Object.entries(state.progress)) if (isMap(p)) add(a, { progress: { n: Number(p.n) || 0, paid: Number(p.paid) || 0, firstPhoto: p.firstPhoto || null, last: p.last || null, lastPaid: p.lastPaid || null, refusal: p.refusal || null } });
     // When each wallet's meter last had a reading recorded (its newest meter), so a
@@ -1126,6 +1126,24 @@ export const store = {
       for (const k of keys.slice(0, keys.length - 3000)) delete state.walletChecks[k];
     }
     persist();
+  },
+  // Known senders (the owner, 19 December): a source the admin marked as harmless,
+  // such as an exchange. { label, at, by } by lowercase address.
+  knownFunder: (addr) => {
+    const k = String(addr || "").toLowerCase();
+    return k && isMap(state.knownFunders) && Object.prototype.hasOwnProperty.call(state.knownFunders, k) ? state.knownFunders[k] : null;
+  },
+  setKnownFunder: (addr, v) => {
+    const k = String(addr || "").toLowerCase();
+    if (!isMap(state.knownFunders)) state.knownFunders = {};
+    if (v) state.knownFunders[k] = v; else delete state.knownFunders[k];
+    persist();
+  },
+  listKnownFunders: () => (isMap(state.knownFunders) ? Object.entries(state.knownFunders).map(([address, v]) => ({ address, ...v })) : []),
+  // The wallets here whose first VET/VTHO came from this source.
+  walletsWithFunder: (funder) => {
+    const f = String(funder || "").toLowerCase();
+    return f && isMap(state.walletChecks) ? Object.entries(state.walletChecks).filter(([, v]) => v?.f === f).map(([a]) => a) : [];
   },
   // Other wallets here whose first VET/VTHO came from this source.
   walletsFundedBy: (funder, except) => {
