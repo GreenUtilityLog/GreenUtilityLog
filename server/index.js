@@ -1244,7 +1244,16 @@ app.post("/admin/session/end", async (req, res) => {
 app.post("/admin/wallets", async (req, res) => {
   const a = await verifyAdminRead(req, "/admin/wallets");
   if (!a.ok) return res.status(a.code).json({ error: a.error, ...(a.session === false ? { session: false } : {}) });
-  res.json({ ok: true, wallets: store.listKnownWallets() });
+  // The admin panel is Dutch (the owner, 19 December): the reasons a wallet was
+  // turned away or refused are users' messages, stored in English; they go out in
+  // Dutch from the same table the app's messages use.
+  const nl = (m) => (m && typeof m.msg === "string" ? { ...m, msg: translateMessage(m.msg, "nl") } : m);
+  const wallets = store.listKnownWallets().map((w) => ({
+    ...w,
+    ...(w.gate ? { gate: nl(w.gate) } : {}),
+    ...(w.progress?.refusal ? { progress: { ...w.progress, refusal: nl(w.progress.refusal) } } : {}),
+  }));
+  res.json({ ok: true, wallets });
 });
 
 // Clear a wallet+utility cooldown so a user who was wrongly blocked (or whose

@@ -10,6 +10,7 @@ import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { Certificate, Secp256k1, Address } from "@vechain/sdk-core";
 import { startServer, photo, stateWithBaseline, WALLET, OTHER } from "./helpers.mjs";
+import { translateMessage } from "../messages.js";
 
 let ADMIN_PRIV, ADMIN;
 async function adminCert(path, body, network = "testnet") {
@@ -85,7 +86,8 @@ describe("how far each wallet got", () => {
     const r = await submit(srv, WALLET, { reading: 900, tag: "funnel-backwards" });
     assert.equal(r.status, 400, JSON.stringify(r.body));
     const p = line((await signed(srv, "/admin/wallets")).body.wallets, WALLET).progress;
-    assert.equal(p.refusal?.msg, r.body.error);
+    assert.equal(p.refusal?.msg, translateMessage(r.body.error, "nl"), "in Dutch, for the admin panel");
+    assert.notEqual(p.refusal.msg, r.body.error, "a message the table knows");
     assert.ok(p.refusal.at > 0);
     assert.equal(p.n, 1, "a refusal is not a reading");
     assert.equal((await srv.get("/health")).body.funnel.refused, 1);
@@ -251,7 +253,7 @@ describe("why the access check turned a wallet away", () => {
     const seen = await srv.post("/wallet/seen", { address: OTHER });
     assert.equal(seen.body.hasPass, false);
     const w = line((await signed(srv, "/admin/wallets")).body.wallets, OTHER);
-    assert.match(w.gate?.msg || "", /no access pass/);
+    assert.match(w.gate?.msg || "", /geen toegangspas/);
     assert.ok(w.gate.at > 0);
     assert.equal((await srv.get("/health")).body.funnel.blocked, 1);
   });
@@ -270,7 +272,7 @@ describe("why the access check turned a wallet away", () => {
     await srv.post("/wallet/seen", { address: WALLET });
     await srv.post("/wallet/seen", { address: WALLET, meters: ["E1000"] });
     const w = line((await signed(srv, "/admin/wallets")).body.wallets, WALLET);
-    assert.match(w.gate?.msg || "", /no access pass/);
+    assert.match(w.gate?.msg || "", /geen toegangspas/);
     assert.deepEqual(w.meters, ["E1000"]);
   });
 
@@ -286,7 +288,8 @@ describe("why the access check turned a wallet away", () => {
 // carries it, with how many other wallets here share that source.
 describe("the wallet list shows who funded a wallet", () => {
   let srv;
-  const SOURCE = "0x" + "ab".repeat(20), ELSE = "0x" + "cd".repeat(20), THIRD = "0x" + "33".repeat(20);
+  const SOURCE = "0x" + "ab".repeat(20), ELSE = "0x" + "cd".repeat(20), THIRD = "0x" + "33".repeat(20), FOURTH = "0x" + "44".repeat(20);
+  const VOTE_MSG = "this version needs a vote in the last VeBetterDAO allocation round — vote with your GM NFT this round, and you're in from the next one";
   before(async () => {
     ADMIN_PRIV = await Secp256k1.generatePrivateKey();
     ADMIN = Address.ofPrivateKey(ADMIN_PRIV).toString();
@@ -296,6 +299,7 @@ describe("the wallet list shows who funded a wallet", () => {
       [OTHER.toLowerCase()]: { at: Date.now(), f: SOURCE, s: 0, k: [] },
       [THIRD]: { at: Date.now(), f: ELSE, s: 0, k: [] },
     };
+    s.seen = { ...(s.seen || {}), [FOURTH]: { firstSeen: Date.now(), lastSeen: Date.now(), meters: [], gate: { msg: VOTE_MSG, at: Date.now() } } };
     srv = await startServer({ state: s, env: { REQUIRE_PASS: "false", PASSPORT_GRANTS_ACCESS: "false", ADMIN_WALLETS: ADMIN.toLowerCase() } });
     for (const a of [OTHER, THIRD]) await srv.post("/wallet/seen", { address: a, meters: [] });
   });
@@ -308,5 +312,12 @@ describe("the wallet list shows who funded a wallet", () => {
     assert.equal(line(w, OTHER).funder, SOURCE);
     assert.equal(line(w, THIRD).funder, ELSE);
     assert.equal(line(w, THIRD).sameFunder, 0);
+  });
+
+  // The admin panel is Dutch (the owner, 19 December): why a wallet was turned away
+  // comes in Dutch, from the users' messages table.
+  test("why a wallet was turned away, in Dutch", async () => {
+    const w = (await signed(srv, "/admin/wallets")).body.wallets;
+    assert.match(line(w, FOURTH).gate.msg, /^deze versie vraagt een stem in de vorige stemronde van VeBetterDAO/);
   });
 });

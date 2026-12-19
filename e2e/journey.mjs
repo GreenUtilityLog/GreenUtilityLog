@@ -1080,14 +1080,14 @@ await step("admin: sign once, then every wallet with how far it got, without sig
   const openAdmin = async () => {
     await page.locator(".bnav button").nth(3).click(); await wait(600);
     await page.getByRole("button", { name: /settings|instellingen/i }).first().click(); await wait(800);
-    await page.getByRole("button", { name: /Admin panel/i }).first().click(); await wait(2500);
+    await page.getByRole("button", { name: /Adminpaneel/i }).first().click(); await wait(2500);
   };
   const calls = (path) => api.filter((c) => c.path === path);
   try {
     await restart({ ...SERVER_ENV, ADMIN_WALLETS: ADDR.toLowerCase() }, (st) => {
       st.seen = { ...(st.seen || {}),
         [TYPED]: { firstSeen: Date.now() - DAY, lastSeen: Date.now() - DAY, meters: ["E3000"] },
-        [BLOCKED]: { firstSeen: Date.now() - DAY, lastSeen: Date.now() - DAY, meters: [], gate: { msg: "this version needs a vote in the last VeBetterDAO allocation round", at: Date.now() - DAY } } };
+        [BLOCKED]: { firstSeen: Date.now() - DAY, lastSeen: Date.now() - DAY, meters: [], gate: { msg: "this version needs a vote in the last VeBetterDAO allocation round — vote with your GM NFT this round, and you're in from the next one", at: Date.now() - DAY } } };
       st.flags = { ...(st.flags || {}), "rec-e2e-flag": { at: Date.now() - DAY, addr: TYPED, reason: "photo carried no EXIF capture date" } };
       // Both topped up from one source (the wallet check), so the admin can see it.
       st.walletChecks = { [TYPED]: { at: Date.now(), f: FUNDER, s: 0, k: [] }, [BLOCKED]: { at: Date.now(), f: FUNDER, s: 0, k: [] } };
@@ -1097,7 +1097,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     // No session on this phone yet: nothing is signed by itself, one button does it.
     assert.equal(calls("/admin/session").length, 0, "no signature asked on opening");
     const btn = page.locator('[data-admin="wallets"]');
-    assert.match(await btn.innerText(), /Sign once/, "one button to sign in once");
+    assert.match(await btn.innerText(), /Eén keer tekenen/, "one button to sign in once");
     await btn.click(); await wait(2500);
     await shot("13e-admin-wallets");
     assert.equal(calls("/admin/session").length, 1, "signed once");
@@ -1106,67 +1106,67 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     // The steps, and each wallet's line.
     assert.match(await page.locator('[data-funnel="typed"]').innerText(), /1/, "one wallet typed its meter in only");
     assert.ok(await page.locator('[data-stage="typed"]').count() >= 1, "its line says the first photo wasn't sent");
-    assert.match(await page.locator('[data-stage="typed"]').first().innerText(), /first photo not sent yet/);
+    assert.match(await page.locator('[data-stage="typed"]').first().innerText(), /eerste foto nog niet verstuurd/);
     assert.ok(await page.locator('[data-stage="paid"]').count() >= 1, "this wallet: paid (by the server's count)");
     // The layout (the owner, 2 December: "make the admin panel as clear as
     // possible"): one line for the system, then the overview, then the wallets;
     // access and setup folded away at the bottom.
     assert.equal(await page.locator("[data-health]").count(), 1, "one line for the system");
-    assert.equal(await page.getByText(/Who can use this version/i).count(), 0, "settings folded away");
+    assert.equal(await page.getByText(/Wie kan deze versie gebruiken/i).count(), 0, "settings folded away");
     await page.locator("[data-settings-toggle]").click(); await wait(400);
-    assert.ok(await page.getByText(/Who can use this version/i).count() >= 1, "settings open on a tap");
+    assert.ok(await page.getByText(/Wie kan deze versie gebruiken/i).count() >= 1, "settings open on a tap");
     // The team share of each allocation (11 December): read from the chain (the
     // stand-in answers 0), with a check on what is typed before anything is signed.
     // Room under the last section, so Android's button bar can't cover it (the owner's
     // screenshot, 14 December: Setup & diagnostics sat under it).
-    const padBottom = await page.getByRole("button", { name: /Setup & diagnostics/ }).evaluate((el) => {
+    const padBottom = await page.getByRole("button", { name: /Installatie & diagnose/ }).evaluate((el) => {
       for (let e = el.parentElement; e; e = e.parentElement) if (getComputedStyle(e).overflowY === "auto") return parseFloat(getComputedStyle(e).paddingBottom);
       return 0;
     });
     assert.ok(padBottom >= 64, `room under the admin panel: ${padBottom}px`);
-    await page.getByRole("button", { name: /Setup & diagnostics/ }).click();
+    await page.getByRole("button", { name: /Installatie & diagnose/ }).click();
     const team = page.locator("[data-team-share]");
     await team.waitFor({ timeout: 20000 });
-    assert.match(await team.innerText(), /Team share: 0% of each allocation \(100% to the rewards pool\)/);
-    assert.match(await team.innerText(), new RegExp(`Team wallet: ${TEAM_WALLET}`, "i"));
+    assert.match(await team.innerText(), /Teamaandeel: 0% van elke toewijzing \(100% naar de beloningspot\)/);
+    assert.match(await team.innerText(), new RegExp(`Teamwallet: ${TEAM_WALLET}`, "i"));
     await team.locator("[data-team-pct]").fill("150");
-    await team.getByRole("button", { name: "Set team share %" }).click(); await wait(400);
-    assert.match(await text(), /The team share is a whole number from 0 to 100/, "150% is refused before anything is signed");
-    await page.getByRole("button", { name: /Setup & diagnostics/ }).click(); await wait(300);
+    await team.getByRole("button", { name: "Teamaandeel % instellen" }).click(); await wait(400);
+    assert.match(await text(), /Het teamaandeel is een heel getal van 0 tot en met 100/, "150% is refused before anything is signed");
+    await page.getByRole("button", { name: /Installatie & diagnose/ }).click(); await wait(300);
     await page.locator("[data-settings-toggle]").click(); await wait(300);
     // A step is a filter: only those wallets, with a chip to undo it.
     await page.locator('[data-funnel="typed"]').click(); await wait(300);
     assert.equal(await page.locator("[data-wallet-row]").count(), 1, "only the typed-in wallet");
     assert.equal(await page.locator(`[data-wallet-row="${TYPED}"]`).count(), 1);
-    assert.match(await page.locator("[data-filter-chip]").innerText(), /No first photo/);
+    assert.match(await page.locator("[data-filter-chip]").innerText(), /Geen eerste foto/);
     await shot("13h-admin-filter");
     await page.locator("[data-filter-chip]").click(); await wait(300);
     // The total, and the wallet the access check turned away.
     const rows = await page.locator("[data-wallet-row]").count();
-    assert.match(await page.locator('[data-funnel="total"]').innerText(), new RegExp(`${rows} wallets in total`), "the total is every wallet in the list");
+    assert.match(await page.locator('[data-funnel="total"]').innerText(), new RegExp(`${rows} wallets in totaal`), "the total is every wallet in the list");
     assert.match(await page.locator('[data-funnel="blocked"]').innerText(), /1/, "one wallet turned away");
     // The grant milestones: active wallets, retention, and the net saving (11 December).
-    assert.match(await page.locator("[data-activity]").innerText(), /📈 \d+ active \(30 days\) · kept 30 d: – · 90 d: – · net saved -?[\d.]+ kWh over \d+ readings/, "active wallets and the net saving");
+    assert.match(await page.locator("[data-activity]").innerText(), /📈 \d+ actief \(30 dagen\) · behouden 30 d: – · 90 d: – · netto bespaard -?[\d.]+ kWh over \d+ standen/, "active wallets and the net saving");
     assert.equal(await page.locator(`[data-wallet-row="${BLOCKED}"] [data-stage="blocked"]`).count(), 1);
     // A tap opens its dropdown, with the reason; another tap closes it.
     await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
     const drop = page.locator(`[data-dropdown="${BLOCKED}"]`);
-    assert.match(await drop.innerText(), /Why[\s\S]*needs a vote in the last VeBetterDAO allocation round/, "the dropdown says why");
+    assert.match(await drop.innerText(), /Waarom[\s\S]*deze versie vraagt een stem in de vorige stemronde van VeBetterDAO/, "the dropdown says why, in Dutch");
     await shot("13f-admin-dropdown");
     // Who funded it, in full (the owner, 19 December: the flag said "funded by
     // 0xff5b…1406" and the full address was nowhere), and the other wallets from it.
-    assert.match(await drop.locator("[data-funder]").innerText(), new RegExp(`${FUNDER} · explorer ↗ · 1 other wallet here from this source`));
+    assert.match(await drop.locator("[data-funder]").innerText(), new RegExp(`${FUNDER} · explorer ↗ · 1 andere wallet hier uit deze bron`));
     assert.match(await drop.locator("[data-funder] a").getAttribute("href"), new RegExp(`/accounts/${FUNDER}$`));
     await drop.locator("[data-same-funder]").click(); await wait(300);
     assert.equal(await page.locator("[data-wallet-row]").count(), 2, "both wallets from that source");
     assert.equal(await page.locator(`[data-wallet-row="${TYPED}"]`).count(), 1);
-    await page.getByPlaceholder(/Search wallet address/).fill(""); await wait(300);
+    await page.getByPlaceholder(/Zoek walletadres/).fill(""); await wait(300);
     await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
     await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
     assert.equal(await drop.count(), 0, "closed again");
     // The typed-in wallet's dropdown leads to its full screen.
     await page.locator(`[data-wallet-row="${TYPED}"]`).click(); await wait(300);
-    assert.match(await page.locator(`[data-dropdown="${TYPED}"]`).innerText(), /E3000 \(on the phone\)/);
+    assert.match(await page.locator(`[data-dropdown="${TYPED}"]`).innerText(), /E3000 \(op de telefoon\)/);
     // Photos in the dropdown (the owner, 3 December), with the session: no
     // signature. This server keeps no photo archive, and says so.
     const sessionsBefore = calls("/admin/session").length;
@@ -1174,20 +1174,20 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.equal(await page.locator(`[data-dropdown="${TYPED}"] [data-photos-off]`).count(), 1, "the archive is off here, and it says so");
     assert.equal(calls("/admin/session").length, sessionsBefore, "no new signature for photos");
     await page.locator(`[data-dropdown="${TYPED}"] [data-open-wallet]`).click(); await wait(1200);
-    assert.match(await text(), /Wallet detail/, "the full wallet screen");
+    assert.match(await text(), /Walletdetails/, "the full wallet screen");
     await page.getByRole("button", { name: "←" }).first().click(); await wait(600);
     // Every flag in one list on top (the owner, 2 December: "which three admin
     // flags?"); a tap on one opens that wallet's line, which carries ⚑ too.
     const summary = page.locator("[data-flags-summary]");
-    assert.match(await summary.innerText(), /⚑ \d+ flags? to look at/, "the flags on top");
+    assert.match(await summary.innerText(), /⚑ \d+ melding(en)? om te bekijken/, "the flags on top");
     assert.ok(await page.locator(`[data-wallet-row="${TYPED}"] [data-flag-badge]`).count() === 1, "⚑ on the flagged wallet's line");
     await page.locator("[data-flags-toggle]").click(); await wait(300);
     await shot("13g-admin-flags");
     const item = page.locator(`[data-flag-item="${TYPED}"]`);
-    assert.match(await item.innerText(), /photo carried no EXIF capture date/);
+    assert.match(await item.innerText(), /foto zonder EXIF-opnamedatum/, "the flag in Dutch");
     await page.locator(`[data-wallet-row="${TYPED}"]`).click(); await wait(300); // close it first
     await item.click(); await wait(500);
-    assert.match(await page.locator(`[data-dropdown="${TYPED}"]`).innerText(), /Flags \(1\)[\s\S]*photo carried no EXIF capture date/, "its dropdown lists the flag");
+    assert.match(await page.locator(`[data-dropdown="${TYPED}"]`).innerText(), /Meldingen \(1\)[\s\S]*foto zonder EXIF-opnamedatum/, "its dropdown lists the flag");
     // Dealt with (the owner, 3 December: "a way to clear flags"): one signature, and
     // it leaves the list and the wallet's line.
     const resolves = calls("/admin/flags/resolve").length, signsBefore = signCount;
@@ -1202,7 +1202,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     await openAdmin();
     await page.locator('[data-funnel="typed"]').waitFor({ timeout: 10000 });
     assert.equal(calls("/admin/session").length, 1, "no new signature");
-    assert.doesNotMatch(await page.locator('[data-admin="wallets"]').innerText(), /Sign once/);
+    assert.doesNotMatch(await page.locator('[data-admin="wallets"]').innerText(), /Eén keer tekenen/);
     // Reset a wallet (the owner, 6 December): from its screen, asks first, then one
     // signature; the server forgets the meter it typed in.
     await page.locator(`[data-wallet-row="${TYPED}"]`).click(); await wait(300);
@@ -1211,7 +1211,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     let asked = "";
     page.once("dialog", (d) => { asked = d.message(); d.accept(); });
     await page.locator("[data-reset-wallet]").click(); await wait(2500);
-    assert.match(asked, /starts again as new[\s\S]*Payouts on chain, flags, bans and passes stay/, "asks first, and says what stays");
+    assert.match(asked, /opnieuw begint als nieuw[\s\S]*Uitbetalingen on-chain, meldingen, blokkades en passen blijven/, "asks first, and says what stays");
     assert.equal(calls("/admin/reset-wallet").length, resets + 1, "one request");
     assert.equal(calls("/admin/reset-wallet").pop()?.status, 200);
     assert.equal(signCount, signsBeforeReset + 1, "a reset is signed");
@@ -1219,10 +1219,10 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.ok(after.ok, "the wallet still opens the app");
     await page.getByRole("button", { name: "←" }).first().click(); await wait(600);
     // Signing out ends the session on the server too.
-    await page.getByRole("button", { name: /^Sign out$/ }).click(); await wait(1200);
-    assert.match(await page.locator('[data-admin="wallets"]').innerText(), /Sign once/, "signed out: the button is back");
+    await page.getByRole("button", { name: /^Afmelden$/ }).click(); await wait(1200);
+    assert.match(await page.locator('[data-admin="wallets"]').innerText(), /Eén keer tekenen/, "signed out: the button is back");
     assert.equal(await page.evaluate((k) => localStorage.getItem(k), `gul-admin-session:testnet:${ADDR.toLowerCase()}`), null, "the session is gone from the phone");
-    await page.getByRole("button", { name: /^Close$/ }).first().click(); await wait(600);
+    await page.getByRole("button", { name: /^Sluiten$/ }).first().click(); await wait(600);
     // An admin wallet without a meter on this phone (the owner, 3 December: "I
     // must be able to log in with my admin wallet, but it makes me register a
     // meter"): the registration screen offers the admin panel instead.
@@ -1238,7 +1238,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
       await skip.click(); await wait(2000);
       assert.equal(await page.locator("[data-health]").count(), 1, "straight into the admin panel");
       assert.doesNotMatch(await text(), /Register Your Meters|Registreer je meter/i, "registration closed");
-      await page.getByRole("button", { name: /^Close$/ }).first().click(); await wait(600);
+      await page.getByRole("button", { name: /^Sluiten$/ }).first().click(); await wait(600);
     } finally {
       await page.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) if (v != null) localStorage.setItem(k, v); }, saved);
     }
@@ -1275,7 +1275,7 @@ await step("to the admin wallet and back: the meter of the first wallet stays", 
       if (how === "skip") {
         await page.locator("[data-admin-skip]").waitFor({ timeout: 10000 });
         await page.locator("[data-admin-skip]").click(); await wait(1500);
-        await page.getByRole("button", { name: /^Close$/ }).first().click(); await wait(600);
+        await page.getByRole("button", { name: /^Sluiten$/ }).first().click(); await wait(600);
       } else {
         const inputs = page.locator("input:visible");
         await inputs.nth(0).fill("0"); await inputs.nth(1).fill("0");
