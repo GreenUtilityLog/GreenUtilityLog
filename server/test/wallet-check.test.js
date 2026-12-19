@@ -7,7 +7,7 @@
 import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { startServer, photo, stateWithBaseline } from "./helpers.mjs";
+import { startServer, photo, stateWithBaseline, adminSigner } from "./helpers.mjs";
 
 const FUNDER = "0x" + "f".repeat(40);
 const W = ["0x1111111111111111111111111111111111111111", "0x2222222222222222222222222222222222222222",
@@ -126,5 +126,56 @@ describe("wallet check, the weekly re-check", () => {
     assert.equal(r.status, 200, JSON.stringify(r.body));
     await srv.waitForState((s) => Object.values(s.flags || {}).some((f) => f.addr === W[3]));
     assert.match(flagsOf(srv, W[3]), /funded by 0xffff…ffff, like 3 other wallets here/);
+  });
+});
+
+// The owner, 19 December: one source funded four wallets here, and it was Coinbase.
+// Marked as a known sender, it no longer counts, and its open "funded by" flags are
+// done; a flag with another finding in it stays.
+describe("wallet check, a known sender", () => {
+  let srv, node, admin;
+  const F = FUNDER.toLowerCase();
+  before(async () => {
+    node = await fakeNode();
+    admin = await adminSigner();
+    const s = state();
+    s.walletChecks = { [W[0]]: { at: Date.now(), f: F, s: 1, k: [`funder:${F}`] }, [W[1]]: { at: Date.now(), f: F, s: 1, k: [`funder:${F}`, "young"] } };
+    s.flags = {
+      "wallet-only": { at: Date.now(), addr: W[0], reason: "wallet check: funded by 0xffff…ffff, like 2 other wallets here" },
+      "wallet-mixed": { at: Date.now(), addr: W[1], reason: "wallet check: funded by 0xffff…ffff, like 2 other wallets here; wallet first seen 1 day(s) ago" },
+    };
+    srv = await startServer({ state: s, env: { WALLET_CHECK: "flag", WALLET_FUNDER_FLAG: "3", NODE_URL: node.url, ADMIN_WALLETS: admin.address.toLowerCase() } });
+  });
+  after(async () => { await srv.stop(); node.srv.close(); });
+
+  test("marking it needs the admin's signature", async () => {
+    const r = await srv.post("/admin/known-funder", { address: W[0], funder: F, label: "Coinbase" });
+    assert.notEqual(r.status, 200);
+  });
+
+  test("marked: its funder-only flags are done, a flag with more in it stays", async () => {
+    const r = await admin.call(srv, "/admin/known-funder", { funder: F, known: true, label: "Coinbase" });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.resolved, 1);
+    const flags = srv.readState().flags;
+    assert.ok(flags["wallet-only"].resolved, "the funder-only flag is done");
+    assert.ok(!flags["wallet-mixed"].resolved, "the one that also says the wallet is young stays");
+    const w = (await admin.call(srv, "/admin/wallets", {})).body.wallets.find((x) => x.address === W[0]);
+    assert.equal(w.funderKnown, "Coinbase");
+  });
+
+  test("a new wallet from it is not flagged for its source", async () => {
+    const r = await submit(srv, 2);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.ok(r.body.amount > 1, "paid in full");
+    const st = await srv.waitForState((s) => !!s.walletChecks?.[W[2]]);
+    assert.ok(!(st.walletChecks[W[2]].k || []).some((k) => k.startsWith("funder:")), "no funder finding");
+    assert.doesNotMatch(flagsOf(srv, W[2]), /funded by/);
+  });
+
+  test("undone: no longer known", async () => {
+    const r = await admin.call(srv, "/admin/known-funder", { funder: F, known: false });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.deepEqual(r.body.knownFunders, []);
   });
 });

@@ -656,7 +656,7 @@ function WalletPhotos({ T, addr, readApi }) {
 // What the admin sees when tapping a wallet in the list (the owner, 2 December:
 // "show it in a dropdown when I tap the wallet"): everything the backend knows
 // about it, and a way into the full wallet screen.
-function WalletDropdown({ T, r, flags = [], onOpen, onFunder, readApi }) {
+function WalletDropdown({ T, r, flags = [], onOpen, onFunder, onKnownFunder, readApi }) {
   const p = r.progress || {};
   const line = (label, value, warn) => value ? (
     <div style={{display:"flex",gap:8,fontSize:11,lineHeight:1.5,padding:"2px 0"}}>
@@ -688,6 +688,20 @@ function WalletDropdown({ T, r, flags = [], onOpen, onFunder, readApi }) {
           {r.sameFunder > 0 && <>{" · "}<button data-same-funder onClick={() => onFunder?.(r.funder)}
             style={{background:"none",border:"none",padding:0,font:"inherit",color:T.text,textDecoration:"underline",cursor:"pointer"}}>
             {r.sameFunder} andere wallet{r.sameFunder !== 1 ? "s" : ""} hier uit deze bron</button></>}
+          {/* Known sender (the owner, 19 December: the source was Coinbase): no more
+              flags for it, and its "funded by" flags are marked done. */}
+          {r.funderKnown != null ? (
+            <span data-funder-known style={{display:"block",marginTop:4}}>
+              ✓ Bekende afzender{r.funderKnown ? `: ${r.funderKnown}` : ""} — geeft geen meldingen meer
+              {onKnownFunder && <>{" · "}<button data-funder-unknown onClick={() => onKnownFunder(r.funder, false)}
+                style={{background:"none",border:"none",padding:0,font:"inherit",color:T.textMid,textDecoration:"underline",cursor:"pointer"}}>niet meer bekend</button></>}
+            </span>
+          ) : onKnownFunder && (
+            <button data-funder-mark onClick={() => onKnownFunder(r.funder, true)}
+              style={{display:"block",marginTop:6,background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"7px 10px",fontSize:11,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
+              ✓ Bekende afzender (bijvoorbeeld een beurs)
+            </button>
+          )}
         </span>
       ) : null)}
       {flags.length > 0 && line(`⚑ Meldingen (${flags.length})`, (
@@ -941,6 +955,24 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
   };
   useEffect(() => { if (onAdminRead) loadWallets(); }, []);
 
+  // Mark a wallet's source as a known sender, or undo it. One signature; the server
+  // marks that source's "funded by" flags done and stops flagging it.
+  const markKnownFunder = async (funder, known) => {
+    let label = "";
+    if (known) {
+      const answer = window.prompt(`Wie is ${funder.slice(0, 6)}…${funder.slice(-4)}? Bijvoorbeeld Coinbase. Wallets uit deze bron geven daarna geen melding meer.`, "");
+      if (answer === null) return;
+      label = answer.trim();
+    } else if (!window.confirm(`${funder.slice(0, 6)}…${funder.slice(-4)} niet meer als bekende afzender zien? Nieuwe wallets uit deze bron geven dan weer meldingen.`)) return;
+    try {
+      const d = await onAdminApi("/admin/known-funder", { funder, known, ...(known ? { label } : {}) });
+      onToast?.(known
+        ? `✅ Bekende afzender${label ? ` (${label})` : ""}: geen meldingen meer uit deze bron${d.resolved ? ` · ${d.resolved} melding${d.resolved !== 1 ? "en" : ""} afgehandeld` : ""}`
+        : "✅ Geen bekende afzender meer: nieuwe wallets uit deze bron geven weer meldingen");
+      await loadWallets();
+    } catch (e) { onToast?.(`❌ ${e?.message || "kon de afzender niet opslaan"}`); }
+  };
+
   // Load one wallet's full on-chain history (incl. the meter numbers it used).
   useEffect(() => {
     if (!selected) return;
@@ -964,7 +996,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     const seenAddrs = new Set(chain.rows.map(r => String(r.addr).toLowerCase()));
     const extra = (knownWallets || [])
       .filter(w => !seenAddrs.has(String(w.address).toLowerCase()))
-      .map(w => ({ addr: w.address, b3tr: 0, count: 0, isNew: true, meters: w.meters || [], banned: !!w.banned, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null, ref: w.ref || null, funder: w.funder || null, sameFunder: w.sameFunder || 0 }))
+      .map(w => ({ addr: w.address, b3tr: 0, count: 0, isNew: true, meters: w.meters || [], banned: !!w.banned, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null, ref: w.ref || null, funder: w.funder || null, sameFunder: w.sameFunder || 0, funderKnown: w.funderKnown ?? null }))
       .sort((a, b) => a.addr.localeCompare(b.addr));
     // Rows from the chain carry the ban state too: a blocked wallet that already
     // earned showed no BLOCKED badge.
@@ -972,7 +1004,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     const known = new Map((knownWallets || []).map((w) => [String(w.address).toLowerCase(), w]));
     const withKnown = (r) => {
       const w = known.get(String(r.addr).toLowerCase());
-      return w ? { ...r, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null, ref: w.ref || null, meters: w.meters || [], funder: w.funder || null, sameFunder: w.sameFunder || 0 } : r;
+      return w ? { ...r, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null, ref: w.ref || null, meters: w.meters || [], funder: w.funder || null, sameFunder: w.sameFunder || 0, funderKnown: w.funderKnown ?? null } : r;
     };
     return [...chain.rows.map((r) => withKnown(bannedSet.has(String(r.addr).toLowerCase()) ? { ...r, banned: true } : r)), ...extra];
   })();
@@ -1256,7 +1288,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
               <div style={{fontSize:10.5,color:T.textSoft}}>B3TR {open ? "▲" : "▼"}</div>
             </div>
           </div>
-          {open && <WalletDropdown T={T} r={r} flags={flagsOf(r.addr)} onOpen={() => setSelected(r.addr)} onFunder={(f) => { setQuery(f); setStageFilter(null); setExpanded(null); }} readApi={readApi} />}
+          {open && <WalletDropdown T={T} r={r} flags={flagsOf(r.addr)} onOpen={() => setSelected(r.addr)} onFunder={(f) => { setQuery(f); setStageFilter(null); setExpanded(null); }} onKnownFunder={markKnownFunder} readApi={readApi} />}
           </div>
           );
         })}

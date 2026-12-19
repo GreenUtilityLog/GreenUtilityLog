@@ -1162,6 +1162,14 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.equal(await page.locator(`[data-wallet-row="${TYPED}"]`).count(), 1);
     await page.getByPlaceholder(/Zoek walletadres/).fill(""); await wait(300);
     await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
+    // A known sender (the owner, 19 December: the source was Coinbase): asks for a
+    // name, signs once, and the line says so.
+    const signsBeforeKnown = signCount;
+    page.once("dialog", (d) => d.accept("Coinbase"));
+    await drop.locator("[data-funder-mark]").click(); await wait(2500);
+    assert.equal(calls("/admin/known-funder").pop()?.status, 200);
+    assert.equal(signCount, signsBeforeKnown + 1, "one signature");
+    assert.match(await page.locator(`[data-dropdown="${BLOCKED}"] [data-funder-known]`).innerText(), /Bekende afzender: Coinbase/);
     await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
     assert.equal(await drop.count(), 0, "closed again");
     // The typed-in wallet's dropdown leads to its full screen.
