@@ -996,6 +996,14 @@ export const store = {
     for (const l of Object.values(state.meterLinks)) add(l?.address, { paired: true });
     for (const a of Object.keys(state.bans)) add(a, { banned: true });
     for (const [a, list] of Object.entries(state.ecoClaims)) if (Array.isArray(list) && list.length) add(a, { hasEco: true });
+    // Who first funded the wallet (the wallet check), and how many wallets here share
+    // that source: the admin saw "funded by 0xff5b…1406" in a flag and could find the
+    // full address nowhere (the owner, 19 December).
+    if (isMap(state.walletChecks)) {
+      const per = new Map();
+      for (const v of Object.values(state.walletChecks)) if (v?.f) per.set(v.f, (per.get(v.f) || 0) + 1);
+      for (const [a, v] of Object.entries(state.walletChecks)) if (v?.f && out.has(String(a).toLowerCase())) add(a, { funder: v.f, sameFunder: per.get(v.f) - 1 });
+    }
     for (const [a, p] of Object.entries(state.progress)) if (isMap(p)) add(a, { progress: { n: Number(p.n) || 0, paid: Number(p.paid) || 0, firstPhoto: p.firstPhoto || null, last: p.last || null, lastPaid: p.lastPaid || null, refusal: p.refusal || null } });
     // When each wallet's meter last had a reading recorded (its newest meter), so a
     // wallet from before the progress counts still shows how long it has been quiet.

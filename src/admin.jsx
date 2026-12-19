@@ -651,7 +651,7 @@ function WalletPhotos({ T, addr, readApi }) {
 // What the admin sees when tapping a wallet in the list (the owner, 2 December:
 // "show it in a dropdown when I tap the wallet"): everything the backend knows
 // about it, and a way into the full wallet screen.
-function WalletDropdown({ T, r, flags = [], onOpen, readApi }) {
+function WalletDropdown({ T, r, flags = [], onOpen, onFunder, readApi }) {
   const p = r.progress || {};
   const line = (label, value, warn) => value ? (
     <div style={{display:"flex",gap:8,fontSize:11,lineHeight:1.5,padding:"2px 0"}}>
@@ -676,6 +676,15 @@ function WalletDropdown({ T, r, flags = [], onOpen, readApi }) {
       {line("Last reading", r.lastReadingAt ? shortDate(r.lastReadingAt) : null)}
       {line("On chain", !r.isNew ? `${r.count} payout${r.count !== 1 ? "s" : ""} · ${r.b3tr.toFixed(2)} B3TR` : null)}
       {line("Seen", r.lastSeen ? `first ${shortDate(r.firstSeen)} · last ${shortDate(r.lastSeen)}` : null)}
+      {line("Funded by", r.funder ? (
+        <span data-funder>
+          <span style={{fontFamily:"'SF Mono',Menlo,'Courier New',monospace",fontSize:10.5}}>{r.funder}</span>
+          {" · "}<a href={`${EXPLORER}/accounts/${r.funder}`} target="_blank" rel="noopener noreferrer" style={{color:"inherit"}}>explorer ↗</a>
+          {r.sameFunder > 0 && <>{" · "}<button data-same-funder onClick={() => onFunder?.(r.funder)}
+            style={{background:"none",border:"none",padding:0,font:"inherit",color:T.text,textDecoration:"underline",cursor:"pointer"}}>
+            {r.sameFunder} other wallet{r.sameFunder !== 1 ? "s" : ""} here from this source</button></>}
+        </span>
+      ) : null)}
       {flags.length > 0 && line(`⚑ Flags (${flags.length})`, (
         <span>{flags.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).map((f) => (
           <span key={f.txid} style={{display:"block",marginBottom:3}}>{shortDate(f.at)}: {f.reason}</span>
@@ -950,7 +959,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     const seenAddrs = new Set(chain.rows.map(r => String(r.addr).toLowerCase()));
     const extra = (knownWallets || [])
       .filter(w => !seenAddrs.has(String(w.address).toLowerCase()))
-      .map(w => ({ addr: w.address, b3tr: 0, count: 0, isNew: true, meters: w.meters || [], banned: !!w.banned, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null, ref: w.ref || null }))
+      .map(w => ({ addr: w.address, b3tr: 0, count: 0, isNew: true, meters: w.meters || [], banned: !!w.banned, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null, ref: w.ref || null, funder: w.funder || null, sameFunder: w.sameFunder || 0 }))
       .sort((a, b) => a.addr.localeCompare(b.addr));
     // Rows from the chain carry the ban state too: a blocked wallet that already
     // earned showed no BLOCKED badge.
@@ -958,7 +967,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     const known = new Map((knownWallets || []).map((w) => [String(w.address).toLowerCase(), w]));
     const withKnown = (r) => {
       const w = known.get(String(r.addr).toLowerCase());
-      return w ? { ...r, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null, ref: w.ref || null, meters: w.meters || [] } : r;
+      return w ? { ...r, hasMeter: !!w.hasMeter, paired: !!w.paired, progress: w.progress || null, lastReadingAt: w.lastReadingAt || null, lastSeen: w.lastSeen || null, firstSeen: w.firstSeen || null, gate: w.gate || null, ref: w.ref || null, meters: w.meters || [], funder: w.funder || null, sameFunder: w.sameFunder || 0 } : r;
     };
     return [...chain.rows.map((r) => withKnown(bannedSet.has(String(r.addr).toLowerCase()) ? { ...r, banned: true } : r)), ...extra];
   })();
@@ -972,7 +981,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
   const q = query.trim().toLowerCase();
   const isFullAddr = /^0x[0-9a-f]{40}$/.test(q);
   const filtered = allRows
-    .filter((r) => !q || r.addr.toLowerCase().includes(q))
+    .filter((r) => !q || r.addr.toLowerCase().includes(q) || (q.length >= 6 && String(r.funder || "").includes(q)))
     .filter((r) => !stageFilter || (stageFilter === "flagged" ? flagsOf(r.addr).length > 0 : stageOf(r).id === stageFilter));
 
   const headerBar = (title, sub, onBack) => (
@@ -1242,7 +1251,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
               <div style={{fontSize:10.5,color:T.textSoft}}>B3TR {open ? "▲" : "▼"}</div>
             </div>
           </div>
-          {open && <WalletDropdown T={T} r={r} flags={flagsOf(r.addr)} onOpen={() => setSelected(r.addr)} readApi={readApi} />}
+          {open && <WalletDropdown T={T} r={r} flags={flagsOf(r.addr)} onOpen={() => setSelected(r.addr)} onFunder={(f) => { setQuery(f); setStageFilter(null); setExpanded(null); }} readApi={readApi} />}
           </div>
           );
         })}

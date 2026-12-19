@@ -280,3 +280,33 @@ describe("why the access check turned a wallet away", () => {
     assert.equal(w.gate ?? null, null);
   });
 });
+
+// The owner, 19 December: a flag said "funded by 0xff5b…1406, like 3 other wallets
+// here" and the full address was nowhere in the admin panel. The wallet list now
+// carries it, with how many other wallets here share that source.
+describe("the wallet list shows who funded a wallet", () => {
+  let srv;
+  const SOURCE = "0x" + "ab".repeat(20), ELSE = "0x" + "cd".repeat(20), THIRD = "0x" + "33".repeat(20);
+  before(async () => {
+    ADMIN_PRIV = await Secp256k1.generatePrivateKey();
+    ADMIN = Address.ofPrivateKey(ADMIN_PRIV).toString();
+    const s = stateWithBaseline();
+    s.walletChecks = {
+      [WALLET.toLowerCase()]: { at: Date.now(), f: SOURCE, s: 0, k: [] },
+      [OTHER.toLowerCase()]: { at: Date.now(), f: SOURCE, s: 0, k: [] },
+      [THIRD]: { at: Date.now(), f: ELSE, s: 0, k: [] },
+    };
+    srv = await startServer({ state: s, env: { REQUIRE_PASS: "false", PASSPORT_GRANTS_ACCESS: "false", ADMIN_WALLETS: ADMIN.toLowerCase() } });
+    for (const a of [OTHER, THIRD]) await srv.post("/wallet/seen", { address: a, meters: [] });
+  });
+  after(async () => { await srv.stop(); });
+
+  test("the full funder address, and the other wallets from that source", async () => {
+    const w = (await signed(srv, "/admin/wallets")).body.wallets;
+    assert.equal(line(w, WALLET).funder, SOURCE);
+    assert.equal(line(w, WALLET).sameFunder, 1);
+    assert.equal(line(w, OTHER).funder, SOURCE);
+    assert.equal(line(w, THIRD).funder, ELSE);
+    assert.equal(line(w, THIRD).sameFunder, 0);
+  });
+});
