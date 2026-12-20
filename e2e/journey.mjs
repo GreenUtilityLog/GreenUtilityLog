@@ -474,11 +474,16 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   const box = await zone.boundingBox();
   const onTop = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return !!el?.closest("label.verify-zone"); }, [box.x + box.width / 2, box.y + box.height / 2]);
   assert.ok(onTop, "the photo box is what a tap in its middle lands on");
-  // The spare way in, for an in-app browser that won't open the camera directly: the
-  // phone's own choice (Camera or Files), so no `capture`.
-  const [spare] = await Promise.all([page.waitForEvent("filechooser", { timeout: 5000 }), page.locator("[data-photo-pick]").tap()]);
-  assert.equal(await spare.element().getAttribute("capture"), null, "the spare button lets the phone offer camera or files");
-  assert.match(await page.locator("[data-photo-pick]").innerText(), /Camera doesn't open\? Choose your photo here/);
+  // The photo button, under the box: the phone's own choice (Camera or Files), so no
+  // `capture` — an in-app browser that won't open the camera from the box still gets
+  // there. The owner, 20 December: the big "Take the meter photo" button further
+  // down only scrolled up to here and opened nothing; it is gone, this is the button.
+  const pick = page.locator("[data-photo-pick]");
+  const [spare] = await Promise.all([page.waitForEvent("filechooser", { timeout: 5000 }), pick.tap()]);
+  assert.equal(await spare.element().getAttribute("capture"), null, "the photo button lets the phone offer camera or files");
+  assert.equal((await pick.innerText()).trim(), "📸 Take the meter photo", "the photo button says what it does");
+  assert.ok((await pick.boundingBox()).height >= 44, "a full-size button, not a small link");
+  assert.equal(await page.locator("button.sbtn", { hasText: /Take the meter photo/ }).count(), 0, "no second photo button that only scrolls");
   const [chooser] = await Promise.all([page.waitForEvent("filechooser", { timeout: 5000 }), zone.tap()]);
   assert.equal(await chooser.element().getAttribute("capture"), "environment", "the back camera, not the gallery");
   await chooser.setFiles({ name: "meter.jpg", mimeType: "image/jpeg", buffer: await meterPhoto("1004") });
