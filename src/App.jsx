@@ -1290,14 +1290,22 @@ function withLang(url, opts) {
 }
 export async function fetchT(url, opts = {}, ms = 30000) {
   opts = withLang(url, opts);
-  if (opts.signal || typeof AbortSignal === "undefined" || typeof AbortSignal.timeout !== "function") return fetch(url, opts);
+  const own = !opts.signal && typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function";
   try {
-    return await fetch(url, { ...opts, signal: AbortSignal.timeout(ms) });
+    return await fetch(url, own ? { ...opts, signal: AbortSignal.timeout(ms) } : opts);
   } catch (e) {
-    if (e?.name === "TimeoutError") {
+    if (own && e?.name === "TimeoutError") {
       throw new Error(ms >= PAYOUT_MS
         ? t("net.timeoutPay")
         : t("net.timeout"));
+    }
+    // No answer at all: the browser only says "Failed to fetch" / "Load failed".
+    // That is a dropped connection, the phone offline, or an answer it could not
+    // read — say so in the user's language instead of the browser's words.
+    if (e instanceof TypeError) {
+      throw new Error(ms >= PAYOUT_MS
+        ? t("net.unreachablePay")
+        : t("net.unreachable"));
     }
     throw e;
   }
@@ -2507,7 +2515,9 @@ function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading, prevRe
       screenshotOk:  !ssCheck.isScreenshot,
     });
 
-    if (hashOk) rememberHash(imgHash);
+    // Not remembered here: a photo counts as used once the server took it (or it is
+    // queued offline). Remembered at this check, a send that never arrived ("Failed to
+    // fetch") left the same photo refused as a duplicate on the next try.
 
     // The client check is a UX pre-filter, not the gate — the server re-verifies
     // every photo (real image + authoritative hash dedupe) before paying out. So
@@ -2524,7 +2534,7 @@ function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading, prevRe
       ? (fraudReason || t("v.retakeGeneric"))
       : `${t("v.accepted", { n: meterNo ? ` #${meterNo}` : "" })}${softFlags.length ? "" : ` ${ocrResult.ocrNums?.length ? t("v.read", { nums: ocrResult.ocrNums.slice(0,2).join(", ") }) : t("v.readingOk")}`}${meterNote}`;
 
-    const finalResult = { verified, fraudFlags, fraudReason, summary, ocrNums: ocrResult.ocrNums, ocrFailed: !!ocrResult.ocrFailed, meterNoConfirmed, secScore: score, anomCheck, usageVal };
+    const finalResult = { verified, imgHash: hashOk ? imgHash : null, fraudFlags, fraudReason, summary, ocrNums: ocrResult.ocrNums, ocrFailed: !!ocrResult.ocrFailed, meterNoConfirmed, secScore: score, anomCheck, usageVal };
     setResult(finalResult);
     setPhase(verified ? "verified" : "error");
     if (verified) onVerifiedRef.current?.(finalResult, base64, mime);
@@ -3122,7 +3132,7 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
         // number typed during OCR stays. Never with two tariff registers: there
         // `reading` is their sum, and one register off the photo isn't that.
         onOcrReading={(v) => { if (!dualTariff) setReading(prev => (String(prev ?? "").trim() ? prev : String(v))); }}
-        onVerified={(res, img, mime) => { setAiOk(true); setPhoto?.(img ? { base64: img, mime, ocrNums: res?.ocrNums || [], ocrFailed: !!res?.ocrFailed, meterNoConfirmed: res?.meterNoConfirmed ?? null } : null); }}
+        onVerified={(res, img, mime) => { setAiOk(true); setPhoto?.(img ? { base64: img, mime, hash: res?.imgHash || null, ocrNums: res?.ocrNums || [], ocrFailed: !!res?.ocrFailed, meterNoConfirmed: res?.meterNoConfirmed ?? null } : null); }}
         onReset={() => { setAiOk(false); setPhoto?.(null); }} />
       </div>
 
@@ -5922,6 +5932,7 @@ export default function App() {
         showToast(t("s.offlineFail"));
         return;
       }
+      if (photo?.hash) rememberHash(photo.hash);
       // The queued reading is the next one's starting point. Cleared instead, the field
       // stayed empty (nothing that refills it changes until the queue syncs) and the
       // Submit button sat on "Enter reading".
@@ -5969,6 +5980,7 @@ export default function App() {
       }, PAYOUT_MS);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw httpError(data.error || t("s.serviceErr", { status: res.status }), res.status, data.errorEn);
+      if (photo?.hash) rememberHash(photo.hash);
       // A check photo: nothing paid, nothing to add to the history; the reader goes on.
       if (data.checkPhoto) {
         setAiOk(false); setPhoto(null); setReading(""); setVerifyKey(k => k + 1);

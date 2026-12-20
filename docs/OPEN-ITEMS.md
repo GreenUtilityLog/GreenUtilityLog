@@ -293,6 +293,13 @@ Code gelezen, alle 56 schermen van de browsertest bekeken, een toegankelijkheids
 - [ ] Om te weten: `/wallet/seen` vraagt geen handtekening, dus trechter- en uitnodigingscijfers kunnen opgeblazen worden (er hangt geen geld aan); 30 verzoeken per minuut per adres kan bij groei krap worden achter één mobiel adres (CGNAT)
 - [ ] `src/App.jsx` (6.147 regels): bij elke volgende wijziging het betrokken scherm naar een eigen bestand
 
+## "Failed to fetch" bij insturen (20 december)
+Een gebruiker (wallet 0x9ac7…f9e2) zag "❌ Submission failed: Failed to fetch": de telefoon kreeg geen antwoord van de server. De server draaide daarna gewoon, er was niets uitbetaald; de oorzaak zelf (verbinding weg, herstart of een te trage uitbetaling achter Cloudflare) is vanaf hier niet te zien.
+- [x] De weigering tijdens een herstart ("de server start opnieuw") kwam vóór CORS en was daardoor voor de app onleesbaar; nu erna, met test (#295)
+- [x] Geen antwoord van de server: de app zegt het in de eigen taal ("geen antwoord van de server … kijk eerst in je geschiedenis"), niet meer "Failed to fetch", in 22 talen, met browsertest (#295)
+- [x] Een foto telde als "gebruikt" zodra de app hem had gecontroleerd, nog vóór het insturen: na zo'n mislukte inzending werd dezelfde foto daarna geweigerd als dubbel. Nu pas als de server hem heeft aangenomen (of hij offline in de wachtrij staat), met browsertest beide kanten op (#295)
+- [ ] Als het terugkomt: Render-logboek rond dat tijdstip bekijken (eigenaar); een uitbetaling die langer dan 100 s duurt, kan Cloudflare afbreken zonder leesbaar antwoord
+
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)
 - Captcha staat uit

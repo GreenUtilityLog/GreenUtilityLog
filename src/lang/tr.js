@@ -352,6 +352,8 @@ export default {
     "plaus.low": "Kullanım çok düşük ({usage} < {min})",
     "net.timeoutPay": "sunucu zamanında yanıt vermedi — tekrar denemeden önce geçmişini kontrol et (hiçbir şey iki kez ödenmez)",
     "net.timeout": "sunucu zamanında yanıt vermedi — uyanıyor olabilir, bir dakika sonra tekrar dene",
+    "net.unreachable": "sunucudan yanıt yok — internet bağlantını kontrol et ve bir dakika sonra tekrar dene",
+    "net.unreachablePay": "sunucudan yanıt yok (bağlantı koptu ya da sunucu yeniden başlıyor) — tekrar denemeden önce geçmişini kontrol et (hiçbir şey iki kez ödenmez)",
     "fix.done": "✅ Başlangıç noktası {n} {unit} olarak ayarlandı — bir sonraki okumandan itibaren tekrar gönder",
     "fix.fail": "bu sayaç eşitlenemedi",
     "auto.otherWallet": "⚡ Otomatik okuma: +{amount} B3TR şu cüzdana ödendi: {wallet} (ilk başladığın cüzdan)",

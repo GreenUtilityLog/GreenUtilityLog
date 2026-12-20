@@ -352,6 +352,8 @@ export default {
     "plaus.low": "Potrošnja preniska ({usage} < {min})",
     "net.timeoutPay": "poslužitelj nije odgovorio na vrijeme — provjeri povijest prije novog pokušaja (ništa se nikad ne isplaćuje dvaput)",
     "net.timeout": "poslužitelj nije odgovorio na vrijeme — možda se tek pokreće, pokušaj ponovno za minutu",
+    "net.unreachable": "nema odgovora poslužitelja — provjeri internetsku vezu i pokušaj ponovno za minutu",
+    "net.unreachablePay": "nema odgovora poslužitelja (veza je prekinuta ili se poslužitelj ponovno pokreće) — provjeri povijest prije novog pokušaja (ništa se nikad ne isplaćuje dvaput)",
     "fix.done": "✅ Početno stanje postavljeno na {n} {unit} — pošalji ponovno od sljedećeg očitanja",
     "fix.fail": "ovo brojilo nije se moglo uskladiti",
     "auto.otherWallet": "⚡ Automatsko očitanje +{amount} B3TR isplaćeno na {wallet} (tvoj prvi novčanik)",

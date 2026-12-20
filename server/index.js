@@ -76,14 +76,16 @@ app.use((req, res, next) => {
   };
   next();
 });
-app.use((req, res, next) => (shuttingDown && req.method === "POST"
-  ? res.status(503).json({ error: "the server is restarting — try again in a minute" })
-  : next()));
 
 // Lock the API to the configured frontend origin(s). "*" stays fully open.
 app.use(cors({
   origin: ALLOWED_ORIGINS.includes("*") ? "*" : ALLOWED_ORIGINS,
 }));
+// After CORS, not before: a browser can't read an answer without its CORS header,
+// so a refusal sent ahead of it reached the app as a bare "Failed to fetch".
+app.use((req, res, next) => (shuttingDown && req.method === "POST"
+  ? res.status(503).json({ error: "the server is restarting — try again in a minute" })
+  : next()));
 
 // Coarse in-memory IP throttle — runs BEFORE body parsing so an oversized payload
 // from a flooding client is rejected before it's buffered. Keyed on the trusted

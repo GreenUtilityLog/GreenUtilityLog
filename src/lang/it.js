@@ -352,6 +352,8 @@ export default {
     "plaus.low": "Consumo troppo basso ({usage} < {min})",
     "net.timeoutPay": "il server non ha risposto in tempo — controlla la tua cronologia prima di riprovare (nulla viene mai pagato due volte)",
     "net.timeout": "il server non ha risposto in tempo — forse si sta avviando, riprova tra un minuto",
+    "net.unreachable": "nessuna risposta dal server — controlla la connessione internet e riprova tra un minuto",
+    "net.unreachablePay": "nessuna risposta dal server (la connessione è caduta o il server si sta riavviando) — controlla la tua cronologia prima di riprovare (nulla viene mai pagato due volte)",
     "fix.done": "✅ Punto di partenza impostato a {n} {unit} — invia di nuovo dalla prossima lettura",
     "fix.fail": "impossibile allineare questo contatore",
     "auto.otherWallet": "⚡ Lettura automatica: +{amount} B3TR pagati a {wallet} (il wallet con cui hai iniziato)",

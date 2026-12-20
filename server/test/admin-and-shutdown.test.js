@@ -29,13 +29,16 @@ describe("SIGTERM while a payout is on its way to the chain", () => {
     await posted; // the transaction is at the node, its answer held back
     const stopping = srv.stop({ keepDir: true });
     await new Promise((r) => setTimeout(r, 200));
-    const late = await srv.post("/reward", { utility: "electric", meterNo: "E1000", address: WALLET, reading: 1006, prevRead: 1000, photo: photo("late"), photoMime: "image/jpeg" })
+    const late = await srv.post("/reward", { utility: "electric", meterNo: "E1000", address: WALLET, reading: 1006, prevRead: 1000, photo: photo("late"), photoMime: "image/jpeg" }, { Origin: "https://app.test" })
       .catch(() => ({ status: "refused" }));
     const r = await paying;
     await stopping;
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.ok(r.body.txid, "the payout that was under way still answers with its transaction");
     assert.ok(late.status === 503 || late.status === "refused", `a new payout during shutdown is refused (got ${late.status})`);
+    // A browser can only read that refusal with a CORS header on it; without one the
+    // app saw nothing but "Failed to fetch" instead of "the server is restarting".
+    if (late.status === 503) assert.equal(late.headers.get("access-control-allow-origin"), "*", "the restart refusal carries CORS, so the app can show it");
     const st = srv.readState();
     assert.equal(st.readings["electric:e1000"], 1005, "the paid reading is saved before the process exits");
     assert.ok(st.cooldowns[`${WALLET.toLowerCase()}:electric`] > 0, "and so is the cooldown, so a restart can't pay it again");

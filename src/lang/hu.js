@@ -352,6 +352,8 @@ export default {
     "plaus.low": "Túl alacsony fogyasztás ({usage} < {min})",
     "net.timeoutPay": "a szerver nem válaszolt időben — mielőtt újrapróbálod, nézd meg az előzményeidet (semmit nem fizetünk ki kétszer)",
     "net.timeout": "a szerver nem válaszolt időben — lehet, hogy épp indul, próbáld újra egy perc múlva",
+    "net.unreachable": "nincs válasz a szervertől — ellenőrizd az internetkapcsolatodat, és próbáld újra egy perc múlva",
+    "net.unreachablePay": "nincs válasz a szervertől (megszakadt a kapcsolat, vagy a szerver újraindul) — mielőtt újrapróbálod, nézd meg az előzményeidet (semmit nem fizetünk ki kétszer)",
     "fix.done": "✅ Kiindulási érték beállítva: {n} {unit} — a következő mérőállásodtól küldd be újra",
     "fix.fail": "nem sikerült összehangolni ezt a mérőt",
     "auto.otherWallet": "⚡ Automatikus mérőállás: +{amount} B3TR kifizetve ide: {wallet} (a tárca, amellyel kezdtél)",

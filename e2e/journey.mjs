@@ -193,6 +193,8 @@ let seenDelayMs = 0;
 let photoOverdue = false;
 // When set, /meter/latest says a photo showed the meter ahead of the reader: payouts held.
 let readerHeld = false;
+// The "no answer" step: the payout request is dropped before it reaches the server.
+let dropReward = false;
 // The server's answer for a reading too soon after the last paid one (AUTO_MIN_SPAN_MS).
 let spanWaitUntil = 0;
 // When set, /wallet/seen says this wallet may next be paid at this time (its cooldown).
@@ -217,6 +219,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
     } catch { return route.abort(); }
   }
   if (u.origin === API) {
+    if (dropReward && u.pathname === "/reward") return route.abort("failed");
     if (u.pathname === "/wallet/seen" && seenDelayMs) await wait(seenDelayMs);
     const local = route.request().url().replace(API, `http://127.0.0.1:${API_PORT}`);
     try {
@@ -698,6 +701,24 @@ await step("a reading too soon after the last paid one: the timeline says from w
   } finally { spanWaitUntil = 0; }
 });
 
+await step("no answer from the server: a clear message, not the browser's \"Failed to fetch\"", async () => {
+  await page.locator(".bnav button").nth(1).click(); await wait(800);
+  const photoTab = page.getByRole("button", { name: /📸 Photo/ }).first();
+  if (await photoTab.count()) { await photoTab.click(); await wait(500); }
+  dropReward = true;
+  try {
+    await submitPhoto("1007.0", "07d-no-answer");
+    const t = (await page.locator("body").innerText()).replace(/\n+/g, " | ");
+    assert.match(t, /no answer from the server \(the connection dropped or the server is restarting\)/, t.slice(0, 600));
+    assert.match(t, /check your history before trying again/);
+    assert.doesNotMatch(t, /Failed to fetch/);
+  } finally {
+    // A fresh page, so the next step starts without the photo and the message.
+    dropReward = false;
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+  }
+});
+
 await step("offline: a reading is queued, and sent when back online", async () => {
   await page.locator(".bnav button").nth(1).click(); await wait(800);
   const photoTab = page.getByRole("button", { name: /📸 Photo/ }).first();
@@ -710,6 +731,22 @@ await step("offline: a reading is queued, and sent when back online", async () =
   await shot("09-online-again");
   assert.equal(await idbCount(), 0, "the queue was sent and emptied");
   assert.equal(lastCall("/reward")?.status, 200, lastCall("/reward")?.body);
+});
+
+await step("a photo the server took is refused as a duplicate the next time; one that never arrived was not", async () => {
+  // The "no answer" step sent this same picture and it never arrived; the offline step
+  // could use it again. Now it was taken, so the same picture is turned away.
+  await page.locator(".bnav button").nth(1).click(); await wait(800);
+  try {
+    await page.locator("#gul-meter-photo").setInputFiles({ name: "meter.jpg", mimeType: "image/jpeg", buffer: await meterPhoto("1007.0") });
+    await wait(1200);
+    const scan = page.getByRole("button", { name: /Scan this area/i }).first();
+    if (await scan.count()) await scan.click();
+    await page.getByText(/Duplicate photo detected/).first().waitFor({ timeout: 90000 });
+    await shot("09b-duplicate");
+  } finally {
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+  }
 });
 
 await step("Dutch: the app, and the server's messages", async () => {
@@ -854,8 +891,12 @@ await step("Italian: a language in its own file, fetched when picked and after a
     assert.ok(langHeaders.includes("it"), `the app sent X-GUL-Lang: it (${[...new Set(langHeaders)].join(",")})`);
     const dup = "this reading was already submitted — send it again once the meter has moved on";
     assert.ok(IT_SERVER[dup] && IT_SERVER[dup] !== dup, "the server file has it");
-    const pair = await fetch(`http://127.0.0.1:${API_PORT}/meter/pair`, { method: "POST", headers: { "Content-Type": "application/json", "X-GUL-Lang": "it" }, body: JSON.stringify({ address: "nope" }) });
-    const pb = await pair.json();
+    // One address for the whole run, 30 calls a minute: a 429 is asked again.
+    let pb = null;
+    for (let i = 0; i < 15 && !pb; i++) {
+      const pair = await fetch(`http://127.0.0.1:${API_PORT}/meter/pair`, { method: "POST", headers: { "Content-Type": "application/json", "X-GUL-Lang": "it" }, body: JSON.stringify({ address: "nope" }) });
+      if (pair.status === 429) await wait(5000); else pb = await pair.json();
+    }
     assert.equal(pb.error, IT_SERVER["invalid wallet address"], "a server message in Italian");
     assert.equal(pb.errorEn, "invalid wallet address");
     // Back to Dutch for the rest of the journey: a built-in language again, at once.
@@ -1079,10 +1120,19 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
 });
 
 await step("invite links: Profile shares this wallet's link; a link's code goes to the server, then off the phone", async () => {
+  await page.locator(".bnav button").nth(3).click(); await wait(600);
+  // The invite code comes with /wallet/seen; when the steps before used up this
+  // address's 30 calls a minute, that answer was a 429 and the button waits for the
+  // next one. A reload after the minute asks again.
+  const invite = page.getByRole("button", { name: /Nodig iemand uit/ });
+  for (let i = 0; i < 3 && !(await invite.count()); i++) {
+    await wait(25000);
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+    await page.locator(".bnav button").nth(3).click(); await wait(600);
+  }
   // The share sheet, caught: what Profile would share.
   await page.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
-  await page.locator(".bnav button").nth(3).click(); await wait(600);
-  await page.getByRole("button", { name: /Nodig iemand uit/ }).click(); await wait(300);
+  await invite.click(); await wait(300);
   const shared = await page.evaluate(() => window.__shared);
   const code = String(shared?.url || "").match(/\?ref=([0-9a-f]{10})$/)?.[1];
   assert.ok(code, `an invite link: ${JSON.stringify(shared)}`);

@@ -352,6 +352,8 @@ export default {
     "plaus.low": "Zbyt niskie zużycie ({usage} < {min})",
     "net.timeoutPay": "serwer nie odpowiedział na czas — zanim spróbujesz ponownie, sprawdź historię (nic nie jest wypłacane dwa razy)",
     "net.timeout": "serwer nie odpowiedział na czas — może się dopiero uruchamiać, spróbuj ponownie za minutę",
+    "net.unreachable": "brak odpowiedzi serwera — sprawdź połączenie z internetem i spróbuj ponownie za minutę",
+    "net.unreachablePay": "brak odpowiedzi serwera (połączenie zostało przerwane lub serwer się restartuje) — zanim spróbujesz ponownie, sprawdź historię (nic nie jest wypłacane dwa razy)",
     "fix.done": "✅ Punkt startowy ustawiony na {n} {unit} — wyślij ponownie od następnego odczytu",
     "fix.fail": "nie udało się uzgodnić tego licznika",
     "auto.otherWallet": "⚡ Automatyczny odczyt: +{amount} B3TR wypłacono na {wallet} (twój pierwszy portfel)",
