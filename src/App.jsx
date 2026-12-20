@@ -1691,7 +1691,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .ifield::placeholder{color:${T.textSoft};opacity:1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;}
 .reward-preview{background:${T.bgAlt};border:1px solid ${T.border};border-left:1px solid ${T.border};border-radius:6px;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
 .rp-label{font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};}
-.rp-rate{font-size:10px;color:${T.textSoft};margin-top:3px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+.rp-rate{font-size:11.5px;color:${T.textSoft};margin-top:3px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
 .rp-val{font-size:28px;font-weight:800;color:${T.text};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;}
 .rp-b3tr{font-size:11.5px;color:${T.textSoft};letter-spacing:0;}
 .sbtn{width:100%;background:${T.green2};border:none;border-radius:6px;padding:14px;color:${T === DARK ? T.bg : "#fff"};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all .2s;letter-spacing:0;text-transform:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;}
@@ -3024,11 +3024,13 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
     try { return validDeviceToken(localStorage.getItem(`gul_mtoken_${String(wallet || "").toLowerCase()}`)); } catch { return false; }
   })();
   const showMethodSwitch = autoAvailable && hasReader;
+  // The chosen one filled, the other an outline (the audit, 20 December: the grey
+  // filled one looked pressed, the chosen one only had a coloured edge).
   const methodBtn = (active) => ({
     flex: 1, padding: "10px 8px", minHeight: 44, borderRadius: 6, fontSize: 12.5, fontWeight: 800, cursor: "pointer",
     border: `1px solid ${active ? (T[selUtil] || T.electric) : T.border}`,
-    background: active ? getColorBg(selUtil, T) : T.bgAlt,
-    color: active ? (T[selUtil] || T.text) : T.textMid,
+    background: active ? (T[selUtil] || T.electric) : T.card,
+    color: active ? T.card : T.textMid,
   });
 
   return (
@@ -3064,8 +3066,8 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
           It also appears while the reader view is open, so there's always a way back. */}
       {(showMethodSwitch || method === "type") && (
         <div style={{display:"flex",gap:8,margin:"0 14px 12px"}}>
-          <button onClick={() => setMethod("photo")} style={methodBtn(method === "photo")}>{t("m.method.photo")}</button>
-          <button onClick={() => setMethod("type")} style={methodBtn(method === "type")}>{t("m.method.auto")}</button>
+          <button data-method="photo" aria-pressed={method === "photo"} onClick={() => setMethod("photo")} style={methodBtn(method === "photo")}>{t("m.method.photo")}</button>
+          <button data-method="auto" aria-pressed={method === "type"} onClick={() => setMethod("type")} style={methodBtn(method === "type")}>{t("m.method.auto")}</button>
         </div>
       )}
 
@@ -3257,9 +3259,12 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
                 <div className="rp-label">{t("m.estimate")}</div>
                 {/* The same "first reading" as the reward itself (the server's record
                     counts too): a new phone said "first" next to an amount. */}
+                {/* Almost no usage: the one line that says so, not also "use less,
+                    earn more · no reward — almost no usage" above it (audit, 20 Dec). */}
+                {!(nearZero && !isFirst && String(reading).trim() !== "" && String(prevRead).trim() !== "") && (
                 <div className="rp-rate">{!isFirst
                   ? t("m.useLess", { rate: rateText })
-                  : t("m.firstSets")}</div>
+                  : t("m.firstSets")}</div>)}
                 {rewardFactor < 1 && (
                   <div className="rp-rate" style={{marginTop:3}}>{t("m.shared", { pct: Math.round(rewardFactor * 100) })}</div>
                 )}
@@ -3277,8 +3282,11 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
                 reading that covers several days is measured against a one-day
                 target. Without this the maths looks broken to anyone who doesn't
                 submit daily. */}
+            {/* How the target works, behind one line: three lines of small print
+                under the reward were too much at a glance (audit, 20 December). */}
             {isSaving && (
-              <div style={{fontSize:10,color:T.textSoft,lineHeight:1.5,margin:"-6px 0 12px 2px"}}>
+              <details data-target-how style={{fontSize:11,color:T.textSoft,lineHeight:1.5,margin:"-6px 0 12px 2px"}}>
+                <summary style={{cursor:"pointer",fontWeight:700,color:T.textMid}}>{t("m.howCalc")}</summary>
                 {span > 1
                   ? t("m.target.span", { bench, unit: u.unit, perDay: nfTarget(targetPerDay(u.id)), days: nf(span, span % 1 ? 1 : 0) })
                   : t("m.target.day", { bench, unit: u.unit, max: MAX_SPAN_DAYS })}
@@ -3291,7 +3299,7 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
                       : t("m.target.flat", { perDay: nfTarget(targetPerDay(u.id)), unit: u.unit, left: Math.max(1, Math.ceil((Number(OWN_TARGETS[u.id].minDays) || 14) - (Number(OWN_TARGETS[u.id].measuredDays) || 0))) })}
                   </div>
                 )}
-              </div>
+              </details>
             )}
           </>);
         })()}
@@ -4172,10 +4180,33 @@ function GmAccessScreen({ gm, T, onSwitch, onRetry }) {
     </li>
   );
   const retry = () => { setBusy(true); onRetry?.(); setTimeout(() => setBusy(false), 2500); };
+  // The one thing to do first, above the list (the audit, 20 December: half the
+  // wallets stop here, and the list of crosses didn't say where to start). In the
+  // order they build on each other: an NFT, the right wallet, a clean Passport, the
+  // NFT's level, the vote, the Passport counting you as a person.
+  const lvlLow = gm?.has === true && Number(gm?.level) > 0 && Number(gm.level) < 2;
+  const next = !gm ? null
+    : gm.has === false ? "has"
+    : gm.main === false ? "main"
+    : gm.clean === false ? "clean"
+    : lvlLow ? "level"
+    : gm.voted === false ? "voted"
+    : gm.gm === false ? "level"
+    : gm.has === true && gm.person === false ? "passport"
+    : null;
   return (
     <div data-gate="gm" style={{margin:"24px 16px",padding:"22px 18px",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,textAlign:"center"}}>
       <div style={{fontSize:34,lineHeight:1}} aria-hidden="true">🪐</div>
       <h2 style={{fontSize:17,fontWeight:800,color:T.text,margin:"12px 0 6px"}}>{t("noacc.gm.title")}</h2>
+      {next && (
+        <div data-gate-next={next} style={{margin:"10px 0 14px",padding:"12px 14px",background:T.green5,border:`1px solid ${T.green4}`,borderRadius:8,textAlign:"left"}}>
+          <div style={{fontSize:11,fontWeight:800,letterSpacing:0.3,textTransform:"uppercase",color:T.green3,marginBottom:4}}>{t("noacc.next.label")}</div>
+          <div style={{fontSize:14,fontWeight:700,color:T.text,lineHeight:1.45,marginBottom:10}}>{t(`noacc.next.${next}`)}</div>
+          {next === "main"
+            ? <button type="button" onClick={onSwitch} style={{width:"100%",padding:"11px",fontSize:13,fontWeight:800,color:T === DARK ? T.bg : "#fff",background:T.green2,border:"none",borderRadius:6,cursor:"pointer"}}>{t("noacc.switch")}</button>
+            : <a href={GM_PAGE} target="_blank" rel="noopener noreferrer" style={{display:"block",textAlign:"center",padding:"11px",fontSize:13,fontWeight:800,color:T === DARK ? T.bg : "#fff",background:T.green2,borderRadius:6,textDecoration:"none"}}>{t("noacc.next.open")}</a>}
+        </div>
+      )}
       <p style={{fontSize:12.5,color:T.textMid,lineHeight:1.6,margin:"0 0 12px"}}>{t("noacc.gm.body2")}</p>
       <ul style={{listStyle:"none",margin:"0 0 12px",padding:0}}>
         {/* VeBetterDAO's rule for app rewards, then the Passport (server: gmStatus). */}

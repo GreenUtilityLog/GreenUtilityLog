@@ -284,9 +284,9 @@ Code gelezen, alle 56 schermen van de browsertest bekeken, een toegankelijkheids
 - [x] Serverpakketten bijgewerkt zonder grote versiesprong (`ws`, `ethers`, `viem`, `semver`): npm audit op de server nu 0 meldingen (#293)
 - [x] Toegankelijkheid: de schermtitel is een `h1`, de inhoud staat in een `<main>`, de online/offline-stip heeft een rol, het introscherm en de tokenvakken zijn met het toetsenbord te bereiken (#293)
 - [x] Admin: per wallet hoe vaak hij geweigerd is, en bij "geen eerste foto" hoeveel het probeerden en werden geweigerd tegenover nooit verstuurd; `/health` telt `registeredOnlyTried` (#293)
-- [ ] Meter-scherm: de gekozen knop (Foto/Automatisch) gevuld tonen; de twee bijna gelijke blokken "Automatisch uitlezen" en "Automatisch instellen" samenvoegen
-- [ ] "Verwachte beloning": één korte regel, de uitleg achter "meer uitleg"
-- [ ] Toegangsscherm: bovenaan één zin met de eerstvolgende stap en één knop
+- [x] Meter-scherm: de gekozen knop (Foto/Automatisch) is nu gevuld en zegt dat hij gekozen is; de kop van het instelblok herhaalt de lijst niet meer ("Uitlezer instellen of wijzigen") (#294)
+- [x] "Verwachte beloning": groter lettertype, bij bijna geen verbruik één regel in plaats van twee, en de uitleg over de norm achter "Hoe wordt dit berekend?" (#294)
+- [x] Toegangsscherm: bovenaan "Je volgende stap" met één zin (in de volgorde NFT → hoofdwallet → schoon Passport → niveau → stemmen → persoon) en één knop, in 22 talen (#294)
 - [ ] De walletkoppeling (700 KB van de 843 KB bij openen) pas laden als iemand gaat verbinden
 - [ ] App-pakketten: 7 meldingen via `@vechain/dapp-kit`; vraagt een grotere update, apart testen met VeWorld
 - [ ] Klein: twee balken met hetzelfde datumlabel bij twee standen op één dag; "— production" onvertaald; voorbeeldtekst "Huidige stand · bv. 3834" lijkt ingevuld; "Top 3 —"; foutscherm "The app could not start" altijd Engels
