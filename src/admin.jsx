@@ -674,7 +674,7 @@ function WalletDropdown({ T, r, flags = [], onOpen, onFunder, onKnownFunder, rea
       {line("Wallet", <span style={{fontFamily:"'SF Mono',Menlo,'Courier New',monospace",fontSize:10.5}}>{r.addr}</span>)}
       {line("Stap", stageOf(r).text)}
       {line("Waarom", r.gate?.msg, true)}
-      {line("Laatst geweigerd", r.progress?.refusal?.msg ? `${shortDate(r.progress.refusal.at)}: ${r.progress.refusal.msg}` : null, true)}
+      {line("Laatst geweigerd", r.progress?.refusal?.msg ? `${shortDate(r.progress.refusal.at)}: ${r.progress.refusal.msg}${(r.progress.refusals || 0) > 1 ? ` (${r.progress.refusals}× geweigerd)` : ""}` : null, true)}
       {line("Meter", meters.length ? meters.join(" · ") : "nog geen")}
       {line("Uitlezer", r.paired ? "gekoppeld" : null)}
       {line("Standen", (p.n || p.paid) ? `${p.n || 0} na het startpunt, ${p.paid || 0} betaald (geteld sinds 2 dec)` : null)}
@@ -798,6 +798,10 @@ function FunnelSummary({ T, rows, active = null, onPick = null, activity = null,
   const n = { blocked: 0, opened: 0, typed: 0, started: 0, reading: 0, paid: 0 };
   for (const r of rows) n[stageOf(r).id]++;
   const refused = rows.filter(recentRefusal).length;
+  // The audit, 20 December: of the wallets without a first photo, did they try and
+  // get turned away, or never send one? (A refusal is kept for signed submissions.)
+  const typed = rows.filter((r) => stageOf(r).id === "typed");
+  const triedTyped = typed.filter((r) => (r.progress?.refusals || 0) > 0 || r.progress?.refusal).length;
   // Each step is a filter for the list below.
   const cell = (emoji, count, label, id) => (
     <button key={id} data-funnel={id} aria-pressed={active === id} onClick={() => onPick?.(id)} disabled={!onPick}
@@ -830,6 +834,7 @@ function FunnelSummary({ T, rows, active = null, onPick = null, activity = null,
           {netSaving?.electric && <>{" · "}netto bespaard {Number(netSaving.electric.net).toFixed(1)} kWh over {netSaving.electric.readings} standen</>}
         </div>
       )}
+      {typed.length > 0 && <div style={{fontSize:10.5,color:T.textMid,textAlign:"center",paddingBottom:4}} data-funnel="typed-split">📝 Geen eerste foto: {triedTyped} geprobeerd en geweigerd · {typed.length - triedTyped} nooit verstuurd</div>}
       {refused > 0 && <div style={{fontSize:10.5,color:"#a04000",textAlign:"center",paddingBottom:4}} data-funnel="refused">⛔ Bij {refused} wallet{refused !== 1 ? "s" : ""} is de afgelopen 7 dagen een inzending geweigerd — tik op de regel voor de reden</div>}
     </div>
   );

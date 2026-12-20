@@ -523,6 +523,14 @@ await step("Home, History and Progress show it", async () => {
   assert.doesNotMatch(await text(), /\btier\b/i, "no app tier on Home");
   // The app's level, by readings sent in: one reading so far is the first level.
   assert.match(await text(), /Drop \| level/i, "the level on Home");
+  // No reader yet: Home invites one without promising "no photos" — a reader's
+  // payouts still need one photo every 30 days (audit, 20 December).
+  assert.match(await text(), /one photo a month is enough/, "the reader card says a photo a month");
+  assert.doesNotMatch(await text(), /no photos/i, "no promise of no photos");
+  // For screen readers: the content is one landmark with the screen's title as its
+  // heading (audit, 20 December).
+  assert.equal(await page.locator("main").count(), 1, "one main landmark");
+  assert.equal(await page.locator("main h1").count(), 1, "the screen's title is its h1");
   await page.locator(".bnav button").nth(3).click(); await wait(600);
   await page.getByRole("button", { name: /history/i }).first().click(); await wait(1200); await shot("04-history");
   assert.match(await text(), /1 total/, "one row in History");
@@ -1142,6 +1150,8 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.equal(calls("/admin/wallets").pop()?.status, 200);
     // The steps, and each wallet's line.
     assert.match(await page.locator('[data-funnel="typed"]').innerText(), /1/, "one wallet typed its meter in only");
+    // Of those, who tried and was turned away, and who never sent a photo (audit, 20 December).
+    assert.match(await page.locator('[data-funnel="typed-split"]').innerText(), /Geen eerste foto: 0 geprobeerd en geweigerd · 1 nooit verstuurd/);
     assert.ok(await page.locator('[data-stage="typed"]').count() >= 1, "its line says the first photo wasn't sent");
     assert.match(await page.locator('[data-stage="typed"]').first().innerText(), /eerste foto nog niet verstuurd/);
     assert.ok(await page.locator('[data-stage="paid"]').count() >= 1, "this wallet: paid (by the server's count)");

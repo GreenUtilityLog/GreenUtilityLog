@@ -1647,7 +1647,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .s-recorded{background:${T.bgAlt};color:${T.textMid};border:1px solid ${T.border};}
 
 .sub-header{padding:20px 18px 10px;}
-.sub-title{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:22px;font-weight:800;color:${T.text};letter-spacing:-0.4px;}
+.sub-title{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:22px;font-weight:800;color:${T.text};letter-spacing:-0.4px;}
 .sub-sub{font-size:12px;color:${T.textSoft};margin-top:4px;letter-spacing:0;}
 .util-selector{display:grid;grid-template-columns:repeat(${UTILS.length},1fr);margin:0 14px 14px;border:1px solid ${T.border};border-radius:6px;overflow:hidden;}
 .utab{display:flex;flex-direction:column;align-items:center;gap:3px;background:${T.card};border-right:1px solid ${T.border};padding:10px 4px;cursor:pointer;transition:background .12s,color .12s;font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;border-radius:0;}
@@ -1698,7 +1698,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .sbtn:hover:not(:disabled){box-shadow:none;transform:none;filter:brightness(1.08);}
 .sbtn:disabled{opacity:.4;cursor:not-allowed;}
 
-.page-title{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:22px;font-weight:800;color:${T.text};padding:20px 18px 4px;letter-spacing:-0.4px;}
+.page-title{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:22px;font-weight:800;color:${T.text};padding:20px 18px 4px;letter-spacing:-0.4px;}
 .chart-card{margin:0 14px 10px;background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:16px;}
 .chart-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
 .chart-title{font-size:12px;font-weight:700;letter-spacing:0;color:${T.text};}
@@ -2008,7 +2008,7 @@ function IntroScreen({ onStart }) {
         <span>Green Utility Log</span>
         {!isLast && <button type="button" className="pi-skip" onClick={onStart}>{t("intro.skip2")}</button>}
       </div>
-      <div className="gi-track" ref={trackRef}>
+      <div className="gi-track" ref={trackRef} tabIndex={0} aria-roledescription="carousel">
         {slides.map((k, i) => (
           <section key={k} data-i={i} data-slide={k} className={`pi-slide${i === slide ? " on" : ""}`} aria-hidden={i === slide ? undefined : "true"}>
             <div className="pi-body">
@@ -2904,7 +2904,7 @@ function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onOpenRead
   return (
     <>
       <div className="sub-header">
-        <div className="sub-title">{t("home.title")}</div>
+        <h1 className="sub-title">{t("home.title")}</h1>
         <div className="sub-sub">{t("home.sub")}</div>
       </div>
 
@@ -3034,7 +3034,7 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
   return (
     <>
       <div className="sub-header">
-        <div className="sub-title">{t("m.title")}</div>
+        <h1 className="sub-title">{t("m.title")}</h1>
         <div className="sub-sub">{t("m.sub")}</div>
       </div>
 
@@ -3530,7 +3530,7 @@ function ChartsScreen({ subs, T, part }) {
     <>
       {!part && (
         <div className="sub-header">
-          <div className="sub-title">{t("c.title")}</div>
+          <h1 className="sub-title">{t("c.title")}</h1>
           <div className="sub-sub">{t("c.sub")}</div>
         </div>
       )}
@@ -3546,7 +3546,7 @@ function ChartsScreen({ subs, T, part }) {
     <>
       {!part && (
         <div className="sub-header">
-          <div className="sub-title">{t("c.title")}</div>
+          <h1 className="sub-title">{t("c.title")}</h1>
           <div className="sub-sub">{t("c.sub")}</div>
         </div>
       )}
@@ -3822,7 +3822,7 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
   return (
     <>
       <div className="sub-header">
-        <div className="sub-title">{t("p.title")}</div>
+        <h1 className="sub-title">{t("p.title")}</h1>
         <div className="sub-sub">{t("p.sub")}</div>
       </div>
 
@@ -3959,7 +3959,7 @@ function HistoryScreen({ subs, T }) {
   return (
     <>
       <div style={{padding:"18px 20px 10px",display:"flex",justifyContent:"space-between",alignItems:"baseline"}}>
-        <div className="page-title" style={{padding:0}}>{t("h.title")}</div>
+        <h1 className="page-title" style={{padding:0}}>{t("h.title")}</h1>
         <div style={{fontSize:11,color:T.textSoft,fontFamily:"'SF Mono',Menlo,'Courier New',monospace"}}>{t("h.total", { n: subs.length })}</div>
       </div>
       <div className="filter-row">
@@ -4359,7 +4359,7 @@ function ProfileScreen({ b3tr, subs, wallet, walletDomain, setTab, onOpenSetting
     <>
       <div className="sub-header" style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:10}}>
         <div>
-          <div className="sub-title">{t("pr.title")}</div>
+          <h1 className="sub-title">{t("pr.title")}</h1>
           <div className="sub-sub">{t("pr.sub")}</div>
         </div>
         <button type="button" onClick={onOpenSettings} aria-label={t("pr.settings")} className="dark-toggle" style={{width:44,height:44,fontSize:18,background:T.card}}>⚙️</button>
@@ -4384,7 +4384,7 @@ function SettingsScreen({ lang, onLang, b3tr, subs, wallet, setShowWallet, dark,
     <>
       <div style={{display:"flex",alignItems:"center",gap:10,padding:"14px 14px 2px"}}>
         <button type="button" onClick={onBack} aria-label={t("set.back")} className="dark-toggle" style={{width:44,height:44,fontSize:18,background:T.card}}>‹</button>
-        <div className="sub-title">{t("pr.settings")}</div>
+        <h1 className="sub-title">{t("pr.settings")}</h1>
       </div>
 
       {group(t("set.appearance"))}
@@ -6061,7 +6061,7 @@ export default function App() {
               </div>
             </div>
             <div className="hdr-actions">
-              <div className={`hdr-online ${online ? "is-online" : ""}`} title={online ? t("hdr.online") : t("hdr.offline")} aria-label={online ? t("hdr.online") : t("hdr.offline")} style={{display:"flex",alignItems:"center",justifyContent:"center",width:30,height:30,borderRadius:6,border:`1px solid ${online?T.green4:T.gasBorder}`,background:online?T.green5:T.gasBg,flexShrink:0}}>
+              <div role="status" className={`hdr-online ${online ? "is-online" : ""}`} title={online ? t("hdr.online") : t("hdr.offline")} aria-label={online ? t("hdr.online") : t("hdr.offline")} style={{display:"flex",alignItems:"center",justifyContent:"center",width:30,height:30,borderRadius:6,border:`1px solid ${online?T.green4:T.gasBorder}`,background:online?T.green5:T.gasBg,flexShrink:0}}>
                 <div style={{width:7,height:7,borderRadius:"50%",background:online?T.green3:T.gas,animation:online?"pulse 2.5s infinite":"none"}}/>
               </div>
               {/* Light/dark, one tap from every screen again — it had moved into
@@ -6088,6 +6088,8 @@ export default function App() {
             </div>
           </div>
 
+          {/* The content, as one landmark (a screen reader can jump to it). */}
+          <main>
           {/* Offline was only a red dot in the header: nothing said that a reading
               taken now isn't lost. */}
           {!online && (
@@ -6123,6 +6125,7 @@ export default function App() {
           {tab==="profile"   && <ProfileScreen b3tr={b3tr} subs={subs} wallet={wallet} walletDomain={accountDomain || null} setTab={setTab} onOpenSettings={()=>setTab("settings")} onOpenHelp={()=>setShowHelp(true)} onOpenFeedback={()=>setShowFeedback(true)} onOpenImpact={()=>setShowImpact(true)} refCode={refCode?.wallet === wallet ? refCode.code : null} onToast={showToast} T={T}/>}
           {tab==="settings"  && <SettingsScreen lang={lang} onLang={changeLang} b3tr={b3tr} subs={subs} wallet={wallet} setShowWallet={openConnectModal} dark={dark} setDark={toggleDark} onTutorial={() => setShowIntro(true)} onEditMeters={()=>openRegistration(REQUIRED_UTILS, true)} onEditSolar={()=>openRegistration(SOLAR_UTILS, true)} meters={meters} isAdmin={isAdmin} onOpenAdmin={()=>setShowAdmin(true)} onOpenReader={() => { setStartOnReader(true); setTab("submit"); }} onToast={showToast} onReset={resetApp} onBack={()=>setTab("profile")} T={T}/>}
           </>}
+          </main>
         </div>
 
         <div className="bnav">
