@@ -891,8 +891,12 @@ await step("Italian: a language in its own file, fetched when picked and after a
     assert.ok(langHeaders.includes("it"), `the app sent X-GUL-Lang: it (${[...new Set(langHeaders)].join(",")})`);
     const dup = "this reading was already submitted — send it again once the meter has moved on";
     assert.ok(IT_SERVER[dup] && IT_SERVER[dup] !== dup, "the server file has it");
-    const pair = await fetch(`http://127.0.0.1:${API_PORT}/meter/pair`, { method: "POST", headers: { "Content-Type": "application/json", "X-GUL-Lang": "it" }, body: JSON.stringify({ address: "nope" }) });
-    const pb = await pair.json();
+    // One address for the whole run, 30 calls a minute: a 429 is asked again.
+    let pb = null;
+    for (let i = 0; i < 15 && !pb; i++) {
+      const pair = await fetch(`http://127.0.0.1:${API_PORT}/meter/pair`, { method: "POST", headers: { "Content-Type": "application/json", "X-GUL-Lang": "it" }, body: JSON.stringify({ address: "nope" }) });
+      if (pair.status === 429) await wait(5000); else pb = await pair.json();
+    }
     assert.equal(pb.error, IT_SERVER["invalid wallet address"], "a server message in Italian");
     assert.equal(pb.errorEn, "invalid wallet address");
     // Back to Dutch for the rest of the journey: a built-in language again, at once.
