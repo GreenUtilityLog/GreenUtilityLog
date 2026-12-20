@@ -100,6 +100,10 @@ const CLIENT_IP_HEADER = String(process.env.CLIENT_IP_HEADER || "cf-connecting-i
 // Said at boot: outside Render + Cloudflare a client can set this header itself and
 // every per-address limit is then its own choice.
 console.log(`[boot] client address from ${CLIENT_IP_HEADER === "none" ? `the connection (trust proxy ${Number(process.env.TRUST_PROXY_HOPS || 1)} hop)` : `the ${CLIENT_IP_HEADER} header — only safe behind a proxy that overwrites it (Cloudflare on Render); otherwise set CLIENT_IP_HEADER=none`}`);
+// Reading is cheap and the app polls (a reader's card every 15 s): GETs have their own,
+// larger bucket, so a few phones behind one mobile address (carrier NAT) don't use up
+// each other's sends. Everything else (sends, payouts, sign-ins) stays at 30.
+const READ_PER_MIN = Math.max(30, Number(process.env.READ_RATE_PER_MIN) || 120);
 const looksLikeIp = (v) => /^[0-9a-f:.]{3,45}$/i.test(v) && (v.includes(".") || v.includes(":"));
 app.use((req, res, next) => {
   const fromHeader = CLIENT_IP_HEADER !== "none" ? String(req.get(CLIENT_IP_HEADER) || "").trim() : "";
@@ -107,10 +111,12 @@ app.use((req, res, next) => {
   req.clientIp = ip;
   req.rateKey = rateKeyFor(ip);
   const now = Date.now();
-  const win = hits.get(req.rateKey)?.filter((t) => now - t < 60_000) || [];
-  if (win.length >= 30) return res.status(429).json({ error: "too many requests" });
+  const read = req.method === "GET" || req.method === "HEAD";
+  const bucket = read ? `${req.rateKey}|read` : req.rateKey;
+  const win = hits.get(bucket)?.filter((t) => now - t < 60_000) || [];
+  if (win.length >= (read ? READ_PER_MIN : 30)) return res.status(429).json({ error: "too many requests" });
   win.push(now);
-  hits.set(req.rateKey, win);
+  hits.set(bucket, win);
   // Bounded between sweeps too: a flood of made-up addresses grew it for 5 minutes.
   if (hits.size > 50000) for (const [k, w] of hits) { if (!w.some((t) => now - t < 60_000)) hits.delete(k); }
   if (hits.size > 50000) hits.clear();
@@ -2237,12 +2243,26 @@ app.post("/meter-ingest", (req, res) => {
 // earned on-chain yet. Deliberately unauthenticated — requiring a signature would mean
 // a wallet popup on every connect — so it stores only a public address (validated),
 // is covered by the IP throttle, and the roster is hard-capped in the store.
+const SEEN_NEW_PER_DAY = Math.max(1, Number(process.env.SEEN_NEW_PER_DAY) || 20);
+const seenNew = new Map();   // caller → { day, n }
+function mayAddSeen(key) {
+  const day = Math.floor(Date.now() / 86400000);
+  const e = seenNew.get(key);
+  const cur = e && e.day === day ? e : { day, n: 0 };
+  if (cur.n >= SEEN_NEW_PER_DAY) return false;
+  cur.n++;
+  if (seenNew.size > 50000) seenNew.clear();
+  seenNew.set(key, cur);
+  return true;
+}
 app.post("/wallet/seen", async (req, res) => {
   const address = String(req.body?.address || "");
   if (!/^0x[0-9a-fA-F]{40}$/.test(address)) return res.status(400).json({ error: "invalid wallet address" });
   // Came in through an invite link (?ref=…): whose. Counted for wallets the backend
-  // sees for the first time only (store.seenWallet).
-  store.seenWallet(address, req.body?.meters, store.refByCode(req.body?.ref));
+  // sees for the first time only (store.seenWallet). This takes no signature, so one
+  // caller adds at most SEEN_NEW_PER_DAY new wallets a day: past that, made-up
+  // addresses would only inflate the funnel and push real wallets off the roster.
+  if (store.hasSeen(address) || mayAddSeen(req.rateKey)) store.seenWallet(address, req.body?.meters, store.refByCode(req.body?.ref));
   // The app calls this on connect anyway, so it's the natural place to tell it whether
   // it holds a pass — no extra round-trip, and no separate endpoint that would leak
   // the whole pass list. Only ever reports on the wallet that asked.

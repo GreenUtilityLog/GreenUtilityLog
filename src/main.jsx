@@ -34,6 +34,7 @@ function describeError(err) {
   return parts.join('\n\n')
 }
 
+const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 function showError(label, err) {
   const root = document.getElementById('root')
   if (!root) return
@@ -41,8 +42,11 @@ function showError(label, err) {
   const detail = describeError(err)
   root.innerHTML =
     '<div style="font:14px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;max-width:900px;margin:24px auto;padding:20px;border:2px solid #b00020;border-radius:10px;background:#fff5f5;color:#1a1a1a">' +
-    '<h2 style="margin:0 0 8px;color:#b00020">The app could not start</h2>' +
-    '<p style="margin:0 0 12px">' + String(label) + '</p>' +
+    // In the app's language (English when even the texts are what broke); the
+    // technical part stays as it is, for whoever is asked to look at it.
+    '<h2 style="margin:0 0 8px;color:#b00020">' + esc(say('crash.title', 'Something went wrong')) + '</h2>' +
+    '<p style="margin:0 0 12px">' + esc(say('crash.body', 'The app ran into an error. Reload to continue.')) + '</p>' +
+    '<p style="margin:0 0 6px;font-size:12px">' + esc(say('crash.details', 'Technical details')) + ' — ' + esc(String(label)) + '</p>' +
     '<pre style="white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid #f0c0c0;border-radius:6px;padding:12px;margin:0;font:12px/1.4 monospace;color:#b00020">' +
     String(detail).replace(/&/g, '&amp;').replace(/</g, '&lt;') +
     '</pre></div>'

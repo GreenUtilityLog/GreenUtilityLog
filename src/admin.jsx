@@ -1207,7 +1207,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
                 {loadingWallets ? "Laden…" : knownWallets ? "🔄 Alle wallets vernieuwen" : needsSignIn ? "🔐 Eén keer tekenen — daarna laden alle wallets vanzelf (30 dagen)" : "👥 Alle wallets tonen (ook zonder beloningen)"}
               </button>
               {onAdminSignOut && knownWallets && (
-                <button onClick={async () => { await onAdminSignOut(); setKnownWallets(null); setNeedsSignIn(true); onToast?.("Afgemeld bij de adminlijsten op deze telefoon"); }}
+                <button title="Stopt de admin-sessie op deze telefoon (de lijsten laden dan pas weer na één handtekening). Je wallet blijft verbonden." onClick={async () => { await onAdminSignOut(); setKnownWallets(null); setNeedsSignIn(true); onToast?.("Afgemeld bij de adminlijsten op deze telefoon"); }}
                   style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:11,fontWeight:700,color:T.textMid,cursor:"pointer",whiteSpace:"nowrap"}}>Afmelden</button>
               )}
             </div>
@@ -1422,6 +1422,16 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
                           Teamwallet: {tw || "?"}{sameAsDist ? " — de distributor-wallet, waarvan de sleutel op de server staat" : ""}
                         </div>
                         {sameAsDist && <div style={{fontSize:10.5,color:"#a04000",marginTop:3}}>Tip: met een eigen teamwallet staat het teamaandeel niet onder de sleutel van de server.</div>}
+                        {/* Only the app admin may change these (X2EarnApps); a moderator gets into
+                            this panel too, and the chain then refuses without a reason (the owner's
+                            screenshot, 20 December). Say so before anyone types. */}
+                        {(() => {
+                          const adm = String(c?.appAdmin ?? h?.appAdmin ?? "");
+                          if (!adm || !wallet || adm.toLowerCase() === String(wallet).toLowerCase()) return null;
+                          return <div data-team-not-admin style={{fontSize:10.5,color:"#a04000",marginTop:6,lineHeight:1.45,wordBreak:"break-all"}}>
+                            Alleen de app-admin {adm} kan dit wijzigen. Je verbonden wallet ({shortAddr(wallet)}) is dat niet: verbind VeWorld met de app-admin-wallet, of wijzig het in het VeBetterDAO-dashboard.
+                          </div>;
+                        })()}
                         {onSetTeamShare && (
                           <div style={{display:"flex",gap:6,marginTop:8}}>
                             <input data-team-pct aria-label="Teamaandeel in %" type="text" inputMode="numeric" value={teamPctIn} onChange={(e) => setTeamPctIn(e.target.value.replace(/[^0-9]/g, "").slice(0, 3))} style={inp} />

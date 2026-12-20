@@ -167,6 +167,8 @@ const GM_ANSWERS = {
 // wallet, for the admin panel's System check. Anything else reads as reverted, as before.
 const X2APPS_TESTNET = "0x0b54a094b877a25bdc95b4431eaa1e2206b1ddfe";
 const TEAM_WALLET = "0x" + "ab".repeat(20);
+// The app admin on the chain, when a step sets it (otherwise appAdmin reads as reverted).
+const APP_ADMIN = { addr: "" };
 const APPS_ANSWERS = {
   [selector("teamAllocationPercentage", ["bytes32"])]: "0x" + word(0),
   [selector("teamWalletAddress", ["bytes32"])]: "0x" + TEAM_WALLET.slice(2).padStart(64, "0"),
@@ -265,7 +267,16 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
       if (metaLogs && crit.topic0 === METADATA_TOPIC && !crit.topic2 && !(c.options?.offset > 0)) return json(metaLogs(crit.topic1));
       return json([]);
     }
-    if (u.pathname.startsWith("/accounts/*")) return json([{ data: "0x" + "0".repeat(64), events: [], transfers: [], gasUsed: 0, reverted: false, vmError: "" }]);
+    if (u.pathname.startsWith("/accounts/*")) {
+      // The admin step: the chain refuses the team share with X2EarnApps' own error
+      // (no text, only "execution reverted" from the node) while APP_ADMIN is set.
+      const c = (() => { try { return JSON.parse(route.request().postData() || "{}"); } catch { return {}; } })();
+      const d = String(c.clauses?.[0]?.data || "");
+      if (APP_ADMIN.addr && d.startsWith(selector("setTeamAllocationPercentage", ["bytes32", "uint256"]))) {
+        return json([{ data: "0xc74e099e" + String(c.caller || "").slice(2).toLowerCase().padStart(64, "0"), events: [], transfers: [], gasUsed: 0, reverted: true, vmError: "execution reverted" }]);
+      }
+      return json([{ data: "0x" + "0".repeat(64), events: [], transfers: [], gasUsed: 0, reverted: false, vmError: "" }]);
+    }
     if (u.hostname === "mainnet.vechain.org" && u.pathname.toLowerCase() === `/accounts/${GM_CONTRACT}` && route.request().method() === "POST") {
       const data = String(JSON.parse(route.request().postData() || "{}").data || "");
       const out = GM_ANSWERS[data.slice(0, 10)];
@@ -273,7 +284,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
     }
     if (u.hostname === "testnet.vechain.org" && u.pathname.toLowerCase() === `/accounts/${X2APPS_TESTNET}` && route.request().method() === "POST") {
       const data = String(JSON.parse(route.request().postData() || "{}").data || "");
-      const out = APPS_ANSWERS[data.slice(0, 10)];
+      const out = APP_ADMIN.addr && data.startsWith(selector("appAdmin", ["bytes32"])) ? "0x" + APP_ADMIN.addr.slice(2).padStart(64, "0") : APPS_ANSWERS[data.slice(0, 10)];
       return json({ data: out || "0x", events: [], transfers: [], gasUsed: 0, reverted: !out, vmError: out ? "" : "execution reverted" });
     }
     if (u.pathname.startsWith("/accounts/")) return json({ balance: "0x0", energy: "0x0", hasCode: false });
@@ -368,6 +379,13 @@ await step("intro, and registering the meter", async () => {
   // 2 December: many wallets stopped after typing their meter in).
   assert.match(await text(), /Then one photo of the meter sets your starting point/, "registration says a photo comes next");
   const inputs = page.locator("input:visible");
+  // The example text must not look like a typed value: italic, not the monospace
+  // the readings are typed in (it read as "already filled").
+  const ph = await inputs.nth(1).evaluate((el) => { const c = getComputedStyle(el, "::placeholder"); return { style: c.fontStyle, font: c.fontFamily }; });
+  assert.equal(ph.style, "italic", "the example reading is set apart");
+  assert.doesNotMatch(ph.font, /mono|courier/i, "and not in the typing font");
+  // The finish button while fields are missing: greyed by colour, not by fading the green.
+  assert.notEqual(await page.getByRole("button", { name: /complete setup/i }).evaluate((b) => getComputedStyle(b).opacity), "0.5", "the disabled button keeps its contrast");
   await inputs.nth(0).fill("E1000");
   await inputs.nth(1).fill("1000");
   await page.getByRole("button", { name: /complete setup/i }).click(); await wait(1200);
@@ -817,6 +835,13 @@ await step("Progress with three weeks of readings: outlook and calendar", async 
   assert.match(await page.locator('[data-chart="outlook"]').innerText(), /laatste 21 dagen/, "the days it is based on");
   const cal = page.locator('[data-chart="calendar"]');
   assert.ok(await cal.locator('[data-state="paid"]').count() >= 21, "the three weeks in the calendar");
+  // Today has several readings: the bars below the target chart don't all say the same date.
+  const usage = page.locator(".chart-card", { hasText: "verbruik t.o.v. norm" }).first();
+  const barLabels = await usage.locator(":scope > div").nth(2).locator(":scope > div").allInnerTexts();
+  assert.ok(barLabels.length >= 3, `bars: ${barLabels.join(", ")}`);
+  assert.equal(new Set(barLabels).size, barLabels.length, `each bar its own label: ${barLabels.join(", ")}`);
+  // The Top 3 goal says something when there is no ranking, not a bare dash.
+  assert.doesNotMatch(await text(), /Top 3 \| —/, "no bare dash at Top 3");
   // 22 days with a reading now (21 earlier ones and today, which has several
   // readings but counts once): still the first level, 28 days short of Spark (50).
   assert.match(await text(), /Niveau Druppel/, "the level follows the days");
@@ -1188,6 +1213,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     await page.getByRole("button", { name: /Adminpaneel/i }).first().click(); await wait(2500);
   };
   const calls = (path) => api.filter((c) => c.path === path);
+  APP_ADMIN.addr = "0x" + "cd".repeat(20);
   try {
     await restart({ ...SERVER_ENV, ADMIN_WALLETS: ADDR.toLowerCase() }, (st) => {
       st.seen = { ...(st.seen || {}),
@@ -1239,6 +1265,14 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     await team.locator("[data-team-pct]").fill("150");
     await team.getByRole("button", { name: "Teamaandeel % instellen" }).click(); await wait(400);
     assert.match(await text(), /Het teamaandeel is een heel getal van 0 tot en met 100/, "150% is refused before anything is signed");
+    // The connected wallet is a moderator, not the app admin (the owner's screenshot,
+    // 20 December: 20% was refused with only "execution reverted"). The panel says so
+    // before anyone types, and the chain's refusal reads as that, not as a bare revert.
+    assert.match(await team.locator("[data-team-not-admin]").innerText(), new RegExp(`Alleen de app-admin ${APP_ADMIN.addr} kan dit wijzigen`, "i"));
+    await team.locator("[data-team-pct]").fill("20");
+    page.once("dialog", (d) => d.accept());
+    await team.getByRole("button", { name: "Teamaandeel % instellen" }).click(); await wait(1500);
+    assert.match(await text(), new RegExp(`Teamaandeel op 20% zetten zou mislukken: wallet ${ADDR} is niet de app-admin`, "i"), "the refusal names the reason");
     await page.getByRole("button", { name: /Installatie & diagnose/ }).click(); await wait(300);
     await page.locator("[data-settings-toggle]").click(); await wait(300);
     // A step is a filter: only those wallets, with a chip to undo it.
@@ -1358,6 +1392,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
       await page.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) if (v != null) localStorage.setItem(k, v); }, saved);
     }
   } finally {
+    APP_ADMIN.addr = "";
     await restart(SERVER_ENV);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
   }
