@@ -748,7 +748,7 @@ export default {
       },
       {
         "q": "Leitura automática (leitor P1 / HomeWizard / Powerfox / Tibber)",
-        "a": "Com um leitor P1, o Home Assistant ou outro leitor, o teu contador pode enviar a leitura sozinho — e nunca mais precisas de fotografar.\nTens um Powerfox (poweropti) ou um Tibber Pulse? Escolhe-o na configuração: podemos ir buscar a tua leitura à cloud deles, sem instalar nada.\nFaz primeiro um envio com foto (define o teu ponto de partida) e depois abre Contador → o link ⚡ em baixo → ⚙️ Configuração automática para obteres o teu token e a configuração pronta.\nGuia completo passo a passo para cada configuração: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "Com um leitor P1, o Home Assistant ou outro leitor, o teu contador pode enviar a leitura sozinho — e nunca mais precisas de fotografar.\nTens um Powerfox (poweropti) ou um Tibber Pulse? Escolhe-o na configuração: podemos ir buscar a tua leitura à cloud deles, sem instalar nada.\nFaz primeiro um envio com foto (define o teu ponto de partida) e depois abre Contador → o link ⚡ em baixo → ⚙️ Configurar ou mudar o leitor para obteres o teu token e a configuração pronta.\nGuia completo passo a passo para cada configuração: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Onde colo o código de configuração?",

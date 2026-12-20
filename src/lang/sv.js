@@ -748,7 +748,7 @@ export default {
       },
       {
         "q": "Automatisk avläsning (P1/HAN-avläsare / HomeWizard / Powerfox / Tibber)",
-        "a": "Med en P1-avläsare i mätarens P1/HAN-port, Home Assistant eller en annan avläsare kan din mätare skicka sin mätarställning själv — då behöver du aldrig fotografera igen.\nHar du en Powerfox (poweropti) eller en Tibber Pulse? Välj den i inställningen: vi kan hämta din mätarställning från deras moln, inget att installera.\nGör först ett inskick med foto (det sätter ditt startvärde), öppna sedan Mätare → ⚡-länken längst ner → ⚙️ Automatisk inställning för din token och den färdiga inställningen.\nHela guiden steg för steg för varje uppsättning: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "Med en P1-avläsare i mätarens P1/HAN-port, Home Assistant eller en annan avläsare kan din mätare skicka sin mätarställning själv — då behöver du aldrig fotografera igen.\nHar du en Powerfox (poweropti) eller en Tibber Pulse? Välj den i inställningen: vi kan hämta din mätarställning från deras moln, inget att installera.\nGör först ett inskick med foto (det sätter ditt startvärde), öppna sedan Mätare → ⚡-länken längst ner → ⚙️ Ställ in eller byt avläsare för din token och den färdiga inställningen.\nHela guiden steg för steg för varje uppsättning: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Var klistrar jag in inställningskoden?",

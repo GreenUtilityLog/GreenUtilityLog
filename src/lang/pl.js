@@ -748,7 +748,7 @@ export default {
       },
       {
         "q": "Automatyczny odczyt (czytnik P1 / HomeWizard / Powerfox / Tibber)",
-        "a": "Z czytnikiem P1, Home Assistant lub innym czytnikiem licznik może sam wysyłać odczyt — wtedy już nigdy nie robisz zdjęć.\nMasz Powerfox (poweropti) lub Tibber Pulse? Wybierz go w konfiguracji: możemy pobierać odczyt z ich chmury, nic nie trzeba instalować.\nNajpierw wyślij jedno zgłoszenie ze zdjęciem (ustala ono punkt startowy), potem otwórz Licznik → link ⚡ na dole → ⚙️ Automatyczna konfiguracja, gdzie znajdziesz swój token i gotową konfigurację.\nPełny poradnik krok po kroku dla każdej konfiguracji: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "Z czytnikiem P1, Home Assistant lub innym czytnikiem licznik może sam wysyłać odczyt — wtedy już nigdy nie robisz zdjęć.\nMasz Powerfox (poweropti) lub Tibber Pulse? Wybierz go w konfiguracji: możemy pobierać odczyt z ich chmury, nic nie trzeba instalować.\nNajpierw wyślij jedno zgłoszenie ze zdjęciem (ustala ono punkt startowy), potem otwórz Licznik → link ⚡ na dole → ⚙️ Skonfiguruj lub zmień czytnik, gdzie znajdziesz swój token i gotową konfigurację.\nPełny poradnik krok po kroku dla każdej konfiguracji: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Gdzie wkleić kod konfiguracji?",

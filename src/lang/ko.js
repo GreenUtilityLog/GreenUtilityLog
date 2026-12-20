@@ -748,7 +748,7 @@ export default {
       },
       {
         "q": "자동 검침 (P1 리더 / HomeWizard / Powerfox / Tibber)",
-        "a": "P1 리더, Home Assistant 또는 다른 리더가 있으면 계량기가 검침값을 직접 보내요. 그러면 다시는 사진을 찍지 않아도 돼요.\nPowerfox(poweropti)나 Tibber Pulse가 있나요? 설정에서 선택하세요. 해당 클라우드에서 검침값을 가져오니 따로 설치할 건 없어요.\n먼저 사진으로 한 번 제출하세요(그게 시작값이 돼요). 그다음 「계량기」 → 아래쪽 ⚡ 링크 → 「⚙️ 자동 설정」을 열면 토큰과 바로 쓸 수 있는 설정이 나와요.\n모든 설정 방법의 단계별 전체 가이드: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "P1 리더, Home Assistant 또는 다른 리더가 있으면 계량기가 검침값을 직접 보내요. 그러면 다시는 사진을 찍지 않아도 돼요.\nPowerfox(poweropti)나 Tibber Pulse가 있나요? 설정에서 선택하세요. 해당 클라우드에서 검침값을 가져오니 따로 설치할 건 없어요.\n먼저 사진으로 한 번 제출하세요(그게 시작값이 돼요). 그다음 「계량기」 → 아래쪽 ⚡ 링크 → 「⚙️ 검침기 설정 또는 변경」을 열면 토큰과 바로 쓸 수 있는 설정이 나와요.\n모든 설정 방법의 단계별 전체 가이드: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "설정 코드는 어디에 붙여 넣나요?",

@@ -748,7 +748,7 @@ export default {
       },
       {
         "q": "Automatsko očitanje (P1 čitač / HomeWizard / Powerfox / Tibber)",
-        "a": "S P1 čitačem, Home Assistantom ili drugim čitačem brojilo može samo slati svoje očitanje — tada više nikad ne moraš fotografirati.\nImaš Powerfox (poweropti) ili Tibber Pulse? Odaberi ga u postavljanju: očitanje možemo dohvatiti iz njihovog oblaka, ništa ne trebaš instalirati.\nNajprije pošalji jedno očitanje fotografijom (ono postavlja početno stanje), a zatim otvori Brojilo → poveznica ⚡ na dnu → ⚙️ Automatsko postavljanje, gdje su tvoj token i gotove postavke.\nCijeli vodič korak po korak za svaku postavu: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "S P1 čitačem, Home Assistantom ili drugim čitačem brojilo može samo slati svoje očitanje — tada više nikad ne moraš fotografirati.\nImaš Powerfox (poweropti) ili Tibber Pulse? Odaberi ga u postavljanju: očitanje možemo dohvatiti iz njihovog oblaka, ništa ne trebaš instalirati.\nNajprije pošalji jedno očitanje fotografijom (ono postavlja početno stanje), a zatim otvori Brojilo → poveznica ⚡ na dnu → ⚙️ Postavi ili promijeni čitač, gdje su tvoj token i gotove postavke.\nCijeli vodič korak po korak za svaku postavu: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Gdje zalijepiti kod za postavljanje?",

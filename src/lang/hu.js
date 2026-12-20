@@ -748,7 +748,7 @@ export default {
       },
       {
         "q": "Automatikus leolvasás (P1-olvasó / HomeWizard / Powerfox / Tibber)",
-        "a": "P1-olvasóval, Home Assistanttal vagy más leolvasóval a mérőd maga küldi a mérőállást — így soha többé nem kell fotóznod.\nVan Powerfoxod (poweropti) vagy Tibber Pulse-od? Válaszd ki a beállításnál: a mérőállást a felhőjükből kérjük le, semmit nem kell telepíteni.\nElőbb küldj be egy fotót (ez adja a kiindulási értéket), majd nyisd meg: Mérő → a ⚡ link lent → ⚙️ Automatikus beállítás — itt kapod meg a tokenedet és a kész beállítást.\nTeljes, lépésenkénti útmutató minden beállításhoz: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "P1-olvasóval, Home Assistanttal vagy más leolvasóval a mérőd maga küldi a mérőállást — így soha többé nem kell fotóznod.\nVan Powerfoxod (poweropti) vagy Tibber Pulse-od? Válaszd ki a beállításnál: a mérőállást a felhőjükből kérjük le, semmit nem kell telepíteni.\nElőbb küldj be egy fotót (ez adja a kiindulási értéket), majd nyisd meg: Mérő → a ⚡ link lent → ⚙️ Olvasó beállítása vagy cseréje — itt kapod meg a tokenedet és a kész beállítást.\nTeljes, lépésenkénti útmutató minden beállításhoz: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Hová illesszem be a beállítókódot?",

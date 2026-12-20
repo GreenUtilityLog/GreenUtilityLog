@@ -748,7 +748,7 @@ export default {
       },
       {
         "q": "Automatický odečet (čtečka P1 / HomeWizard / Powerfox / Tibber)",
-        "a": "Se čtečkou P1, Home Assistant nebo jinou čtečkou může elektroměr posílat stav sám — a ty už nikdy nemusíš fotit.\nMáš Powerfox (poweropti) nebo Tibber Pulse? Vyber ho v nastavení: stav stáhneme z jejich cloudu, nic se neinstaluje.\nNejdřív jednou odešli stav s fotkou (nastaví výchozí stav), pak otevři Elektroměr → odkaz ⚡ dole → ⚙️ Automatické nastavení, kde najdeš svůj token a hotové nastavení.\nÚplný návod krok za krokem pro každé nastavení: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "Se čtečkou P1, Home Assistant nebo jinou čtečkou může elektroměr posílat stav sám — a ty už nikdy nemusíš fotit.\nMáš Powerfox (poweropti) nebo Tibber Pulse? Vyber ho v nastavení: stav stáhneme z jejich cloudu, nic se neinstaluje.\nNejdřív jednou odešli stav s fotkou (nastaví výchozí stav), pak otevři Elektroměr → odkaz ⚡ dole → ⚙️ Nastavit nebo změnit čtečku, kde najdeš svůj token a hotové nastavení.\nÚplný návod krok za krokem pro každé nastavení: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Kam vložit kód nastavení?",

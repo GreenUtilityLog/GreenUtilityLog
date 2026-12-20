@@ -748,7 +748,7 @@ export default {
       },
       {
         "q": "Otomatik okuma (P1 okuyucu / HomeWizard / Powerfox / Tibber)",
-        "a": "Bir P1 okuyucu, Home Assistant veya başka bir okuyucuyla sayacın okumasını kendisi gönderebilir — böylece bir daha fotoğraf çekmen gerekmez.\nPowerfox (poweropti) veya Tibber Pulse mı kullanıyorsun? Kurulumda onu seç: okumanı onların bulutundan biz alırız, hiçbir şey kurman gerekmez.\nÖnce bir fotoğraflı gönderim yap (başlangıç noktanı belirler), sonra token'ın ve hazır kurulum için Sayaç → alttaki ⚡ bağlantısı → ⚙️ Otomatik kurulum yolunu izle.\nHer kurulum için adım adım tam kılavuz: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "Bir P1 okuyucu, Home Assistant veya başka bir okuyucuyla sayacın okumasını kendisi gönderebilir — böylece bir daha fotoğraf çekmen gerekmez.\nPowerfox (poweropti) veya Tibber Pulse mı kullanıyorsun? Kurulumda onu seç: okumanı onların bulutundan biz alırız, hiçbir şey kurman gerekmez.\nÖnce bir fotoğraflı gönderim yap (başlangıç noktanı belirler), sonra token'ın ve hazır kurulum için Sayaç → alttaki ⚡ bağlantısı → ⚙️ Okuyucuyu kur veya değiştir yolunu izle.\nHer kurulum için adım adım tam kılavuz: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Kurulum kodunu nereye yapıştırırım?",

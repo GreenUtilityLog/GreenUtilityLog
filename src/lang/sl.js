@@ -748,7 +748,7 @@ export default {
       },
       {
         "q": "Samodejno odčitavanje (čitalnik P1 / HomeWizard / Powerfox / Tibber)",
-        "a": "S čitalnikom P1, Home Assistantom ali drugim čitalnikom lahko števec sam pošilja odčitke — potem ti ni treba nikoli več fotografirati.\nImaš Powerfox (poweropti) ali Tibber Pulse? Izberi ga v nastavitvi: tvoj odčitek lahko pridobimo iz njihovega oblaka, nič ni treba nameščati.\nNajprej enkrat oddaj odčitek s fotografijo (ta določi tvoje izhodišče), nato odpri Števec → povezava ⚡ na dnu → ⚙️ Samodejna nastavitev za svoj žeton in pripravljeno nastavitev.\nCeloten vodnik po korakih za vsako postavitev: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "S čitalnikom P1, Home Assistantom ali drugim čitalnikom lahko števec sam pošilja odčitke — potem ti ni treba nikoli več fotografirati.\nImaš Powerfox (poweropti) ali Tibber Pulse? Izberi ga v nastavitvi: tvoj odčitek lahko pridobimo iz njihovega oblaka, nič ni treba nameščati.\nNajprej enkrat oddaj odčitek s fotografijo (ta določi tvoje izhodišče), nato odpri Števec → povezava ⚡ na dnu → ⚙️ Nastavi ali zamenjaj čitalnik za svoj žeton in pripravljeno nastavitev.\nCeloten vodnik po korakih za vsako postavitev: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Kam prilepim kodo za nastavitev?",

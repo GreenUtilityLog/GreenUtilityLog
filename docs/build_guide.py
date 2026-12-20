@@ -1148,7 +1148,7 @@ for _code in APP:
 
 # The English names the guide was written with → the app's names in each language.
 def _short(label):
-    # "⚙️ Automatic setup (P1 reader / Powerfox / …)" → "⚙️ Automatic setup"
+    # "⚙️ Set up or change your reader (…)" → "⚙️ Set up or change your reader"
     return re.sub(r"\s*\(.*\)\s*$", "", label).strip()
 def _question(label):
     # "⚡ Have a meter reader (P1, Home Assistant…)? Set up … — optional" → up to the "?"

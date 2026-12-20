@@ -748,7 +748,7 @@ export default {
       },
       {
         "q": "Automatisk aflæsning (P1-aflæser / HomeWizard / Powerfox / Tibber)",
-        "a": "Med en P1-aflæser, Home Assistant eller en anden aflæser kan din måler selv sende sin aflæsning — så skal du aldrig tage billeder igen.\nHar du en Powerfox (poweropti) eller en Tibber Pulse? Vælg den i opsætningen: vi kan hente din aflæsning fra deres cloud, intet at installere.\nLav først én indsendelse med billede (den sætter dit startpunkt), og åbn så Måler → ⚡-linket nederst → ⚙️ Automatisk opsætning for at få dit token og den færdige opsætning.\nKomplet trin-for-trin-guide til alle opsætninger: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "Med en P1-aflæser, Home Assistant eller en anden aflæser kan din måler selv sende sin aflæsning — så skal du aldrig tage billeder igen.\nHar du en Powerfox (poweropti) eller en Tibber Pulse? Vælg den i opsætningen: vi kan hente din aflæsning fra deres cloud, intet at installere.\nLav først én indsendelse med billede (den sætter dit startpunkt), og åbn så Måler → ⚡-linket nederst → ⚙️ Opsæt eller skift aflæser for at få dit token og den færdige opsætning.\nKomplet trin-for-trin-guide til alle opsætninger: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Hvor skal jeg indsætte opsætningskoden?",

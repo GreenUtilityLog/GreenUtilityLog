@@ -33,7 +33,7 @@ function IngestUrlStep({ API }) {
 // backend store a real reader would push to (device token, cached after a one-time
 // pairing), then the photoless payout endpoint issues B3TR. All the technical bits
 // (device token, ingest URL, P1/Home-Assistant setup) live in a collapsed
-// "Automatic setup" section so they never clutter the simple flow.
+// "Set up or change your reader" section so they never clutter the simple flow.
 // Tibber Pulse (Sweden, Norway, Denmark, Finland, and more): the server fetches
 // the meter total from the Tibber cloud with the user's personal access token;
 // or Home Assistant's own Tibber integration feeds ours.

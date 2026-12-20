@@ -748,7 +748,7 @@ export default {
       },
       {
         "q": "自動検針（P1 リーダー / HomeWizard / Powerfox / Tibber）",
-        "a": "P1 リーダーや Home Assistant などのリーダーがあれば、メーターが自分で検針値を送信するので、もう撮影する必要はありません。\nPowerfox（poweropti）や Tibber Pulse をお持ちですか？設定でそれを選ぶだけで、各社のクラウドから検針値を取得します。インストールは不要です。\nまず写真で1回送信し（これがスタート地点になります）、「メーター」→ 下部の ⚡ リンク → ⚙️ 自動設定 を開くと、トークンとすぐに使える設定が表示されます。\nすべての設定方法の詳しい手順ガイド： https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "P1 リーダーや Home Assistant などのリーダーがあれば、メーターが自分で検針値を送信するので、もう撮影する必要はありません。\nPowerfox（poweropti）や Tibber Pulse をお持ちですか？設定でそれを選ぶだけで、各社のクラウドから検針値を取得します。インストールは不要です。\nまず写真で1回送信し（これがスタート地点になります）、「メーター」→ 下部の ⚡ リンク → ⚙️ リーダーの設定・変更 を開くと、トークンとすぐに使える設定が表示されます。\nすべての設定方法の詳しい手順ガイド： https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "設定コードはどこに貼り付けますか？",

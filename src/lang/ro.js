@@ -748,7 +748,7 @@ export default {
       },
       {
         "q": "Citire automată (cititor P1 / HomeWizard / Powerfox / Tibber)",
-        "a": "Cu un cititor P1, Home Assistant sau alt cititor, contorul își poate trimite singur citirea — și nu mai faci niciodată poze.\nAi un Powerfox (poweropti) sau un Tibber Pulse? Alege-l la configurare: îți putem prelua citirea din cloudul lor, fără nimic de instalat.\nFă mai întâi o trimitere cu poză (îți stabilește punctul de plecare), apoi deschide Contor → linkul ⚡ de jos → ⚙️ Configurare automată, pentru token și configurarea gata făcută.\nGhid complet pas cu pas pentru fiecare variantă: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "Cu un cititor P1, Home Assistant sau alt cititor, contorul își poate trimite singur citirea — și nu mai faci niciodată poze.\nAi un Powerfox (poweropti) sau un Tibber Pulse? Alege-l la configurare: îți putem prelua citirea din cloudul lor, fără nimic de instalat.\nFă mai întâi o trimitere cu poză (îți stabilește punctul de plecare), apoi deschide Contor → linkul ⚡ de jos → ⚙️ Configurează sau schimbă cititorul, pentru token și configurarea gata făcută.\nGhid complet pas cu pas pentru fiecare variantă: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Unde lipesc codul de configurare?",

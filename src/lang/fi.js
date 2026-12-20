@@ -748,7 +748,7 @@ export default {
       },
       {
         "q": "Automaattinen luenta (P1-lukija / HomeWizard / Powerfox / Tibber)",
-        "a": "P1-lukijalla (sähkömittarin HAN-porttiin), Home Assistantilla tai muulla lukijalla mittarisi voi lähettää lukemansa itse — silloin sinun ei tarvitse enää kuvata.\nOnko sinulla Powerfox (poweropti) tai Tibber Pulse? Valitse se käyttöönotossa: voimme hakea lukemasi niiden pilvestä, mitään ei tarvitse asentaa.\nTee ensin yksi kuvalähetys (se asettaa lähtölukemasi), avaa sitten Mittari → ⚡-linkki alareunassa → ⚙️ Automaattinen käyttöönotto, josta saat tokenisi ja valmiin asetuksen.\nKoko opas vaihe vaiheelta jokaiseen vaihtoehtoon: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "P1-lukijalla (sähkömittarin HAN-porttiin), Home Assistantilla tai muulla lukijalla mittarisi voi lähettää lukemansa itse — silloin sinun ei tarvitse enää kuvata.\nOnko sinulla Powerfox (poweropti) tai Tibber Pulse? Valitse se käyttöönotossa: voimme hakea lukemasi niiden pilvestä, mitään ei tarvitse asentaa.\nTee ensin yksi kuvalähetys (se asettaa lähtölukemasi), avaa sitten Mittari → ⚡-linkki alareunassa → ⚙️ Ota lukija käyttöön tai vaihda se, josta saat tokenisi ja valmiin asetuksen.\nKoko opas vaihe vaiheelta jokaiseen vaihtoehtoon: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Mihin liitän asetuskoodin?",
