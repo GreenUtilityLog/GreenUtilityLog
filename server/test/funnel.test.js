@@ -221,7 +221,9 @@ describe("an automatic reading turned away is kept on the wallet's line", () => 
   test("refused: not paid, and the reason is on its line", async () => {
     const { line: w, state } = await run({ REQUIRE_PASS: "true" });
     assert.equal(state.readings["electric:e1000"], 1000, "not paid");
-    assert.match(w?.progress?.refusal?.msg || "", /^automatic reading not paid: .*no access pass/);
+    // In Dutch, like the rest of the admin panel: the prefix too (the owner, 20
+    // December: "automatic reading not paid: automatic payouts are paused…" in English).
+    assert.match(w?.progress?.refusal?.msg || "", /^automatische stand niet betaald: .*geen toegangspas/);
   });
 
   test("allowed: paid, counted, and no refusal", async () => {
