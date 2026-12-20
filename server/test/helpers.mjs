@@ -43,7 +43,9 @@ export async function startServer(opts = {}) {
 }
 
 // `port` is for start-server.test.js only: a port a stranger already holds.
-async function startServerOnce({ state = {}, env = {}, port: fixedPort } = {}) {
+// `waitReady`: also wait until the state is read (/livez 200). /health answers before
+// that, and against a (fake) Redis the first request could still get "warming up".
+async function startServerOnce({ state = {}, env = {}, port: fixedPort, waitReady = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "gul-test-"));
   const stateFile = join(dir, "state.json");
   writeFileSync(stateFile, JSON.stringify(state));
@@ -112,6 +114,11 @@ async function startServerOnce({ state = {}, env = {}, port: fixedPort } = {}) {
       throw new Error(`server did not start on ${port}\n${logs.join("")}`);
     }
     await new Promise((r) => setTimeout(r, 120));
+  }
+  while (waitReady) {
+    try { if ((await fetch(`${base}/livez`)).ok) break; } catch { /* not yet */ }
+    if (Date.now() > deadline) { child.kill("SIGKILL"); throw new Error(`state not loaded on ${port}\n${logs.join("")}`); }
+    await new Promise((r) => setTimeout(r, 100));
   }
 
   return {
