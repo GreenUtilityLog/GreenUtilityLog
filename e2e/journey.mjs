@@ -1570,6 +1570,21 @@ await step("go-live: the same phone on the mainnet app, everything carried over"
   } finally { upstash.close(); }
 });
 
+await step("a connected phone whose wallet kit can't be fetched still opens the app", async () => {
+  // The kit is its own file (wallet.jsx). A connected phone waits for it before the
+  // first screen; when it can't be had, the app opens anyway instead of staying blank.
+  const c4 = await browser.newContext({ ...devices["iPhone 13"], locale: "en-GB" });
+  await c4.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href), (r) => r.abort());
+  await c4.route(/\/walletKit-[^/]+\.js$/, (r) => r.fulfill({ status: 404, body: "gone" }));
+  await c4.addInitScript((addr) => { try { localStorage.setItem("dappkit@vechain/v2/source", "veworld"); localStorage.setItem("dappkit@vechain/v2/account", addr); localStorage.setItem("mainnet:greenlog_seen_intro", "true"); } catch {} }, ADDR);
+  const p = await c4.newPage();
+  try {
+    await p.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/`, { waitUntil: "domcontentloaded" });
+    await p.locator(".wallet-pill").waitFor({ timeout: 15000 });
+    assert.doesNotMatch(await p.locator("#root").innerText(), /could not start|Something went wrong/i);
+  } finally { await c4.close(); }
+});
+
 await step("mainnet intro: three calm slides, the last one what it takes", async () => {
   const c3 = await browser.newContext({ ...devices["iPhone 13"], locale: "en-GB" });
   await c3.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href), (r) => r.abort());

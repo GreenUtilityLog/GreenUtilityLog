@@ -24,6 +24,9 @@ function loadKit() {
   if (!kitModule) kitModule = import("./walletKit.jsx").catch((e) => { kitModule = null; throw e; });
   return kitModule;
 }
+// A connected phone needs it before its first screen: asked for now, while React
+// starts, not after the first render.
+if (hasSavedWallet()) loadKit().catch(() => {});
 
 const notReady = async () => { throw new Error("wallet not ready"); };
 const Ctx = createContext(null);
@@ -35,10 +38,13 @@ export function WalletProvider({ config, children }) {
   const [failed, setFailed] = useState(false);
   const [live, setLive] = useState(null); // { wallet, modal } from the kit
   const openWhenReady = useRef(false);
+  // Fetched by itself once; after a failed fetch only when someone taps "connect"
+  // (a browser can keep a failed module load failed until the page is reloaded).
+  const idleDone = useRef(false);
 
   useEffect(() => {
-    if (want) return undefined;
-    const id = setTimeout(() => setWant(true), IDLE_MS);
+    if (want || idleDone.current) return undefined;
+    const id = setTimeout(() => { idleDone.current = true; setWant(true); }, IDLE_MS);
     return () => clearTimeout(id);
   }, [want]);
 
@@ -47,7 +53,7 @@ export function WalletProvider({ config, children }) {
     let gone = false;
     loadKit()
       .then((m) => { if (!gone) { setFailed(false); setKit(() => m.default); } })
-      .catch(() => { if (!gone) { setFailed(true); setWant(false); } });
+      .catch(() => { if (!gone) { idleDone.current = true; setFailed(true); setWant(false); } });
     return () => { gone = true; };
   }, [want, Kit]);
 
