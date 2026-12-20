@@ -178,6 +178,7 @@ export default {
     "m.firstSets": "첫 검침값이 시작값이 돼요 · 절약 보상은 다음 검침부터",
     "m.shared": "이번 주 B3TR은 모두가 나눠 가져요: 보상 {pct}%",
     "m.nearZero": "지난 검침 이후 사용량이 거의 없어요. 이 경우 보상 없이 기록돼요. 숫자를 확인해 볼까요?",
+    "m.howCalc": "어떻게 계산되나요?",
     "m.target.span": "목표 {bench} {unit} — 지난 검침 이후 {days}일 동안 하루 {perDay}.",
     "m.target.day": "목표는 하루 {bench} {unit}. 검침 간격이 길어지면 목표도 함께 늘어나요(최대 {max}일).",
     "m.target.own": "나만의 목표: 하루 {perDay} {unit} — 최근 30일 평균의 90%예요.",
@@ -384,6 +385,14 @@ export default {
     "noacc.gm.unread": "지금은 블록체인을 확인할 수 없었어요. 1분 후에 다시 시도하세요.",
     "noacc.gm.get": "VeBetterDAO에서 GM NFT와 Passport 받기 ↗",
     "noacc.gm.retry": "다시 확인",
+    "noacc.next.label": "다음 단계",
+    "noacc.next.has": "VeBetterDAO에서 Galaxy Member (GM) NFT를 받으세요.",
+    "noacc.next.main": "Passport의 메인 지갑을 연결하세요 — 이 지갑은 연결된 지갑일 뿐이에요.",
+    "noacc.next.clean": "Passport에 신고가 있어요. 먼저 VeBetterDAO에서 해결하세요.",
+    "noacc.next.level": "GM NFT를 레벨 2(Moon)로 올리고 그걸로 투표하세요.",
+    "noacc.next.voted": "이번 VeBetterDAO 라운드에 투표하세요 — 다음 라운드부터 참여할 수 있어요.",
+    "noacc.next.passport": "VeBetterDAO Passport가 당신을 사람으로 인정하게 하세요.",
+    "noacc.next.open": "VeBetterDAO 열기 ↗",
     "noacc.checking": "이 지갑의 이용 권한을 확인하는 중…",
     "noacc.copy": "주소 복사",
     "noacc.switch": "다른 지갑 사용",
@@ -583,7 +592,7 @@ export default {
     "r.lastPaid": " — 마지막으로 +{amount} B3TR 자동 지급됨",
     "r.showHere": "여기에 내 검침값 보기",
     "r.none": "아직 자동 검침값이 없어요. 검침기(P1, Home Assistant, Powerfox, Tibber)가 있나요? 아래에서 설정하면 계량기 합계가 여기에 표시되고 한 번 탭으로 제출할 수 있어요. 검침기가 없거나 우리나라에 P1 포트가 없나요? 📸 사진 탭을 사용하세요 — 사진은 어디서나 돼요.",
-    "r.setup": "⚙️ 자동 설정 (P1 검침기 / Powerfox / Tibber / Home Assistant)",
+    "r.setup": "⚙️ 검침기 설정 또는 변경",
     "r.pick": "기기를 고르고 준비된 설정을 복사하세요 — 토큰은 이미 입력되어 있어요.",
     "r.guide": "전체 단계별 가이드 ↗",
     "r.getToken": "내 기기 토큰 받기",
@@ -739,7 +748,7 @@ export default {
       },
       {
         "q": "자동 검침 (P1 리더 / HomeWizard / Powerfox / Tibber)",
-        "a": "P1 리더, Home Assistant 또는 다른 리더가 있으면 계량기가 검침값을 직접 보내요. 그러면 다시는 사진을 찍지 않아도 돼요.\nPowerfox(poweropti)나 Tibber Pulse가 있나요? 설정에서 선택하세요. 해당 클라우드에서 검침값을 가져오니 따로 설치할 건 없어요.\n먼저 사진으로 한 번 제출하세요(그게 시작값이 돼요). 그다음 「계량기」 → 아래쪽 ⚡ 링크 → 「⚙️ 자동 설정」을 열면 토큰과 바로 쓸 수 있는 설정이 나와요.\n모든 설정 방법의 단계별 전체 가이드: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "P1 리더, Home Assistant 또는 다른 리더가 있으면 계량기가 검침값을 직접 보내요. 그러면 다시는 사진을 찍지 않아도 돼요.\nPowerfox(poweropti)나 Tibber Pulse가 있나요? 설정에서 선택하세요. 해당 클라우드에서 검침값을 가져오니 따로 설치할 건 없어요.\n먼저 사진으로 한 번 제출하세요(그게 시작값이 돼요). 그다음 「계량기」 → 아래쪽 ⚡ 링크 → 「⚙️ 검침기 설정 또는 변경」을 열면 토큰과 바로 쓸 수 있는 설정이 나와요.\n모든 설정 방법의 단계별 전체 가이드: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "설정 코드는 어디에 붙여 넣나요?",

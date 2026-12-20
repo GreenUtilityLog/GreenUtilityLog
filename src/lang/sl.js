@@ -178,6 +178,7 @@ export default {
     "m.firstSets": "Prvi odčitek določi izhodišče · prihranki se izplačujejo od naslednjega",
     "m.shared": "Tedenski B3TR si delimo vsi: nagrade so trenutno {pct} %",
     "m.nearZero": "Od zadnjega odčitka skoraj ni porabe — to se zabeleži brez nagrade. Preveriš številko?",
+    "m.howCalc": "Kako se izračuna?",
     "m.target.span": "Cilj: {bench} {unit} — {perDay} na dan za čas od zadnjega odčitka (dni: {days}).",
     "m.target.day": "Cilj: {bench} {unit} na dan. Če med odčitki mine več časa, cilj sorazmerno zraste, največ do {max} dni.",
     "m.target.own": "Tvoj lastni cilj: {perDay} {unit} na dan — 90 % tvojega povprečja zadnjih 30 dni.",
@@ -384,6 +385,14 @@ export default {
     "noacc.gm.unread": "Verige blokov trenutno ni bilo mogoče preveriti. Poskusi znova čez minuto.",
     "noacc.gm.get": "Pridobi GM NFT in Passport na VeBetterDAO ↗",
     "noacc.gm.retry": "Preveri znova",
+    "noacc.next.label": "Tvoj naslednji korak",
+    "noacc.next.has": "Pridobi NFT Galaxy Member (GM) na VeBetterDAO.",
+    "noacc.next.main": "Poveži glavno denarnico svojega Passporta — ta je z njim le povezana.",
+    "noacc.next.clean": "Tvoj Passport ima opozorilo. Najprej ga uredi na VeBetterDAO.",
+    "noacc.next.level": "Nadgradi svoj GM NFT na raven 2 (Moon) in glasuj z njim.",
+    "noacc.next.voted": "Glasuj v tem krogu VeBetterDAO — sodeluješ od naslednjega kroga.",
+    "noacc.next.passport": "Poskrbi, da te VeBetterDAO Passport šteje kot osebo.",
+    "noacc.next.open": "Odpri VeBetterDAO ↗",
     "noacc.checking": "Preverjam dostop te denarnice…",
     "noacc.copy": "Kopiraj naslov",
     "noacc.switch": "Uporabi drugo denarnico",
@@ -583,7 +592,7 @@ export default {
     "r.lastPaid": " — nazadnje samodejno izplačano +{amount} B3TR",
     "r.showHere": "Pokaži moje odčitke tukaj",
     "r.none": "Samodejnega odčitka še ni. Imaš čitalnik (P1, Home Assistant, Powerfox, Tibber)? Nastavi ga spodaj — skupno stanje števca se bo nato prikazalo tukaj in ga oddaš z enim dotikom. Nimaš čitalnika ali v tvoji državi ni vmesnika P1? Uporabi zavihek 📸 Fotografija — fotografije delujejo povsod.",
-    "r.setup": "⚙️ Samodejna nastavitev (čitalnik P1 / Powerfox / Tibber / Home Assistant)",
+    "r.setup": "⚙️ Nastavi ali zamenjaj čitalnik",
     "r.pick": "Izberi svojo napravo in kopiraj pripravljeno nastavitev — tvoj žeton je že vpisan.",
     "r.guide": "Celoten vodnik po korakih ↗",
     "r.getToken": "Pridobi žeton za mojo napravo",
@@ -739,7 +748,7 @@ export default {
       },
       {
         "q": "Samodejno odčitavanje (čitalnik P1 / HomeWizard / Powerfox / Tibber)",
-        "a": "S čitalnikom P1, Home Assistantom ali drugim čitalnikom lahko števec sam pošilja odčitke — potem ti ni treba nikoli več fotografirati.\nImaš Powerfox (poweropti) ali Tibber Pulse? Izberi ga v nastavitvi: tvoj odčitek lahko pridobimo iz njihovega oblaka, nič ni treba nameščati.\nNajprej enkrat oddaj odčitek s fotografijo (ta določi tvoje izhodišče), nato odpri Števec → povezava ⚡ na dnu → ⚙️ Samodejna nastavitev za svoj žeton in pripravljeno nastavitev.\nCeloten vodnik po korakih za vsako postavitev: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "S čitalnikom P1, Home Assistantom ali drugim čitalnikom lahko števec sam pošilja odčitke — potem ti ni treba nikoli več fotografirati.\nImaš Powerfox (poweropti) ali Tibber Pulse? Izberi ga v nastavitvi: tvoj odčitek lahko pridobimo iz njihovega oblaka, nič ni treba nameščati.\nNajprej enkrat oddaj odčitek s fotografijo (ta določi tvoje izhodišče), nato odpri Števec → povezava ⚡ na dnu → ⚙️ Nastavi ali zamenjaj čitalnik za svoj žeton in pripravljeno nastavitev.\nCeloten vodnik po korakih za vsako postavitev: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Kam prilepim kodo za nastavitev?",

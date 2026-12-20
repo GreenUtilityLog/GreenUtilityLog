@@ -178,6 +178,7 @@ export default {
     "m.firstSets": "Pierwszy odczyt ustala punkt startowy · oszczędności są wypłacane od następnego",
     "m.shared": "B3TR z tego tygodnia dzielą wszyscy: nagrody na poziomie {pct}%",
     "m.nearZero": "Prawie zerowe zużycie od ostatniego odczytu — zostanie zapisane bez nagrody. Sprawdzisz liczbę?",
+    "m.howCalc": "Jak to jest liczone?",
     "m.target.span": "Cel {bench} {unit} — {perDay} dziennie za okres od ostatniego odczytu (dni: {days}).",
     "m.target.day": "Cel {bench} {unit} dziennie. Im dłuższa przerwa między odczytami, tym większy cel — maksymalnie za tyle dni: {max}.",
     "m.target.own": "Twój własny cel: {perDay} {unit} dziennie — 90% twojej średniej z ostatnich 30 dni.",
@@ -384,6 +385,14 @@ export default {
     "noacc.gm.unread": "Nie udało się teraz sprawdzić blockchaina. Spróbuj ponownie za minutę.",
     "noacc.gm.get": "Zdobądź GM NFT i Passport na VeBetterDAO ↗",
     "noacc.gm.retry": "Sprawdź ponownie",
+    "noacc.next.label": "Twój następny krok",
+    "noacc.next.has": "Zdobądź NFT Galaxy Member (GM) na VeBetterDAO.",
+    "noacc.next.main": "Połącz główny portfel swojego Passportu — ten jest z nim tylko powiązany.",
+    "noacc.next.clean": "Twój Passport ma zgłoszenie. Najpierw wyjaśnij je na VeBetterDAO.",
+    "noacc.next.level": "Ulepsz swoje GM NFT do poziomu 2 (Moon) i zagłosuj nim.",
+    "noacc.next.voted": "Zagłosuj w tej rundzie VeBetterDAO — od następnej rundy bierzesz udział.",
+    "noacc.next.passport": "Niech Twój Passport VeBetterDAO liczy Cię jako osobę.",
+    "noacc.next.open": "Otwórz VeBetterDAO ↗",
     "noacc.checking": "Sprawdzanie dostępu tego portfela…",
     "noacc.copy": "Kopiuj adres",
     "noacc.switch": "Użyj innego portfela",
@@ -583,7 +592,7 @@ export default {
     "r.lastPaid": " — ostatnio wypłacono automatycznie +{amount} B3TR",
     "r.showHere": "Pokaż tutaj moje odczyty",
     "r.none": "Brak automatycznego odczytu. Masz czytnik (P1, Home Assistant, Powerfox, Tibber)? Skonfiguruj go poniżej — stan licznika pojawi się wtedy tutaj i wyślesz go jednym dotknięciem. Nie masz czytnika albo w twoim kraju liczniki nie mają portu P1? Użyj karty 📸 Zdjęcie — zdjęcia działają wszędzie.",
-    "r.setup": "⚙️ Automatyczna konfiguracja (czytnik P1 / Powerfox / Tibber / Home Assistant)",
+    "r.setup": "⚙️ Skonfiguruj lub zmień czytnik",
     "r.pick": "Wybierz urządzenie i skopiuj gotową konfigurację — twój token jest już wpisany.",
     "r.guide": "Pełny poradnik krok po kroku ↗",
     "r.getToken": "Pobierz token urządzenia",
@@ -739,7 +748,7 @@ export default {
       },
       {
         "q": "Automatyczny odczyt (czytnik P1 / HomeWizard / Powerfox / Tibber)",
-        "a": "Z czytnikiem P1, Home Assistant lub innym czytnikiem licznik może sam wysyłać odczyt — wtedy już nigdy nie robisz zdjęć.\nMasz Powerfox (poweropti) lub Tibber Pulse? Wybierz go w konfiguracji: możemy pobierać odczyt z ich chmury, nic nie trzeba instalować.\nNajpierw wyślij jedno zgłoszenie ze zdjęciem (ustala ono punkt startowy), potem otwórz Licznik → link ⚡ na dole → ⚙️ Automatyczna konfiguracja, gdzie znajdziesz swój token i gotową konfigurację.\nPełny poradnik krok po kroku dla każdej konfiguracji: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "Z czytnikiem P1, Home Assistant lub innym czytnikiem licznik może sam wysyłać odczyt — wtedy już nigdy nie robisz zdjęć.\nMasz Powerfox (poweropti) lub Tibber Pulse? Wybierz go w konfiguracji: możemy pobierać odczyt z ich chmury, nic nie trzeba instalować.\nNajpierw wyślij jedno zgłoszenie ze zdjęciem (ustala ono punkt startowy), potem otwórz Licznik → link ⚡ na dole → ⚙️ Skonfiguruj lub zmień czytnik, gdzie znajdziesz swój token i gotową konfigurację.\nPełny poradnik krok po kroku dla każdej konfiguracji: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Gdzie wkleić kod konfiguracji?",

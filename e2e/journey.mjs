@@ -467,8 +467,13 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   await page.getByText(/✓ Verified|Verification failed/i).first().waitFor({ timeout: 90000 });
   await page.locator("input[inputmode=decimal]:visible").last().fill("1004");
   await wait(300);
+  // How the target works sits behind one line, closed at first (audit, 20 December).
+  const how = page.locator("[data-target-how]");
+  assert.equal(await how.getAttribute("open"), null, "the explanation starts closed");
+  await how.getByText("How is this calculated?").click(); await wait(200);
   await shot("02c-own-target");
   const own = page.locator("[data-own-target]");
+  assert.ok(await own.isVisible(), "opened, the line about the target shows");
   assert.equal(await own.count(), 1, "the line about the target is shown");
   assert.match(await own.innerText(), /^8 kWh a day for now — your own target \(90% of your 30-day average\) starts after 1[34] more measured days\.$/);
   // Two tariff registers: the field below is their sum, worked out by the app, so it
@@ -597,7 +602,7 @@ await step("Profile shows the wallet's GM NFT", async () => {
 await step("a reader: pair, push, and its reading appears", async () => {
   await page.locator(".bnav button").nth(1).click(); await wait(800);
   await page.getByText(/Have a meter reader/i).first().click(); await wait(1500);
-  await page.getByText(/Automatic setup/).first().click(); await wait(800);
+  await page.getByText(/Set up or change your reader/).first().click(); await wait(800);
   await page.getByRole("button", { name: /Get my device token/i }).click(); await wait(3000);
   await shot("06-token");
   const pair = lastCall("/meter/pair");
@@ -608,6 +613,11 @@ await step("a reader: pair, push, and its reading appears", async () => {
   await wait(17000); // the card polls every 15 s
   await shot("07-reader");
   assert.match(await text(), /1005\.5/, "the pushed reading shows in the app");
+  // The method switch says which one is chosen: filled and pressed (audit, 20 December).
+  assert.equal(await page.locator('[data-method="auto"]').getAttribute("aria-pressed"), "true", "Auto is the chosen one");
+  assert.equal(await page.locator('[data-method="photo"]').getAttribute("aria-pressed"), "false");
+  const fill = (sel) => page.locator(sel).evaluate((el) => getComputedStyle(el).backgroundColor);
+  assert.notEqual(await fill('[data-method="auto"]'), await fill('[data-method="photo"]'), "the chosen one is filled differently");
 });
 
 await step("an out-of-date helper: the app says so, with the line that updates it", async () => {
@@ -1415,7 +1425,10 @@ await step("mainnet rule: VeBetterDAO's member check and the Passport", async ()
     assert.equal(await gate.count(), 1, "the GM gate shows");
     assert.match(await gate.innerText(), /Voor leden van VeBetterDAO/);
     assert.equal(await gate.locator('[data-check="nft"]').getAttribute("data-ok"), "no", "no GM NFT");
-    assert.equal(await gate.locator('a[href="https://governance.vebetterdao.org"]').count(), 1, "where to get one");
+    assert.ok(await gate.locator('a[href="https://governance.vebetterdao.org"]').count() >= 1, "where to get one");
+    // One next step on top, with one button (audit, 20 December): the NFT first.
+    assert.equal(await gate.locator("[data-gate-next]").getAttribute("data-gate-next"), "has");
+    assert.match(await gate.locator("[data-gate-next]").innerText(), /Je volgende stap[\s\S]*Haal een Galaxy Member \(GM\) NFT op VeBetterDAO\.[\s\S]*Open VeBetterDAO ↗/i);
     // The server says no to a payout too, not only the app.
     const r = await fetch(`http://127.0.0.1:${API_PORT}/wallet/seen`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: ADDR }) });
     assert.equal((await r.json()).hasPass, false, "the server refuses this wallet");
@@ -1430,6 +1443,9 @@ await step("mainnet rule: VeBetterDAO's member check and the Passport", async ()
       assert.equal(await gate.locator(`[data-check="${id}"]`).getAttribute("data-ok"), want, `check ${id}`);
     }
     assert.match(await gate.innerText(), /Gestemd in de vorige ronde van VeBetterDAO/);
+    // The next step is now the vote, and when it counts.
+    assert.equal(await gate.locator("[data-gate-next]").getAttribute("data-gate-next"), "voted");
+    assert.match(await gate.locator("[data-gate-next]").innerText(), /Stem in deze ronde van VeBetterDAO — vanaf de volgende ronde doe je mee\./);
     await shot("12b-nl-gm-gate-novote");
     // It voted with that GM NFT (level 2): "Check again" opens the app.
     chain.voted = true;

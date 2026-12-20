@@ -178,6 +178,7 @@ export default {
     "m.firstSets": "Første aflæsning sætter dit startpunkt · besparelser udbetales fra den næste",
     "m.shared": "Ugens B3TR deles af alle: belønninger på {pct}%",
     "m.nearZero": "Næsten intet forbrug siden din sidste aflæsning — det registreres uden belønning. Tjek tallet?",
+    "m.howCalc": "Hvordan beregnes det?",
     "m.target.span": "Mål {bench} {unit} — {perDay} om dagen over de {days} dage siden din sidste aflæsning.",
     "m.target.day": "Mål {bench} {unit} om dagen. Går der længere tid mellem aflæsningerne, vokser målet med, op til {max} dage.",
     "m.target.own": "Dit eget mål: {perDay} {unit} om dagen — 90 % af dit gennemsnit over de sidste 30 dage.",
@@ -384,6 +385,14 @@ export default {
     "noacc.gm.unread": "Blockchainen kunne ikke tjekkes lige nu. Prøv igen om et minut.",
     "noacc.gm.get": "Få et GM NFT og dit Passport på VeBetterDAO ↗",
     "noacc.gm.retry": "Tjek igen",
+    "noacc.next.label": "Dit næste skridt",
+    "noacc.next.has": "Få en Galaxy Member (GM) NFT på VeBetterDAO.",
+    "noacc.next.main": "Forbind din Passports hovedwallet — denne er kun knyttet til den.",
+    "noacc.next.clean": "Dit Passport har et signal. Løs det først på VeBetterDAO.",
+    "noacc.next.level": "Opgrader din GM NFT til niveau 2 (Moon), og stem med den.",
+    "noacc.next.voted": "Stem i denne VeBetterDAO-runde — du er med fra næste runde.",
+    "noacc.next.passport": "Lad dit VeBetterDAO Passport tælle dig som person.",
+    "noacc.next.open": "Åbn VeBetterDAO ↗",
     "noacc.checking": "Tjekker denne wallets adgang…",
     "noacc.copy": "Kopiér adresse",
     "noacc.switch": "Brug en anden wallet",
@@ -583,7 +592,7 @@ export default {
     "r.lastPaid": " — senest udbetalt automatisk +{amount} B3TR",
     "r.showHere": "Vis mine aflæsninger her",
     "r.none": "Ingen automatisk aflæsning endnu. Har du en aflæser (P1, Home Assistant, Powerfox, Tibber)? Sæt den op nedenfor — så vises din målerstand her, klar til at indsende med ét tryk. Ingen aflæser, eller ingen P1/HAN-port i dit land? Brug fanen 📸 Billede — billeder virker overalt.",
-    "r.setup": "⚙️ Automatisk opsætning (P1-aflæser / Powerfox / Tibber / Home Assistant)",
+    "r.setup": "⚙️ Opsæt eller skift aflæser",
     "r.pick": "Vælg din enhed, og kopiér den færdige opsætning — dit token er allerede udfyldt.",
     "r.guide": "Komplet trin-for-trin-guide ↗",
     "r.getToken": "Hent mit enhedstoken",
@@ -739,7 +748,7 @@ export default {
       },
       {
         "q": "Automatisk aflæsning (P1-aflæser / HomeWizard / Powerfox / Tibber)",
-        "a": "Med en P1-aflæser, Home Assistant eller en anden aflæser kan din måler selv sende sin aflæsning — så skal du aldrig tage billeder igen.\nHar du en Powerfox (poweropti) eller en Tibber Pulse? Vælg den i opsætningen: vi kan hente din aflæsning fra deres cloud, intet at installere.\nLav først én indsendelse med billede (den sætter dit startpunkt), og åbn så Måler → ⚡-linket nederst → ⚙️ Automatisk opsætning for at få dit token og den færdige opsætning.\nKomplet trin-for-trin-guide til alle opsætninger: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "Med en P1-aflæser, Home Assistant eller en anden aflæser kan din måler selv sende sin aflæsning — så skal du aldrig tage billeder igen.\nHar du en Powerfox (poweropti) eller en Tibber Pulse? Vælg den i opsætningen: vi kan hente din aflæsning fra deres cloud, intet at installere.\nLav først én indsendelse med billede (den sætter dit startpunkt), og åbn så Måler → ⚡-linket nederst → ⚙️ Opsæt eller skift aflæser for at få dit token og den færdige opsætning.\nKomplet trin-for-trin-guide til alle opsætninger: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Hvor skal jeg indsætte opsætningskoden?",

@@ -178,6 +178,7 @@ export default {
     "m.firstSets": "最初の検針値で開始点が決まります · 節約分の報酬は次回から",
     "m.shared": "今週のB3TRは全員で分け合います：報酬は{pct}%",
     "m.nearZero": "前回の検針以降、使用量がほとんどありません。この場合は報酬なしで記録されます。数値を確認しますか？",
+    "m.howCalc": "計算方法は?",
     "m.target.span": "目標 {bench} {unit}：前回の検針から{days}日間、1日あたり{perDay}。",
     "m.target.day": "目標は1日あたり{bench} {unit}。検針の間隔を空けると、最大{max}日分まで目標も増えます。",
     "m.target.own": "あなた専用の目標：1日あたり{perDay} {unit}（過去30日間の平均の90%）。",
@@ -384,6 +385,14 @@ export default {
     "noacc.gm.unread": "現在ブロックチェーンを確認できませんでした。1分後にもう一度お試しください。",
     "noacc.gm.get": "VeBetterDAOでGM NFTとPassportを取得 ↗",
     "noacc.gm.retry": "再確認",
+    "noacc.next.label": "次のステップ",
+    "noacc.next.has": "VeBetterDAO で Galaxy Member (GM) NFT を入手してください。",
+    "noacc.next.main": "Passport のメインウォレットを接続してください。このウォレットはリンクされているだけです。",
+    "noacc.next.clean": "Passport にシグナルがあります。まず VeBetterDAO で解決してください。",
+    "noacc.next.level": "GM NFT をレベル2(Moon)に上げて、それで投票してください。",
+    "noacc.next.voted": "今回の VeBetterDAO ラウンドで投票してください。次のラウンドから参加できます。",
+    "noacc.next.passport": "VeBetterDAO Passport で人として認められるようにしてください。",
+    "noacc.next.open": "VeBetterDAO を開く ↗",
     "noacc.checking": "このウォレットのアクセス権を確認中…",
     "noacc.copy": "アドレスをコピー",
     "noacc.switch": "別のウォレットを使う",
@@ -583,7 +592,7 @@ export default {
     "r.lastPaid": " — 前回 +{amount} B3TR を自動で支払い済み",
     "r.showHere": "ここに検針値を表示",
     "r.none": "自動の検針値はまだありません。リーダー(P1、Home Assistant、Powerfox、Tibber)をお持ちですか?下で設定すると、メーターの合計値がここに表示され、ワンタップで送信できます。リーダーがない、またはお住まいの国にP1ポートがない場合は、📸 写真タブをご利用ください。写真はどこでも使えます。",
-    "r.setup": "⚙️ 自動設定(P1リーダー / Powerfox / Tibber / Home Assistant)",
+    "r.setup": "⚙️ リーダーの設定・変更",
     "r.pick": "お使いの機器を選び、用意された設定をコピーしてください。トークンは入力済みです。",
     "r.guide": "詳しい手順ガイド ↗",
     "r.getToken": "デバイストークンを取得",
@@ -739,7 +748,7 @@ export default {
       },
       {
         "q": "自動検針（P1 リーダー / HomeWizard / Powerfox / Tibber）",
-        "a": "P1 リーダーや Home Assistant などのリーダーがあれば、メーターが自分で検針値を送信するので、もう撮影する必要はありません。\nPowerfox（poweropti）や Tibber Pulse をお持ちですか？設定でそれを選ぶだけで、各社のクラウドから検針値を取得します。インストールは不要です。\nまず写真で1回送信し（これがスタート地点になります）、「メーター」→ 下部の ⚡ リンク → ⚙️ 自動設定 を開くと、トークンとすぐに使える設定が表示されます。\nすべての設定方法の詳しい手順ガイド： https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "P1 リーダーや Home Assistant などのリーダーがあれば、メーターが自分で検針値を送信するので、もう撮影する必要はありません。\nPowerfox（poweropti）や Tibber Pulse をお持ちですか？設定でそれを選ぶだけで、各社のクラウドから検針値を取得します。インストールは不要です。\nまず写真で1回送信し（これがスタート地点になります）、「メーター」→ 下部の ⚡ リンク → ⚙️ リーダーの設定・変更 を開くと、トークンとすぐに使える設定が表示されます。\nすべての設定方法の詳しい手順ガイド： https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "設定コードはどこに貼り付けますか？",

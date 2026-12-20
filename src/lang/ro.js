@@ -178,6 +178,7 @@ export default {
     "m.firstSets": "Prima citire îți stabilește punctul de plecare · economiile se plătesc de la următoarea",
     "m.shared": "B3TR din săptămâna asta se împart între toți: recompense la {pct}%",
     "m.nearZero": "Aproape niciun consum de la ultima ta citire — asta se înregistrează fără recompensă. Verifici numărul?",
+    "m.howCalc": "Cum se calculează?",
     "m.target.span": "Ținta: {bench} {unit} — {perDay} pe zi pentru cele {days} zile de la ultima ta citire.",
     "m.target.day": "Ținta: {bench} {unit} pe zi. Dacă lași mai mult timp între citiri, ținta crește odată cu el, până la {max} zile.",
     "m.target.own": "Ținta ta proprie: {perDay} {unit} pe zi — 90% din media ta din ultimele 30 de zile.",
@@ -384,6 +385,14 @@ export default {
     "noacc.gm.unread": "Blockchainul nu a putut fi verificat chiar acum. Încearcă din nou peste un minut.",
     "noacc.gm.get": "Obține un GM NFT și Passport-ul pe VeBetterDAO ↗",
     "noacc.gm.retry": "Verifică din nou",
+    "noacc.next.label": "Următorul tău pas",
+    "noacc.next.has": "Obține un NFT Galaxy Member (GM) pe VeBetterDAO.",
+    "noacc.next.main": "Conectează portofelul principal al Passport-ului tău — acesta e doar legat de el.",
+    "noacc.next.clean": "Passport-ul tău are un semnal. Rezolvă-l mai întâi pe VeBetterDAO.",
+    "noacc.next.level": "Ridică NFT-ul GM la nivelul 2 (Moon) și votează cu el.",
+    "noacc.next.voted": "Votează în această rundă VeBetterDAO — participi din runda următoare.",
+    "noacc.next.passport": "Fă ca Passport-ul VeBetterDAO să te numere ca persoană.",
+    "noacc.next.open": "Deschide VeBetterDAO ↗",
     "noacc.checking": "Se verifică accesul acestui portofel…",
     "noacc.copy": "Copiază adresa",
     "noacc.switch": "Folosește alt portofel",
@@ -583,7 +592,7 @@ export default {
     "r.lastPaid": " — ultima plată automată: +{amount} B3TR",
     "r.showHere": "Arată-mi citirile aici",
     "r.none": "Încă nicio citire automată. Ai un cititor (P1, Home Assistant, Powerfox, Tibber)? Configurează-l mai jos — totalul contorului apare apoi aici și îl trimiți dintr-o atingere. N-ai cititor sau în țara ta nu există port P1? Folosește fila 📸 Poză — pozele merg peste tot.",
-    "r.setup": "⚙️ Configurare automată (cititor P1 / Powerfox / Tibber / Home Assistant)",
+    "r.setup": "⚙️ Configurează sau schimbă cititorul",
     "r.pick": "Alege-ți dispozitivul și copiază configurarea gata făcută — tokenul tău e deja completat.",
     "r.guide": "Ghid complet pas cu pas ↗",
     "r.getToken": "Obține tokenul dispozitivului",
@@ -739,7 +748,7 @@ export default {
       },
       {
         "q": "Citire automată (cititor P1 / HomeWizard / Powerfox / Tibber)",
-        "a": "Cu un cititor P1, Home Assistant sau alt cititor, contorul își poate trimite singur citirea — și nu mai faci niciodată poze.\nAi un Powerfox (poweropti) sau un Tibber Pulse? Alege-l la configurare: îți putem prelua citirea din cloudul lor, fără nimic de instalat.\nFă mai întâi o trimitere cu poză (îți stabilește punctul de plecare), apoi deschide Contor → linkul ⚡ de jos → ⚙️ Configurare automată, pentru token și configurarea gata făcută.\nGhid complet pas cu pas pentru fiecare variantă: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "Cu un cititor P1, Home Assistant sau alt cititor, contorul își poate trimite singur citirea — și nu mai faci niciodată poze.\nAi un Powerfox (poweropti) sau un Tibber Pulse? Alege-l la configurare: îți putem prelua citirea din cloudul lor, fără nimic de instalat.\nFă mai întâi o trimitere cu poză (îți stabilește punctul de plecare), apoi deschide Contor → linkul ⚡ de jos → ⚙️ Configurează sau schimbă cititorul, pentru token și configurarea gata făcută.\nGhid complet pas cu pas pentru fiecare variantă: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Unde lipesc codul de configurare?",

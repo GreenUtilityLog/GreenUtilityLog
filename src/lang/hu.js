@@ -178,6 +178,7 @@ export default {
     "m.firstSets": "Az első mérőállás a kiindulási érték · a megtakarítás a következőtől fizet",
     "m.shared": "Az e heti B3TR-en mindenki osztozik: a jutalmak mértéke {pct}%",
     "m.nearZero": "Az előző mérőállásod óta szinte nincs fogyasztás — ezt jutalom nélkül rögzítjük. Ellenőrzöd a számot?",
+    "m.howCalc": "Hogyan számoljuk?",
     "m.target.span": "Célérték: {bench} {unit} — napi {perDay}, az előző mérőállásod óta eltelt napok száma: {days}.",
     "m.target.day": "Célérték: napi {bench} {unit}. Ha több idő telik el két mérőállás között, a célérték is vele nő, legfeljebb {max} napig.",
     "m.target.own": "A saját célod: napi {perDay} {unit} — az utolsó 30 nap átlagod 90%-a.",
@@ -384,6 +385,14 @@ export default {
     "noacc.gm.unread": "A blokkláncot most nem sikerült ellenőrizni. Próbáld újra egy perc múlva.",
     "noacc.gm.get": "Szerezz GM NFT-t és Passportot a VeBetterDAO-n ↗",
     "noacc.gm.retry": "Újraellenőrzés",
+    "noacc.next.label": "A következő lépésed",
+    "noacc.next.has": "Szerezz egy Galaxy Member (GM) NFT-t a VeBetterDAO-n.",
+    "noacc.next.main": "Csatlakoztasd a Passportod fő tárcáját — ez csak hozzá van kapcsolva.",
+    "noacc.next.clean": "A Passportodon jelzés van. Előbb rendezd a VeBetterDAO-n.",
+    "noacc.next.level": "Fejleszd a GM NFT-det 2-es szintre (Moon), és szavazz vele.",
+    "noacc.next.voted": "Szavazz ebben a VeBetterDAO-fordulóban — a következőtől már részt veszel.",
+    "noacc.next.passport": "Érd el, hogy a VeBetterDAO Passport személyként számoljon.",
+    "noacc.next.open": "VeBetterDAO megnyitása ↗",
     "noacc.checking": "A tárca hozzáférésének ellenőrzése…",
     "noacc.copy": "Cím másolása",
     "noacc.switch": "Másik tárca használata",
@@ -583,7 +592,7 @@ export default {
     "r.lastPaid": " — legutóbb automatikusan kifizetve: +{amount} B3TR",
     "r.showHere": "Mérőállásaim megjelenítése itt",
     "r.none": "Még nincs automatikus mérőállás. Van leolvasód (P1, Home Assistant, Powerfox, Tibber)? Állítsd be lent — a mérőállásod ezután itt jelenik meg, és egy koppintással beküldheted. Nincs leolvasód, vagy az országodban nincs P1 port? Használd a 📸 Fotó fület — a fotó mindenhol működik.",
-    "r.setup": "⚙️ Automatikus beállítás (P1-olvasó / Powerfox / Tibber / Home Assistant)",
+    "r.setup": "⚙️ Olvasó beállítása vagy cseréje",
     "r.pick": "Válaszd ki az eszközödet, és másold ki a kész beállítást — a tokened már benne van.",
     "r.guide": "Teljes, lépésenkénti útmutató ↗",
     "r.getToken": "Eszköztoken lekérése",
@@ -739,7 +748,7 @@ export default {
       },
       {
         "q": "Automatikus leolvasás (P1-olvasó / HomeWizard / Powerfox / Tibber)",
-        "a": "P1-olvasóval, Home Assistanttal vagy más leolvasóval a mérőd maga küldi a mérőállást — így soha többé nem kell fotóznod.\nVan Powerfoxod (poweropti) vagy Tibber Pulse-od? Válaszd ki a beállításnál: a mérőállást a felhőjükből kérjük le, semmit nem kell telepíteni.\nElőbb küldj be egy fotót (ez adja a kiindulási értéket), majd nyisd meg: Mérő → a ⚡ link lent → ⚙️ Automatikus beállítás — itt kapod meg a tokenedet és a kész beállítást.\nTeljes, lépésenkénti útmutató minden beállításhoz: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "P1-olvasóval, Home Assistanttal vagy más leolvasóval a mérőd maga küldi a mérőállást — így soha többé nem kell fotóznod.\nVan Powerfoxod (poweropti) vagy Tibber Pulse-od? Válaszd ki a beállításnál: a mérőállást a felhőjükből kérjük le, semmit nem kell telepíteni.\nElőbb küldj be egy fotót (ez adja a kiindulási értéket), majd nyisd meg: Mérő → a ⚡ link lent → ⚙️ Olvasó beállítása vagy cseréje — itt kapod meg a tokenedet és a kész beállítást.\nTeljes, lépésenkénti útmutató minden beállításhoz: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Hová illesszem be a beállítókódot?",
