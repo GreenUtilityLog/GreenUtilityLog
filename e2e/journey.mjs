@@ -697,7 +697,7 @@ await step("Dutch: the app, and the server's messages", async () => {
   await page.getByRole("button", { name: /settings/i }).first().click(); await wait(800);
   // One dropdown with every language, like the other settings rows.
   const picker = page.locator("select[aria-label]").first();
-  assert.equal(await picker.locator("option").count(), 21, "21 languages in the dropdown");
+  assert.equal(await picker.locator("option").count(), 22, "22 languages in the dropdown");
   assert.equal(await page.getByRole("radio").count(), 0, "no wall of language buttons");
   // The owner, 3 December: it was too big. It shows at the row's size (13px); the
   // real select over it keeps 16px, so an iPhone doesn't zoom in on a tap.

@@ -1,0 +1,541 @@
+{
+ "name": "한국어",
+ "kicker": "설정 가이드",
+ "h1": "계량기 사진 없이 보상 받기",
+ "lede": "보통은 계량기 사진을 찍어서 B3TR을 받아요. 집에 이미 계량기를 읽을 수 있는 기기가 있다면, 그 기기가 대신 검침값을 보내 줄 수 있어요 — 그러면 다시는 사진을 찍을 필요가 없어요. 아래에서 내 설정을 찾는 것부터 시작하세요.",
+ "s_routes": "어떤 설정을 사용하고 있나요?",
+ "s_token": "모든 자동 경로 공통: 토큰 받기",
+ "s_a": "경로 A — Home Assistant (모든 계량기)",
+ "s_b": "경로 B — Home Assistant 없이 HomeWizard P1 사용",
+ "b_buy": "<b>아직 HomeWizard P1이 없나요?</b> <a href=\"https://www.homewizard.com/nl/p1-meter/?coupon=ref-p1-2390815-fd780d4\" target=\"_blank\" rel=\"sponsored noopener\">HomeWizard P1 Meter 주문하기</a> — Green Utility Log를 후원하는 추천 링크예요.",
+ "s_c": "경로 C — 다른 리더기 (P1 리더기, Tasmota 읽기 헤드)",
+ "s_claim": "마지막으로: 보상은 자동으로 지급돼요",
+ "s_trouble": "잘 안 될 때",
+ "routes": [
+  [
+   "Home Assistant를 사용해요",
+   "HA가 이미 읽고 있는 거의 모든 계량기와 함께 작동해요. 우리 통합 구성요소를 설치하거나, YAML 몇 줄을 붙여 넣으세요.",
+   1,
+   "가장 쉬움"
+  ],
+  [
+   "HomeWizard P1이 있어요",
+   "Home Assistant가 필요 없어요. 🇳🇱 🇧🇪 🇱🇺 🇩🇰 🇸🇪 🇭🇺에서 작동해요 — 작은 도우미 프로그램이 네트워크에서 계량기를 스스로 찾아요.",
+   2,
+   "약간의 기술 지식"
+  ],
+  [
+   "다른 리더기가 있어요",
+   "P1 Monitor, Tasmota 읽기 헤드(Hichi), 또는 계량기의 kWh 합계를 네트워크에서 JSON으로 제공하는 리더기라면 무엇이든 돼요.",
+   3,
+   "기술적"
+  ],
+  [
+   "Powerfox (poweropti)가 있어요",
+   "독일에서 흔히 쓰여요. Powerfox 클라우드에서 검침값을 가져올 수 있어요 — 설치할 것도, 계속 켜 둘 것도 없어요.",
+   1,
+   "가장 쉬움"
+  ],
+  [
+   "Tibber Pulse가 있어요",
+   "스웨덴, 노르웨이, 덴마크, 핀란드에서 흔히 쓰여요. 개인 토큰으로 Tibber에서 검침값을 가져와요 — 설치할 것이 없어요.",
+   1,
+   "가장 쉬움"
+  ],
+  [
+   "해당 사항 없음",
+   "그럼 계속 계량기 사진을 찍으세요. 똑같이 잘 작동하고 받는 보상도 똑같아요. 설정할 것이 없어요.",
+   0,
+   "설정 불필요"
+  ]
+ ],
+ "baseline_t": "먼저 한 번만: 시작값 설정하기",
+ "baseline_b": "어떤 경로를 고르든, 먼저 앱에서 <strong>평소처럼 사진을 한 번 제출</strong>하세요. 그래야 앱이 계량기의 시작값을 알 수 있어요 — 이 단계가 없으면 자동 검침값에 대한 보상을 지급할 수 없어요.",
+ "token": [
+  [
+   "기기 토큰 복사하기",
+   "앱에서: <span class=\"k\">「계량기」 → ⚡ P1 리더기가 있나요? → 「⚙️ 자동 설정」 → 「기기 토큰 받기」</span>. 토큰을 복사하세요.",
+   "이게 무엇인가요",
+   "“이 검침값들은 내 지갑의 것”이라고 알려 주는 긴 코드예요. 비공개로 보관하세요 — 이 코드를 가진 사람은 누구나 내 이름으로 검침값을 보낼 수 있어요."
+  ]
+ ],
+ "a_intro": "두 가지 방법이 있어요. 우리 통합 구성요소가 가장 쉽고, Home Assistant에 이미 표시되는 <em>모든</em> 계량기와 함께 작동해요. 아무것도 설치하고 싶지 않다면 YAML로 같은 일을 직접 할 수 있어요.",
+ "a1_t": "우리 통합 구성요소 사용 (권장)",
+ "a1": [
+  [
+   "HACS에 추가하기",
+   "Home Assistant에서: <span class=\"k\">HACS → ⋮ (오른쪽 위) → Custom repositories</span>. 아래 주소를 붙여 넣고, 유형으로 <strong>Integration</strong>을 선택한 뒤 Add를 누르세요.",
+   "code",
+   "https://github.com/GreenUtilityLog/GreenUtilityLog",
+   "저장소 주소"
+  ],
+  [
+   "설치하고 다시 시작하기",
+   "HACS 목록에서 <strong>GreenUtilityLog</strong>를 열고 <strong>Download</strong>를 누른 다음, Home Assistant를 다시 시작하세요.",
+   null,
+   null,
+   null
+  ],
+  [
+   "통합 구성요소 추가하기",
+   "<span class=\"k\">Settings → Devices &amp; services → Add integration</span>으로 가서 <strong>GreenUtilityLog</strong>를 검색하세요. 토큰을 붙여 넣고, <strong>누적 kWh</strong> 값을 가진 센서를 고른 뒤, 얼마나 자주 보낼지 선택하세요.",
+   "see",
+   "작동하는지 확인하기",
+   "계량기 합계가 담긴 <span class=\"k\">Last sent reading</span> 센서가 나타나요. 속성에서 전송 시각과, 오류가 있었다면 그 내용을 볼 수 있어요."
+  ]
+ ],
+ "a2_t": "직접 고른 센서 사용 (모든 계량기)",
+ "a2": [
+  [
+   "계량기 센서 찾기",
+   "Home Assistant에서: <span class=\"k\">Developer tools → States</span>. <em>import</em>로 필터링한 뒤, 단위가 kWh이고 값이 계속 올라가는 센서를 고르세요 — 그게 바로 합계예요. 엔티티 ID는 설치마다 다르니 내 것을 사용하세요.",
+   null,
+   null,
+   null
+  ],
+  [
+   "다음 줄 추가하기",
+   "<span class=\"k\">configuration.yaml</span>에 이 내용을 넣고, 엔티티와 토큰을 내 것으로 바꾼 다음 Home Assistant를 다시 시작하세요.",
+   "code",
+   "rest_command:\n  gul_push:\n    url: \"https://greenutilitylog-rewards.onrender.com/meter-ingest\"\n    method: POST\n    content_type: \"application/json\"\n    timeout: 90  # seconds: the server can take a minute to wake up\n    payload: '{\"token\":\"YOUR_TOKEN\",\"reading\":{{ states(\"sensor.YOUR_ENTITY\") | float }}}'\n\n# automations.yaml — twice a day (you can claim once per 20h)\n- alias: Push meter to GreenUtilityLog\n  trigger: { platform: time_pattern, hours: \"/12\" }\n  # only a real kWh total: not 0 after a restart, not unavailable\n  condition:\n    - condition: template\n      value_template: '{{ is_number(states(\"sensor.YOUR_ENTITY\")) and states(\"sensor.YOUR_ENTITY\") | float > 0 and state_attr(\"sensor.YOUR_ENTITY\", \"unit_of_measurement\") == \"kWh\" }}'\n  action: { service: rest_command.gul_push }",
+   "configuration.yaml + automations.yaml"
+  ]
+ ],
+ "b": [
+  [
+   "Local API 켜기",
+   "<strong>HomeWizard Energy</strong> 앱에서: <span class=\"k\">Settings → Meters → your P1 → Local API → ON</span>. 이렇게 하면 내 네트워크에서 계량기를 읽을 수 있어요.",
+   null,
+   null,
+   null
+  ],
+  [
+   "PowerShell(또는 터미널) 열기",
+   "<strong>Windows:</strong> 시작을 누르고 <em>PowerShell</em>을 입력한 뒤 Enter를 누르세요. <strong>Mac:</strong> <em>터미널</em>을 여세요. <strong>Raspberry Pi / NAS:</strong> 자체 터미널을 쓰거나 SSH로 접속하세요. 아래 내용은 모두 그 창에 입력해요. Mac에서는 터미널이 처음 열린 홈 폴더에 그대로 머무르세요(5단계 참고).",
+   null,
+   null,
+   null
+  ],
+  [
+   "Node가 이미 있는지 확인하기",
+   "이렇게 입력하고 Enter를 누르세요. 버전 번호가 나오고 <span class=\"k\">v22</span> 이상이라면 준비된 거예요(그보다 오래된 버전이라면 다음 단계도 진행하세요. 더 이상 보안 업데이트를 받지 못해요). 그러면 다음 단계는 건너뛰어도 돼요. 대신 오류가 나오면 Node가 아직 설치되지 않은 거예요.",
+   "code",
+   "node -v",
+   "Windows · Mac · Linux"
+  ],
+  [
+   "오류가 났다면 Node.js 설치하기",
+   "<strong>Windows:</strong> 아래 줄을 붙여 넣으세요. 소스 약관에 동의하라고 하면 <span class=\"k\">Y</span>를 누르세요. <strong>Mac:</strong> nodejs.org의 LTS 설치 프로그램을 쓰거나 <span class=\"k\">brew install node</span>를 실행하세요. <strong>Raspberry Pi / Debian:</strong> <span class=\"k\">sudo apt install nodejs</span> (Node 22 이상이 필요해요 — 이전 버전은 더 이상 보안 업데이트를 받지 못해요. Debian/Ubuntu는 오래된 버전을 제공하는 경우가 많으니, 그럴 때는 nodesource.com의 설치 프로그램을 사용하세요). 그다음 <strong>그 창을 닫고 새 창을 여세요</strong> — 이미 열려 있던 창은 예전 PATH를 그대로 쓰기 때문에 <span class=\"k\">node</span>를 여전히 찾지 못해요. <span class=\"k\">node -v</span>로 다시 확인하세요.",
+   "code",
+   "winget install OpenJS.NodeJS.LTS",
+   "Windows — PowerShell"
+  ],
+  [
+   "한 줄을 붙여 넣고 Enter 누르기",
+   "도우미 프로그램을 내려받고 첫 검침값을 보내요. 또 하루에 두 번 보고하도록 스스로 예약해 두기 때문에(Windows: 작업 스케줄러 · Mac / Linux / Pi: cron), 그 후에는 창을 닫아도 되고 다시 시작한 뒤에도 계속 작동해요. 직접 실행하는 건 이번 한 번뿐이에요. <strong>Mac:</strong> 새로 연 터미널의 홈 폴더에서 붙여 넣으세요 — 먼저 데스크탑, 문서, 다운로드 폴더로 <span class=\"k\">cd</span> 하지 마세요. macOS는 예약 작업(cron)이 그 폴더의 파일을 읽지 못하게 막기 때문에 절대 실행되지 않아요.",
+   "code2",
+   [
+    "iwr -UseBasicParsing https://greenutilitylog.github.io/GreenUtilityLog/gul.js -OutFile gul.js; node gul.js --install",
+    "curl -fsSL https://greenutilitylog.github.io/GreenUtilityLog/gul.js -o gul.js && node gul.js --install"
+   ],
+   [
+    "Windows — PowerShell",
+    "Mac · Linux · Raspberry Pi"
+   ]
+  ],
+  [
+   "토큰을 물어보면 붙여 넣기",
+   "한 번만 물어보고 기억해요. 그 뒤로는 예약 작업이 저장된 토큰을 사용해요. 이어서 예약을 설정하고, 계량기를 찾아 첫 검침값을 보내요.",
+   "see",
+   "보여야 하는 내용(순서대로)",
+   "<span class=\"k\">Paste your device token…</span> → <span class=\"k\">Scheduled…</span> → <span class=\"k\">found HomeWizard at 192.168.…</span> → <span class=\"k\">pushed 8421.3 kWh ✓</span>"
+  ]
+ ],
+ "c_intro": "같은 도우미 프로그램으로 로그인 없이 HTTP를 통해 계량기의 kWh 합계를 JSON으로 제공하는 네트워크상의 모든 기기를 읽을 수 있어요 — 어디에 있는지만 알려 주면 돼요. 모든 리더기가 그런 건 아니에요: dsmr-reader의 API는 키가 필요하고, Shelly는 계량기의 레지스터가 아니라 자체적으로 측정한 에너지를 세요. 먼저 경로 B의 2–4단계(터미널과 Node)를 진행하세요. 아래 명령만 달라요.",
+ "c": [
+  [
+   "리더기의 데이터 URL 찾기",
+   "리더기의 웹 페이지를 열고 원시 JSON을 반환하는 주소를 찾으세요(보통 <span class=\"k\">/api/v1/data</span>나 <span class=\"k\">/api/v2/sm/actual</span> 같은 형태예요). 정확한 경로는 브랜드마다 달라요 — 리더기의 설명서를 확인하세요.",
+   null,
+   null,
+   null
+  ],
+  [
+   "그 URL로 도우미 시작하기",
+   "예시 주소 자리에 내 주소를 넣으세요. 토큰은 도우미가 직접 물어봐요. 검침값을 자동으로 찾지 못하면, 그 JSON 안의 kWh 값까지 이어지는 점 경로를 <span class=\"k\">--field=</span> 뒤에 붙여 추가하세요. 합계 없이 요금 레지스터 두 개만 있나요(예: P1 Monitor)? 두 경로를 <span class=\"k\">+</span>로 이으면 그 합계를 보내요. 예: <span class=\"k\">--field=0.CONSUMPTION_KWH_LOW+0.CONSUMPTION_KWH_HIGH</span>.",
+   "code2",
+   [
+    "iwr -UseBasicParsing https://greenutilitylog.github.io/GreenUtilityLog/gul.js -OutFile gul.js; node gul.js --install --url=http://192.168.1.60/api/v1/data",
+    "curl -fsSL https://greenutilitylog.github.io/GreenUtilityLog/gul.js -o gul.js && node gul.js --install --url=http://192.168.1.60/api/v1/data"
+   ],
+   [
+    "Windows — PowerShell",
+    "Mac · Linux · Raspberry Pi"
+   ]
+  ],
+  [
+   "Tasmota 읽기 헤드(Hichi)인가요?",
+   "<span class=\"k\">--url=</span> 대신 IP와 함께 <span class=\"k\">--tasmota=</span>를 사용하세요. 도우미가 계량기 합계(<span class=\"k\">Total_in</span>)를 스스로 읽어요. 독일, 오스트리아, 스위스 계량기에서 흔해요.",
+   "code2",
+   [
+    "iwr -UseBasicParsing https://greenutilitylog.github.io/GreenUtilityLog/gul.js -OutFile gul.js; node gul.js --tasmota=192.168.1.70 --install",
+    "curl -fsSL https://greenutilitylog.github.io/GreenUtilityLog/gul.js -o gul.js && node gul.js --tasmota=192.168.1.70 --install"
+   ],
+   [
+    "Windows — PowerShell",
+    "Mac · Linux · Raspberry Pi"
+   ]
+  ],
+  [
+   "작동하는지 확인하기",
+   "도우미가 보낸 값을 출력해요.",
+   "see",
+   "예상 출력",
+   "<span class=\"k\">pushed 8421.3 kWh ✓</span>"
+  ]
+ ],
+ "claim": [
+  [
+   "검침값이 자동으로 나타나요",
+   "앱에서 <strong>「계량기」</strong>를 여세요. <strong>「⚡ 자동 검침」</strong> 패널에 <span class=\"k\">연결됨 — … kWh 수신</span>이 표시되고, 계량기 합계와 도착 시각도 함께 보여요.",
+   null,
+   null,
+   null
+  ],
+  [
+   "보상은 자동으로 지급돼요",
+   "누를 것이 없어요: 각 검침값은 도착하면 하루 최대 한 번 자동으로 지급되고, 패널의 <strong>타임라인</strong>에 <span class=\"k\">지급됨 +… B3TR</span>이 표시돼요. 기다리기 싫다면 <strong>「지금 받기」</strong>로 같은 일을 할 수 있어요.",
+   null,
+   null,
+   null
+  ]
+ ],
+ "s_country": "내가 사는 곳에서도 되나요?",
+ "country_intro": "계량기의 포트는 나라마다 달라서 모든 리더기가 어디서나 작동하지는 않아요. 언제나 되는 방법: <strong>Home Assistant에 이미 계량기 합계가 표시된다면 경로 A가 작동해요</strong> — 어느 나라에 있든 상관없어요.",
+ "country_th": [
+  "국가",
+  "계량기에 있는 것",
+  "사용할 방법"
+ ],
+ "country_rows": [
+  [
+   "🇳🇱 네덜란드",
+   "P1 포트 (RJ12)",
+   "모든 경로 가능. HomeWizard는 바로 작동해요."
+  ],
+  [
+   "🇧🇪 벨기에",
+   "P1 포트 (RJ12, 기본적으로 꺼져 있음)",
+   "포트를 켜면 모든 경로 가능: Fluvius 포털에서 무료로 켤 수 있어요(다른 배전 사업자라면 해당 사업자에게 문의하세요)."
+  ],
+  [
+   "🇱🇺 룩셈부르크",
+   "P1 포트 (Smarty, 암호화됨)",
+   "HomeWizard P1: 배전 사업자에게 P1 키를 한 번 요청하세요. 또는 Home Assistant."
+  ],
+  [
+   "🇸🇪 스웨덴 · 🇫🇮 핀란드",
+   "HAN 포트 (RJ12)",
+   "🇸🇪 HomeWizard P1 (경로 B) — 배전 사업자가 먼저 포트를 켜야 할 수도 있어요. Tibber Pulse: 경로 E. 그 외에는 P1/HAN 리더기나 Home Assistant."
+  ],
+  [
+   "🇩🇰 덴마크",
+   "P1 (기본적으로 꺼져 있음) 또는 HAN",
+   "HomeWizard P1 (경로 B), 배전 사업자가 P1 포트를 켜 준 뒤에 가능 — HAN 포트는 변환기가 필요해요. Tibber Pulse: 경로 E. 그 외에는 맞는 커넥터가 있는 리더기나 Home Assistant."
+  ],
+  [
+   "🇭🇺 헝가리",
+   "P1 포트 (배전 사업자에 따라 다름)",
+   "일부 계량기에서는 HomeWizard P1 — 먼저 HomeWizard의 목록을 확인하세요. 또는 Home Assistant나 사진."
+  ],
+  [
+   "🇳🇴 노르웨이",
+   "HAN (RJ45, M-BUS)",
+   "Tibber Pulse: 경로 E. 그 외에는 노르웨이용 HAN 리더기 + Home Assistant."
+  ],
+  [
+   "🇩🇪 독일",
+   "스마트 미터 게이트웨이 / 광학 헤드",
+   "Powerfox poweropti: 경로 D. Tasmota 읽기 헤드(Hichi): 경로 C. 그 외에는 Home Assistant."
+  ],
+  [
+   "🇸🇮 슬로베니아",
+   "많은 계량기에 P1 포트 (때때로 암호화됨)",
+   "아마 P1 리더기와 Home Assistant — 아직 테스트하지 않았어요."
+  ],
+  [
+   "🇬🇷 그리스 · 🇭🇷 크로아티아 · 🇹🇷 튀르키예",
+   "아직 확인된 고객용 포트 없음",
+   "지금은 사진으로."
+  ],
+  [
+   "🇷🇴 루마니아 · 🇧🇬 불가리아 · 그 밖의 발칸 국가",
+   "아직 확인된 고객용 포트 없음",
+   "지금은 사진으로."
+  ],
+  [
+   "🇦🇹 오스트리아",
+   "고객 인터페이스 (M-Bus) / 광학 포트",
+   "Tibber Pulse: 경로 E. Tasmota 읽기 헤드(Hichi): 경로 C. 그 외에는 Home Assistant."
+  ],
+  [
+   "🇨🇭 스위스",
+   "고객 인터페이스 / 광학 포트",
+   "Tasmota 읽기 헤드(Hichi): 경로 C. 그 외에는 Home Assistant."
+  ],
+  [
+   "🇫🇷 프랑스",
+   "Linky: TIC 포트",
+   "P1 포트가 없어서 지금은 Home Assistant만 가능해요(예: ZLinky 사용). 또는 사진."
+  ],
+  [
+   "🇬🇧 영국",
+   "SMETS2: 포트 없음 (Zigbee)",
+   "P1 포트가 없어서 지금은 Home Assistant만 가능해요(예: Hildebrand Glow 사용). 또는 사진."
+  ],
+  [
+   "🇪🇸 스페인",
+   "포트 없음",
+   "P1 포트가 없어서 지금은 Home Assistant만 가능해요(예: Datadis 사용). 또는 사진."
+  ],
+  [
+   "🇮🇹 이탈리아",
+   "Chain 2 (Sinapsi Alfa 같은 기기 필요)",
+   "P1 포트가 없어서 지금은 Home Assistant만 가능해요. 또는 사진."
+  ],
+  [
+   "🇺🇸 🇨🇦 미국 및 캐나다",
+   "P1 포트 없음 (Zigbee, 전력 회사가 활성화한 경우에만)",
+   "디스플레이에 kWh 합계가 표시되면 사진. 전력 회사가 허용하는 곳에서는 Home Assistant + Rainforest EAGLE. 퀘벡 (Hydro-Québec): 사진만 가능."
+  ],
+  [
+   "그 밖의 지역",
+   "다양함",
+   "Home Assistant가 계량기를 읽을 수 있다면 경로 A가 작동해요."
+  ]
+ ],
+ "country_close": "잘 모르겠나요? Home Assistant를 열고 Developer tools → States에서 계량기를 찾아보세요. kWh 값이 있고 계속 올라가고 있다면 준비가 끝난 거예요. HomeWizard P1을 쓰시나요? <a href=\"https://helpdesk.homewizard.com/nl/articles/5935311-werkt-de-p1-meter-met-mijn-slimme-meter\">HomeWizard 목록</a>에서 계량기를 확인해 보세요.",
+ "be_t": "🇧🇪 벨기에 (Fluvius 계량기)",
+ "be_b": "벨기에 계량기의 P1 포트는 기본적으로 꺼져 있어요. Fluvius라면 온라인 포털에서 무료로 켤 수 있고, 다른 배전 사업자라면 해당 사업자에 문의하세요. 그다음부터는 모두 똑같이 작동해요.",
+ "once_t": "계속 켜 두는 기기가 없나요?",
+ "once_b": "없어도 괜찮아요. 컴퓨터가 꺼져 있어서 예정된 시간을 놓쳤나요? 컴퓨터가 다시 켜지는 즉시 전송해요. 그러니 가끔 여는 노트북으로도 충분해요. 검침값이 도착하는 즉시 보상이 지급되며, 하루에 최대 한 번이에요.",
+ "th": [
+  "보이는 메시지",
+  "해결 방법"
+ ],
+ "trouble": [
+  [
+   "'node' is not recognized",
+   "Node.js가 설치되지 않았거나, 설치할 때 그 창이 이미 열려 있었어요. Windows에서는 <span class=\"k\">winget install OpenJS.NodeJS.LTS</span>, 그 밖의 환경에서는 nodejs.org를 이용하세요. 그다음 <strong>새</strong> 터미널을 열고 그 줄을 다시 붙여 넣으세요. git은 필요 없어요."
+  ],
+  [
+   "아무것도 안 나와요 — 출력 없이 바로 프롬프트로 돌아가요",
+   "9월 19일 이전의 오래된 도우미 파일이에요. Windows에서 아무것도 출력하지 않고 종료되는 버그가 있었어요. 위의 줄로 다시 내려받으세요. 새 버전은 토큰을 물어봐요."
+  ],
+  [
+   "no HomeWizard found on the network",
+   "네트워크가 자동 검색을 막고 있어요. 게스트 Wi-Fi나 VLAN 환경에서 흔한 일이에요. HomeWizard 앱에서 P1의 IP 주소를 확인한 다음 <span class=\"k\">node gul.js --install --ip=192.168.1.50</span>을 실행하세요. Home Assistant 애드온에서는 대신 <span class=\"k\">hw_ip</span>를 입력하세요."
+  ],
+  [
+   "couldn't find a total import kWh",
+   "기기에 연결은 됐지만 쓸 만한 값을 받지 못했어요. HomeWizard 앱에서 <strong>Local API가 아직 꺼져 있거나</strong>, 이 기기가 P1 계량기가 아니에요. 다른 브랜드의 리더기라면 <span class=\"k\">--url=</span>을 사용하세요."
+  ],
+  [
+   "couldn't find a kWh number at …",
+   "리더기의 JSON이 도우미가 아는 이름을 쓰지 않아요. 값까지의 점(.) 경로를 넣어 <span class=\"k\">--field=</span>를 추가하세요. 예: <span class=\"k\">--field=electricity.import_kwh</span>."
+  ],
+  [
+   "server said 401",
+   "토큰이 틀렸거나 일부가 빠졌어요. 앱에서 토큰을 다시 복사한 다음 <span class=\"k\">node gul.js --ask-token --install</span>을 한 번 실행해 저장된 토큰을 바꾸세요."
+  ],
+  [
+   "먼저 사진 검침값을 한 번 제출하세요",
+   "계량기에 아직 시작값이 없어요. 앱에서 평소처럼 사진을 한 번 제출하세요. 기기가 스스로 기준값을 만들어 내지 못하도록, 자동 검침값으로는 첫 값이 절대 설정되지 않아요. 그다음부터 보상이 지급돼요."
+  ],
+  [
+   "사용량 … 이(가) 허용 범위를 벗어났어요",
+   "거의 항상 <strong>2부제 요금 계량기</strong> 때문이에요. 화면에 두 개의 레지스터(<span class=\"k\">1.8.1</span>과 <span class=\"k\">1.8.2</span>)가 번갈아 표시되는데, 사진에는 그중 하나만 찍혔고 리더기는 둘의 합계를 보고해요. 그래서 시작값과 리더기의 기준이 서로 달라요. 앱의 <span class=\"k\">⚡ 자동 검침</span> 패널에서 <strong>「이 검침값을 시작값으로 사용」</strong>을 누르세요. 보상은 지급되지 않고, 계산을 시작할 지점만 정해요. 첫 자동 지급 전까지만 할 수 있어요."
+  ],
+  [
+   "이번에는 요금 레지스터 2를 촬영하세요",
+   "계량기가 두 레지스터를 번갈아 보여 주니, 사진도 번갈아 찍어야 해요. 매번 지난번 사진에 없던 레지스터를 찍으세요. 화면이 앱에서 알려 준 레지스터(<span class=\"k\">1.8.1</span> 또는 <span class=\"k\">1.8.2</span>)로 바뀔 때까지 기다린 다음 사진을 찍으세요."
+  ],
+  [
+   "요금 레지스터 1이 줄었어요",
+   "각 레지스터는 올라가기만 해요. 저율 요금과 일반 요금이 지난번과 같은 순서로 각자의 칸에 들어가 있는지 확인하세요."
+  ],
+  [
+   "자동 검침값이 너무 오래됐어요",
+   "검침값은 보상을 청구하는 시점에 48시간 이내의 것이어야 해요. 예약 작업은 매시간 시도해요. 실패한 이유는 <span class=\"k\">gul.js</span> 옆에 있는 <span class=\"k\">.gul-bridge.log</span>에서 확인하거나, <span class=\"k\">node gul.js --install</span>을 다시 실행하세요. 로그에 <span class=\"k\">pushed … ✓</span>가 나오는 즉시 보상이 지급돼요."
+  ],
+  [
+   "「⚡ 자동 검침」에 검침값이 없어요",
+   "도우미가 아직 한 번도 전송에 성공하지 못했어요. 도우미 창을 보거나, gul.js와 같은 폴더에 있는 <span class=\"k\">.gul-bridge.log</span>를 여세요. 실행할 때마다 <span class=\"k\">pushed … ✓</span> 또는 실패 이유가 기록돼요."
+  ],
+  [
+   "예약됐는지 잘 모르겠나요?",
+   "Windows: PowerShell에서 <span class=\"k\">schtasks /Query /TN GreenUtilityLog</span>를 실행하세요. <em>GreenUtilityLog</em>와 다음 실행 시간이 있는 줄이 보이면 예약된 거예요. Mac / Linux / Pi: <span class=\"k\">crontab -l</span>을 실행하면 <em># GreenUtilityLog</em>로 끝나는 줄이 보여야 해요. 아무것도 없나요? 설정 줄을 한 번 더 붙여 넣으세요."
+  ],
+  [
+   "9월 24일 이전에 설정했다면",
+   "같은 줄을 한 번 더 붙여 넣으세요. 새 도우미는 서버가 아직 깨어나는 중이면 포기하지 않고 기다리고, 실행할 때마다 <span class=\"k\">.gul-bridge.log</span>에 기록하며, Windows에서는 배터리 전원으로도 실행돼요."
+  ],
+  [
+   "Powerfox에서 이메일과 비밀번호를 받아들이지 않았어요",
+   "Powerfox 앱의 이메일과 비밀번호를 정확히 그대로 사용하세요(오타나 공백에 주의하세요). Powerfox 비밀번호를 바꿨나요? 방법 1: 새 비밀번호로 <strong>「Powerfox 연결」</strong>을 다시 하세요. 방법 2: 설정 줄을 다시 붙여 넣으세요. 비밀번호를 물어봐요."
+  ],
+  [
+   "데이터 전송(Datenfreigabe)을 켜세요",
+   "Powerfox가 검침값 공유를 거부하고 있어요. Powerfox 앱에서 데이터 전송(Datenfreigabe)을 켠 다음 다시 시도하세요."
+  ],
+  [
+   "Powerfox에 오래된 검침값만 있어요",
+   "poweropti가 한동안 Powerfox에 아무것도 보내지 않았어요. Powerfox 앱에서 poweropti가 온라인 상태인지(Wi-Fi, 배터리) 확인하세요. 새 검침값이 들어올 때까지는 아무것도 전송되거나 지급되지 않아요."
+  ],
+  [
+   "Tibber에서 이 토큰을 받아들이지 않았어요",
+   "developer.tibber.com에서 공백 없이 토큰을 다시 복사하세요. 그곳에서 새 토큰을 만들었나요? 그러면 이전 토큰은 더 이상 작동하지 않으니 새 토큰으로 다시 연결하세요."
+  ],
+  [
+   "이 계정에서 Tibber Pulse를 찾을 수 없어요",
+   "Pulse는 토큰과 같은 계정으로 Tibber 앱에서 설정되어 있어야 해요."
+  ],
+  [
+   "Pulse가 실시간 데이터는 보내지만 계량기 합계는 보내지 않아요",
+   "모든 계량기가 HAN 포트로 합계를 보고하지는 않아요. 그럴 때는 사진이나 다른 리더기를 사용하세요."
+  ],
+  [
+   "이 휴대폰은 이미 다른 지갑 1개에서 사용 중이에요",
+   "한 사람당 지갑 하나: 휴대폰 한 대로는 지갑 하나만 보상을 받을 수 있어요. 이 휴대폰에서 처음 보상을 받은 지갑이 계속 작동해요. 새 지갑으로 완전히 바꿨나요? 앱의 「피드백 보내기」로 관리자에게 요청하세요."
+  ],
+  [
+   "사진을 한 장 찍을 때까지 자동 지급이 일시 중지돼요",
+   "자체적으로 숫자를 보내는 리더기(P1, Home Assistant, 이 도우미)는 30일마다 계량기 사진이 한 장 필요해요. Powerfox, Tibber, MojElektro는 필요 없어요. 사진 없이 시작값을 수정한 뒤에도 같은 일시 중지가 한 번 적용돼요. 「계량기」 탭에서 사진을 한 장 찍으면 다시 시작돼요. 앱이 일주일 전에 미리 알려 드려요."
+  ],
+  [
+   "이미 한 번 수정됐어요",
+   "계량기의 시작값은 한 번만 수정할 수 있어요. 수정할 때마다 마지막 지급 이후의 사용량이 지워져요. 또 틀렸다면 앱의 「피드백 보내기」로 관리자에게 요청하세요."
+  ]
+ ],
+ "close": "그래도 해결되지 않나요? 「로그」 탭(또는 터미널)에 표시된 내용을 메시지로 보내 주세요. 대개 무엇이 빠졌는지 정확히 나와 있어요.",
+ "foot": "GreenUtilityLog · 설정 가이드 · VeChain의 B3TR로 보상 지급.",
+ "s_pf": "경로 D — Powerfox (poweropti)",
+ "pf_intro": "poweropti는 계량기를 읽고 합계를 Powerfox 클라우드로 보내요. 아래에 그 값을 저희에게 보내는 세 가지 방법이 있어요. <strong>하나만 있으면 돼요</strong>. 잘 모르겠다면 방법 1을 선택하세요.",
+ "pf_first_t": "먼저 Powerfox 앱에서",
+ "pf_first_b": "<strong>데이터 전송</strong>(Datenfreigabe)을 켜세요. 이 설정이 없으면 Powerfox는 검침값을 누구와도 공유하지 않아요. 저희에게도, Home Assistant에도요.",
+ "pf1_t": "방법 1 — 저희가 대신 가져와요 (가장 쉬움)",
+ "pf1": [
+  [
+   "앱에서 Powerfox 열기",
+   "앱에서 <span class=\"k\">계량기 → ⚡ P1 리더기가 있나요? → ⚙️ 자동 설정 → Powerfox</span>로 이동해 <strong>「저희가 대신 가져와요」</strong>를 선택하세요. 보이지 않나요? 그렇다면 이 버전에서는 아직 제공되지 않아요. 방법 2나 3을 사용하세요.",
+   null,
+   null,
+   null
+  ],
+  [
+   "Powerfox 계정으로 로그인",
+   "Powerfox 앱에서 쓰는 이메일과 비밀번호를 입력하고 확인란에 체크한 뒤 <strong>「Powerfox 연결」</strong>을 누르세요. 로그인 정보는 암호화되어 저장되며 계량기를 읽는 데만 사용돼요. 팁: 다른 곳에서 쓰지 않는 비밀번호를 사용하세요.",
+   null,
+   null,
+   null
+  ],
+  [
+   "완료 — 컴퓨터는 꺼 둬도 돼요",
+   "저희 서버가 약 1시간마다 Powerfox에서 계량기 합계를 가져와 다른 검침값과 똑같이 보상을 지급해요. 중단하고 싶나요? <strong>「Powerfox 연결 해제」</strong>를 누르면 로그인 정보가 즉시 삭제돼요.",
+   "see",
+   "작동 확인",
+   "상단의 상태에 <span class=\"k\">✅ 연결됨 — … kWh 수신</span>이 표시돼요."
+  ]
+ ],
+ "pf2_t": "방법 2 — 내 컴퓨터에서",
+ "pf2": [
+  [
+   "터미널과 Node.js 준비하기",
+   "먼저 경로 B의 2–4단계를 진행하세요. PowerShell이나 터미널을 열고 Node.js 22 이상이 설치되어 있는지 확인하세요.",
+   null,
+   null,
+   null
+  ],
+  [
+   "Powerfox 이메일을 넣어 한 줄 붙여 넣기",
+   "<span class=\"k\">YOUR_POWERFOX_EMAIL</span> 자리에 Powerfox 계정의 이메일을 넣으세요. 토큰과 Powerfox 비밀번호를 한 번 물어보며(비밀번호는 입력할 때 화면에 표시되지 않아요), 둘 다 gul.js 옆의 개인 파일에 보관해요. 그다음 경로 B와 똑같이 스스로 예약돼요. 컴퓨터는 하루에 한 번 이상 켜져 있어야 해요.",
+   "code2",
+   [
+    "iwr -UseBasicParsing https://greenutilitylog.github.io/GreenUtilityLog/gul.js -OutFile gul.js; node gul.js --powerfox=YOUR_POWERFOX_EMAIL --install",
+    "curl -fsSL https://greenutilitylog.github.io/GreenUtilityLog/gul.js -o gul.js && node gul.js --powerfox=YOUR_POWERFOX_EMAIL --install"
+   ],
+   [
+    "Windows — PowerShell",
+    "Mac · Linux · Raspberry Pi"
+   ]
+  ],
+  [
+   "작동 확인",
+   "도우미가 전송한 값을 출력해요.",
+   "see",
+   "예상 출력",
+   "<span class=\"k\">pushed 8421.3 kWh ✓</span>"
+  ]
+ ],
+ "pf3_t": "방법 3 — Home Assistant 사용",
+ "pf3": [
+  [
+   "Home Assistant에 Powerfox 추가",
+   "Home Assistant에서 <span class=\"k\">Settings → Devices &amp; services → Add integration → Powerfox</span>로 이동하세요. Powerfox 계정으로 로그인하세요.",
+   null,
+   null,
+   null
+  ],
+  [
+   "우리 통합 구성요소 추가",
+   "경로 A의 <em>「우리 통합 구성요소 사용」</em>을 따라 하세요. HACS에 저희를 추가하고, 설치하고, 다시 시작한 뒤 토큰을 붙여 넣으세요.",
+   null,
+   null,
+   null
+  ],
+  [
+   "Powerfox 계량기 센서 선택",
+   "센서로 Powerfox 센서 <strong>Energy usage</strong>(kWh)를 선택하세요. 2부제 요금 계량기라서 그 센서가 비어 있나요? 고율 요금 센서와 저율 요금 센서를 더하는 헬퍼를 만들고(<span class=\"k\">Settings → Devices &amp; services → Helpers → Create helper → Group → Sensor group</span>, 유형 <strong>Sum</strong>. “Combine the state of several sensors”는 저희 통합 구성요소가 계량기 합계로 받아들이지 않으니 쓰지 마세요) 그 헬퍼를 선택하세요.",
+   null,
+   null,
+   null
+  ]
+ ],
+ "s_tb": "경로 E — Tibber Pulse",
+ "tb_intro": "Tibber Pulse는 계량기의 HAN 또는 P1 포트를 읽고 합계를 Tibber로 보내요. 그 값을 저희에게 보내는 방법은 두 가지예요. <strong>하나만 있으면 돼요</strong>.",
+ "tb1_t": "방법 1 — 저희가 대신 가져와요 (가장 쉬움)",
+ "tb1": [
+  [
+   "Tibber 토큰 복사",
+   "<span class=\"k\">developer.tibber.com</span>을 열고 Tibber 계정으로 로그인한 다음, <strong>Access token</strong>을 열어 개인 토큰을 복사하세요.",
+   null,
+   null,
+   null
+  ],
+  [
+   "앱에 붙여 넣기",
+   "앱에서 <span class=\"k\">계량기 → ⚡ P1 리더기가 있나요? → ⚙️ 자동 설정 → Tibber → 「저희가 대신 가져와요」</span>로 이동하세요. 토큰을 붙여 넣고 확인란에 체크한 뒤 <strong>「Tibber 연결」</strong>을 누르세요. 최대 30초가 걸릴 수 있어요. 보이지 않나요? 그렇다면 이 버전에서는 아직 제공되지 않아요. 방법 2를 사용하세요.",
+   "see",
+   "작동 확인",
+   "앱에 <span class=\"k\">연결됨 — Tibber 보고값 … kWh</span>가 표시돼요. 계량기의 합계와 일치하는지 확인하세요."
+  ]
+ ],
+ "tb2_t": "방법 2 — Home Assistant 사용",
+ "tb2": [
+  [
+   "Home Assistant에 Tibber 추가",
+   "<span class=\"k\">Settings → Devices &amp; services → Add integration → Tibber</span>로 이동해 Tibber 토큰을 붙여 넣으세요.",
+   null,
+   null,
+   null
+  ],
+  [
+   "우리 통합 구성요소를 추가하고 센서 선택",
+   "경로 A의 <em>「우리 통합 구성요소 사용」</em>을 따라 하고, 센서로 Tibber 센서 <strong>Last meter consumption</strong>(kWh)을 선택하세요. 계량기 자체의 합계예요.",
+   null,
+   null,
+   null
+  ]
+ ],
+ "_toc": "이 페이지의 내용"
+}

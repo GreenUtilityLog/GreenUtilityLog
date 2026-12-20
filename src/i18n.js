@@ -29,6 +29,7 @@ const EXTRA = {
   pt: ["Português", () => import("./lang/pt.js")],
   cs: ["Čeština", () => import("./lang/cs.js")],
   ja: ["日本語", () => import("./lang/ja.js")],
+  ko: ["한국어", () => import("./lang/ko.js")],
 };
 export const EXTRA_LANGS = Object.keys(EXTRA);
 export const LANGS = { ...CORE_LANGS, ...Object.fromEntries(Object.entries(EXTRA).map(([c, [name]]) => [c, name])) };

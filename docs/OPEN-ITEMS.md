@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-19.
+Laatst bijgewerkt: 2026-12-20.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -195,6 +195,7 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: de taal, 
 - [ ] Vertalingen laten nalezen door een moedertaalspreker (per taal)
 - [x] 8 talen erbij: Zweeds, Deens, Noors, Fins, Hongaars (daar werken meters al), Pools, Portugees, Tsjechisch — 20 talen in totaal; ook nog niet nagelezen
 - [x] Japans erbij (keuze eigenaar, 18 december, #285): de 21e taal, de eerste buiten Europa — app, Help/FAQ, servermeldingen en handleiding. Machinaal vertaald en automatisch gecontroleerd, nog niet nagelezen. In Japan werkt de app alleen met foto's: daar zijn geen P1/HAN-uitlezers die we ondersteunen
+- [x] Koreaans erbij (keuze eigenaar, 19 december, #289): de 22e taal — app, Help/FAQ, servermeldingen en handleiding. Machinaal vertaald en automatisch gecontroleerd, nog niet nagelezen. Ook in Korea werkt de app alleen met foto's: de slimme meters daar hebben geen P1/HAN-poort die we ondersteunen
 - [x] Handleiding: schermnamen komen uit de app zelf (klopten in het Nederlands, Duits, Frans en Spaans niet: stonden in het Engels); fotoregel bijgewerkt (90 dagen, niet voor Powerfox/Tibber/MojElektro); extra talen als `docs/guide_lang/<code>.json`, door het script gecontroleerd op opbouw, opdrachten, links en HTML; taalkeuze als keuzelijst
 - [x] FAQ "Welke meters werken?" en de landentabel in de handleiding: Slovenië (P1, nog niet getest), Griekenland, Kroatië, Turkije, Roemenië, Bulgarije en de rest van de Balkan (voorlopig foto's), in 5 talen
 - [ ] Norm per land, vastgesteld door de beheerder of aan de hand van de meter (niet door de gebruiker zelf te kiezen)
