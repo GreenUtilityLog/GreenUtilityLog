@@ -131,13 +131,13 @@ async function startServerOnce({ state = {}, env = {}, port: fixedPort } = {}) {
         await new Promise((r) => setTimeout(r, 100));
       }
     },
-    async post(path, body) {
+    async post(path, body, headers = {}) {
       const res = await fetch(base + path, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...headers },
         body: JSON.stringify(body),
       });
-      return { status: res.status, body: await res.json().catch(() => ({})) };
+      return { status: res.status, body: await res.json().catch(() => ({})), headers: res.headers };
     },
     async get(path, headers = {}) {
       const res = await fetch(base + path, { headers });

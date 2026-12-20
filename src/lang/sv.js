@@ -352,6 +352,8 @@ export default {
     "plaus.low": "För låg förbrukning ({usage} < {min})",
     "net.timeoutPay": "servern svarade inte i tid — kolla din historik innan du försöker igen (inget betalas någonsin ut två gånger)",
     "net.timeout": "servern svarade inte i tid — den kanske håller på att starta, försök igen om en minut",
+    "net.unreachable": "inget svar från servern — kontrollera din internetanslutning och försök igen om en minut",
+    "net.unreachablePay": "inget svar från servern (anslutningen bröts eller servern startar om) — kolla din historik innan du försöker igen (inget betalas någonsin ut två gånger)",
     "fix.done": "✅ Startvärdet satt till {n} {unit} — skicka in igen från din nästa avläsning",
     "fix.fail": "kunde inte stämma av den här mätaren",
     "auto.otherWallet": "⚡ Automatisk avläsning +{amount} B3TR utbetalt till {wallet} (plånboken du började med)",

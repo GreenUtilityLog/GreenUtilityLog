@@ -352,6 +352,8 @@ export default {
     "plaus.low": "Příliš nízká spotřeba ({usage} < {min})",
     "net.timeoutPay": "server neodpověděl včas — než to zkusíš znovu, podívej se do historie (nic se nikdy nevyplatí dvakrát)",
     "net.timeout": "server neodpověděl včas — možná se právě probouzí, zkus to za minutu",
+    "net.unreachable": "žádná odpověď ze serveru — zkontroluj připojení k internetu a zkus to znovu za minutu",
+    "net.unreachablePay": "žádná odpověď ze serveru (spojení se přerušilo nebo se server restartuje) — než to zkusíš znovu, podívej se do historie (nic se nikdy nevyplatí dvakrát)",
     "fix.done": "✅ Výchozí stav nastaven na {n} {unit} — odešli znovu od dalšího odečtu",
     "fix.fail": "tento elektroměr se nepodařilo sladit",
     "auto.otherWallet": "⚡ Automatický stav: +{amount} B3TR vyplaceno do {wallet} (tvoje první peněženka)",

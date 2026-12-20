@@ -352,6 +352,8 @@ export default {
     "plaus.low": "Kulutus liian pieni ({usage} < {min})",
     "net.timeoutPay": "palvelin ei vastannut ajoissa — tarkista historiasi ennen kuin yrität uudelleen (mitään ei koskaan makseta kahdesti)",
     "net.timeout": "palvelin ei vastannut ajoissa — se voi olla heräämässä, yritä uudelleen minuutin päästä",
+    "net.unreachable": "ei vastausta palvelimelta — tarkista internetyhteytesi ja yritä uudelleen minuutin päästä",
+    "net.unreachablePay": "ei vastausta palvelimelta (yhteys katkesi tai palvelin käynnistyy uudelleen) — tarkista historiasi ennen kuin yrität uudelleen (mitään ei koskaan makseta kahdesti)",
     "fix.done": "✅ Lähtölukemaksi asetettu {n} {unit} — lähetä uudelleen seuraavasta lukemastasi alkaen",
     "fix.fail": "mittaria ei voitu täsmäyttää",
     "auto.otherWallet": "⚡ Automaattinen lukema: +{amount} B3TR maksettu lompakkoon {wallet} (lompakko, jolla aloitit)",

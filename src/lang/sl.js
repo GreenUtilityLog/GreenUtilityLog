@@ -352,6 +352,8 @@ export default {
     "plaus.low": "Poraba prenizka ({usage} < {min})",
     "net.timeoutPay": "strežnik ni pravočasno odgovoril — preden poskusiš znova, preveri zgodovino (nič se nikoli ne izplača dvakrat)",
     "net.timeout": "strežnik ni pravočasno odgovoril — morda se ravno zaganja, poskusi znova čez minuto",
+    "net.unreachable": "ni odgovora strežnika — preveri internetno povezavo in poskusi znova čez minuto",
+    "net.unreachablePay": "ni odgovora strežnika (povezava se je prekinila ali se strežnik znova zaganja) — preden poskusiš znova, preveri zgodovino (nič se nikoli ne izplača dvakrat)",
     "fix.done": "✅ Izhodišče nastavljeno na {n} {unit} — ponovno oddaj ob naslednjem odčitku",
     "fix.fail": "tega števca ni bilo mogoče uskladiti",
     "auto.otherWallet": "⚡ Samodejni odčitek: +{amount} B3TR izplačano na {wallet} (tvoja prva denarnica)",

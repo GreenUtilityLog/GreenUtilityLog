@@ -352,6 +352,8 @@ export default {
     "plaus.low": "For lavt forbruk ({usage} < {min})",
     "net.timeoutPay": "serveren svarte ikke i tide – sjekk historikken før du prøver igjen (ingenting blir noen gang betalt to ganger)",
     "net.timeout": "serveren svarte ikke i tide – den starter kanskje opp, prøv igjen om et minutt",
+    "net.unreachable": "ikke noe svar fra serveren – sjekk internettforbindelsen og prøv igjen om et minutt",
+    "net.unreachablePay": "ikke noe svar fra serveren (forbindelsen ble brutt, eller serveren starter på nytt) – sjekk historikken før du prøver igjen (ingenting blir noen gang betalt to ganger)",
     "fix.done": "✅ Startpunktet er satt til {n} {unit} – send inn igjen fra neste målerstand",
     "fix.fail": "klarte ikke å avstemme denne måleren",
     "auto.otherWallet": "⚡ Automatisk målerstand +{amount} B3TR betalt til {wallet} (lommeboken du startet med)",

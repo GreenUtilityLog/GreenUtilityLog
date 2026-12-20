@@ -352,6 +352,8 @@ export default {
     "plaus.low": "Consum prea mic ({usage} < {min})",
     "net.timeoutPay": "serverul nu a răspuns la timp — verifică-ți istoricul înainte să încerci din nou (nimic nu se plătește niciodată de două ori)",
     "net.timeout": "serverul nu a răspuns la timp — poate tocmai pornește, încearcă din nou peste un minut",
+    "net.unreachable": "niciun răspuns de la server — verifică-ți conexiunea la internet și încearcă din nou peste un minut",
+    "net.unreachablePay": "niciun răspuns de la server (conexiunea s-a întrerupt sau serverul repornește) — verifică-ți istoricul înainte să încerci din nou (nimic nu se plătește niciodată de două ori)",
     "fix.done": "✅ Punctul de plecare a fost setat la {n} {unit} — trimite din nou de la următoarea citire",
     "fix.fail": "nu am putut corecta acest contor",
     "auto.otherWallet": "⚡ Citire automată: +{amount} B3TR plătiți în {wallet} (portofelul cu care ai început)",
