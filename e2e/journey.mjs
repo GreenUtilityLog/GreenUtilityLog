@@ -11,7 +11,9 @@
 //   node e2e/journey.mjs
 // Needs the `playwright` package and a Chromium for it. PLAYWRIGHT_MODULE can point
 // at another copy of playwright's index.mjs; CHROMIUM_PATH at another browser.
-// Screenshots of every step land in e2e-out/.
+// Screenshots of every step land in e2e-out/. E2E_BOARD_AT=<ISO time> holds the
+// leaderboard step's clock at that instant, to try a day or week boundary on purpose
+// (e.g. 2026-12-19T23:59:30Z, or a Monday just after midnight).
 //
 // Nothing leaves the machine: the app's API host (https://e2e-api.test) is routed
 // to the local server, the VeChain node is answered by a small stand-in, and every
@@ -979,13 +981,23 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
   // Two other wallets on chain: one paid 40 B3TR a month ago (nothing this week),
   // one paid 1.5 B3TR today and 1.5 yesterday (a 2-day streak). This wallet has no
   // on-chain payouts here.
-  const WHALE = "0x" + "aa".repeat(20), NEW = "0x" + "bb".repeat(20), now = Date.now();
+  // One instant for the whole step: the page's clock is held at it, and the payouts
+  // are placed by its calendar day. A run that crossed midnight here once failed:
+  // "today" was a minute before the clock, which was yesterday just after midnight,
+  // and the page could turn to the next day after the payouts were made.
+  // E2E_BOARD_AT puts it on any instant, e.g. 2026-12-19T23:59:30Z.
+  const WHALE = "0x" + "aa".repeat(20), NEW = "0x" + "bb".repeat(20);
+  const now = process.env.E2E_BOARD_AT ? Date.parse(process.env.E2E_BOARD_AT) : Date.now();
+  assert.ok(Number.isFinite(now), `E2E_BOARD_AT is not a time: ${process.env.E2E_BOARD_AT}`);
+  // Today's payout at the instant itself (never the day before), yesterday's at noon
+  // the calendar day before (24 hours back is not that across a clock change).
+  const d0 = new Date(now), yesterday = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - 1, 12).getTime();
   const pay = (appId, addr, b3tr, ms) => ({
     address: "0x0", topics: [REWARD_TOPIC, appId, "0x" + addr.slice(2).padStart(64, "0"), "0x" + "0".repeat(64)],
     data: "0x" + (BigInt(Math.round(b3tr * 1e4)) * 10n ** 14n).toString(16).padStart(64, "0") + word(64) + word(0),
     meta: { blockTimestamp: Math.floor(ms / 1000), txID: "0x" + "1".repeat(64) },
   });
-  boardLogs = (appId) => [pay(appId, NEW, 1.5, now - 60_000), pay(appId, NEW, 1.5, now - DAY), pay(appId, WHALE, 40, now - 30 * DAY)];
+  boardLogs = (appId) => [pay(appId, NEW, 1.5, now), pay(appId, NEW, 1.5, yesterday), pay(appId, WHALE, 40, now - 30 * DAY)];
   // Their metadata: kWh saved per payout (the oldest from before it was recorded).
   const meta = (appId, addr, m) => ({
     address: "0x0", topics: [METADATA_TOPIC, appId, "0x" + addr.slice(2).padStart(64, "0"), "0x" + "0".repeat(64)],
@@ -993,6 +1005,9 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
   });
   metaLogs = (appId) => [meta(appId, NEW, { savedKwh: 2.5, utility: "electric" }), meta(appId, NEW, { savedKwh: 1.75 }), meta(appId, WHALE, { utility: "electric" })];
   try {
+    // Date only: the page's timers keep running. Set before the reload, so the app's
+    // first look at the board already reads this clock.
+    await page.clock.setFixedTime(now);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     await page.locator(".bnav button").nth(2).click(); await wait(2500);
     const top = page.locator('[data-board="top"]');
@@ -1003,7 +1018,7 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     let rows = (await top.innerText()).split("\n").join(" | ");
     // Yesterday's payout counts this week except on a Monday (it was last week then):
     // the board starts the week on Monday, as Home does.
-    const thisWeek = now - DAY >= weekStartOf(now) ? "3,00" : "1,50";
+    const thisWeek = yesterday >= weekStartOf(now) ? "3,00" : "1,50";
     assert.match(rows, new RegExp(`0xbbbb.*${thisWeek}`), `the newcomer leads this week with ${thisWeek}: ${rows}`);
     assert.doesNotMatch(rows, /0xaaaa/, "no payout this week: not on this week's board");
     assert.match(rows, /🔥2/, "the newcomer's 2-day streak");
@@ -1038,7 +1053,11 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     assert.match(await imp.innerText(), /Sinds \d+ \w+ \d{4}/, "since the first payout");
     await imp.getByRole("button", { name: "Open de app" }).click(); await wait(400);
     assert.equal(await page.locator("[data-impact-page]").count(), 0, "closed, back in the app");
-  } finally { boardLogs = null; metaLogs = null; }
+  } finally {
+    boardLogs = null; metaLogs = null;
+    // The real time again, flowing, for the steps after this one.
+    await page.clock.setSystemTime(Date.now()).catch(() => {});
+  }
 });
 
 await step("invite links: Profile shares this wallet's link; a link's code goes to the server, then off the phone", async () => {
@@ -1049,19 +1068,37 @@ await step("invite links: Profile shares this wallet's link; a link's code goes 
   const shared = await page.evaluate(() => window.__shared);
   const code = String(shared?.url || "").match(/\?ref=([0-9a-f]{10})$/)?.[1];
   assert.ok(code, `an invite link: ${JSON.stringify(shared)}`);
-  const own = await (await fetch(`http://127.0.0.1:${API_PORT}/wallet/seen`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: ADDR }) })).json();
-  assert.equal(code, own.refCode, "this wallet's own code");
+  // The server takes 30 calls a minute from one address, and this run is one
+  // address (the page's calls too): when the steps before used them up, it answers
+  // 429. Asked again until it answers; the page below copes the same way.
+  let own = null;
+  for (let i = 0; i < 15 && !own; i++) {
+    const r = await fetch(`http://127.0.0.1:${API_PORT}/wallet/seen`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: ADDR }) });
+    if (r.status === 429) await wait(5000); else own = await r.json();
+  }
+  assert.equal(code, own?.refCode, "this wallet's own code");
   // Opening a link: the code goes with /wallet/seen, then leaves the address bar and the phone.
-  const sent = [];
+  const sent = [], answers = [];
+  const carries = (r) => { try { return JSON.parse(r.postData() || "{}").ref === "0123456789"; } catch { return false; } };
   const onReq = (r) => { if (r.url().endsWith("/wallet/seen")) sent.push(r.postData() || ""); };
-  page.on("request", onReq);
+  const onRes = (r) => { if (r.url().endsWith("/wallet/seen") && carries(r.request())) answers.push(r.status()); };
+  const stored = () => page.evaluate(() => localStorage.getItem("greenlog_ref"));
+  page.on("request", onReq); page.on("response", onRes);
   try {
     await page.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/?ref=0123456789`, { waitUntil: "networkidle" }); await wait(1500);
     assert.ok(sent.some((b) => JSON.parse(b).ref === "0123456789"), `the code went to the server: ${sent.join(" ")}`);
     assert.equal(await page.evaluate(() => location.search), "", "taken out of the address bar");
-    for (let i = 0; i < 20 && (await page.evaluate(() => localStorage.getItem("greenlog_ref"))) !== null; i++) await wait(250);
-    assert.equal(await page.evaluate(() => localStorage.getItem("greenlog_ref")), null, "and off the phone once sent");
-  } finally { page.off("request", onReq); }
+    // A 429 here (see above) keeps the code on the phone, to go with the next
+    // /wallet/seen (here: the next load). A run whose leaderboard step stopped early
+    // once failed here that way.
+    for (let i = 0; i < 6 && !answers.includes(200); i++) {
+      if (answers.length) assert.equal(await stored(), "0123456789", `kept on the phone while the server refuses: ${answers.join(", ")}`);
+      await wait(15000); await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+    }
+    assert.ok(answers.includes(200), `the server took the code: ${answers.join(", ")}`);
+    for (let i = 0; i < 20 && (await stored()) !== null; i++) await wait(250);
+    assert.equal(await stored(), null, "and off the phone once sent");
+  } finally { page.off("request", onReq); page.off("response", onRes); }
 });
 
 await step("admin: sign once, then every wallet with how far it got, without signing again", async () => {
