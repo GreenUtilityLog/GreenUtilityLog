@@ -276,7 +276,8 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: de taal, 
 
 ## Controlefoto (18 december)
 - [x] Een zelfgebouwde lezer stuurt zijn stand precies als de wachttijd afloopt, dus een foto viel altijd in de wachttijd en werd geweigerd ("er is al een stand verstuurd"). Een foto van de meter van je eigen lezer telt tijdens de wachttijd nu als controlefoto: geen beloning, de 30-dagenklok begint opnieuw en de foto wordt met de lezer vergeleken. Alle fotocontroles gelden gewoon; een stand onder de laatst betaalde blijft geweigerd. Powerfox, Tibber en MojElektro hebben geen herhaalfoto nodig en houden de wachttijd. De knop "📸 Maak nu de foto" op de meterkaart opent nu de fotostap. FAQ in 20 talen (#284)
-- [ ] De eigenaar: op de telefoon nakijken welke fotoknop dubbel aanvoelt (meterkaart, fotovak, "Opent de camera niet?"-link of de knop onderaan)
+- [x] Dubbele fotoknop (screenshot eigenaar, 20-12): de grote knop "Maak de meterfoto" onderaan opende niets, hij scrolde alleen naar het fotovak; weg. De link "Opent de camera niet? Kies hier je foto" is nu de volle knop "📸 Maak de meterfoto" onder het fotovak (telefoon biedt Camera of Bestanden; foto's ouder dan een paar minuten blijven geweigerd) (#298)
+- [ ] Twee standen op één dag (vraag eigenaar, 20-12): kan, omdat de wachttijd 20 uur is en geen kalenderdag (bv. 00:30 en 21:00; een automatische meter die steeds na 20 uur stuurt, doet het om de paar dagen). Keuze eigenaar: zo laten, of daarnaast hooguit één stand per kalenderdag (Nederlandse tijd)
 
 ## Audit (20 december) — techniek, ontwerp, toegankelijkheid
 Code gelezen, alle 56 schermen van de browsertest bekeken, een toegankelijkheidsscan (axe, WCAG 2.1 AA) op elk scherm, npm audit, de grootte van de app gemeten. Niets kritieks; contrast overal in orde.

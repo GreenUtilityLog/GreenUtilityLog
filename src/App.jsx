@@ -2596,12 +2596,14 @@ function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading, prevRe
           <input id="gul-meter-photo" type="file" ref={fileInputRef} onChange={handleFile}
             accept="image/*" capture="environment" style={HIDDEN_FILE_INPUT} />
         </label>
-        {/* A spare way in (the owner, 13 December: "the camera doesn't open when I
-            tap"): some in-app browsers won't open the camera straight away. Without
-            `capture`, Android offers its own choice (Camera or Files). The freshness
-            gate above still refuses a photo older than a few minutes. */}
-        <label data-photo-pick htmlFor="gul-meter-photo-pick" style={{display:"block",textAlign:"center",fontSize:12,fontWeight:700,color:T.green3,padding:"10px 8px",cursor:"pointer",minHeight:44,boxSizing:"border-box"}}>
-          {t("v.pick")}
+        {/* The photo button (the owner, 20 December: the big "Take the meter photo"
+            button lower down only scrolled up here and opened nothing; this one,
+            once a small "camera doesn't open?" link, is the one that works). Some
+            in-app browsers won't open the camera straight from the box above;
+            without `capture`, the phone offers its own choice (Camera or Files).
+            The freshness gate above still refuses a photo older than a few minutes. */}
+        <label data-photo-pick htmlFor="gul-meter-photo-pick" className="sbtn" role="button" style={{display:"flex",alignItems:"center",justifyContent:"center",textAlign:"center",marginTop:10,minHeight:48,boxSizing:"border-box"}}>
+          {t("m.btn.photo")}
           <input id="gul-meter-photo-pick" type="file" onChange={handleFile} accept="image/*" style={HIDDEN_FILE_INPUT} />
         </label>
       </>
@@ -3324,11 +3326,13 @@ function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUti
           : !meterNo
             ? <button className="sbtn" onClick={() => onRegisterMeter?.([selUtil])}>{t("m.btn.register")}</button>
             : !aiOk
+              // No photo yet: the photo button sits in the photo step above. A second
+              // one here only scrolled up to it and opened nothing (the owner, 20
+              // December: "it doesn't work at all"), so during the wait this says how
+              // long, and otherwise there is nothing to press here yet.
               ? (waitMs > 0 && !checkPhotoOk(selUtil)
                 ? <button className="sbtn" disabled data-wait style={{opacity:.55}}>{t("v.next", { time: fmtCooldown(waitMs) })}</button>
-                : <button className="sbtn" onClick={() => document.getElementById("gul-photo-step")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-                  {IS_MOBILE ? t("m.btn.photo") : t("m.btn.qr")}
-                </button>)
+                : null)
               : readingLower
                 ? <button className="sbtn" disabled style={{opacity:.55}}>{t("m.btn.lower")}</button>
                 : !readingReady
