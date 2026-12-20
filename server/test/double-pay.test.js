@@ -8,7 +8,9 @@
 import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { startServer, stateWithBaseline, WALLET } from "./helpers.mjs";
+import { startServer as startAny, stateWithBaseline, WALLET } from "./helpers.mjs";
+// Against the fake Redis: the first request comes once the state is read.
+const startServer = (o = {}) => startAny({ ...o, waitReady: true });
 
 // A tiny Upstash REST stand-in: GET, SET (with NX and PX) and DEL, shared by both.
 function fakeUpstash(initial) {

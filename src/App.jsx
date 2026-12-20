@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { t, getLang, setLang, LANGS, langPack, onLangChange, weekdayInitials } from "./i18n.js";
 import { HELP_I18N, HELP_MAINNET } from "./help.js";
 import { NETWORK, REWARD_API, TESTNET_BANNER, MAIN_APP_URL, ownStorageKeys, IDB_NAME } from "./network.js";
-import { useWallet, useWalletModal } from "@vechain/dapp-kit-react";
+import { useWallet, useWalletModal } from "./wallet.jsx";
 import { Clause, Address, ABIFunction } from "@vechain/sdk-core";
 import { rankBoard } from "./board.js";
 import { fetchOnChainLeaderboard, fetchWalletHistory, fetchIsAppAdmin, fetchTokenBalance, fetchGalaxyMember, fetchImpact } from "./leaderboard.js";

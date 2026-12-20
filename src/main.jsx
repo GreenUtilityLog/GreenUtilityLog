@@ -2,7 +2,7 @@
 import './network.js'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { DAppKitProvider } from '@vechain/dapp-kit-react'
+import { WalletProvider } from './wallet.jsx'
 import App, { ACTIVE_NODE, TestnetBanner } from './App.jsx'
 import { getLang, langReady, t } from './i18n.js'
 
@@ -109,43 +109,48 @@ function setSafeBottom() {
 setSafeBottom()
 window.addEventListener('orientationchange', () => setTimeout(setSafeBottom, 300))
 
+// The wallet kit's settings (dapp-kit), handed over when it loads (wallet.jsx).
+// Made once, at start (the language is known by then): the kit sets itself up
+// again whenever this object changes.
+const walletConfig = () => ({
+  // VeChain node — testnet or mainnet, driven by NETWORK in App.jsx.
+  node: ACTIVE_NODE,
+  // Wallets offered in the connect dialog. 'wallet-connect' = mobile QR.
+  // Sync2 deliberately omitted: it's a legacy desktop wallet that adds a third
+  // option (and its own quirks) for a path almost nobody takes — VeWorld covers
+  // desktop, WalletConnect covers mobile.
+  allowedWallets: ['veworld', 'wallet-connect'],
+  // Remember the connection between page loads.
+  usePersistence: true,
+  // Don't force an identity certificate just to connect; the user signs
+  // when they actually submit a transaction.
+  requireCertificate: false,
+  // Required prop: dapp-kit reads v2Api.enabled internally. Keep the
+  // default (false) for the widest wallet compatibility.
+  v2Api: { enabled: false },
+  walletConnectOptions: {
+    projectId: WALLETCONNECT_PROJECT_ID,
+    metadata: {
+      name: 'Green Utility Log',
+      description: 'Track utilities and earn B3TR on VeChain',
+      url: APP_ORIGIN,
+      icons: ['https://greenutilitylog.github.io/GreenUtilityLog/icon.png'],
+    },
+  },
+  // The wallet dialog in the app's language where dapp-kit has it (no Dutch).
+  language: ['de', 'fr', 'es'].includes(getLang()) ? getLang() : 'en',
+})
+
 // A language in its own file (src/lang/) is fetched before the first render, so
 // the app doesn't open in English and then switch — but never waits long for it.
 function start() {
   try {
     ReactDOM.createRoot(document.getElementById('root')).render(
       <ErrorBoundary>
-        <DAppKitProvider
-          // VeChain node — testnet or mainnet, driven by NETWORK in App.jsx.
-          node={ACTIVE_NODE}
-          // Wallets offered in the connect dialog. 'wallet-connect' = mobile QR.
-          // Sync2 deliberately omitted: it's a legacy desktop wallet that adds a third
-          // option (and its own quirks) for a path almost nobody takes — VeWorld covers
-          // desktop, WalletConnect covers mobile.
-          allowedWallets={['veworld', 'wallet-connect']}
-          // Remember the connection between page loads.
-          usePersistence
-          // Don't force an identity certificate just to connect; the user signs
-          // when they actually submit a transaction.
-          requireCertificate={false}
-          // Required prop: dapp-kit reads v2Api.enabled internally. Keep the
-          // default (false) for the widest wallet compatibility.
-          v2Api={{ enabled: false }}
-          walletConnectOptions={{
-            projectId: WALLETCONNECT_PROJECT_ID,
-            metadata: {
-              name: 'Green Utility Log',
-              description: 'Track utilities and earn B3TR on VeChain',
-              url: APP_ORIGIN,
-              icons: ['https://greenutilitylog.github.io/GreenUtilityLog/icon.png'],
-            },
-          }}
-          // The wallet dialog in the app's language where dapp-kit has it (no Dutch).
-          language={['de', 'fr', 'es'].includes(getLang()) ? getLang() : 'en'}
-        >
+        <WalletProvider config={walletConfig()}>
           <App />
           <TestnetBanner />
-        </DAppKitProvider>
+        </WalletProvider>
       </ErrorBoundary>,
     )
     // Once the app is on screen, a late error (a refused clipboard copy, a storage

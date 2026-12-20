@@ -12,7 +12,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
-import { startServer, stateWithBaseline, fakeNode, WALLET } from "./helpers.mjs";
+import { startServer as startAny, stateWithBaseline, fakeNode, WALLET } from "./helpers.mjs";
+// Against the fake Redis: the first request comes once the state is read.
+const startServer = (o = {}) => startAny({ ...o, waitReady: true });
 import { fakeUpstash } from "./fakeredis.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
