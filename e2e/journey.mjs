@@ -86,12 +86,28 @@ const SERVER_ENV = {
   // MojElektro is off unless switched on; here it is, against the stand-in above.
   MOJELEKTRO: "on", MOJELEKTRO_API_URL: `http://127.0.0.1:${MOJ.port}/mojelektro/v1`, POWERFOX_SECRET: "e2e-sealing-key-0123456789",
 };
+// The server allows 30 calls a minute per client address, and every call here comes
+// from 127.0.0.1: a step that ended early put the next one inside the same minute,
+// and its /wallet/seen got a 429 (20 December). Each step calls from its own address
+// (the server reads it from CF-Connecting-IP, as behind Cloudflare), so the limit
+// still holds within a step but one step's calls don't count against the next.
+let stepNo = 0;
+const stepIp = () => `10.0.${(stepNo >> 8) & 255}.${stepNo & 255}`;
 // `let`: the last step restarts it in the mainnet access mode.
 let server = proc(process.execPath, ["index.js"], SERVER_ENV, join(ROOT, "server"));
 // On 127.0.0.1 explicitly: vite's default "localhost" can resolve to ::1 only (as in
 // CI's Playwright container), and everything here talks to 127.0.0.1.
 let preview = proc(process.execPath, [VITE, "preview", "--outDir", DIST, "--host", "127.0.0.1", "--port", String(APP_PORT), "--strictPort"], {}, ROOT);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// A step that seeds "today" and "yesterday" and then reads them back in the app
+// must not straddle midnight: the app would count from the next day. Close to it,
+// wait until it has passed (local time, as the app and board.js count days).
+const clearOfMidnight = async (margin = 60_000) => {
+  const d = new Date(), next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+  if (next - d.getTime() < margin) await wait(next - d.getTime() + 1000);
+};
+// The start of the day `ms` is in, local time.
+const dayStart = (ms) => { const d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
 async function up(url) {
   for (let i = 0; i < 90; i++) { try { const r = await fetch(url); if (r.status < 500) return; } catch {} await wait(500); }
   throw new Error(`not up: ${url}\n${server.out().slice(-2000)}\n${preview.out().slice(-2000)}`);
@@ -209,7 +225,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
   // The go-live step's mainnet server (a testnet server here, saying "mainnet").
   if (u.origin === MAIN_API) {
     try {
-      const res = await route.fetch({ url: route.request().url().replace(MAIN_API, `http://127.0.0.1:${MAIN_API_PORT}`) });
+      const res = await route.fetch({ url: route.request().url().replace(MAIN_API, `http://127.0.0.1:${MAIN_API_PORT}`), headers: { ...route.request().headers(), "cf-connecting-ip": stepIp() } });
       if (u.pathname === "/health") return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...(await res.json()), network: "mainnet" }) });
       return route.fulfill({ response: res });
     } catch { return route.abort(); }
@@ -218,7 +234,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
     if (u.pathname === "/wallet/seen" && seenDelayMs) await wait(seenDelayMs);
     const local = route.request().url().replace(API, `http://127.0.0.1:${API_PORT}`);
     try {
-      const res = await route.fetch({ url: local });
+      const res = await route.fetch({ url: local, headers: { ...route.request().headers(), "cf-connecting-ip": stepIp() } });
       if (photoOverdue && u.pathname === "/meter/latest") {
         const j = await res.json();
         return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, photoDueAt: Date.now() - 86400000 }) });
@@ -302,6 +318,7 @@ const idbCount = () => page.evaluate(() => new Promise((res) => {
 
 let failed = 0;
 async function step(name, fn) {
+  stepNo++;
   try { await fn(); log("ok  ", name); }
   catch (e) { failed++; log("FAIL", name, "—", e.message.split("\n").slice(0, 6).join(" / ")); await shot("FAIL-" + name.replace(/\W+/g, "_")); }
 }
@@ -979,13 +996,18 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
   // Two other wallets on chain: one paid 40 B3TR a month ago (nothing this week),
   // one paid 1.5 B3TR today and 1.5 yesterday (a 2-day streak). This wallet has no
   // on-chain payouts here.
+  // Today's payout and yesterday's are on those calendar days, whatever the time:
+  // "a minute ago" and "24 hours ago" fell on the same day in the first minute after
+  // midnight (a 1-day streak), and a run that crossed midnight read them a day late.
+  await clearOfMidnight();
   const WHALE = "0x" + "aa".repeat(20), NEW = "0x" + "bb".repeat(20), now = Date.now();
+  const today = Math.max(now - 60_000, dayStart(now)), yesterday = dayStart(now) - DAY / 2;
   const pay = (appId, addr, b3tr, ms) => ({
     address: "0x0", topics: [REWARD_TOPIC, appId, "0x" + addr.slice(2).padStart(64, "0"), "0x" + "0".repeat(64)],
     data: "0x" + (BigInt(Math.round(b3tr * 1e4)) * 10n ** 14n).toString(16).padStart(64, "0") + word(64) + word(0),
     meta: { blockTimestamp: Math.floor(ms / 1000), txID: "0x" + "1".repeat(64) },
   });
-  boardLogs = (appId) => [pay(appId, NEW, 1.5, now - 60_000), pay(appId, NEW, 1.5, now - DAY), pay(appId, WHALE, 40, now - 30 * DAY)];
+  boardLogs = (appId) => [pay(appId, NEW, 1.5, today), pay(appId, NEW, 1.5, yesterday), pay(appId, WHALE, 40, now - 30 * DAY)];
   // Their metadata: kWh saved per payout (the oldest from before it was recorded).
   const meta = (appId, addr, m) => ({
     address: "0x0", topics: [METADATA_TOPIC, appId, "0x" + addr.slice(2).padStart(64, "0"), "0x" + "0".repeat(64)],
@@ -1003,7 +1025,7 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     let rows = (await top.innerText()).split("\n").join(" | ");
     // Yesterday's payout counts this week except on a Monday (it was last week then):
     // the board starts the week on Monday, as Home does.
-    const thisWeek = now - DAY >= weekStartOf(now) ? "3,00" : "1,50";
+    const thisWeek = yesterday >= weekStartOf(now) ? "3,00" : "1,50";
     assert.match(rows, new RegExp(`0xbbbb.*${thisWeek}`), `the newcomer leads this week with ${thisWeek}: ${rows}`);
     assert.doesNotMatch(rows, /0xaaaa/, "no payout this week: not on this week's board");
     assert.match(rows, /🔥2/, "the newcomer's 2-day streak");
