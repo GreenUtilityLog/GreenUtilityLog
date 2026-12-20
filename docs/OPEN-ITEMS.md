@@ -278,6 +278,21 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: de taal, 
 - [x] Een zelfgebouwde lezer stuurt zijn stand precies als de wachttijd afloopt, dus een foto viel altijd in de wachttijd en werd geweigerd ("er is al een stand verstuurd"). Een foto van de meter van je eigen lezer telt tijdens de wachttijd nu als controlefoto: geen beloning, de 30-dagenklok begint opnieuw en de foto wordt met de lezer vergeleken. Alle fotocontroles gelden gewoon; een stand onder de laatst betaalde blijft geweigerd. Powerfox, Tibber en MojElektro hebben geen herhaalfoto nodig en houden de wachttijd. De knop "📸 Maak nu de foto" op de meterkaart opent nu de fotostap. FAQ in 20 talen (#284)
 - [ ] De eigenaar: op de telefoon nakijken welke fotoknop dubbel aanvoelt (meterkaart, fotovak, "Opent de camera niet?"-link of de knop onderaan)
 
+## Audit (20 december) — techniek, ontwerp, toegankelijkheid
+Code gelezen, alle 56 schermen van de browsertest bekeken, een toegankelijkheidsscan (axe, WCAG 2.1 AA) op elk scherm, npm audit, de grootte van de app gemeten. Niets kritieks; contrast overal in orde.
+- [x] "Stel er een in — geen foto's nodig" (Home) en "geen foto's, niets te typen" (uitlezer) klopten niet: een uitlezer heeft één foto per 30 dagen nodig. Nu "één foto per maand is genoeg", in alle 22 talen (#293)
+- [x] Serverpakketten bijgewerkt zonder grote versiesprong (`ws`, `ethers`, `viem`, `semver`): npm audit op de server nu 0 meldingen (#293)
+- [x] Toegankelijkheid: de schermtitel is een `h1`, de inhoud staat in een `<main>`, de online/offline-stip heeft een rol, het introscherm en de tokenvakken zijn met het toetsenbord te bereiken (#293)
+- [x] Admin: per wallet hoe vaak hij geweigerd is, en bij "geen eerste foto" hoeveel het probeerden en werden geweigerd tegenover nooit verstuurd; `/health` telt `registeredOnlyTried` (#293)
+- [ ] Meter-scherm: de gekozen knop (Foto/Automatisch) gevuld tonen; de twee bijna gelijke blokken "Automatisch uitlezen" en "Automatisch instellen" samenvoegen
+- [ ] "Verwachte beloning": één korte regel, de uitleg achter "meer uitleg"
+- [ ] Toegangsscherm: bovenaan één zin met de eerstvolgende stap en één knop
+- [ ] De walletkoppeling (700 KB van de 843 KB bij openen) pas laden als iemand gaat verbinden
+- [ ] App-pakketten: 7 meldingen via `@vechain/dapp-kit`; vraagt een grotere update, apart testen met VeWorld
+- [ ] Klein: twee balken met hetzelfde datumlabel bij twee standen op één dag; "— production" onvertaald; voorbeeldtekst "Huidige stand · bv. 3834" lijkt ingevuld; "Top 3 —"; foutscherm "The app could not start" altijd Engels
+- [ ] Om te weten: `/wallet/seen` vraagt geen handtekening, dus trechter- en uitnodigingscijfers kunnen opgeblazen worden (er hangt geen geld aan); 30 verzoeken per minuut per adres kan bij groei krap worden achter één mobiel adres (CGNAT)
+- [ ] `src/App.jsx` (6.147 regels): bij elke volgende wijziging het betrokken scherm naar een eigen bestand
+
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)
 - Captcha staat uit

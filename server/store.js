@@ -857,9 +857,12 @@ export const store = {
     const text = String(msg || "").slice(0, 200);
     if (!text) return;
     const prev = isMap(state.progress[a]) ? state.progress[a] : {};
-    // The same refusal again within an hour changes nothing worth a save.
-    if (prev.refusal?.msg === text && at - (prev.refusal?.at || 0) < 3600000) return;
-    state.progress[a] = { ...prev, refusal: { msg: text, at } };
+    // How many times this wallet was turned away (the audit, 20 December: did the
+    // wallets without a first photo try, or never?). Every attempt counts; the last
+    // message keeps its first time within the hour, as before.
+    const refusals = (Number(prev.refusals) || 0) + 1;
+    const same = prev.refusal?.msg === text && at - (prev.refusal?.at || 0) < 3600000;
+    state.progress[a] = { ...prev, refusals, refusal: same ? prev.refusal : { msg: text, at } };
     if (!isMap(state.settings)) state.settings = {};
     if (!state.settings.progressSince) state.settings.progressSince = at;
     boundProgress();
@@ -936,6 +939,9 @@ export const store = {
       blocked: seen.filter(([, v]) => v?.gate?.msg).length,
       registered: seen.filter(([a, v]) => (v?.meters || []).length > 0 || owners.has(a)).length,
       registeredOnly: seen.filter(([a, v]) => (v?.meters || []).length > 0 && !owners.has(a)).length,
+      // Of those: the ones a signed submission was ever turned away for — they
+      // tried. The rest never got as far as sending (or cancelled the signature).
+      registeredOnlyTried: seen.filter(([a, v]) => (v?.meters || []).length > 0 && !owners.has(a) && (isMap(state.progress[a]) && (state.progress[a].refusal || Number(state.progress[a].refusals) > 0))).length,
       firstPhoto: owners.size,
       reading: progress.filter((p) => (Number(p.n) || 0) >= 1).length,
       paid: progress.filter((p) => (Number(p.paid) || 0) >= 1).length,
@@ -1004,7 +1010,7 @@ export const store = {
       for (const v of Object.values(state.walletChecks)) if (v?.f) per.set(v.f, (per.get(v.f) || 0) + 1);
       for (const [a, v] of Object.entries(state.walletChecks)) if (v?.f && out.has(String(a).toLowerCase())) add(a, { funder: v.f, sameFunder: per.get(v.f) - 1, funderKnown: isMap(state.knownFunders) && state.knownFunders[v.f] ? (state.knownFunders[v.f].label || "") : null });
     }
-    for (const [a, p] of Object.entries(state.progress)) if (isMap(p)) add(a, { progress: { n: Number(p.n) || 0, paid: Number(p.paid) || 0, firstPhoto: p.firstPhoto || null, last: p.last || null, lastPaid: p.lastPaid || null, refusal: p.refusal || null } });
+    for (const [a, p] of Object.entries(state.progress)) if (isMap(p)) add(a, { progress: { n: Number(p.n) || 0, paid: Number(p.paid) || 0, firstPhoto: p.firstPhoto || null, last: p.last || null, lastPaid: p.lastPaid || null, refusal: p.refusal || null, refusals: Number(p.refusals) || (p.refusal ? 1 : 0) } });
     // When each wallet's meter last had a reading recorded (its newest meter), so a
     // wallet from before the progress counts still shows how long it has been quiet.
     for (const [k, owner] of Object.entries(state.meterOwners)) {

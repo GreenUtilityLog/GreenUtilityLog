@@ -370,7 +370,7 @@ ${fetchCmd(`--ask-token --powerfox=YOUR_POWERFOX_EMAIL --install${INGEST_FLAG}`)
             <button type="button" onClick={() => copy(cmd, "pfcmd")} style={{ position: "absolute", top: 6, right: 6, padding: "4px 8px", fontSize: 10, fontWeight: 700, border: "none", borderRadius: 6, cursor: "pointer", background: copied === "pfcmd" ? T.green3 : T.textSoft, color: "#fff" }}>
               {copied === "pfcmd" ? t("r.copied") : t("r.copy")}
             </button>
-            <pre style={{ fontFamily: "'SF Mono',Menlo,monospace", fontSize: 10, lineHeight: 1.5, color: T.text, background: T.card, border: `1px dashed ${T.border}`, padding: 10, borderRadius: 6, overflowX: "auto", margin: 0, whiteSpace: "pre" }}>{cmd}</pre>
+            <pre tabIndex={0} style={{ fontFamily: "'SF Mono',Menlo,monospace", fontSize: 10, lineHeight: 1.5, color: T.text, background: T.card, border: `1px dashed ${T.border}`, padding: 10, borderRadius: 6, overflowX: "auto", margin: 0, whiteSpace: "pre" }}>{cmd}</pre>
           </div>
           <button type="button" onClick={() => copy(token, "pfcomptok")} style={{ marginTop: 8, padding: "6px 10px", fontSize: 11, fontWeight: 700, borderRadius: 6, border: "none", background: copied === "pfcomptok" ? T.green3 : T.textSoft, color: "#fff", cursor: "pointer" }}>
             {copied === "pfcomptok" ? t("r.tokenCopied") : t("r.copyTokenShort")}
@@ -957,7 +957,7 @@ ${fetchCmd(`--ask-token --install --url=http://<reader-ip>/api/v1/data${INGEST_F
                           <button onClick={() => copy(snip, "snip")} style={{ position: "absolute", top: 6, right: 6, padding: "4px 8px", fontSize:10, fontWeight: 700, border: "none", borderRadius: 6, cursor: "pointer", background: copied === "snip" ? (T.eco || T.green3 || T.electric) : T.textSoft, color: "#fff" }}>
                             {copied === "snip" ? t("r.copied") : t("r.copySetup")}
                           </button>
-                          <pre style={{ ...mono, fontSize:10, lineHeight: 1.5, color: T.text, background: T.bg, border: `1px dashed ${T.border || T.waterBorder}`, padding: "10px 10px 10px", borderRadius: 6, overflowX: "auto", margin: 0, whiteSpace: "pre" }}>{snip}</pre>
+                          <pre tabIndex={0} style={{ ...mono, fontSize:10, lineHeight: 1.5, color: T.text, background: T.bg, border: `1px dashed ${T.border || T.waterBorder}`, padding: "10px 10px 10px", borderRadius: 6, overflowX: "auto", margin: 0, whiteSpace: "pre" }}>{snip}</pre>
                         </div>
                         <div style={{ fontSize:10, color: T.textSoft, lineHeight: 1.5, margin: "6px 2px 0" }}>{hint}</div>
                         </>}

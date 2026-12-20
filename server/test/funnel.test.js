@@ -323,3 +323,39 @@ describe("the wallet list shows who funded a wallet", () => {
     assert.match(line(w, FOURTH).gate.msg, /^deze versie vraagt een stem in de vorige stemronde van VeBetterDAO/);
   });
 });
+
+describe("no first photo yet: tried and turned away, or never tried", () => {
+  // The audit, 20 December: of 35 registered wallets only 12 sent a first photo. Did
+  // the rest try and get turned away, or never try? The server keeps the last
+  // refusal per wallet; it now also counts them, and /health splits the wallets
+  // that only typed their meter in by whether they ever got one.
+  let srv;
+  const THIRD = "0x" + "3".repeat(40);
+  before(async () => {
+    ADMIN_PRIV = await Secp256k1.generatePrivateKey();
+    ADMIN = Address.ofPrivateKey(ADMIN_PRIV).toString();
+    srv = await startServer({
+      state: stateWithBaseline(),
+      env: { REQUIRE_PASS: "false", PASSPORT_GRANTS_ACCESS: "false", ADMIN_WALLETS: ADMIN.toLowerCase(), COOLDOWN_MS: "0" },
+    });
+    await srv.post("/wallet/seen", { address: OTHER, meters: ["E2000"] });
+    await srv.post("/wallet/seen", { address: THIRD, meters: ["E3000"] });
+  });
+  after(async () => { await srv.stop(); });
+
+  test("each refusal is counted on the wallet's line, the same message twice included", async () => {
+    for (const tag of ["tried-1", "tried-2"]) {
+      const r = await submit(srv, OTHER, { meterNo: "E1000", reading: 500, prevRead: 500, tag });
+      assert.ok(r.status >= 400, JSON.stringify(r.body));
+    }
+    const p = line((await signed(srv, "/admin/wallets")).body.wallets, OTHER).progress;
+    assert.equal(p.refusals, 2, "two attempts turned away");
+    assert.ok(p.refusal?.msg);
+  });
+
+  test("/health: of the wallets without a first photo, how many tried", async () => {
+    const f = (await srv.get("/health")).body.funnel;
+    assert.equal(f.registeredOnly, 2);
+    assert.equal(f.registeredOnlyTried, 1, "OTHER tried and was turned away; THIRD never tried");
+  });
+});
