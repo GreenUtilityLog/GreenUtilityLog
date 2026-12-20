@@ -1600,8 +1600,16 @@ await step("mainnet, no wallet yet: what it takes before connecting, and the imp
   await c2.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href), (r) => r.abort());
   await c2.addInitScript(() => { try { localStorage.setItem("mainnet:greenlog_seen_intro", "true"); } catch {} });
   const p = await c2.newPage();
+  // The wallet kit is most of the download: a phone with no wallet yet gets the
+  // first screen without it, and the kit follows (wallet.jsx).
+  let kitAt = 0;
+  p.on("request", (r) => { if (!kitAt && /\/walletKit-[^/]+\.js$/.test(r.url())) kitAt = Date.now(); });
   try {
-    await p.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/`, { waitUntil: "domcontentloaded" }); await wait(2500);
+    await p.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/`, { waitUntil: "domcontentloaded" });
+    await p.locator("[data-gate-need]").waitFor({ timeout: 15000 });
+    const shownAt = Date.now();
+    assert.ok(!kitAt || kitAt > shownAt, "the first screen is there before the wallet kit is fetched");
+    await wait(2500);
     const need = p.locator("[data-gate-need]");
     assert.equal(await need.count(), 1, "the requirements show before connecting");
     const t = await need.innerText();
@@ -1616,6 +1624,13 @@ await step("mainnet, no wallet yet: what it takes before connecting, and the imp
     // A shared link (?impact) opens the page straight away.
     await p.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/?impact`, { waitUntil: "domcontentloaded" }); await wait(1500);
     assert.equal(await p.locator("[data-impact-page]").count(), 1, "?impact opens it");
+    // Connect at once on a fresh page, before the kit came in: the dialog opens once it has.
+    kitAt = 0;
+    await p.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/`, { waitUntil: "domcontentloaded" });
+    await p.locator(".intro-screen").getByRole("button", { name: "Connect Wallet" }).click();
+    await p.getByText("Wallet Connect", { exact: true }).waitFor({ timeout: 15000 });
+    assert.ok(kitAt > 0, "the kit was fetched for it");
+    await p.screenshot({ path: join(OUT, "16b-connect-dialog.png") });
   } finally { await c2.close(); }
 });
 

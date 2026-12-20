@@ -1,7 +1,7 @@
 // Setting up an automatic reader: the HomeWizard/Home Assistant/Tasmota steps,
 // Tibber and Powerfox. Split out of App.jsx and loaded on demand (React.lazy).
 import { useState, useEffect, Fragment } from "react";
-import { useWallet } from "@vechain/dapp-kit-react";
+import { useWallet } from "./wallet.jsx";
 import { t, getLang } from "./i18n.js";
 import { NETWORK, REWARD_API, INGEST_FLAG } from "./network.js";
 import { DARK, GUIDE_URL, BRIDGE_JS_URL, USAGE_RANGES, RULES, MAX_SPAN_DAYS, SERVER_NEXT_AT, fetchT, fmtDay, fmtWhen, validDeviceToken } from "./App.jsx";

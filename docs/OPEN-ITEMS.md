@@ -287,7 +287,7 @@ Code gelezen, alle 56 schermen van de browsertest bekeken, een toegankelijkheids
 - [x] Meter-scherm: de gekozen knop (Foto/Automatisch) is nu gevuld en zegt dat hij gekozen is; de kop van het instelblok herhaalt de lijst niet meer ("Uitlezer instellen of wijzigen") (#294)
 - [x] "Verwachte beloning": groter lettertype, bij bijna geen verbruik één regel in plaats van twee, en de uitleg over de norm achter "Hoe wordt dit berekend?" (#294)
 - [x] Toegangsscherm: bovenaan "Je volgende stap" met één zin (in de volgorde NFT → hoofdwallet → schoon Passport → niveau → stemmen → persoon) en één knop, in 22 talen (#294)
-- [ ] De walletkoppeling (700 KB van de 843 KB bij openen) pas laden als iemand gaat verbinden
+- [x] De walletkoppeling laadt pas na het eerste scherm (op de achtergrond, of meteen bij "Verbinden"); wie al verbonden is krijgt hem direct, zoals eerst. Bij openen 407 KB in plaats van 847 KB (gzip) (#296)
 - [ ] App-pakketten: 7 meldingen via `@vechain/dapp-kit`; vraagt een grotere update, apart testen met VeWorld
 - [ ] Klein: twee balken met hetzelfde datumlabel bij twee standen op één dag; "— production" onvertaald; voorbeeldtekst "Huidige stand · bv. 3834" lijkt ingevuld; "Top 3 —"; foutscherm "The app could not start" altijd Engels
 - [ ] Om te weten: `/wallet/seen` vraagt geen handtekening, dus trechter- en uitnodigingscijfers kunnen opgeblazen worden (er hangt geen geld aan); 30 verzoeken per minuut per adres kan bij groei krap worden achter één mobiel adres (CGNAT)

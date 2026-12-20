@@ -151,11 +151,11 @@ export default defineConfig({
     },
     rollupOptions: {
       output: {
-        // The libraries (wallet kit, WalletConnect, VeChain SDK, React) are ~85% of
-        // the download and change only when package.json does. In their own file a
-        // deploy of the app's code no longer makes every visitor download them again.
-        // Only what the page needs at start: libraries loaded on demand (the
-        // WalletConnect dialog, the second curve) stay in their own lazy files.
+        // The libraries the first screen needs (React, the VeChain SDK) change only
+        // when package.json does. In their own file a deploy of the app's code no
+        // longer makes every visitor download them again. Libraries loaded on demand
+        // stay in their own lazy files: the wallet kit with WalletConnect (about 430 KB
+        // gzipped, src/wallet.jsx fetches it after the first screen), the second curve.
         manualChunks(id, { getModuleInfo }) {
           if (!id.includes('node_modules')) return undefined
           return loadedAtStart(id, getModuleInfo) ? 'vendor' : undefined
