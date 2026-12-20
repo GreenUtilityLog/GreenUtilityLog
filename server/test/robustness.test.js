@@ -52,12 +52,41 @@ describe("utilities the app doesn't offer", () => {
 // without it every user behind one edge would share one bucket.
 test("the rate limit is per client address, from CF-Connecting-IP", async () => {
   const srv = await startServer({});
+  const post = (ip) => fetch(srv.base + "/meter/pair", { method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip }, body: JSON.stringify({ address: "nope" }) });
   try {
     let last;
-    for (let i = 0; i < 31; i++) last = await srv.get("/livez", { "CF-Connecting-IP": "203.0.113.7" });
-    assert.equal(last.status, 429, "the 31st call from one client in a minute is refused");
-    const other = await srv.get("/livez", { "CF-Connecting-IP": "203.0.113.8" });
-    assert.equal(other.status, 200, "another client is not affected");
+    for (let i = 0; i < 31; i++) last = await post("203.0.113.7");
+    assert.equal(last.status, 429, "the 31st send from one client in a minute is refused");
+    assert.equal((await post("203.0.113.8")).status, 400, "another client is not affected");
+  } finally { await srv.stop(); }
+});
+
+// Reading has its own, larger bucket: phones behind one carrier address poll their
+// reader card, and that must not use up the sends (nor the other way round).
+test("reads have their own bucket of 120 a minute, apart from sends", async () => {
+  const srv = await startServer({});
+  const ip = { "CF-Connecting-IP": "203.0.113.9" };
+  try {
+    for (let i = 0; i < 30; i++) await fetch(srv.base + "/meter/pair", { method: "POST", headers: { "Content-Type": "application/json", ...ip }, body: "{}" });
+    let last;
+    for (let i = 0; i < 120; i++) { last = await srv.get("/livez", ip); if (last.status !== 200) break; }
+    assert.equal(last.status, 200, "120 reads go through after the sends were used up");
+    assert.equal((await srv.get("/livez", ip)).status, 429, "the 121st read is refused");
+  } finally { await srv.stop(); }
+});
+
+// /wallet/seen takes no signature: one caller can't fill the funnel with made-up wallets.
+test("one caller adds at most 20 new wallets a day to the funnel; known ones still count", async () => {
+  const srv = await startServer({});
+  const seen = (address, ip) => fetch(srv.base + "/wallet/seen", { method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip }, body: JSON.stringify({ address }) });
+  const addr = (i) => "0x" + (0xabc000 + i).toString(16).padStart(40, "0");
+  try {
+    for (let i = 0; i < 25; i++) assert.equal((await seen(addr(i), "198.51.100.1")).status, 200, "it still answers");
+    const h = await srv.get("/health");
+    assert.equal(h.body.funnel.connected, 20, `connected: ${h.body.funnel.connected}`);
+    assert.equal((await seen(addr(0), "198.51.100.1")).status, 200);
+    assert.equal((await seen(addr(99), "198.51.100.2")).status, 200);
+    assert.equal((await srv.get("/health")).body.funnel.connected, 21, "another caller still adds its wallet");
   } finally { await srv.stop(); }
 });
 

@@ -4,7 +4,7 @@
 // app without failing the build. This checks the five built-in languages and every
 // extra one in src/lang/, and the Help and FAQ in each.
 //   node scripts/check-langs.mjs
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { TEXTS, CORE_LANGS, EXTRA_LANGS, LANGS, loadLang, langPack, plural } from "../src/i18n.js";
 import { HELP_I18N, HELP_MAINNET } from "../src/help.js";
 
@@ -62,6 +62,18 @@ function checkHelp(code, L, mainnet) {
   }
   if (!mainnet) return bad(`${code} helpMainnet: missing`);
   for (const f of MAINNET_FIELDS) compare(`${code} helpMainnet.${f}`, HELP_MAINNET.en[f], mainnet[f]);
+}
+
+// A key written twice: the later row silently replaces the earlier one, so one of
+// the two texts is never shown (p.noRank once had two meanings this way).
+{
+  const dupes = (src, re) => { const seen = new Set(), out = new Set(); for (const m of src.matchAll(re)) (seen.has(m[1]) ? out : seen).add(m[1]); return [...out]; };
+  const core = readFileSync(new URL("../src/i18n.js", import.meta.url), "utf8");
+  for (const k of dupes(core, /^\s*\["([\w.:-]+)",/gm)) bad(`src/i18n.js: "${k}" is there twice`);
+  for (const f of readdirSync(new URL("../src/lang/", import.meta.url)).filter((x) => x.endsWith(".js"))) {
+    const src = readFileSync(new URL(`../src/lang/${f}`, import.meta.url), "utf8");
+    for (const k of dupes(src, /^\s*"([\w-]+\.[\w.:-]+)":/gm)) bad(`src/lang/${f}: "${k}" is there twice`);
+  }
 }
 
 // The built-in languages.

@@ -1696,6 +1696,9 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .utag{border-radius:4px;padding:1px 4px;font-size:10.5px;font-weight:700;background:var(--ubg);color:var(--uc);border:1px solid var(--uborder);text-transform:uppercase;letter-spacing:.6px;}
 .ifield{width:100%;min-height:44px;box-sizing:border-box;background:${T.bg};border:1px solid ${T === DARK ? T.border : "#8f8a80"};border-radius:6px;padding:10px;color:${T.text};font-family:'SF Mono',Menlo,'Courier New',monospace;font-size:16px;transition:border-color .15s;}
 .ifield:focus{border-color:var(--uc,${T.green3});}
+/* The registration fields type in a monospace font; their example text in that
+   font read as an already-filled value ("Huidige stand · bv. 3834"). */
+.ob-in::placeholder{color:${T.textSoft};opacity:1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;font-style:italic;}
 .ifield::placeholder{color:${T.textSoft};opacity:1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;}
 .reward-preview{background:${T.bgAlt};border:1px solid ${T.border};border-left:1px solid ${T.border};border-radius:6px;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
 .rp-label{font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};}
@@ -2188,6 +2191,7 @@ function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, 
             <div style={{flex:1,minWidth:0}}>
               <div style={{fontSize:11.5,fontWeight:700,letterSpacing:0,color:T.textSoft,marginBottom:4}}>{utilName(u.id)} <span style={{fontWeight:400}}>({u.unit})</span>{locked ? <span style={{fontWeight:400,textTransform:"none",letterSpacing:0,color:T.eco||T.text}}> · {t("reg.locked")}</span> : (!needsMeter && <span style={{fontWeight:400,textTransform:"none",letterSpacing:0}}> · {t("reg.optional")}</span>)}</div>
               <input
+                className="ob-in"
                 type="text"
                 readOnly={locked}
                 placeholder={needsMeter ? t("reg.meterNo") : t("reg.meterNo.optional")}
@@ -2200,6 +2204,7 @@ function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, 
                 <input type="text" readOnly value={`${baselines[u.id] || ""} ${u.unit}`} style={lockedInput} />
               ) : (
               <input
+                className="ob-in"
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
@@ -2219,7 +2224,7 @@ function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, 
       {SOLAR_UTILS.length > 0 && !isSolarOnly && !allLocked && <div style={{fontSize:11,color:T.textSoft,marginTop:16,textAlign:"center"}}>{t("reg.solar")}</div>}
       {allLocked && <div style={{fontSize:11,color:T.textSoft,marginTop:16,textAlign:"center"}}>{t("reg.allLocked")}</div>}
       {!allMetersFilled && <div style={{fontSize:11,color:Object.keys(touched).length ? (T === DARK ? "#f08c78" : "#b3261e") : T.textSoft,marginTop:6,textAlign:"center"}}>{t("reg.missing")}</div>}
-      <button className="ob-btn" onClick={handleDone} disabled={!allMetersFilled} style={!allMetersFilled?{opacity:.5,cursor:"not-allowed"}:undefined}>{allLocked ? t("reg.done.locked") : (isSolarOnly ? t("reg.done.solar") : t("reg.done"))}</button>
+      <button className="ob-btn" onClick={handleDone} disabled={!allMetersFilled} style={!allMetersFilled?{background:T.bgAlt,color:T.textMid,border:`1px solid ${T.border}`,cursor:"not-allowed"}:undefined}>{allLocked ? t("reg.done.locked") : (isSolarOnly ? t("reg.done.solar") : t("reg.done"))}</button>
       {/* The owner, 3 December: "I must be able to log in with my admin wallet, but
           it makes me register a meter." An admin wallet doesn't need one to manage
           the app: straight to the admin panel, nothing registered. In Dutch, like
@@ -3650,7 +3655,14 @@ function ChartsScreen({ subs, T, part }) {
         // Failed rows and a meter's first reading (no span: nothing to compare) are
         // left out.
         const myS = subs.filter(s => s.type === u.id && s.status !== "failed" && (!saving || spanOfSub.get(s))).slice(0, 7).reverse();
-        const series = myS.map(s => ({ v: saving ? usageOf(s) / spanOfSub.get(s) : usageOf(s), label: fmtDay(s.date || "") }));
+        // Two readings on one day: their bars are told apart by the time, not twice the date.
+        const dayCount = new Map();
+        for (const s of myS) dayCount.set(s.date, (dayCount.get(s.date) || 0) + 1);
+        const series = myS.map(s => {
+          const day = fmtDay(s.date || "");
+          const time = dayCount.get(s.date) > 1 && s.submittedAt ? new Date(s.submittedAt).toLocaleTimeString(getLang(), { hour: "2-digit", minute: "2-digit" }) : "";
+          return { v: saving ? usageOf(s) / spanOfSub.get(s) : usageOf(s), label: time || day, tip: time ? `${day} ${time}` : day };
+        });
         const bench = saving ? targetPerDay(u.id) : 0;
         const avg = series.length ? series.reduce((a, d) => a + d.v, 0) / series.length : 0;
         // Scale so the target line is always on-canvas, even when every bar is below it.
@@ -3659,7 +3671,7 @@ function ChartsScreen({ subs, T, part }) {
         return (
           <div key={u.id} className="chart-card">
             <div className="chart-hdr">
-              <div className="chart-title">{saving ? t("c.usageVsTarget", { label: utilName(u.id) }) : `${utilName(u.id)} — production`}</div>
+              <div className="chart-title">{saving ? t("c.usageVsTarget", { label: utilName(u.id) }) : t("c.production", { label: utilName(u.id) })}</div>
               <div style={{fontSize:10,color:T.textSoft}}>{series.length ? t("c.avg", { n: nf(avg, 1), unit: saving ? t("c.perDayUnit", { unit: u.unit }) : u.unit }) : ""}</div>
             </div>
             {series.length ? (
@@ -3671,7 +3683,7 @@ function ChartsScreen({ subs, T, part }) {
                     </div>
                   )}
                   {series.map((d, i) => (
-                    <div key={i} title={t(!saving ? "c.tipProduced" : d.v <= bench ? "c.tipUnder" : "c.tipAbove", { label: d.label, v: nf(d.v), unit: saving ? t("c.perDayUnit", { unit: u.unit }) : u.unit })}
+                    <div key={i} data-bar-label={d.label} title={t(!saving ? "c.tipProduced" : d.v <= bench ? "c.tipUnder" : "c.tipAbove", { label: d.tip, v: nf(d.v), unit: saving ? t("c.perDayUnit", { unit: u.unit }) : u.unit })}
                       style={{flex:1,height:`${Math.max(4, (d.v / maxScale) * 100)}%`,background: !saving || d.v <= bench ? T.green3 : T.electric,borderRadius:"4px 4px 0 0"}} />
                   ))}
                 </div>
@@ -3833,7 +3845,7 @@ function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
     streak < 7
       ? { icon: "flame", tint: "orange", label: t("p.goal.7"), left: t("p.daysToGo", { n: 7 - streak }) }
       : { icon: "crown", tint: "amber", label: t("p.goal.20"), left: streak >= 20 ? t("p.reached") : t("p.daysToGo", { n: 20 - streak }) },
-    { icon: "trophy", tint: "purple", label: t("p.goal.top3"), left: !isLive ? "—" : myRank <= 3 ? t("p.inIt") : t("p.placesToGo", { n: myRank - 3 }) },
+    { icon: "trophy", tint: "purple", label: t("p.goal.top3"), left: chain.status === "loading" ? "…" : !isLive ? t("p.goal.noRank") : myRank <= 3 ? t("p.inIt") : t("p.placesToGo", { n: myRank - 3 }) },
     { icon: "target", tint: "blue", label: t("p.goal.100"), left: meterReadings >= 100 ? t("p.reached") : t("p.readingsToGo", { n: 100 - meterReadings }) },
   ];
 
@@ -5486,9 +5498,22 @@ export default function App() {
   };
 
   // Decode a solidity Error(string) revert payload.
+  // Custom errors (X2EarnApps, OpenZeppelin) carry no text, so the node only says
+  // "execution reverted" — the owner's screenshot, 20 December: the team share was
+  // refused with just that. Name the ones an admin action can hit, in Dutch.
   const decodeRevertHex = (data) => {
     const hex = String(data || "").replace(/^0x/, "");
-    if (!hex.startsWith("08c379a0")) return "";
+    const word = (n) => hex.slice(8 + 64 * n, 8 + 64 * (n + 1));
+    const addrArg = (n) => (word(n).length === 64 ? "0x" + word(n).slice(24) : "");
+    const custom = {
+      c74e099e: () => `wallet ${addrArg(0)} is niet de app-admin van deze app op VeBetterDAO (alleen de app-admin mag dit)`,
+      e2517d3f: () => `wallet ${addrArg(0)} mist de rol die hiervoor nodig is`,
+      "0c7ac578": () => "deze app-id bestaat niet op deze chain",
+      "72709bbb": () => "het percentage is ongeldig (0 tot en met 100)",
+      "3aa06cfc": () => "het adres is ongeldig",
+    }[hex.slice(0, 8)];
+    if (custom) return custom();
+    if (!hex.startsWith("08c379a0")) return /^[0-9a-f]{8}/i.test(hex) ? `execution reverted (fout 0x${hex.slice(0, 8)})` : "";
     try {
       const len = parseInt(hex.slice(8 + 64, 8 + 128), 16);
       const b = new Uint8Array(len); const s = hex.slice(8 + 128, 8 + 128 + len * 2);
@@ -5642,7 +5667,7 @@ export default function App() {
     try {
       const clause = Clause.callFunction(Address.of(CONTRACTS.X2EarnRewardsPool), new ABIFunction(fn), args);
       const sim = await simulateAsCaller(clause, wallet);
-      if (sim.reverted && /app admin/i.test(sim.reason)) {
+      if (sim.reverted && /app[- ]admin/i.test(sim.reason)) {
         showToast("↪️ Je wallet is niet de app-beheerder op de chain — ik probeer het via de server…");
         return serverMoveRewardsPool(amt);
       }

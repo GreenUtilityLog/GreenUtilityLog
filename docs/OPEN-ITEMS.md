@@ -289,8 +289,9 @@ Code gelezen, alle 56 schermen van de browsertest bekeken, een toegankelijkheids
 - [x] Toegangsscherm: bovenaan "Je volgende stap" met één zin (in de volgorde NFT → hoofdwallet → schoon Passport → niveau → stemmen → persoon) en één knop, in 22 talen (#294)
 - [x] De walletkoppeling laadt pas na het eerste scherm (op de achtergrond, of meteen bij "Verbinden"); wie al verbonden is krijgt hem direct, zoals eerst. Bij openen 407 KB in plaats van 847 KB (gzip) (#296)
 - [ ] App-pakketten: 7 meldingen via `@vechain/dapp-kit`; vraagt een grotere update, apart testen met VeWorld
-- [ ] Klein: twee balken met hetzelfde datumlabel bij twee standen op één dag; "— production" onvertaald; voorbeeldtekst "Huidige stand · bv. 3834" lijkt ingevuld; "Top 3 —"; foutscherm "The app could not start" altijd Engels
-- [ ] Om te weten: `/wallet/seen` vraagt geen handtekening, dus trechter- en uitnodigingscijfers kunnen opgeblazen worden (er hangt geen geld aan); 30 verzoeken per minuut per adres kan bij groei krap worden achter één mobiel adres (CGNAT)
+- [x] Klein: twee standen op één dag krijgen elk hun tijd als label; "— production" vertaald; voorbeeldtekst cursief en grijs, zodat hij niet ingevuld lijkt, en de knop "Instellen afronden" duidelijk uit tot alles is ingevuld; "Top 3 —" zegt nu "nog geen ranglijst"; foutscherm in de taal van de telefoon; `check-langs` vindt nu ook dubbele sleutels (#297)
+- [x] Om te weten: `/wallet/seen` telt per adres hooguit 20 nieuwe wallets per dag mee in de trechter (`SEEN_NEW_PER_DAY`); lezen (GET) heeft een eigen ruimte van 120 per minuut per adres (`READ_RATE_PER_MIN`), insturen blijft 30, zodat een gedeeld mobiel adres (CGNAT) niet zo snel vastloopt (#297)
+- [x] Teamdeel op 20% gaf alleen "execution reverted" (screenshot eigenaar, 20-12): het contract weigert omdat de verbonden wallet niet de app-admin is (de 20% zelf mag; pas boven 100% weigert het). De app noemt die reden nu, en het adminpaneel zegt vooraf wie de app-admin is als je verbonden wallet dat niet is. "Afmelden" kreeg een uitleg: het stopt alleen de admin-sessie op die telefoon (#297)
 - [ ] `src/App.jsx` (6.147 regels): bij elke volgende wijziging het betrokken scherm naar een eigen bestand
 
 ## "Failed to fetch" bij insturen (20 december)

@@ -790,6 +790,7 @@ export const store = {
   // `ref`: the wallet whose invite link brought this one (refByCode). Recorded only
   // when the backend sees this wallet for the first time, so an invite never takes
   // credit for a wallet that already used the app, and never changes afterwards.
+  hasSeen: (addr) => !!isMap(state.seen[String(addr || "").toLowerCase()]),
   seenWallet: (addr, meters, ref = null) => {
     const a = String(addr).toLowerCase();
     if (!/^0x[0-9a-f]{40}$/.test(a)) return;
