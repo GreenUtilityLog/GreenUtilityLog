@@ -1273,7 +1273,11 @@ app.post("/admin/wallets", async (req, res) => {
   // The admin panel is Dutch (the owner, 19 December): the reasons a wallet was
   // turned away or refused are users' messages, stored in English; they go out in
   // Dutch from the same table the app's messages use.
-  const nl = (m) => (m && typeof m.msg === "string" ? { ...m, msg: translateMessage(m.msg, "nl") } : m);
+  // A reader's reading turned away is kept as "automatic reading not paid: <the
+  // user's message>": the table knows the message, not the whole line.
+  const AUTO = "automatic reading not paid: ";
+  const nlMsg = (s) => (s.startsWith(AUTO) ? `automatische stand niet betaald: ${translateMessage(s.slice(AUTO.length), "nl")}` : translateMessage(s, "nl"));
+  const nl = (m) => (m && typeof m.msg === "string" ? { ...m, msg: nlMsg(m.msg) } : m);
   const wallets = store.listKnownWallets().map((w) => ({
     ...w,
     ...(w.gate ? { gate: nl(w.gate) } : {}),
