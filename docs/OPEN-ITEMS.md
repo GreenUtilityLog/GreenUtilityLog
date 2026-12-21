@@ -65,7 +65,7 @@ Laatst bijgewerkt: 2026-12-21.
 - [x] Standen zonder beloning staan alleen op het eigen toestel: laatste stand per meter van de server halen (#158)
 - [x] `App.jsx` 7.200 → 5.140 regels: dode code eruit, beheerscherm en koppelschermen in eigen bestanden (#162, #164)
 - [x] De schermen staan in eigen bestanden in `src/screens/` (9 bestanden; `App.jsx` 6.200 → 3.700 regels), zonder gedragsverandering (#301)
-- [ ] Verder opsplitsen: pure logica (beloning, datums, offline-wachtrij) naar `src/lib/`; de schermbestanden importeren nu nog hulpfuncties uit `App.jsx`
+- [x] Pure logica naar `src/lib/` (beloning en regels, datums, stand uit de foto, wachttijd, offline-wachtrij; `App.jsx` 3.700 → 3.070 regels). Die bestanden hangen niet van `App.jsx` af; een test houdt de rekenregels van app en server naast elkaar (`server/test/app-parity.test.js`) (#302)
 - [x] Dode code opruimen: `sendAndEarn`, `Toggle`, `B3TR_USD`, ongebruikt beheeronderdeel, `!REWARD_API`-takken en het directe on-chain-pad, 4 ongebruikte vertalingen; server: ongebruikte imports en sleutels (#162)
 - [x] Privacy: nieuwe vraag "Wat bewaren jullie over mij?" in Help (5 talen): blockchain, server, apparaatkenmerk, logins; Tesseract-taaldata komt van de eigen site, een scan praat met niemand anders (#166)
 - [x] Afhankelijkheden app: Vite 8 (bouwen 3 s i.p.v. 20 s), plugin-react 6, React 19; `ws` en `zod` via `overrides` (#163)

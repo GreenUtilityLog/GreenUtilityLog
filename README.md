@@ -49,7 +49,7 @@ checks it and pays out on-chain.
 
 | Path                 | What it is                                                         |
 |----------------------|--------------------------------------------------------------------|
-| `src/`               | React + Vite frontend: `src/App.jsx` (state, rules, shared helpers) and one file per screen in `src/screens/`. |
+| `src/`               | React + Vite frontend: `src/App.jsx` (state and the reward flow), one file per screen in `src/screens/`, and the plain logic in `src/lib/` (rules and rewards, formatting, the reading picker, the wait, the offline queue). |
 | `server/`            | Reward backend: verifies submissions and pays B3TR. Tests in `server/test/`. |
 | `bridge/`            | `gul.js`, the one-file helper that sends a reading (HomeWizard P1, any JSON reader, Tasmota, Powerfox). Tests in `bridge/test.js`. |
 | `custom_components/` | Home Assistant integration (install through HACS).                 |

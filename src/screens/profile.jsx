@@ -1,4 +1,6 @@
-import { AVATARS, DARK, GM_PAGE, HIDDEN_FILE_INPUT, NETWORK_LABEL, PROFILE_NAME_MAX, SOLAR_UTILS, TINTS, TINTS_DARK, appLink, countReadingDays, fmtB3tr, generateMonthlyPDF, gmLevelName, levelFor, levelName, listCard, loadProfile, localDayTs, nf, profilePhotoFrom, saveProfile, shareLink, shortAddr, useGalaxyMember } from "../App.jsx";
+import { AVATARS, DARK, GM_PAGE, HIDDEN_FILE_INPUT, NETWORK_LABEL, PROFILE_NAME_MAX, SOLAR_UTILS, TINTS, TINTS_DARK, appLink, generateMonthlyPDF, gmLevelName, listCard, loadProfile, profilePhotoFrom, saveProfile, shareLink, useGalaxyMember } from "../App.jsx";
+import { fmtB3tr, localDayTs, nf, shortAddr } from "../lib/format.js";
+import { countReadingDays, levelFor, levelName } from "../lib/rules.js";
 import { LANGS, getLang, t } from "../i18n.js";
 import { Icon, RowButton } from "./ui.jsx";
 import { useEffect, useRef, useState } from "react";

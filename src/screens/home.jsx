@@ -1,4 +1,7 @@
-import { DARK, GM_PAGE, SERVER_NEXT_AT, UTILS, UTIL_ICONS, VOTE_LATER_KEY, countReadingDays, fetchT, fmtWhen, getColorBg, levelFor, levelName, nextReadingAt, nf, noLeadEmoji, subTs, utilName, validDeviceToken } from "../App.jsx";
+import { DARK, GM_PAGE, UTIL_ICONS, VOTE_LATER_KEY, fetchT, getColorBg, noLeadEmoji, utilName, validDeviceToken } from "../App.jsx";
+import { SERVER_NEXT_AT } from "../lib/cooldown.js";
+import { fmtWhen, nf, subTs } from "../lib/format.js";
+import { UTILS, countReadingDays, levelFor, levelName, nextReadingAt } from "../lib/rules.js";
 import { getLang, t, weekdayInitials } from "../i18n.js";
 import { NETWORK, REWARD_API } from "../network.js";
 import { HistItem, StreakCalendar } from "./progress.jsx";

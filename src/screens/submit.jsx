@@ -1,4 +1,7 @@
-import { ChunkBoundary, MAX_SPAN_DAYS, MIN_SPAN_DAYS, OWN_TARGETS, SAVING_UTILS, SmartMeterCard, TURNSTILE_SITE_KEY, USAGE_RANGES, UTILS, UTIL_ICONS, checkPhotoOk, fmtCooldown, getColorBg, getCooldownRemaining, nearZeroUsage, nf, nfTarget, normDecimal, targetPerDay, utilName, validDeviceToken } from "../App.jsx";
+import { ChunkBoundary, SmartMeterCard, TURNSTILE_SITE_KEY, UTIL_ICONS, getColorBg, utilName, validDeviceToken } from "../App.jsx";
+import { checkPhotoOk, getCooldownRemaining } from "../lib/cooldown.js";
+import { fmtCooldown, nf, normDecimal } from "../lib/format.js";
+import { MAX_SPAN_DAYS, MIN_SPAN_DAYS, OWN_TARGETS, SAVING_UTILS, USAGE_RANGES, UTILS, nearZeroUsage, nfTarget, targetPerDay } from "../lib/rules.js";
 import { t } from "../i18n.js";
 import { VerifyZone } from "./photo.jsx";
 import { Fragment, Suspense, useEffect, useState } from "react";

@@ -1,4 +1,8 @@
-import { HIDDEN_FILE_INPUT, IS_MOBILE, OVERLAY_INSET, checkAnomaly, checkFileMeta, checkPhotoOk, checkPlausibility, clampBox, computeSecurityScore, detectScreenshot, fmtCooldown, getCooldownRemaining, hashImage, meterNoMatches, ocrFullText, photoTooOld, pickPlausibleReading, runOCR, spanDays, uploadablePhoto, useDialog, usedHashes } from "../App.jsx";
+import { HIDDEN_FILE_INPUT, IS_MOBILE, OVERLAY_INSET, checkFileMeta, clampBox, detectScreenshot, hashImage, ocrFullText, photoTooOld, runOCR, uploadablePhoto, useDialog, usedHashes } from "../App.jsx";
+import { checkPhotoOk, getCooldownRemaining } from "../lib/cooldown.js";
+import { fmtCooldown } from "../lib/format.js";
+import { meterNoMatches, pickPlausibleReading } from "../lib/reading.js";
+import { checkAnomaly, checkPlausibility, computeSecurityScore, spanDays } from "../lib/rules.js";
 import { t } from "../i18n.js";
 import { PhoneQr } from "./onboarding.jsx";
 import { useEffect, useRef, useState } from "react";

@@ -4,7 +4,10 @@ import { useState, useEffect, Fragment } from "react";
 import { useWallet } from "./wallet.jsx";
 import { t, getLang } from "./i18n.js";
 import { NETWORK, REWARD_API, INGEST_FLAG } from "./network.js";
-import { DARK, GUIDE_URL, BRIDGE_JS_URL, USAGE_RANGES, MAX_SPAN_DAYS, SERVER_NEXT_AT, fetchT, fmtDay, fmtWhen, validDeviceToken, nextReadingAt } from "./App.jsx";
+import { DARK, GUIDE_URL, BRIDGE_JS_URL, fetchT, validDeviceToken } from "./App.jsx";
+import { SERVER_NEXT_AT } from "./lib/cooldown.js";
+import { fmtDay, fmtWhen } from "./lib/format.js";
+import { MAX_SPAN_DAYS, USAGE_RANGES, nextReadingAt } from "./lib/rules.js";
 
 // A t() text with **bold** parts and {name} slots filled with React nodes (a
 // token, an address), for the setup steps that mix the two.
