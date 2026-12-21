@@ -55,7 +55,7 @@ function checkHelp(code, L, mainnet) {
   if (L.faqs?.length !== E.faqs.length) bad(`${code} help: ${L.faqs?.length} answers instead of ${E.faqs.length}`);
   E.steps.forEach((s, i) => { compare(`${code} help step ${i + 1} title`, s.t, L.steps?.[i]?.t); compare(`${code} help step ${i + 1}`, s.d, L.steps?.[i]?.d); });
   E.faqs.forEach((f, i) => { compare(`${code} help question ${i + 1}`, f.q, L.faqs?.[i]?.q); compare(`${code} help answer ${i + 1} ("${f.q}")`, f.a, L.faqs?.[i]?.a); });
-  // The mainnet build swaps the parts that mention testnet, by position (App.jsx).
+  // The mainnet build swaps the parts that mention testnet, by position (src/App.jsx helpFor).
   if (code !== "en" && L.steps && L.faqs) {
     if (atTestnet(L.steps, "d") !== atTestnet(E.steps, "d")) bad(`${code} help: the testnet steps sit elsewhere than in English`);
     if (atTestnet(L.faqs, "a") !== atTestnet(E.faqs, "a")) bad(`${code} help: the testnet answers sit elsewhere than in English`);
