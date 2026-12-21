@@ -64,7 +64,7 @@ client-sent amount is never trusted.
   delta. The current reading must exceed the last recorded one. The first ever
   submission for a meter falls back to the supplied baseline.
 - Usage within plausible bounds (mirrors the app).
-- Per wallet+utility cooldown (default 20h), **persisted** (survives restarts).
+- Per wallet+utility cooldown (default 20h), **persisted** (survives restarts), and at most one reading per calendar day (`ONE_READING_PER_DAY`, on whenever the cooldown is; the day is `DAY_TZ`, default Europe/Amsterdam).
 - **Meter ownership**: a meter number is bound to the first wallet that earns
   with it, so the same physical meter can't be farmed from multiple accounts.
 - **Photo is a real image** (magic-byte sniff, size bounds) and **not reused** —

@@ -6,7 +6,7 @@ import "dotenv/config";
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import express from "express";
 import cors from "cors";
-import { COOLDOWN_MS } from "./config.js";
+import { COOLDOWN_MS, nextReadingAt, nextDayStartAfter, ONE_READING_PER_DAY, DAY_TZ } from "./config.js";
 import { PORT, ALLOWED_ORIGINS, NETWORK, NODE_URL, APP_ID, OCR_ENABLED, isBanned, REQUIRE_PASS, PASSPORT_GRANTS_ACCESS, ACCESS_MODES, defaultAccess, UNITS, pickUtility, pickAnyUtility, isEnabledUtility, MAX_PAYOUT_PER_SUBMISSION, ENABLED_UTILITIES, REWARD_BASE, USAGE_BOUNDS, targetFor, OWN_MIN_DAYS } from "./config.js";
 import { validateSubmission, validMeterNo } from "./verify.js";
 import { verifyPhoto, checkReadingOnPhoto, readingCheckMode, meterNoOnPhoto, meterNoCheckMode, photoPrint, printDistance } from "./media.js";
@@ -284,6 +284,9 @@ app.get("/health", async (req, res) => {
     // instead of numbers built into the app.
     rules: {
       cooldownMs: COOLDOWN_MS,
+      // At most one reading per calendar day, in this time zone (config.js).
+      oneReadingPerDay: ONE_READING_PER_DAY ? 1 : 0,
+      dayTz: DAY_TZ,
       maxPayout: MAX_PAYOUT_PER_SUBMISSION,
       utilities: [...ENABLED_UTILITIES],
       // Days between photos that keep a self-built reader's automatic payouts going.
@@ -622,7 +625,8 @@ function sameMeterSpelling(utility, meterNo, addr) {
 }
 
 const meterPayoutKeys = (addr, utility, meterNo, reading) => [
-  ...(COOLDOWN_MS > 0 ? [[`cool:${String(addr).toLowerCase()}:${utility}`, COOLDOWN_MS, "cooldown active — this meter was already paid recently"]] : []),
+  // Held until the next reading may come: the cooldown, and into the next calendar day.
+  ...(COOLDOWN_MS > 0 ? [[`cool:${String(addr).toLowerCase()}:${utility}`, nextReadingAt(Date.now()) - Date.now(), "cooldown active — this meter was already paid recently"]] : []),
   [`read:${utility}:${String(meterNo).trim().toLowerCase()}:${Number(reading)}`, 60 * DAY_MS, "this reading was already submitted — send it again once the meter has moved on"],
   // A meter nobody owns yet: the owner check ran before the long photo checks, so
   // two wallets claiming it at once both passed it and both were paid. One claim.
@@ -2230,8 +2234,9 @@ app.post("/meter-ingest", (req, res) => {
   // arrives — the reader uses this to send that one as soon as it can count.
   const now = Date.now();
   const last = store.getCooldown(`${String(link.address).toLowerCase()}:${pickUtility(link.utility)}`);
-  const payableNow = !last || last + COOLDOWN_MS <= now;
-  res.json({ ok: true, nextAt: payableNow ? now + COOLDOWN_MS : last + COOLDOWN_MS });
+  // The cooldown, and a new calendar day (config.js nextReadingAt).
+  const payableNow = !last || nextReadingAt(last) <= now;
+  res.json({ ok: true, nextAt: payableNow ? nextReadingAt(now) : nextReadingAt(last) });
   // Pay it now, rather than waiting for the owner to open the app and tap. After
   // the response: a reader (or Home Assistant, with a 20 s timeout) shouldn't wait
   // for a transaction receipt. Cooldown, staleness and every other rule apply as
@@ -2273,7 +2278,8 @@ app.post("/wallet/seen", async (req, res) => {
   const nextAt = {};
   for (const u of ENABLED_UTILITIES) {
     const last = store.getCooldown(`${address.toLowerCase()}:${u}`);
-    nextAt[u] = last && last + COOLDOWN_MS > now ? last + COOLDOWN_MS : 0;
+    const at = nextReadingAt(last);   // the cooldown, and a new calendar day
+    nextAt[u] = at > now ? at : 0;
   }
   // Why the access check turns this wallet away, for the admin's wallet list (the
   // owner, 2 December: half the wallets never got past opening the app). The same
@@ -2411,10 +2417,11 @@ app.get("/meter/latest", (req, res) => {
     // payout waits for the reader's next one (the app says so, not "goes by itself").
     waitsForNewer: !!(link?.meterNo && r && tooSoonAfterLast(r, utility, link.meterNo)),
     // And from when a reading counts again: 20 h (AUTO_MIN_SPAN_MS) after the last
-    // paid one. The app's timeline named "now" here while nothing could be paid yet
+    // paid one, and not before the next calendar day (autoNextAt). The app's
+    // timeline named "now" here while nothing could be paid yet
     // (the owner, 28 November: "reward possible, but no reward").
     waitsUntil: link?.meterNo && r && tooSoonAfterLast(r, utility, link.meterNo)
-      ? (store.lastReadingAt(utility, String(link.meterNo).toLowerCase()) || 0) + AUTO_MIN_SPAN_MS : null,
+      ? autoNextAt(store.lastReadingAt(utility, String(link.meterNo).toLowerCase()) || 0) : null,
     // The helper that sent this reading is out of date: the app asks its owner to
     // run the install line again (null when it is current, or not gul.js).
     outdatedHelper: helperStatus(r),
@@ -2904,11 +2911,15 @@ let autoTickBusy = false;
 // choice. A reader sends at the cooldown's end (nextAt); one a moment early is
 // stored and the next hourly run of the bridge sends again.
 const AUTO_MIN_SPAN_MS = Number(process.env.AUTO_MIN_SPAN_MS ?? COOLDOWN_MS);
+// When an automatic reading counts again after the last recorded one at `prevAt`:
+// the span, and a new calendar day (one reading a day, config.js).
+const autoNextAt = (prevAt) => (ONE_READING_PER_DAY ? Math.max(prevAt + AUTO_MIN_SPAN_MS, nextDayStartAfter(prevAt)) : prevAt + AUTO_MIN_SPAN_MS);
 function tooSoonAfterLast(latest, utility, meterNo) {
   const prevAt = store.lastReadingAt(utility, String(meterNo || "").toLowerCase()) || 0;
-  // Newer than the last recorded reading (one already paid isn't "too soon"), but by less than the span.
-  const gap = Number(latest?.at) - prevAt;
-  return !!(AUTO_MIN_SPAN_MS > 0 && prevAt && gap > 0 && gap < AUTO_MIN_SPAN_MS);
+  // Newer than the last recorded reading (one already paid isn't "too soon"), but
+  // before the span has run or on the same day.
+  const at = Number(latest?.at);
+  return !!(prevAt && at > prevAt && at < autoNextAt(prevAt));
 }
 // Settle a paired reader's latest reading without the owner tapping anything.
 // Same gates as /reward-from-meter apart from the signature, which a device can't

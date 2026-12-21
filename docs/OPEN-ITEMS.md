@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-20.
+Laatst bijgewerkt: 2026-12-21.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -277,7 +277,7 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: de taal, 
 ## Controlefoto (18 december)
 - [x] Een zelfgebouwde lezer stuurt zijn stand precies als de wachttijd afloopt, dus een foto viel altijd in de wachttijd en werd geweigerd ("er is al een stand verstuurd"). Een foto van de meter van je eigen lezer telt tijdens de wachttijd nu als controlefoto: geen beloning, de 30-dagenklok begint opnieuw en de foto wordt met de lezer vergeleken. Alle fotocontroles gelden gewoon; een stand onder de laatst betaalde blijft geweigerd. Powerfox, Tibber en MojElektro hebben geen herhaalfoto nodig en houden de wachttijd. De knop "📸 Maak nu de foto" op de meterkaart opent nu de fotostap. FAQ in 20 talen (#284)
 - [x] Dubbele fotoknop (screenshot eigenaar, 20-12): de grote knop "Maak de meterfoto" onderaan opende niets, hij scrolde alleen naar het fotovak; weg. De link "Opent de camera niet? Kies hier je foto" is nu de volle knop "📸 Maak de meterfoto" onder het fotovak (telefoon biedt Camera of Bestanden; foto's ouder dan een paar minuten blijven geweigerd) (#298)
-- [ ] Twee standen op één dag (vraag eigenaar, 20-12): kan, omdat de wachttijd 20 uur is en geen kalenderdag (bv. 00:30 en 21:00; een automatische meter die steeds na 20 uur stuurt, doet het om de paar dagen). Keuze eigenaar: zo laten, of daarnaast hooguit één stand per kalenderdag (Nederlandse tijd)
+- [x] Twee standen op één dag (vraag eigenaar, 20-12; keuze 21-12: "dat kan nooit"): naast de 20 uur wachttijd nu ook hooguit één stand per kalenderdag, Nederlandse tijd, voor foto's en automatische meters. De app telt af tot dat moment (`ONE_READING_PER_DAY`, `DAY_TZ`) (#299)
 
 ## Audit (20 december) — techniek, ontwerp, toegankelijkheid
 Code gelezen, alle 56 schermen van de browsertest bekeken, een toegankelijkheidsscan (axe, WCAG 2.1 AA) op elk scherm, npm audit, de grootte van de app gemeten. Niets kritieks; contrast overal in orde.

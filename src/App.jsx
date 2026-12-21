@@ -820,14 +820,38 @@ const MIN_SPAN_DAYS = 1 / 24;
 // or a longer cooldown, is also what the app previews and counts down.
 // maxPayout is flat, NOT multiplied by the span: claiming daily should beat saving
 // a week and claiming once.
-export const RULES = { cooldownMs: 20 * 60 * 60 * 1000, maxPayout: 4 };
+export const RULES = { cooldownMs: 20 * 60 * 60 * 1000, maxPayout: 4, oneReadingPerDay: 1 };
+// The calendar day the server counts in (rules.dayTz): one reading per day.
+let DAY_TZ = "Europe/Amsterdam";
 function applyRules(r) {
   let changed = false;
+  if (typeof r?.dayTz === "string" && r.dayTz !== DAY_TZ) {
+    try { new Intl.DateTimeFormat("en-CA", { timeZone: r.dayTz }); DAY_TZ = r.dayTz; changed = true; } catch { /* not a zone this phone knows */ }
+  }
   for (const k of Object.keys(RULES)) {
     const n = Number(r?.[k]);
     if (r?.[k] != null && Number.isFinite(n) && n >= 0 && RULES[k] !== n) { RULES[k] = n; changed = true; }
   }
   return changed;
+}
+// The first moment of the next calendar day after `ms`, in DAY_TZ — as the server
+// works it out (server/config.js nextDayStartAfter).
+function nextDayStartAfter(ms) {
+  try {
+    const f = new Intl.DateTimeFormat("en-CA", { timeZone: DAY_TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+    const parts = (t) => { const o = {}; for (const p of f.formatToParts(new Date(t))) o[p.type] = Number(p.value); return o; };
+    const p = parts(ms);
+    const midnightUtc = Date.UTC(p.year, p.month - 1, p.day + 1);
+    const offsetAt = (t) => { const q = parts(t); return Date.UTC(q.year, q.month - 1, q.day, q.hour, q.minute, q.second) - Math.floor(t / 1000) * 1000; };
+    return midnightUtc - offsetAt(midnightUtc - offsetAt(ms));
+  } catch { return 0; }
+}
+// When the next reading may come after one at `last`: the wait, and the next
+// calendar day — never two readings on one day (the owner, 21 December).
+export function nextReadingAt(last) {
+  if (!last) return 0;
+  const after = last + RULES.cooldownMs;
+  return RULES.oneReadingPerDay ? Math.max(after, nextDayStartAfter(last)) : after;
 }
 // Down to the cent, with a hair of slack: 0.57 is 0.5699999… in binary and would
 // otherwise show as 0.56 (the server rounds the same way).
@@ -1007,7 +1031,7 @@ function getCooldowns() {
   try { return JSON.parse(localStorage.getItem(cooldownsKey()) || "{}"); } catch { return {}; }
 }
 function setCooldown(utilId) {
-  SERVER_NEXT_AT[utilId] = Date.now() + RULES.cooldownMs;
+  SERVER_NEXT_AT[utilId] = nextReadingAt(Date.now());
   const cd = getCooldowns(); cd[utilId] = Date.now();
   try { localStorage.setItem(cooldownsKey(), JSON.stringify(cd)); } catch {}
 }
@@ -1017,7 +1041,7 @@ function getCooldownRemaining(utilId) {
   }
   const cd = getCooldowns();
   if (!cd[utilId]) return 0;
-  const rem = RULES.cooldownMs - (Date.now() - cd[utilId]);
+  const rem = nextReadingAt(cd[utilId]) - Date.now();
   return rem > 0 ? rem : 0;
 }
 function fmtCooldown(ms) {
@@ -2825,7 +2849,7 @@ function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
   const missed = days.filter(d => d.past && d.v === 0 && paid.some(s => s.type !== "eco" && subTs(s) < dayAt(days.indexOf(d))));
   const nextAt = Object.prototype.hasOwnProperty.call(SERVER_NEXT_AT, "electric")
     ? (Number(SERVER_NEXT_AT.electric) || 0)
-    : (() => { const last = paid.filter(s => s.type === "electric").reduce((m, s) => Math.max(m, subTs(s)), 0); return last ? last + RULES.cooldownMs : 0; })();
+    : (() => { const last = paid.filter(s => s.type === "electric").reduce((m, s) => Math.max(m, subTs(s)), 0); return nextReadingAt(last); })();
   const max = Math.max(1, ...days.map(d => d.v));
   const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: "12px" };
   const label = { fontSize:11.5, fontWeight:700, letterSpacing:0, color: T.textSoft };

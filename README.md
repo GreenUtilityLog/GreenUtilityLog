@@ -21,7 +21,7 @@ checks it and pays out on-chain.
   refused.
 - One wallet per phone: the app sends a random install id and a hardware hash
   (hashes only); a second wallet on a phone that already had one paid is refused.
-- One reading per meter per ~day (20 h cooldown), **at most 4 B3TR** per reading
+- One reading per meter per day: at least 20 h apart and never two on one calendar day (Dutch time), **at most 4 B3TR** per reading
   (1 in the first week on mainnet).
 - A reader's reading (P1 / Home Assistant) is paid the moment it arrives — nothing
   to tap in the app.

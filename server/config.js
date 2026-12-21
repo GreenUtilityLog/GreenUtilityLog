@@ -210,6 +210,47 @@ export const USAGE_BOUNDS = {
 // matching the in-app "fresh photo every 20 hours" rule).
 export const COOLDOWN_MS = Number(process.env.COOLDOWN_MS || 20 * 60 * 60 * 1000);
 
+// And at most one reading per calendar day (the owner, 21 December: "two readings
+// on one day can never happen"). The 20 h alone let one in at 00:30 and the next at
+// 21:00 the same day; an automatic reader sending the moment the wait ended did so
+// every five days. The day is the Dutch one (DAY_TZ) for everyone. Off where the
+// cooldown is off (tests), unless ONE_READING_PER_DAY says otherwise.
+export const DAY_TZ = (() => {
+  const tz = String(process.env.DAY_TZ || "").trim() || "Europe/Amsterdam";
+  try { new Intl.DateTimeFormat("en-CA", { timeZone: tz }); return tz; }
+  catch { console.error(`[config] DAY_TZ="${tz}" is not a time zone — using Europe/Amsterdam`); return "Europe/Amsterdam"; }
+})();
+export const ONE_READING_PER_DAY = process.env.ONE_READING_PER_DAY != null && String(process.env.ONE_READING_PER_DAY).trim() !== ""
+  ? !/^(off|0|false|no)$/i.test(String(process.env.ONE_READING_PER_DAY).trim())
+  : COOLDOWN_MS > 0;
+const dayParts = (() => {
+  const f = new Intl.DateTimeFormat("en-CA", { timeZone: DAY_TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  return (ms) => { const o = {}; for (const p of f.formatToParts(new Date(ms))) o[p.type] = Number(p.value); return o; };
+})();
+// The calendar day `ms` falls on, in DAY_TZ ("2026-12-21").
+export function dayKeyAt(ms) {
+  const p = dayParts(ms);
+  return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+}
+// The first moment of the next calendar day after `ms`, in DAY_TZ. The clock's
+// offset is read at that midnight itself, so a summer-time change in between
+// (at 02:00 or 03:00) doesn't put it an hour off.
+export function nextDayStartAfter(ms) {
+  const p = dayParts(ms);
+  const midnightUtc = Date.UTC(p.year, p.month - 1, p.day + 1);
+  const offsetAt = (t) => { const q = dayParts(t); return Date.UTC(q.year, q.month - 1, q.day, q.hour, q.minute, q.second) - Math.floor(t / 1000) * 1000; };
+  let t = midnightUtc - offsetAt(ms);
+  t = midnightUtc - offsetAt(t);
+  return t;
+}
+// When the next reading may come after one at `last` (0: none yet): the cooldown
+// has run, and it is another calendar day.
+export function nextReadingAt(last, wait = COOLDOWN_MS) {
+  if (!last) return 0;
+  const after = last + wait;
+  return ONE_READING_PER_DAY ? Math.max(after, nextDayStartAfter(last)) : after;
+}
+
 export const PORT = Number(process.env.PORT || 8787);
 
 // CORS — lock the API to your frontend origin(s). Comma-separate to allow more

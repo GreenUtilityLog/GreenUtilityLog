@@ -3,7 +3,7 @@
 // every payout is re-validated here. The reward AMOUNT is always recomputed on
 // the server — a client-sent amount is never trusted.
 
-import { UNITS, isEnabledUtility, COOLDOWN_MS, computeReward, usageBoundsFor, spanDays, MAX_REWARD, SAVING_UTILS, MAX_SPAN_DAYS, MIN_SPAN_DAYS, targetFor } from "./config.js";
+import { UNITS, isEnabledUtility, nextReadingAt, computeReward, usageBoundsFor, spanDays, MAX_REWARD, SAVING_UTILS, MAX_SPAN_DAYS, MIN_SPAN_DAYS, targetFor } from "./config.js";
 import { store } from "./store.js";
 
 const isAddress = (a) => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a);
@@ -88,9 +88,10 @@ export function validateSubmission(body, opts = {}) {
 
   // Per wallet+utility cooldown (durable, survives restarts).
   const key = `${addr}:${utility}`;
-  const elapsed = Date.now() - store.getCooldown(key);
-  if (elapsed < COOLDOWN_MS) {
-    const mins = Math.ceil((COOLDOWN_MS - elapsed) / 60000);
+  // The wait, and one reading per calendar day (config.js nextReadingAt).
+  const nextAt = nextReadingAt(store.getCooldown(key));
+  if (Date.now() < nextAt) {
+    const mins = Math.ceil((nextAt - Date.now()) / 60000);
     return { ok: false, cooldown: true, error: `cooldown active — try again in ~${mins} min` };
   }
 

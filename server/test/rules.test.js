@@ -18,6 +18,8 @@ describe("rules and the next allowed submission", () => {
     const h = await srv.get("/health");
     assert.deepEqual(h.body.rules, {
       cooldownMs: 72000000, maxPayout: 1, utilities: ["electric"], autoPhotoDays: 30,
+      // Off in the tests unless one is about it (helpers.mjs, one-a-day.test.js).
+      oneReadingPerDay: 0, dayTz: "Europe/Amsterdam",
     });
   });
 
