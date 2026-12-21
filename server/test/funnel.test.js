@@ -121,6 +121,7 @@ describe("a refusal stored before a later reading (state from before the fix)", 
   // Half an hour ago, so the same message again falls inside its hour.
   const t0 = Date.now() - 1800000;
   const BACKWARDS = "current reading (900) can't be lower than the last recorded reading (1000)";
+  const THIRD = "0x" + "3".repeat(40);
   before(async () => {
     ADMIN_PRIV = await Secp256k1.generatePrivateKey();
     ADMIN = Address.ofPrivateKey(ADMIN_PRIV).toString();
@@ -128,7 +129,11 @@ describe("a refusal stored before a later reading (state from before the fix)", 
     state.progress = {
       [WALLET.toLowerCase()]: { n: 1, paid: 1, last: t0 + 60000, lastPaid: t0 + 60000, refusals: 1, refusal: { msg: BACKWARDS, at: t0 } },
       [OTHER.toLowerCase()]: { n: 1, paid: 1, last: t0, lastPaid: t0, refusals: 1, refusal: { msg: "meter reading not found in photo", at: t0 + 60000 } },
+      // From before the count was kept (#293): a refusal, no `refusals`.
+      [THIRD]: { start: t0 - 86400000, firstPhoto: t0 - 86400000, last: t0 - 86400000, refusal: { msg: "meter reading not found in photo", at: t0 } },
     };
+    state.readings["electric:e3000"] = 500;
+    state.meterOwners["electric:e3000"] = THIRD;
     srv = await startServer({
       state,
       env: { REQUIRE_PASS: "false", PASSPORT_GRANTS_ACCESS: "false", ADMIN_WALLETS: ADMIN.toLowerCase(), COOLDOWN_MS: "0" },
@@ -141,7 +146,8 @@ describe("a refusal stored before a later reading (state from before the fix)", 
     assert.equal(line(w, WALLET).progress.refusal, null, "refused, then paid: history");
     assert.equal(line(w, WALLET).progress.refusals, 1);
     assert.ok(line(w, OTHER).progress.refusal?.msg, "paid, then refused: still the last word");
-    assert.equal((await srv.get("/health")).body.funnel.refused, 1);
+    assert.ok(line(w, THIRD).progress.refusal?.msg, "refused after its first photo: still the last word");
+    assert.equal((await srv.get("/health")).body.funnel.refused, 2, "OTHER and THIRD");
   });
 
   test("the same message again within the hour starts a new refusal, not the old one", async () => {
@@ -151,6 +157,14 @@ describe("a refusal stored before a later reading (state from before the fix)", 
     assert.equal(p.refusal?.msg, translateMessage(BACKWARDS, "nl"), "the message it got");
     assert.ok(p.refusal.at > t0 + 60000, "dated now, after the last reading, so it shows");
     assert.equal(p.refusals, 2);
+  });
+
+  test("an entry from before the count was kept still counts its one refusal once cleared", async () => {
+    const r = await submit(srv, THIRD, { meterNo: "E3000", reading: 503, prevRead: 500, tag: "funnel-legacy-third" });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const p = line((await signed(srv, "/admin/wallets")).body.wallets, THIRD).progress;
+    assert.equal(p.refusal, null);
+    assert.equal(p.refusals, 1);
   });
 });
 

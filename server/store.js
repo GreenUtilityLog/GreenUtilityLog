@@ -201,6 +201,12 @@ const isMap = (v) => v && typeof v === "object" && !Array.isArray(v);
 // December: a wallet refused for a mistyped reading, then paid for the right one,
 // still showed "Laatst geweigerd". New readings clear it (noteReading); this also
 // hides the ones stored before that.
+// Drops it, and keeps the count: an entry from before `refusals` was kept (#293)
+// counts its one refusal.
+const withoutRefusal = (p) => {
+  const { refusal, ...kept } = p;
+  return refusal && !(Number(kept.refusals) > 0) ? { ...kept, refusals: 1 } : kept;
+};
 const openRefusal = (p) => (isMap(p) && p.refusal && (Number(p.refusal.at) || 0) > (Number(p.last) || 0) ? p.refusal : null);
 // A meter number as the photo check reads it: letters and digits only, one case.
 const canonicalMeter = (m) => String(m ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -849,7 +855,7 @@ export const store = {
     // `start`: this wallet's first verified reading here, for retention (statsOf).
     const start = Math.min(Number(prev.start) || at, Number(prev.firstPhoto) || at, at);
     // The last refusal goes (openRefusal); the count of them stays.
-    const { refusal: _done, ...kept } = prev;
+    const kept = withoutRefusal(prev);
     state.progress[a] = first
       ? { ...kept, start, firstPhoto: prev.firstPhoto || at, last: at }
       : { ...kept, start, last: at, n: (Number(prev.n) || 0) + 1, paid: (Number(prev.paid) || 0) + (paid ? 1 : 0), lastPaid: paid ? at : (prev.lastPaid || null) };
@@ -885,8 +891,7 @@ export const store = {
     const a = String(addr || "").toLowerCase();
     const prev = state.progress[a];
     if (!isMap(prev) || !prev.refusal) return;
-    const { refusal: _done, ...kept } = prev;
-    state.progress[a] = kept;
+    state.progress[a] = withoutRefusal(prev);
     persist();
   },
   // Why the access check turned this wallet away when it opened the app (the
