@@ -13,6 +13,11 @@ import { ProfileScreen, SettingsScreen } from "./screens/profile.jsx";
 import { HistoryScreen, ProgressScreen } from "./screens/progress.jsx";
 import { SubmitScreen } from "./screens/submit.jsx";
 import { Icon, SproutIcon } from "./screens/ui.jsx";
+import { SERVER_CHECK_PHOTO, SERVER_NEXT_AT, getCooldownRemaining, setCooldown, setCooldownWallet } from "./lib/cooldown.js";
+import { dayKey, fmtCooldown, fmtDay, localDayTs, nf, subTs } from "./lib/format.js";
+import { PAYOUT_MS, getUnsyncedSubmissions, markBroadcasting, markFailed, markLater, markSynced, nextRetryAt, saveOfflineSubmission } from "./lib/offline.js";
+import { pickBestReading, pickMeterReading, readingMatchesPhoto } from "./lib/reading.js";
+import { OWN_TARGETS, UTILS, applyRules, checkAnomaly, checkPlausibility, computeReward, computeStreak, earnedTotal, floor2, mergeSubs, nearZeroUsage, serverSaving, spanDays } from "./lib/rules.js";
 
 // Invite links (the owner, 4 December: "bring a neighbour"): ?ref=<code> is kept on
 // the phone until the server has seen the wallet that connects (it records whose
@@ -34,9 +39,6 @@ try {
 const pendingRef = () => { try { const r = localStorage.getItem(REF_KEY); return /^[0-9a-f]{10}$/.test(r || "") ? r : null; } catch { return null; } };
 // The impact page (?impact): open without a wallet, to share.
 const wantsImpact = () => { try { return new URLSearchParams(window.location.search).has("impact"); } catch { return false; } };
-// Numbers as the language writes them (the owner, 4 December: "0.00" in Dutch is
-// "0,00"). For what is shown only; amounts sent or stored keep their own format.
-export const nf = (v, d = 2) => { const n = Number(v) || 0; try { return new Intl.NumberFormat(getLang(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(n); } catch { return n.toFixed(d); } };
 export const appLink = (query = "") => { try { return `${window.location.origin}${window.location.pathname}${query}`; } catch { return ""; } };
 // Share a link: the phone's share sheet where there is one, else copied.
 export async function shareLink({ url, text, onToast, copied }) {
@@ -138,13 +140,6 @@ export const IS_MOBILE = typeof navigator !== "undefined" && (
   ((navigator.maxTouchPoints || 0) > 1 && /Macintosh/i.test(navigator.userAgent || ""))
 );
 
-// Parse a "YYYY-MM-DD" day key as LOCAL midnight. `new Date("YYYY-MM-DD")` parses
-// as UTC midnight, which shifts the day in western timezones and puts records in
-// the wrong week bucket. Used as the fallback when a record has no submittedAt.
-export function localDayTs(dateStr) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
-  return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : NaN;
-}
 const MAX_PHOTO_AGE_MS = 15 * 60 * 1000; // camera capture is seconds old; be lenient for slow flows
 export function photoTooOld(file) {
   // Some webviews report lastModified 0/epoch for camera shots — only reject
@@ -417,12 +412,6 @@ function loadSubs(wallet) {
 function saveSubs(wallet, subs) {
   try { localStorage.setItem(subsKey(wallet), JSON.stringify((subs || []).slice(0, 500))); } catch {}
 }
-// Merge on-chain (authoritative) with local entries that aren't represented there.
-// A payout the server sent but had not yet seen in a block is "pending" until the
-// chain lists it (then the chain's row replaces it). One that still isn't there
-// after PENDING_GIVE_UP_MS never made it — a VeChain transaction expires within
-// minutes — and is shown as "failed", not as money earned.
-const PENDING_GIVE_UP_MS = 30 * 60 * 1000;
 // The last access answer per wallet (/wallet/seen), so a wallet that was checked
 // before isn't let in, or shown a gate, wrongly while the server is asked again or
 // can't be reached. This build's own copy (mainnet keys get a prefix in network.js).
@@ -432,291 +421,16 @@ function loadAccess(w) {
 }
 function saveAccess(w, v) { try { localStorage.setItem(accessKey(w), JSON.stringify(v)); } catch {} }
 
-// What the server says a reading saved, and over how many days: the figure the
-// reward is paid on (and that goes on chain). Kept on the row so Progress shows that
-// figure: the app can't always work it out itself, as it may not know the previous
-// reading (a new phone, a starting reading only the server holds).
-const serverSaving = (data) => ({
-  ...(Number.isFinite(Number(data?.savedKwh)) && data?.savedKwh != null ? { savedKwh: Number(data.savedKwh) } : {}),
-  ...(Number.isFinite(Number(data?.days)) && Number(data?.days) > 0 ? { days: Number(data.days) } : {}),
-});
-function mergeSubs(local, chain) {
-  const same = (a, b) =>
-    (a.txHash && b.txHash && a.txHash === b.txHash) ||
-    (a.type === b.type && String(a.cur) === String(b.cur) && String(a.meterNo) === String(b.meterNo) && a.date === b.date);
-  const extras = (local || []).filter(l => !(chain || []).some(c => same(l, c)))
-    .map(l => (l.status === "pending" && Date.now() - (l.submittedAt || 0) > PENDING_GIVE_UP_MS ? { ...l, status: "failed" } : l));
-  return [...(chain || []), ...extras].sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
-}
-// What counts as earned: only payouts that are in a block. One rule for every
-// total — Progress, the week chart, records and the PDF used to add pending and
-// failed payouts while "Total earned" next to them didn't.
-const countsAsPaid = (s) => !!s && s.status !== "pending" && s.status !== "failed" && s.status !== "recorded";
-export const paidAmount = (s) => (countsAsPaid(s) ? (parseFloat(s.b3tr) || 0) : 0);
-export const earnedTotal = (subs) => (subs || []).reduce((a, s) => a + paidAmount(s), 0);
 
 // ────────────────────────────────────────────────────────────────────────────
 // ANTI-FARMING ENGINE
 // ────────────────────────────────────────────────────────────────────────────
 
-// Lifted out of checkPlausibility so other code can ask the same question without
-// restating the numbers — the smart-meter card needs to know when a jump is beyond
-// anything any span could ever allow. MUST match USAGE_BOUNDS on the server.
-export const USAGE_RANGES = { electric: { min:0.1, max:80 }, gas: { min:0.01, max:20 }, water: { min:10, max:1000}, solar: { min:0.1, max:60 } };
-
-// Less than the per-day floor over the whole span (0.1 kWh a day for electricity):
-// not a saving but a stale or repeated reading, so the server records it without a
-// reward. MUST match nearZero in server/verify.js.
-export function nearZeroUsage(utilId, usageVal, days = 1) {
-  const range = USAGE_RANGES[utilId];
-  if (!range || !SAVING_UTILS.has(utilId)) return false;
-  const span = Math.min(Math.max(Number(days) > 0 ? Number(days) : 1, MIN_SPAN_DAYS), MAX_SPAN_DAYS);
-  return usageVal < range.min * span;
-}
-
-export function checkPlausibility(utilId, usageVal, days = 1) {
-  const range = USAGE_RANGES[utilId];
-  if (!range) return { ok:true };
-  // The ceiling stretches with the span, exactly as usageBoundsFor does on the
-  // server: eight kWh a day over a week is 56, not 8. Without this the app was the
-  // stricter of the two and refused readings the backend would have paid — anyone
-  // who doesn't submit daily was blocked by their own client.
-  // Not capped at MAX_SPAN_DAYS (that's the savings target): a month between two
-  // readings is normal, and capped it was refused for good (server: usageBoundsFor).
-  const span = Math.min(Math.max(Number(days) || 1, 1), 400);
-  const ceiling = +(range.max * span).toFixed(2);
-  // Almost no usage on a saving meter is accepted (the server records it without a
-  // reward and flags it — see nearZeroUsage); only for production meters is a tiny-but-
-  // nonzero value treated as a typo. High is abnormal either way.
-  if (!SAVING_UTILS.has(utilId) && usageVal > 0 && usageVal < range.min) return { ok:false, reason: t("plaus.low", { usage: usageVal, min: range.min }) };
-  if (usageVal > ceiling) return { ok:false, reason: t("plaus.high", { usage: usageVal, max: ceiling }), tooHigh:true };
-  return { ok:true };
-}
-
-// Compares usage PER DAY with the usual per-submission usage (normally a day's).
-// Comparing a 5-day total with a 1-day average called every reading after a few days
-// away "5x your average" — and each later reading was bigger still. `days` is the
-// span this reading covers.
-export function checkAnomaly(utilId, usageVal, subs, days = 1) {
-  const recent = subs.filter(s=>s.type===utilId).slice(0,14);
-  // Only rows with a real prev→cur delta count. Photoless/auto-submit rows store an
-  // empty prev, so parseFloat("") = NaN; without this filter a single such row makes
-  // avg NaN and silently disables the anomaly gate for the whole utility.
-  const deltas = recent.map(s=>parseFloat(s.cur)-parseFloat(s.prev)).filter(Number.isFinite);
-  if (deltas.length < 3) return { ok:true, anomaly:false };
-  const avg = deltas.reduce((a,d)=>a+d,0)/deltas.length;
-  const perDay = usageVal / Math.max(1, Number(days) || 1);
-  if (avg > 0 && perDay > avg * 3.5) return { ok:false, anomaly:true, reason:`Usage is ${(perDay/avg).toFixed(1)}x your daily average`, avg };
-  return { ok:true, anomaly:false, avg:parseFloat(avg.toFixed(2)) };
-}
-
-// From the numbers OCR found on the photo, choose the most likely CURRENT meter
-// reading and reject misreads — barcodes, serial/model numbers, the stray "0" off
-// the nameplate. The PREVIOUS reading is the anchor: a real new reading sits just
-// above it, and the consumption (reading − prev) must be plausible for the meter.
-// Returns null when nothing is convincing, so the field is left empty for manual
-// entry instead of pre-filled with a wrong number. Water keeps 2 decimals.
-export function pickPlausibleReading(nums, { utilId, prevRead, preferred }) {
-  const fmt = (v) => (utilId === "water" ? +v.toFixed(2) : v);
-  const prev = parseFloat(prevRead);
-  const digits = (n) => String(Math.trunc(Math.abs(n))).length;
-
-  // 1) Trust the MOST PROMINENT number read from the boxed region (the tallest /
-  //    most-confident digits — that's the meter reading the user pointed at), as
-  //    long as it's plausible against the previous reading. This is what makes the
-  //    OCR read "the selected part" instead of grabbing some other number.
-  if (preferred != null && Number.isFinite(preferred) && preferred > 0 && digits(preferred) <= 8) {
-    if (!Number.isFinite(prev) || (preferred > prev && checkPlausibility(utilId, +(preferred - prev).toFixed(2)).ok)) {
-      return fmt(preferred);
-    }
-  }
-
-  const cand = [...new Set((nums || []).map(Number).filter(n => Number.isFinite(n) && n > 0))];
-  if (!cand.length) return preferred != null && Number.isFinite(preferred) && preferred > 0 ? fmt(preferred) : null;
-  // Drop obvious non-readings: barcodes/serials run far longer than a meter dial.
-  const sane = cand.filter(n => digits(n) <= 8);
-  const pool = sane.length ? sane : cand;
-
-  if (Number.isFinite(prev)) {
-    const anchored = pool
-      .filter(n => n > prev && checkPlausibility(utilId, +(n - prev).toFixed(2)).ok)
-      .sort((a, b) => a - b);              // closest above the previous reading is likeliest
-    if (anchored.length) return fmt(anchored[0]);
-    // Still no plausible anchor: prefer a candidate with the SAME number of digits
-    // as the previous reading (a meter's reading length is stable) over a random
-    // larger number like a serial fragment.
-    const prevLen = digits(prev);
-    const sameLen = pool.filter(n => digits(n) === prevLen).sort((a, b) => b - a);
-    if (sameLen.length) return fmt(sameLen[0]);
-    // We HAVE a baseline and nothing fits it — every candidate is OCR garbage
-    // (mangled label text, serial fragments). Autofilling would put a wrong
-    // number in the field, so leave it empty for manual entry instead.
-    return null;
-  }
-  // First reading (no anchor): the reading is normally the figure with the MOST
-  // digits on the dial (not merely the largest value). Submit-time photo check
-  // still flags it if wrong, so pre-filling here never bypasses verification.
-  return fmt(pool.sort((a, b) => digits(b) - digits(a) || b - a)[0]);
-}
-
-// Does the final entered reading actually appear on the verified photo? Reuses the
-// OCR tolerance — a number within ~8%, or one that shares the reading's last 4
-// digits, counts as a match. Checked at SUBMIT time so a reading edited after the
-// photo was verified can't silently pass: if the photo can't back it up, the
-// submission is recorded as unconfirmed. It is still PAID — these checks
-// false-positive on genuine phone photos, so blocking on them would punish honest
-// users. The flag travels to the server, which stores it against the txid for an
-// admin to look at afterwards; nothing is held and nobody is waiting on a decision.
-function readingMatchesPhoto(reading, ocrNums) {
-  const claimed = parseFloat(reading);
-  if (!Number.isFinite(claimed) || claimed <= 0) return false;
-  const nums = (ocrNums || []).map(Number).filter(Number.isFinite);
-  if (!nums.length) return false;
-  if (nums.some(n => Math.abs(n - claimed) / claimed < 0.08)) return true;
-  const tail = String(Math.round(claimed)).slice(-4);
-  return tail.length >= 3 && nums.some(n => String(Math.round(n)).includes(tail));
-}
 
 // ────────────────────────────────────────────────────────────────────────────
 // OFFLINE STORAGE (IndexedDB)
 // ────────────────────────────────────────────────────────────────────────────
 
-// One connection for the whole session: every read and write used to open its own
-// and never closed it. Dropped when the browser closes it or another tab upgrades
-// the database, so the next call opens a fresh one.
-let dbPromise = null;
-function initDB() {
-  if (dbPromise) return dbPromise;
-  dbPromise = new Promise((resolve, reject) => {
-    const req = indexedDB.open(IDB_NAME, 1);
-    req.onerror = () => { dbPromise = null; reject(req.error); };
-    req.onsuccess = () => {
-      const db = req.result;
-      db.onversionchange = () => { db.close(); dbPromise = null; };
-      db.onclose = () => { dbPromise = null; };
-      resolve(db);
-    };
-    req.onupgradeneeded = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains("submissions")) db.createObjectStore("submissions", { keyPath: "id" });
-    };
-  });
-  return dbPromise;
-}
-
-// Queued photos are a few hundred KB each and used to stay on the phone for good:
-// sent ones, refused ones and ones too old to be paid. The server takes a photo
-// up to 7 days old (PHOTO_MAX_AGE_DAYS), so anything older can never pay. Kept:
-// what is still waiting and can still be paid.
-const OFFLINE_KEEP_MS = 14 * 86400000;
-async function pruneOfflineQueue() {
-  const db = await initDB();
-  return new Promise((resolve) => {
-    const tx = db.transaction("submissions", "readwrite");
-    const req = tx.objectStore("submissions").openCursor();
-    req.onsuccess = () => {
-      const c = req.result;
-      if (!c) return;
-      const v = c.value || {};
-      if (v.synced || v.failed || !v.photo || Date.now() - (Number(v.id) || 0) > OFFLINE_KEEP_MS) c.delete();
-      c.continue();
-    };
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => resolve();
-    tx.onabort = () => resolve();
-  });
-}
-
-async function saveOfflineSubmission(data) {
-  const db = await initDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction("submissions", "readwrite");
-    const store = tx.objectStore("submissions");
-    const req = store.add({ ...data, id: Date.now(), synced: false });
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => resolve(req.result);
-  });
-}
-
-// Submissions captured while offline, still waiting to be broadcast. Skips synced
-// ones, ones the server refused for good, and ones in flight. An in-flight flag
-// only holds for as long as a payout call can take: a WebView killed mid-request
-// never clears it, and without an expiry that item was stuck forever. Retrying an
-// expired one is safe — the server's photo-hash dedupe never pays a photo twice.
-// (PAYOUT_MS is declared further down, so it's read at call time, not here.)
-async function getUnsyncedSubmissions() {
-  await pruneOfflineQueue().catch(() => {});
-  const db = await initDB();
-  return new Promise((resolve, reject) => {
-    const req = db.transaction("submissions", "readonly").objectStore("submissions").getAll();
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => resolve((req.result || []).filter(s => !s.synced && !s.failed
-      && !(s.retryAfter && Date.now() < s.retryAfter)
-      && (!s.broadcasting || !s.broadcastAt || Date.now() - s.broadcastAt > PAYOUT_MS + 60000)));
-  });
-}
-
-// The earliest time a queued item that was told "not yet" may be tried again (null
-// when none is waiting): the sync runs again then, rather than only on the next
-// reconnect or wallet change.
-async function nextRetryAt(wallet) {
-  const db = await initDB();
-  return new Promise((resolve) => {
-    const req = db.transaction("submissions", "readonly").objectStore("submissions").getAll();
-    req.onerror = () => resolve(null);
-    req.onsuccess = () => {
-      const w = String(wallet || "").toLowerCase();
-      const times = (req.result || []).filter((s) => !s.synced && !s.failed && s.retryAfter > Date.now()
-        && (!s.wallet || s.wallet.toLowerCase() === w)).map((s) => s.retryAfter);
-      resolve(times.length ? Math.min(...times) : null);
-    };
-  });
-}
-
-// Read-modify-write one queued submission.
-async function updateOfflineSubmission(id, patch) {
-  const db = await initDB();
-  return new Promise((resolve, reject) => {
-    const store = db.transaction("submissions", "readwrite").objectStore("submissions");
-    const get = store.get(id);
-    get.onerror = () => reject(get.error);
-    get.onsuccess = () => {
-      const v = get.result;
-      if (v) store.put({ ...v, ...patch });
-      resolve();
-    };
-  });
-}
-
-// Flag a queued submission as in-flight right before the /reward call, so a sync
-// that runs again meanwhile doesn't send it twice. Timestamped: see above.
-function markBroadcasting(id, flag) {
-  return updateOfflineSubmission(id, { broadcasting: !!flag, broadcastAt: flag ? Date.now() : 0 });
-}
-
-// The server refused this item for good (a 4xx: cooldown, duplicate photo, lower
-// reading…). Retrying would ask for a signature on every reconnect, forever.
-function markFailed(id, reason) {
-  return updateOfflineSubmission(id, { failed: true, failReason: String(reason || ""), broadcasting: false, broadcastAt: 0 });
-}
-
-// "Not yet" rather than "no": a cooldown that hasn't run out, or a wallet still
-// waiting for its access pass. Kept, and left alone until `ms` from now, so it
-// doesn't ask for a signature on every reconnect meanwhile.
-function markLater(id, ms, reason) {
-  return updateOfflineSubmission(id, { retryAfter: Date.now() + ms, failReason: String(reason || ""), broadcasting: false, broadcastAt: 0 });
-}
-
-// A queued submission that went through is removed: nothing reads it again, and
-// keeping it kept its photo on the phone.
-async function markSynced(id) {
-  const db = await initDB();
-  return new Promise((resolve, reject) => {
-    const req = db.transaction("submissions", "readwrite").objectStore("submissions").delete(id);
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => resolve();
-  });
-}
 
 function useOnlineStatus() {
   const [online, setOnline] = useState(navigator.onLine);
@@ -781,189 +495,6 @@ export const UTIL_ICONS = {
   eco:      <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M16 3c-6 0-11 3-11 9 0 1.4.4 2.6 1 3.6C7.6 12 10.5 9.5 14 8c-3 2-5.6 4.6-7 8 .9.6 2 1 3.2 1C15 17 17 11 16 3z"/></svg>,
 };
 
-export const UTILS = [
-  { id:"electric", label:"Electric", unit:"kWh", rate:0.61, ph:["3834.8","3847.2"], hint:"Lights, appliances, boiler" },
-  // Hidden for now — testing electricity first. Uncomment a line to bring that meter back.
-  // Before re-enabling SOLAR: MAX_PAYOUT_PER_SUBMISSION (4 B3TR per submission) applies to
-  // production meters too, and solar is rewarded for producing MORE, not less. A good
-  // day used to pay around 43; under the cap it pays 6. Decide that deliberately.
-  // { id:"gas",      label:"Gas",      unit:"m³",  rate:0.84, ph:["521.4","523.1"],   hint:"Heating & cooking" },
-  // { id:"water",    label:"Water",    unit:"L",   rate:0.12, ph:["12320","12450"],    hint:"Household water usage" },
-  // { id:"solar",    label:"Solar",    unit:"kWh", rate:0.72, ph:["130.1","142.3"],    hint:"Solar panel output", optional:true },
-];
-
-
-
-// ── Conservation-based reward (MUST match server/config.js) ───────────────────
-// We reward USING LESS, and only that — every B3TR is saved kWh × rate:
-//   reward = max(0, benchmark × days - usage) * rate     (consumption meters)
-//   reward = usage * rate                                (solar — produced energy)
-// USAGE_BENCHMARK is the flat target per day, used from the first submission until
-// 14 days of the meter's own use are measured; then the server's own target for the
-// meter (OWN_TARGETS below) replaces it. A reading that saves nothing, and a meter's
-// first reading (it only sets the starting point), is recorded without a reward.
-const REWARD_BASE     = { electric: 0, gas: 0, water: 0, solar: 0 };
-const USAGE_BENCHMARK = { electric: 8,   gas: 6,   water: 300, solar: 0   };
-// Each meter's own target per day, from the server (/wallet/seen → lastReadings[].target):
-// 90% of the household's own daily average of the last 30 days, or the flat one above
-// while fewer than 14 days are measured (server/config.js targetFor). Filled when the
-// server answers; until then, and for a meter it doesn't know, the flat target.
-export const OWN_TARGETS = {};
-// A target as people say it: 8, not 8.0; 4.5 stays 4.5.
-export const nfTarget = (v) => nf(v, Math.abs(Number(v) - Math.round(Number(v))) < 0.05 ? 0 : 1);
-export const targetPerDay = (utilId) => {
-  const n = Number(OWN_TARGETS[utilId]?.perDay);
-  return Number.isFinite(n) && n >= 0 ? n : (USAGE_BENCHMARK[utilId] ?? 0);
-};
-export const SAVING_UTILS    = new Set(["electric", "gas", "water"]); // solar rewards production
-// MUST mirror server/config.js — the preview here and the payout there have to
-// agree, or the app promises a number it doesn't deliver.
-export const MAX_SPAN_DAYS    = 7;
-// Parts of a day count as parts of a day (server: config.js MIN_SPAN_DAYS).
-export const MIN_SPAN_DAYS = 1 / 24;
-// What this deployment's server enforces. /health → rules replaces these defaults
-// (the server's own) as soon as it answers, so a cautious start with a lower cap,
-// or a longer cooldown, is also what the app previews and counts down.
-// maxPayout is flat, NOT multiplied by the span: claiming daily should beat saving
-// a week and claiming once.
-export const RULES = { cooldownMs: 20 * 60 * 60 * 1000, maxPayout: 4, oneReadingPerDay: 1 };
-// The calendar day the server counts in (rules.dayTz): one reading per day.
-let DAY_TZ = "Europe/Amsterdam";
-function applyRules(r) {
-  let changed = false;
-  if (typeof r?.dayTz === "string" && r.dayTz !== DAY_TZ) {
-    try { new Intl.DateTimeFormat("en-CA", { timeZone: r.dayTz }); DAY_TZ = r.dayTz; changed = true; } catch { /* not a zone this phone knows */ }
-  }
-  for (const k of Object.keys(RULES)) {
-    const n = Number(r?.[k]);
-    if (r?.[k] != null && Number.isFinite(n) && n >= 0 && RULES[k] !== n) { RULES[k] = n; changed = true; }
-  }
-  return changed;
-}
-// The first moment of the next calendar day after `ms`, in DAY_TZ — as the server
-// works it out (server/config.js nextDayStartAfter).
-function nextDayStartAfter(ms) {
-  try {
-    const f = new Intl.DateTimeFormat("en-CA", { timeZone: DAY_TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
-    const parts = (t) => { const o = {}; for (const p of f.formatToParts(new Date(t))) o[p.type] = Number(p.value); return o; };
-    const p = parts(ms);
-    const midnightUtc = Date.UTC(p.year, p.month - 1, p.day + 1);
-    const offsetAt = (t) => { const q = parts(t); return Date.UTC(q.year, q.month - 1, q.day, q.hour, q.minute, q.second) - Math.floor(t / 1000) * 1000; };
-    return midnightUtc - offsetAt(midnightUtc - offsetAt(ms));
-  } catch { return 0; }
-}
-// When the next reading may come after one at `last`: the wait, and the next
-// calendar day — never two readings on one day (the owner, 21 December).
-export function nextReadingAt(last) {
-  if (!last) return 0;
-  const after = last + RULES.cooldownMs;
-  return RULES.oneReadingPerDay ? Math.max(after, nextDayStartAfter(last)) : after;
-}
-// Down to the cent, with a hair of slack: 0.57 is 0.5699999… in binary and would
-// otherwise show as 0.56 (the server rounds the same way).
-const floor2 = (n) => Math.floor(n * 100 + 1e-6) / 100;
-
-// Days this reading covers, clamped to [1, MAX_SPAN_DAYS]. The target stretches with
-// it, so a reading taken after five days is judged against five days of allowance
-// instead of one — which is what made an efficient five-day reading pay the floor.
-export function spanDays(msSinceLastReading) {
-  const d = Number(msSinceLastReading) / 86400000;
-  if (!Number.isFinite(d)) return 1;
-  return Math.min(Math.max(d, MIN_SPAN_DAYS), MAX_SPAN_DAYS);
-}
-
-function computeReward(utilId, usage, days = 1, perDay = targetPerDay(utilId)) {
-  const u = UTILS.find(x => x.id === utilId) || {};
-  const span = Math.min(Math.max(Number(days) > 0 ? Number(days) : 1, MIN_SPAN_DAYS), MAX_SPAN_DAYS);
-  const base = REWARD_BASE[utilId] ?? 0;
-  const rate = u.rate ?? 0;
-  let amount;
-  if (SAVING_UTILS.has(utilId)) {
-    const saved = Math.max(0, perDay * span - usage);
-    amount = base + saved * rate;
-  } else {
-    amount = base + Math.max(0, usage) * rate;
-  }
-  return parseFloat(Math.min(amount, RULES.maxPayout).toFixed(2));
-}
-
-// A typed number as the app stores it: "3852,4" and "3.852,4" become "3852.4".
-// Number fields (type="number") silently dropped a decimal comma on a phone set to
-// English — "3852,4" became 38524 — so reading fields are text fields that take
-// either separator, and show the number they will actually use.
-export function normDecimal(v) {
-  let s = String(v ?? "").replace(/\s/g, "");
-  if (s.includes(",") && s.includes(".")) s = s.replace(/\./g, "").replace(",", ".");
-  else s = s.replace(/,/g, ".");
-  s = s.replace(/[^0-9.]/g, "");
-  const i = s.indexOf(".");
-  return i < 0 ? s : s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, "");
-}
-
-// Shorten a wallet address for display: 0x1234…abcd
-export function shortAddr(a){ return a ? `${a.slice(0,6)}…${a.slice(-4)}` : "—"; }
-
-// The app's own levels, by the number of DAYS a reading was sent in (not by B3TR:
-// the reward per kWh moves with the weekly budget, the habit doesn't). Days, not
-// readings: someone with four meters (electricity, gas, water, solar) climbs no
-// faster than someone with one. One ladder for every kind of meter: a drop (water),
-// a spark (electricity), a flame (gas), a sunbeam (solar), up to a green power plant.
-// Nothing like the VeBetterDAO GM NFT's planets (the old B3TR tiers had a "Moon" on
-// both). Hard on purpose: a reading every day is about 7 weeks to Spark and nearly
-// three years to the top. A day counts when a reading that day didn't fail: one
-// recorded without a reward was still sent in.
-const LEVELS = [
-  // `icon` is kept for texts that name a level; the screens draw `line` in `tint`.
-  { key: "drop",    icon: "💧", line: "drop",  tint: "blue",   min: 0 },
-  { key: "spark",   icon: "⚡", line: "bolt",  tint: "amber",  min: 50 },
-  { key: "flame",   icon: "🔥", line: "flame", tint: "orange", min: 200 },
-  { key: "sunbeam", icon: "☀️", line: "sun",   tint: "amber",  min: 500 },
-  { key: "plant",   icon: "🌍", line: "globe", tint: "green",  min: 1000 },
-];
-export const countReadings = (subs) => (subs || []).filter((s) => s.type !== "eco" && s.status !== "failed").length;
-// Days with at least one reading that counts, whatever the number of meters.
-export const countReadingDays = (subs) => new Set((subs || [])
-  .filter((s) => s.type !== "eco" && s.status !== "failed")
-  .map((s) => s.date || (s.submittedAt ? dayKey(new Date(s.submittedAt)) : ""))
-  .filter(Boolean)).size;
-// { level, next, n, toGo, pct } for this many readings.
-export function levelFor(n) {
-  let i = 0;
-  while (i + 1 < LEVELS.length && n >= LEVELS[i + 1].min) i++;
-  const level = LEVELS[i], next = LEVELS[i + 1] || null;
-  // Floor, not round: 100% only once the level is actually reached.
-  const pct = next ? Math.min(100, Math.floor(((n - level.min) / (next.min - level.min)) * 100)) : 100;
-  return { level, next, n, toGo: next ? next.min - n : 0, pct };
-}
-export const levelName = (l) => t(`lvl.${l.key}`);
-
-// Consecutive-day streak based on submission dates ("YYYY-MM-DD"). The streak
-// is allowed to end today OR yesterday, so it isn't reported as broken just
-// because today's reading hasn't been logged yet.
-export function dayKey(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
-// A day as people read it, in their own language: "21 Oct" / "Oct 21". The app
-// showed "10/19", "21/9" and "2026-10-23" on one screen. Takes a "YYYY-MM-DD" day
-// key (read as local midnight) or a timestamp.
-const DAY_FMTS = {};
-const dayFmt = () => { const l = getLang(); try { return (DAY_FMTS[l] ??= new Intl.DateTimeFormat(l, { day: "numeric", month: "short" })); } catch { return null; } };
-export function fmtDay(x) {
-  const m = typeof x === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(x) : null;
-  const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(Number(x));
-  if (!Number.isFinite(d.getTime())) return String(x ?? "");
-  const f = dayFmt();
-  return f ? f.format(d) : d.toDateString().slice(4, 10);
-}
-export function computeStreak(subs){
-  if (!subs || !subs.length) return 0;
-  // The same readings the levels count: not a failed payout, not an old eco row.
-  const days = new Set(subs.filter((s) => s.type !== "eco" && s.status !== "failed").map(s => s.date));
-  const d = new Date();
-  if (!days.has(dayKey(d))) { d.setDate(d.getDate() - 1); if (!days.has(dayKey(d))) return 0; }
-  let streak = 0;
-  while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
-  return streak;
-}
-
 
 // A function, so the texts follow the language picked at the time it is shown.
 
@@ -1008,52 +539,6 @@ function rememberHash(h) {
   try { localStorage.setItem(USED_HASHES_KEY, JSON.stringify([...usedHashes].slice(-500))); } catch {}
 }
 
-
-// Cooldown between paid submissions per utility — the server's (RULES.cooldownMs).
-// The server also says when THIS wallet may submit again (/wallet/seen → nextAt),
-// which covers payouts made elsewhere: another device, or a reader paid on arrival.
-// Until it has answered, this device's own last payout is the guide.
-export const SERVER_NEXT_AT = {};   // utility → epoch ms (0 = now), for the connected wallet
-// Utilities whose meter this wallet's own reader reports for (/wallet/seen
-// checkPhoto): a photo during the wait is taken as a check photo — no reward, it
-// keeps the reader's automatic payouts going. The reader sends the moment the wait
-// ends, so otherwise a photo never fitted in (the owner, 18 December).
-export const SERVER_CHECK_PHOTO = {};
-export const checkPhotoOk = (utilId) => getCooldownRemaining(utilId) > 0 && !!SERVER_CHECK_PHOTO[utilId];
-// Which wallet SERVER_NEXT_AT and the local fallback belong to. Set by App while it
-// renders (setCooldownWallet), so a switched-to wallet never sees the previous
-// one's "next submission in 6h" — not even for the one render before an effect.
-let COOLDOWN_WALLET = "";
-function setCooldownWallet(wallet) {
-  const w = String(wallet || "").toLowerCase();
-  if (w === COOLDOWN_WALLET) return;
-  COOLDOWN_WALLET = w;
-  for (const k of Object.keys(SERVER_NEXT_AT)) delete SERVER_NEXT_AT[k];   // another wallet's
-  for (const k of Object.keys(SERVER_CHECK_PHOTO)) delete SERVER_CHECK_PHOTO[k];
-}
-// Keyed by wallet: one wallet's payout says nothing about another's cooldown.
-const cooldownsKey = () => `greenlog_cooldowns_${COOLDOWN_WALLET}`;
-function getCooldowns() {
-  try { return JSON.parse(localStorage.getItem(cooldownsKey()) || "{}"); } catch { return {}; }
-}
-function setCooldown(utilId) {
-  SERVER_NEXT_AT[utilId] = nextReadingAt(Date.now());
-  const cd = getCooldowns(); cd[utilId] = Date.now();
-  try { localStorage.setItem(cooldownsKey(), JSON.stringify(cd)); } catch {}
-}
-export function getCooldownRemaining(utilId) {
-  if (Object.prototype.hasOwnProperty.call(SERVER_NEXT_AT, utilId)) {
-    return Math.max(0, (SERVER_NEXT_AT[utilId] || 0) - Date.now());
-  }
-  const cd = getCooldowns();
-  if (!cd[utilId]) return 0;
-  const rem = nextReadingAt(cd[utilId]) - Date.now();
-  return rem > 0 ? rem : 0;
-}
-export function fmtCooldown(ms) {
-  const h = Math.floor(ms/3600000), m = Math.floor((ms%3600000)/60000);
-  return t("cd.hm", { h, m });
-}
 
 export function checkFileMeta(file) {
   const flags = [];
@@ -1261,10 +746,6 @@ export async function uploadablePhoto(file) {
   }
 }
 
-// Every call to our backend or a VeChain node gets a deadline. A Render service
-// waking from sleep can take a minute, and without one the app sat on "OCR…" or
-// "Submitting…" for good. Payouts get longer: they wait for the chain.
-const PAYOUT_MS = 120000;
 // ── Device recognition (see server/device.js) ──────────────────────────────────
 // One phone with a handful of wallets is the cheapest way to farm, so payouts carry
 // two things about the phone: a random install id kept in this app's storage (the
@@ -1499,51 +980,6 @@ export async function ocrFullText(file) {
   } catch { return ""; }
 }
 
-// Lenient check: does the registered meter number appear in the photo's text? Tries
-// the whole number, then a strong contiguous segment (OCR often drops a character
-// on a small serial label). Returns true only on a confident hit — a miss is left
-// to the caller to FLAG (never block), since serials are small/hard to read.
-export function meterNoMatches(meterNo, text) {
-  const norm = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const m = norm(meterNo), t = norm(text);
-  if (!m || m.length < 4 || !t) return false;
-  if (t.includes(m)) return true;
-  const segLen = Math.min(m.length, Math.max(6, Math.ceil(m.length * 0.6)));
-  for (let i = 0; i + segLen <= m.length; i++) {
-    if (t.includes(m.slice(i, i + segLen))) return true;
-  }
-  return false;
-}
-
-// From word-level OCR candidates, pick the largest digits (the display reading),
-// tie-broken by confidence then digit count.
-function pickBestReading(cands) {
-  if (!cands || !cands.length) return null;
-  const top = [...cands].sort((a, b) => (b.height - a.height) || (b.conf - a.conf) || (b.digits - a.digits))[0];
-  return top ? top.val : null;
-}
-
-// Fallback when only a plain number list is available: most digits, then largest.
-function pickMeterReading(nums) {
-  if (!nums || !nums.length) return null;
-  return [...nums].sort((a, b) => {
-    const da = String(Math.trunc(a)).length, db = String(Math.trunc(b)).length;
-    return db - da || b - a;
-  })[0];
-}
-
-export function computeSecurityScore({ ocrMatched, ocrFailed, ocrConfidence, plausible, anomaly, hashOk, fileOk, screenshotOk }) {
-  let score = 100;
-  if (!hashOk)       score -= 50;
-  if (!fileOk)       score -= 20;
-  if (!screenshotOk) score -= 25;
-  if (ocrFailed)     score -= 15;            // couldn't read — soft penalty, not a free pass
-  else if (!ocrMatched) score -= 30;
-  if (!plausible)    score -= 40;
-  if (anomaly)       score -= 30;
-  if (ocrConfidence > 0 && ocrConfidence < 50) score -= 10;
-  return Math.max(0, Math.round(score));
-}
 
 // ────────────────────────────────────────────────────────────────────────────
 // CSS GENERATOR
@@ -1908,77 +1344,12 @@ export function useDialog(onClose, label) {
 // Old eco-bonus rows (the bonus has ended) still show in the history.
 export const ECO_APPLIANCE_LABELS = { washer: () => t("hist.eco.washer"), dryer: () => t("hist.eco.dryer"), dishwasher: () => t("hist.eco.dishwasher") };
 
-// "today 19:13", "yesterday 08:52", "tomorrow 15:20", else "8 Oct 15:20".
-export function fmtWhen(ts) {
-  const d = new Date(ts), now = new Date();
-  const dayDiff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-  const time = d.toLocaleTimeString(getLang(), { hour: "2-digit", minute: "2-digit" });
-  if (dayDiff === 0) return t("when.today", { time });
-  if (dayDiff === -1) return t("when.yesterday", { time });
-  if (dayDiff === 1) return t("when.tomorrow", { time });
-  return `${fmtDay(ts)} ${time}`;
-}
-export const subTs = (s) => s.submittedAt || localDayTs(s.date) || 0;
 
 // A device token is 24 random bytes in hex (server: /meter/pair). The token goes
 // into shell commands and YAML the user pastes, so anything else — a tampered
 // localStorage entry, an odd server answer — is never rendered or sent.
 export const validDeviceToken = (t) => /^[0-9a-f]{48}$/.test(String(t || ""));
 
-// CO2e grams avoided per unit saved — mirrors the server's on-chain impact model.
-const CO2_PER_UNIT_UI = { electric: 400, gas: 1900, water: 0.34, solar: 400 };
-const ECO_CO2_PER_CLAIM = 200;   // grams per eco-mode run (≈0.5 kWh saved)
-const ECO_KWH_PER_CLAIM = 0.5;
-
-// part: "impact" = only the three impact tiles, "charts" = only the charts below
-// them (both used inside Progress); none = the whole screen.
-// Impact, the same model as the on-chain proofs: each reading against the target
-// over the days since that meter's previous reading. Shared by the Progress charts
-// and the climate badge, so both show the same number.
-export function impactOf(subs) {
-  const usageOf = (s) => { const u = parseFloat(s.cur) - parseFloat(s.prev); return Number.isFinite(u) && u > 0 ? +u.toFixed(2) : 0; };
-  // Failed payouts saved nothing on record: they don't count (the cards below leave them out too).
-  const meterSubs = subs.filter(s => s.type !== "eco" && s.status !== "failed" && usageOf(s) > 0);
-  const ecoSubs   = subs.filter(s => s.type === "eco");
-
-  // Each reading is judged against the target over the days since that meter's
-  // previous reading, exactly like the reward (and the on-chain proof). A meter's
-  // first reading is its starting point and saves nothing. It used to be one day's
-  // target for every reading, so anyone who didn't log daily saw too little saved.
-  const spanOfSub = new Map();
-  {
-    const lastOf = {};
-    const ordered = subs.filter(s => s.type !== "eco" && s.status !== "failed").sort((a, b) => subTs(a) - subTs(b));
-    for (const s of ordered) {
-      const k = `${s.type}:${String(s.meterNo || "").toLowerCase()}`;
-      // The server's span when it gave one (it knows the previous reading even when
-      // this phone doesn't); otherwise the time since this meter's previous row here.
-      // A row with no earlier row here and no saving is taken as the meter's first
-      // reading (the server once sent days: 1 for those): no span, as before.
-      const serverDays = Number(s.days) > 0 && (lastOf[k] || Number(s.savedKwh) > 0) ? Number(s.days) : 0;
-      spanOfSub.set(s, serverDays || (lastOf[k] ? spanDays(subTs(s) - subTs(lastOf[k])) : null));
-      lastOf[k] = s;
-    }
-  }
-  let co2g = ecoSubs.length * ECO_CO2_PER_CLAIM, kwhSaved = ecoSubs.length * ECO_KWH_PER_CLAIM;
-  const savedOfSub = new Map(); // each electricity reading's saving, for the period chart and the outlook
-  for (const s of meterSubs) {
-    const bench = USAGE_BENCHMARK[s.type] ?? 0;
-    if (SAVING_UTILS.has(s.type)) {
-      const span = spanOfSub.get(s);
-      // The saving the server paid on, when it said; else worked out here.
-      const known = typeof s.savedKwh === "number" && Number.isFinite(s.savedKwh);
-      if (!known && span == null) continue;
-      const saved = known ? Math.max(0, s.savedKwh) : Math.max(0, bench * span - usageOf(s));
-      co2g += saved * (CO2_PER_UNIT_UI[s.type] || 0);
-      if (s.type === "electric") { kwhSaved += saved; savedOfSub.set(s, saved); }
-    } else if (s.type === "solar") {
-      co2g += usageOf(s) * CO2_PER_UNIT_UI.solar;
-      kwhSaved += usageOf(s);
-    }
-  }
-  return { usageOf, meterSubs, ecoSubs, spanOfSub, savedOfSub, co2g, kwhSaved };
-}
 
 // ── Personal touch: a name and an avatar, on this device only ─────────────────
 // Kept per wallet in localStorage and never sent anywhere, so nobody else sees it
@@ -2115,7 +1486,6 @@ export function useGalaxyMember(wallet) {
   return gm;
 }
 export const gmLevelName = (level) => (level >= 1 && level <= 10 ? t(`gm.lv.${level}`) : t("gm.level", { n: level }));
-export const fmtB3tr = (x) => { try { return new Intl.NumberFormat(getLang(), { maximumFractionDigits: x >= 100 ? 0 : 2 }).format(x); } catch { return String(x); } };
 
 
 // ════════════════════════════════════════════════════════════════════════════

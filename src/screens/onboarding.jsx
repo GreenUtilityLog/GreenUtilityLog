@@ -1,4 +1,6 @@
-import { DARK, GM_PAGE, SOLAR_UTILS, UTILS, UTIL_ICONS, normDecimal, saveBaselines, saveMeters, useDialog, utilName } from "../App.jsx";
+import { DARK, GM_PAGE, SOLAR_UTILS, UTIL_ICONS, saveBaselines, saveMeters, useDialog, utilName } from "../App.jsx";
+import { normDecimal } from "../lib/format.js";
+import { UTILS } from "../lib/rules.js";
 import { getLang, t } from "../i18n.js";
 import { NETWORK } from "../network.js";
 import { LogoTile, PiItem } from "./ui.jsx";

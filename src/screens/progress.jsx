@@ -1,4 +1,6 @@
-import { ACTIVE_NODE, CONTRACTS, DARK, ECO_APPLIANCE_LABELS, EXPLORER, SAVING_UTILS, TINTS, TINTS_DARK, UTILS, UTIL_ICONS, VEBETTER_APP_ID, computeStreak, countReadingDays, countReadings, dayKey, earnedTotal, fmtDay, getColorBg, getUtil, impactOf, levelFor, levelName, localDayTs, nf, nfTarget, paidAmount, shortAddr, subTs, targetPerDay, utilName } from "../App.jsx";
+import { ACTIVE_NODE, CONTRACTS, DARK, ECO_APPLIANCE_LABELS, EXPLORER, TINTS, TINTS_DARK, UTIL_ICONS, VEBETTER_APP_ID, getColorBg, getUtil, utilName } from "../App.jsx";
+import { dayKey, fmtDay, localDayTs, nf, shortAddr, subTs } from "../lib/format.js";
+import { SAVING_UTILS, UTILS, computeStreak, countReadingDays, countReadings, earnedTotal, impactOf, levelFor, levelName, nfTarget, paidAmount, targetPerDay } from "../lib/rules.js";
 import { rankBoard } from "../board.js";
 import { getLang, t, weekdayInitials } from "../i18n.js";
 import { fetchOnChainLeaderboard } from "../leaderboard.js";

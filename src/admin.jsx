@@ -4,7 +4,9 @@ import { useState, useEffect } from "react";
 import { REWARD_API, NETWORK } from "./network.js";
 import { flagNl } from "./adminFlags.js";
 import { fetchOnChainLeaderboard, fetchWalletHistory, fetchPoolBalance, fetchDiagnostics } from "./leaderboard.js";
-import { ACTIVE_NODE, CONTRACTS, VEBETTER_APP_ID, NETWORK_LABEL, EXPLORER, OVERLAY_INSET, UTILS, UTIL_ICONS, shortAddr, normDecimal, getColorBg, fmtDay, fetchT, useDialog } from "./App.jsx";
+import { ACTIVE_NODE, CONTRACTS, VEBETTER_APP_ID, NETWORK_LABEL, EXPLORER, OVERLAY_INSET, UTIL_ICONS, getColorBg, fetchT, useDialog } from "./App.jsx";
+import { fmtDay, normDecimal, shortAddr } from "./lib/format.js";
+import { UTILS } from "./lib/rules.js";
 
 // A reading typed in: an empty field is not 0 (Number("") is 0, and "Set" with an
 // emptied field used to set a meter's starting point to 0).
