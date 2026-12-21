@@ -2622,13 +2622,14 @@ function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading, prevRe
         </label>
         {/* The photo button (the owner, 20 December: the big "Take the meter photo"
             button lower down only scrolled up here and opened nothing; this one,
-            once a small "camera doesn't open?" link, is the one that works). Some
-            in-app browsers won't open the camera straight from the box above;
-            without `capture`, the phone offers its own choice (Camera or Files).
-            The freshness gate above still refuses a photo older than a few minutes. */}
+            once a small "camera doesn't open?" link, is the one that works). Camera
+            only (the owner, 21 December: no way to upload a file): `capture` asks
+            the phone for its back camera rather than a choice of files. The
+            freshness gate above still refuses a photo older than a few minutes,
+            for a browser that offers files all the same. */}
         <label data-photo-pick htmlFor="gul-meter-photo-pick" className="sbtn" role="button" style={{display:"flex",alignItems:"center",justifyContent:"center",textAlign:"center",marginTop:10,minHeight:48,boxSizing:"border-box"}}>
           {t("m.btn.photo")}
-          <input id="gul-meter-photo-pick" type="file" onChange={handleFile} accept="image/*" style={HIDDEN_FILE_INPUT} />
+          <input id="gul-meter-photo-pick" type="file" onChange={handleFile} accept="image/*" capture="environment" style={HIDDEN_FILE_INPUT} />
         </label>
       </>
     );
