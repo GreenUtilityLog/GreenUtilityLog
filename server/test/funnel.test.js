@@ -92,6 +92,80 @@ describe("how far each wallet got", () => {
     assert.equal(p.n, 1, "a refusal is not a reading");
     assert.equal((await srv.get("/health")).body.funnel.refused, 1);
   });
+
+  // The owner, 21 December: a wallet refused for a mistyped reading and then paid
+  // for the right one still showed "Laatst geweigerd" — a message it had already
+  // acted on. A reading that gets through ends it; the count of refusals stays.
+  test("a reading that gets through after a refusal clears it, and keeps the count", async () => {
+    const r = await submit(srv, WALLET, { reading: 1007, tag: "funnel-retry" });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const p = line((await signed(srv, "/admin/wallets")).body.wallets, WALLET).progress;
+    assert.equal(p.refusal, null, "no longer the last word");
+    assert.equal(p.refusals, 1, "still counted as one attempt turned away");
+    assert.equal(p.n, 2);
+    assert.equal((await srv.get("/health")).body.funnel.refused, 0);
+  });
+
+  test("a later refusal shows again", async () => {
+    const r = await submit(srv, WALLET, { reading: 900, tag: "funnel-backwards-2" });
+    assert.equal(r.status, 400, JSON.stringify(r.body));
+    const p = line((await signed(srv, "/admin/wallets")).body.wallets, WALLET).progress;
+    assert.ok(p.refusal?.msg);
+    assert.equal(p.refusals, 2);
+    assert.equal((await srv.get("/health")).body.funnel.refused, 1);
+  });
+});
+
+describe("a refusal stored before a later reading (state from before the fix)", () => {
+  let srv;
+  // Half an hour ago, so the same message again falls inside its hour.
+  const t0 = Date.now() - 1800000;
+  const BACKWARDS = "current reading (900) can't be lower than the last recorded reading (1000)";
+  const THIRD = "0x" + "3".repeat(40);
+  before(async () => {
+    ADMIN_PRIV = await Secp256k1.generatePrivateKey();
+    ADMIN = Address.ofPrivateKey(ADMIN_PRIV).toString();
+    const state = stateWithBaseline();
+    state.progress = {
+      [WALLET.toLowerCase()]: { n: 1, paid: 1, last: t0 + 60000, lastPaid: t0 + 60000, refusals: 1, refusal: { msg: BACKWARDS, at: t0 } },
+      [OTHER.toLowerCase()]: { n: 1, paid: 1, last: t0, lastPaid: t0, refusals: 1, refusal: { msg: "meter reading not found in photo", at: t0 + 60000 } },
+      // From before the count was kept (#293): a refusal, no `refusals`.
+      [THIRD]: { start: t0 - 86400000, firstPhoto: t0 - 86400000, last: t0 - 86400000, refusal: { msg: "meter reading not found in photo", at: t0 } },
+    };
+    state.readings["electric:e3000"] = 500;
+    state.meterOwners["electric:e3000"] = THIRD;
+    srv = await startServer({
+      state,
+      env: { REQUIRE_PASS: "false", PASSPORT_GRANTS_ACCESS: "false", ADMIN_WALLETS: ADMIN.toLowerCase(), COOLDOWN_MS: "0" },
+    });
+  });
+  after(async () => { await srv.stop(); });
+
+  test("is not shown when a reading came after it; one that came after the reading is", async () => {
+    const w = (await signed(srv, "/admin/wallets")).body.wallets;
+    assert.equal(line(w, WALLET).progress.refusal, null, "refused, then paid: history");
+    assert.equal(line(w, WALLET).progress.refusals, 1);
+    assert.ok(line(w, OTHER).progress.refusal?.msg, "paid, then refused: still the last word");
+    assert.ok(line(w, THIRD).progress.refusal?.msg, "refused after its first photo: still the last word");
+    assert.equal((await srv.get("/health")).body.funnel.refused, 2, "OTHER and THIRD");
+  });
+
+  test("the same message again within the hour starts a new refusal, not the old one", async () => {
+    const r = await submit(srv, WALLET, { reading: 900, tag: "funnel-legacy-again" });
+    assert.equal(r.status, 400, JSON.stringify(r.body));
+    const p = line((await signed(srv, "/admin/wallets")).body.wallets, WALLET).progress;
+    assert.equal(p.refusal?.msg, translateMessage(BACKWARDS, "nl"), "the message it got");
+    assert.ok(p.refusal.at > t0 + 60000, "dated now, after the last reading, so it shows");
+    assert.equal(p.refusals, 2);
+  });
+
+  test("an entry from before the count was kept still counts its one refusal once cleared", async () => {
+    const r = await submit(srv, THIRD, { meterNo: "E3000", reading: 503, prevRead: 500, tag: "funnel-legacy-third" });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const p = line((await signed(srv, "/admin/wallets")).body.wallets, THIRD).progress;
+    assert.equal(p.refusal, null);
+    assert.equal(p.refusals, 1);
+  });
 });
 
 describe("a refusal is only kept for a request whose signature checked out", () => {

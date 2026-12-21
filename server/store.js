@@ -196,6 +196,18 @@ async function loadState() {
 const dirty = new Map();          // field -> Set of keys, or "*" for the whole field
 const PROCESS_ID = Math.random().toString(36).slice(2, 10);
 const isMap = (v) => v && typeof v === "object" && !Array.isArray(v);
+// A wallet's last refusal, while it is still the last word: a reading recorded
+// after it (it tried again and got through) makes it history. The owner, 21
+// December: a wallet refused for a mistyped reading, then paid for the right one,
+// still showed "Laatst geweigerd". New readings clear it (noteReading); this also
+// hides the ones stored before that.
+// Drops it, and keeps the count: an entry from before `refusals` was kept (#293)
+// counts its one refusal.
+const withoutRefusal = (p) => {
+  const { refusal, ...kept } = p;
+  return refusal && !(Number(kept.refusals) > 0) ? { ...kept, refusals: 1 } : kept;
+};
+const openRefusal = (p) => (isMap(p) && p.refusal && (Number(p.refusal.at) || 0) > (Number(p.last) || 0) ? p.refusal : null);
 // A meter number as the photo check reads it: letters and digits only, one case.
 const canonicalMeter = (m) => String(m ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const note = (field, key) => {
@@ -842,9 +854,11 @@ export const store = {
     const prev = isMap(state.progress[a]) ? state.progress[a] : {};
     // `start`: this wallet's first verified reading here, for retention (statsOf).
     const start = Math.min(Number(prev.start) || at, Number(prev.firstPhoto) || at, at);
+    // The last refusal goes (openRefusal); the count of them stays.
+    const kept = withoutRefusal(prev);
     state.progress[a] = first
-      ? { ...prev, start, firstPhoto: prev.firstPhoto || at, last: at }
-      : { ...prev, start, last: at, n: (Number(prev.n) || 0) + 1, paid: (Number(prev.paid) || 0) + (paid ? 1 : 0), lastPaid: paid ? at : (prev.lastPaid || null) };
+      ? { ...kept, start, firstPhoto: prev.firstPhoto || at, last: at }
+      : { ...kept, start, last: at, n: (Number(prev.n) || 0) + 1, paid: (Number(prev.paid) || 0) + (paid ? 1 : 0), lastPaid: paid ? at : (prev.lastPaid || null) };
     if (!isMap(state.settings)) state.settings = {};
     if (!state.settings.progressSince) state.settings.progressSince = at;
     boundProgress();
@@ -862,11 +876,22 @@ export const store = {
     // wallets without a first photo try, or never?). Every attempt counts; the last
     // message keeps its first time within the hour, as before.
     const refusals = (Number(prev.refusals) || 0) + 1;
-    const same = prev.refusal?.msg === text && at - (prev.refusal?.at || 0) < 3600000;
-    state.progress[a] = { ...prev, refusals, refusal: same ? prev.refusal : { msg: text, at } };
+    const open = openRefusal(prev);
+    const same = open?.msg === text && at - (open?.at || 0) < 3600000;
+    const { refusal: _old, ...kept } = prev;
+    state.progress[a] = { ...kept, refusals, refusal: same ? open : { msg: text, at } };
     if (!isMap(state.settings)) state.settings = {};
     if (!state.settings.progressSince) state.settings.progressSince = at;
     boundProgress();
+    persist();
+  },
+  // A check photo that got through (it records no reading): the refusal before it
+  // is history too.
+  clearRefusal: (addr) => {
+    const a = String(addr || "").toLowerCase();
+    const prev = state.progress[a];
+    if (!isMap(prev) || !prev.refusal) return;
+    state.progress[a] = withoutRefusal(prev);
     persist();
   },
   // Why the access check turned this wallet away when it opened the app (the
@@ -946,7 +971,7 @@ export const store = {
       firstPhoto: owners.size,
       reading: progress.filter((p) => (Number(p.n) || 0) >= 1).length,
       paid: progress.filter((p) => (Number(p.paid) || 0) >= 1).length,
-      refused: progress.filter((p) => p.refusal && Date.now() - (p.refusal.at || 0) < 7 * 86400000).length,
+      refused: progress.filter((p) => openRefusal(p) && Date.now() - (p.refusal.at || 0) < 7 * 86400000).length,
       since: Number(state.settings?.progressSince) || null,
       // Wallets that came through someone's invite link, and how far they got.
       invited: (() => {
@@ -1011,7 +1036,7 @@ export const store = {
       for (const v of Object.values(state.walletChecks)) if (v?.f) per.set(v.f, (per.get(v.f) || 0) + 1);
       for (const [a, v] of Object.entries(state.walletChecks)) if (v?.f && out.has(String(a).toLowerCase())) add(a, { funder: v.f, sameFunder: per.get(v.f) - 1, funderKnown: isMap(state.knownFunders) && state.knownFunders[v.f] ? (state.knownFunders[v.f].label || "") : null });
     }
-    for (const [a, p] of Object.entries(state.progress)) if (isMap(p)) add(a, { progress: { n: Number(p.n) || 0, paid: Number(p.paid) || 0, firstPhoto: p.firstPhoto || null, last: p.last || null, lastPaid: p.lastPaid || null, refusal: p.refusal || null, refusals: Number(p.refusals) || (p.refusal ? 1 : 0) } });
+    for (const [a, p] of Object.entries(state.progress)) if (isMap(p)) add(a, { progress: { n: Number(p.n) || 0, paid: Number(p.paid) || 0, firstPhoto: p.firstPhoto || null, last: p.last || null, lastPaid: p.lastPaid || null, refusal: openRefusal(p), refusals: Number(p.refusals) || (p.refusal ? 1 : 0) } });
     // When each wallet's meter last had a reading recorded (its newest meter), so a
     // wallet from before the progress counts still shows how long it has been quiet.
     for (const [k, owner] of Object.entries(state.meterOwners)) {

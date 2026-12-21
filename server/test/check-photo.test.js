@@ -87,6 +87,26 @@ describe("a check photo far ahead of what the reader reported", () => {
   });
 });
 
+// The owner, 21 December: a refusal the wallet has since put right is history.
+describe("a check photo that gets through after a refusal", () => {
+  let srv;
+  before(async () => {
+    const s = state();
+    s.progress = { [W]: { n: 1, paid: 1, last: Date.now() - 3 * 3600e3, refusals: 1, refusal: { msg: "meter reading not found in photo", at: Date.now() - 3600e3 } } };
+    srv = await startServer({ state: s });
+  });
+  after(async () => { await srv.stop(); });
+  test("clears the refusal and keeps the count", async () => {
+    const r = await send(srv, 1001.5, "cp-refused-before");
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.checkPhoto, true);
+    const st = await srv.waitForState((x) => !x.progress?.[W]?.refusal);
+    assert.equal(st.progress[W].refusal, undefined, "the refusal is history");
+    assert.equal(st.progress[W].refusals, 1);
+    assert.equal(st.progress[W].n, 1, "a check photo is not a reading");
+  });
+});
+
 describe("the cooldown still holds for every other photo", () => {
   test("a wallet without a reader", async () => {
     const srv = await startServer({ state: state({ link: false }) });
