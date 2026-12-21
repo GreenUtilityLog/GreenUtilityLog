@@ -8,7 +8,8 @@ Beide deployen automatisch vanaf branch **`main`**.
 - **Testkopie:** https://greenutilitylog.github.io/GreenUtilityLog/testnet/ (oranje strook "TESTNET"; altijd testnet)
 - **Host:** GitHub Pages — auto-deploy via `.github/workflows/deploy.yml` bij elke commit op `main`
 - **Belangrijkste code:**
-  - `src/App.jsx` — de hele app (UI, reward-flow, thema's)
+  - `src/App.jsx` — de kern van de app (toestand, reward-flow, regels, thema's, gedeelde hulpfuncties)
+  - `src/screens/` — de schermen, elk in een eigen bestand (home, meter/insturen, foto, voortgang, profiel, help, toegang, onboarding, knoppen en iconen)
   - `src/network.js` — welk netwerk en welke server een build gebruikt (`VITE_NETWORK`, `VITE_REWARD_API`, gezet in `deploy.yml`)
   - `src/main.jsx` — wallet-verbinding (VeChain dapp-kit, netwerk)
 

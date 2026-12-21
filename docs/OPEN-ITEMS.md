@@ -64,7 +64,8 @@ Laatst bijgewerkt: 2026-12-21.
 - [x] Klassement 2 min gedeeld tussen schermen; lezen tot een vast blok, dus geen dubbele telling meer (#161)
 - [x] Standen zonder beloning staan alleen op het eigen toestel: laatste stand per meter van de server halen (#158)
 - [x] `App.jsx` 7.200 → 5.140 regels: dode code eruit, beheerscherm en koppelschermen in eigen bestanden (#162, #164)
-- [ ] Verder opsplitsen: pure logica (beloning, datums, offline-wachtrij) naar `src/lib/`, dan de schermen; de nieuwe bestanden importeren nu nog hulpfuncties uit `App.jsx`
+- [x] De schermen staan in eigen bestanden in `src/screens/` (9 bestanden; `App.jsx` 6.200 → 3.700 regels), zonder gedragsverandering (#301)
+- [ ] Verder opsplitsen: pure logica (beloning, datums, offline-wachtrij) naar `src/lib/`; de schermbestanden importeren nu nog hulpfuncties uit `App.jsx`
 - [x] Dode code opruimen: `sendAndEarn`, `Toggle`, `B3TR_USD`, ongebruikt beheeronderdeel, `!REWARD_API`-takken en het directe on-chain-pad, 4 ongebruikte vertalingen; server: ongebruikte imports en sleutels (#162)
 - [x] Privacy: nieuwe vraag "Wat bewaren jullie over mij?" in Help (5 talen): blockchain, server, apparaatkenmerk, logins; Tesseract-taaldata komt van de eigen site, een scan praat met niemand anders (#166)
 - [x] Afhankelijkheden app: Vite 8 (bouwen 3 s i.p.v. 20 s), plugin-react 6, React 19; `ws` en `zod` via `overrides` (#163)
@@ -294,7 +295,7 @@ Code gelezen, alle 56 schermen van de browsertest bekeken, een toegankelijkheids
 - [x] Klein: twee standen op één dag krijgen elk hun tijd als label; "— production" vertaald; voorbeeldtekst cursief en grijs, zodat hij niet ingevuld lijkt, en de knop "Instellen afronden" duidelijk uit tot alles is ingevuld; "Top 3 —" zegt nu "nog geen ranglijst"; foutscherm in de taal van de telefoon; `check-langs` vindt nu ook dubbele sleutels (#297)
 - [x] Om te weten: `/wallet/seen` telt per adres hooguit 20 nieuwe wallets per dag mee in de trechter (`SEEN_NEW_PER_DAY`); lezen (GET) heeft een eigen ruimte van 120 per minuut per adres (`READ_RATE_PER_MIN`), insturen blijft 30, zodat een gedeeld mobiel adres (CGNAT) niet zo snel vastloopt (#297)
 - [x] Teamdeel op 20% gaf alleen "execution reverted" (screenshot eigenaar, 20-12): het contract weigert omdat de verbonden wallet niet de app-admin is (de 20% zelf mag; pas boven 100% weigert het). De app noemt die reden nu, en het adminpaneel zegt vooraf wie de app-admin is als je verbonden wallet dat niet is. "Afmelden" kreeg een uitleg: het stopt alleen de admin-sessie op die telefoon (#297)
-- [ ] `src/App.jsx` (6.147 regels): bij elke volgende wijziging het betrokken scherm naar een eigen bestand
+- [x] `src/App.jsx` opgesplitst: de schermen in `src/screens/` (opdracht eigenaar, 21-12) (#301)
 
 ## "Failed to fetch" bij insturen (20 december)
 Een gebruiker (wallet 0x9ac7…f9e2) zag "❌ Submission failed: Failed to fetch": de telefoon kreeg geen antwoord van de server. De server draaide daarna gewoon, er was niets uitbetaald; de oorzaak zelf (verbinding weg, herstart of een te trage uitbetaling achter Cloudflare) is vanaf hier niet te zien.

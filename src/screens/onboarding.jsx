@@ -1,0 +1,272 @@
+import { DARK, GM_PAGE, SOLAR_UTILS, UTILS, UTIL_ICONS, normDecimal, saveBaselines, saveMeters, useDialog, utilName } from "../App.jsx";
+import { getLang, t } from "../i18n.js";
+import { NETWORK } from "../network.js";
+import { LogoTile, PiItem } from "./ui.jsx";
+import { useEffect, useRef, useState } from "react";
+
+export function IntroScreen({ onStart }) {
+  const main = NETWORK === "mainnet";
+  const slides = ["about", "how", ...(main ? ["members"] : [])];
+  const [slide, setSlide] = useState(0);
+  const trackRef = useRef(null);
+  const isLast = slide === slides.length - 1;
+  const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const num = (v) => { try { return new Intl.NumberFormat(getLang()).format(v); } catch { return String(v); } };
+
+  // Which slide is in view: swiping moves it, and so do the dots and the button.
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el || typeof IntersectionObserver !== "function") return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > 0.6) setSlide(Number(e.target.dataset.i)); }), { root: el, threshold: [0.6] });
+    [...el.children].forEach((c) => io.observe(c));
+    return () => io.disconnect();
+  }, []);
+  const go = (i) => {
+    const el = trackRef.current?.children[i];
+    if (el) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest" });
+    setSlide(i);
+  };
+
+  return (
+    <div className="intro-screen pi">
+      <div className="pi-top">
+        <LogoTile size={28} shadow={false} />
+        <span>Green Utility Log</span>
+        {!isLast && <button type="button" className="pi-skip" onClick={onStart}>{t("intro.skip2")}</button>}
+      </div>
+      <div className="gi-track" ref={trackRef} tabIndex={0} aria-roledescription="carousel">
+        {slides.map((k, i) => (
+          <section key={k} data-i={i} data-slide={k} className={`pi-slide${i === slide ? " on" : ""}`} aria-hidden={i === slide ? undefined : "true"}>
+            <div className="pi-body">
+              {k === "about" && (
+                <>
+                  {main && <p className="pi-k">{t("intro.p1.k")}</p>}
+                  <h1 className="pi-t">{t("intro.p1.t")}</h1>
+                  <p className="pi-s">{t("intro.p1.s")}</p>
+                  <ul className="pi-list">
+                    <PiItem icon="pulse" title={t("intro.p1.a.t")} sub={t("intro.p1.a.s")} />
+                    <PiItem icon="wallet" title={t("intro.p1.b.t")} sub={t("intro.p1.b.s")} />
+                  </ul>
+                </>
+              )}
+              {k === "how" && (
+                <>
+                  <p className="pi-k">{t("intro.p2.k")}</p>
+                  <h1 className="pi-t">{t("intro.p2.t")}</h1>
+                  <ol className="pi-list">
+                    <PiItem n="1" title={t("intro.p2.1.t")} sub={t("intro.p2.1.s")} />
+                    <PiItem n="2" title={t("intro.p2.2.t")} sub={t("intro.p2.2.s")} />
+                    <PiItem n="3" title={t("intro.p2.3.t")} sub={t("intro.p2.3.s")} />
+                  </ol>
+                  {/* The worked example: 6 kWh used against the 8 kWh target = 2 kWh saved. */}
+                  <div className="pi-calc" data-calc>
+                    <div className="pi-r"><span>{t("intro.p2.used")}</span><b>{num(6)} kWh</b></div>
+                    <div className="pi-bar" aria-hidden="true"><i /></div>
+                    <div className="pi-r"><span>{t("intro.p2.target")}</span><b>{num(8)} kWh</b></div>
+                    <div className="pi-r tot"><span>{t("intro.p2.saved")}</span><b>{num(2)} kWh</b></div>
+                  </div>
+                </>
+              )}
+              {k === "members" && (
+                <>
+                  <p className="pi-k">{t("intro.p3.k")}</p>
+                  <h1 className="pi-t">{t("intro.p3.t")}</h1>
+                  <p className="pi-s">{t("intro.p3.s")}</p>
+                  <ul className="pi-list">
+                    <PiItem icon="medal" title={t("intro.5.c1")} />
+                    <PiItem icon="check" title={t("intro.5.c2")} />
+                    <PiItem icon="passport" title={t("intro.5.c3")} />
+                  </ul>
+                  <p className="pi-note">{t("intro.p3.note")} <a href={GM_PAGE} target="_blank" rel="noopener noreferrer">{t("intro.p3.link")}</a></p>
+                </>
+              )}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <div className="pi-foot">
+        <div style={{display:"flex",gap:6,justifyContent:"center",marginBottom:16}}>
+          {slides.map((_, i) => (
+            <button
+              key={i}
+              aria-label={t("intro.slide", { n: i + 1, total: slides.length })}
+              aria-current={i === slide ? "step" : undefined}
+              style={{
+                width: i === slide ? 22 : 7, height: 7, padding: 0,
+                // A 7px dot with a 27px tap area: the transparent border is part of it.
+                border: "10px solid transparent", backgroundClip: "padding-box", boxSizing: "content-box",
+                margin: "-10px -4px", borderRadius: 16,
+                // backgroundColor, not background: the shorthand would reset the clip
+                // and colour the whole tap area.
+                backgroundColor: i === slide ? "#a8e0bd" : "rgba(255,255,255,0.3)", transition: reduce ? "none" : "width .25s, background-color .25s", cursor: "pointer",
+              }}
+              onClick={() => go(i)}
+            />
+          ))}
+        </div>
+        <button className="intro-btn" onClick={() => (isLast ? onStart() : go(slide + 1))} style={{ marginTop: 0, maxWidth: "none", width: "100%" }}>
+          {isLast ? t("intro.go") : t("intro.cont")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, editMode, canRestore, onRestore, restoring, onAdmin, T }) {
+  const dlg = useDialog(null, t("reg.title.new"));
+  // Which utilities this screen registers. Defaults to the required ones
+  // (electric/gas/water); solar is added separately as an optional extra.
+  const shown = (utils && utils.length) ? utils : UTILS.filter(u => !u.optional);
+  const [baselines, setBaselines] = useState(existingBaselines || { electric:"", gas:"", water:"", solar:"" });
+  const [meters, setMeters]       = useState(existingMeters || { electric:"", gas:"", water:"", solar:"" });
+  // A meter number the admin registered (/meter/registered) can arrive after this
+  // screen opened: it fills a field that is still empty, never one the user typed in.
+  useEffect(() => {
+    setMeters((m) => {
+      let changed = false;
+      const next = { ...m };
+      for (const [k, v] of Object.entries(existingMeters || {})) {
+        if (!String(next[k] || "").trim() && String(v || "").trim()) { next[k] = v; changed = true; }
+      }
+      return changed ? next : m;
+    });
+  }, [existingMeters]);
+  // Which inputs the user has visited and left. Validation styling keys off this:
+  // an empty field nobody has touched yet is simply empty, not wrong.
+  const [touched, setTouched]     = useState({});
+  const markTouched = (k) => setTouched(t => (t[k] ? t : { ...t, [k]: true }));
+
+  // Baseline readings are typed in by hand — registration earns no B3TR, so it
+  // needs no photo/OCR step. Photo verification only guards the reward-earning
+  // submissions on the Submit screen.
+
+  const isSolarOnly = shown.length === 1 && shown[0].id === "solar";
+  // Anti-fraud: a meter that's already registered is LOCKED — you can view it but
+  // not change the number or baseline (which would let you reset cooldowns or
+  // inflate the next usage delta). Only not-yet-registered meters are editable.
+  const isLocked = (u) => editMode && (existingMeters?.[u.id] || "").trim().length > 0;
+  const allLocked = shown.length > 0 && shown.every(isLocked);
+  // In edit mode every shown meter is expected; on first setup only the
+  // non-optional ones are required to continue.
+  const required = editMode ? shown : shown.filter(u => !u.optional);
+  const hasNo = (u) => (meters[u.id] || "").trim().length > 0;
+  // The baseline is the user's REAL current reading — the starting point every
+  // future usage is measured from. It's required (no invented default), otherwise
+  // the first submission would compute a nonsense delta.
+  const hasBaseline = (u) => { const v = parseFloat(baselines[u.id]); return Number.isFinite(v) && v >= 0; };
+  // A meter is complete only with BOTH its number and a starting reading. Optional
+  // meters need a baseline only once their number is filled in.
+  const allMetersFilled = required.every(hasNo) && shown.filter(u => required.includes(u) || hasNo(u)).every(hasBaseline);
+
+  const handleDone = () => {
+    if (!allMetersFilled) return;
+    // Merge into the existing data so editing one meter never wipes the others.
+    const nextBaselines = { ...(existingBaselines || {}) };
+    const nextMeters    = { ...(existingMeters || {}) };
+    for (const u of shown) {
+      // Use the reading the user actually entered; fall back only to an existing
+      // (already-registered) baseline, never to an invented default.
+      nextBaselines[u.id] = (baselines[u.id] || "").trim() || (existingBaselines?.[u.id] || "");
+      nextMeters[u.id]    = (meters[u.id] || "").trim();
+    }
+    saveBaselines(nextBaselines);
+    saveMeters(nextMeters);
+    onDone(nextBaselines, nextMeters);
+  };
+
+  const title = allLocked ? t("reg.title.locked") : (isSolarOnly ? t("reg.title.solar") : (editMode ? t("reg.title.edit") : t("reg.title.new")));
+  const sub = allLocked
+    ? t("reg.sub.locked")
+    : isSolarOnly
+      ? t("reg.sub.solar")
+      : t("reg.sub.new");
+
+  return (
+    <div {...dlg} className="onboard">
+      <div className="ob-icon">{isSolarOnly ? "☀️" : "⚙️"}</div>
+      <div className="ob-title" style={{color:T.text}}>{title}</div>
+      <div className="ob-sub" style={{color:T.textMid}}>{sub}</div>
+      {canRestore && (
+        <div data-restore style={{width:"100%",maxWidth:320,boxSizing:"border-box",marginTop:16,padding:"12px 14px",borderRadius:10,background:T.green5||T.bgAlt,border:`1px solid ${T.green3||T.border}`,textAlign:"left"}}>
+          <div style={{fontSize:13,fontWeight:800,color:T.text}}>{t("reg.restore.t")}</div>
+          <div style={{fontSize:11.5,color:T.textMid,lineHeight:1.5,marginTop:4}}>{t("reg.restore.s")}</div>
+          <button type="button" className="ob-btn" onClick={onRestore} disabled={restoring} style={{marginTop:10,width:"100%",...(restoring?{opacity:.6,cursor:"wait"}:{})}}>{restoring ? "…" : t("reg.restore.btn")}</button>
+        </div>
+      )}
+      <div style={{width:"100%",maxWidth:320,display:"flex",flexDirection:"column",gap:8,marginTop:20}}>
+        {shown.map(u => {
+          const needsMeter = required.includes(u);
+          const locked = isLocked(u);
+          const lockedInput = {width:"100%",boxSizing:"border-box",background:T.bgAlt,border:`1px solid ${T.border}`,borderRadius:6,padding:"7px 10px",fontSize:13,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",color:T.textMid,outline:"none",marginBottom:6,cursor:"not-allowed"};
+          const editInput = (ok, key) => ({width:"100%",boxSizing:"border-box",background:T.bg,border:`1px solid ${(ok || !touched[key]) ? T.border : "rgba(220,80,60,0.7)"}`,borderRadius:6,padding:"9px 10px",fontSize:16,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",color:T.text,marginBottom:6});
+          return (
+          <div key={u.id} style={{display:"flex",alignItems:"flex-start",gap:12,background:T.card,borderRadius:6,padding:"10px 14px",border:`1px solid ${T.border}`}}>
+            <span style={{width:22,height:22,display:"flex",alignItems:"center",justifyContent:"center",color:T[u.id]||T.text,flexShrink:0,marginTop:2}}>{UTIL_ICONS[u.id]}</span>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontSize:11.5,fontWeight:700,letterSpacing:0,color:T.textSoft,marginBottom:4}}>{utilName(u.id)} <span style={{fontWeight:400}}>({u.unit})</span>{locked ? <span style={{fontWeight:400,textTransform:"none",letterSpacing:0,color:T.eco||T.text}}> · {t("reg.locked")}</span> : (!needsMeter && <span style={{fontWeight:400,textTransform:"none",letterSpacing:0}}> · {t("reg.optional")}</span>)}</div>
+              <input
+                className="ob-in"
+                type="text"
+                readOnly={locked}
+                placeholder={needsMeter ? t("reg.meterNo") : t("reg.meterNo.optional")}
+                value={meters[u.id]}
+                onChange={locked ? undefined : (e => setMeters(m => ({...m,[u.id]:e.target.value})))}
+                onBlur={() => markTouched(`m:${u.id}`)}
+                style={locked ? lockedInput : editInput((meters[u.id]||"").trim() || !needsMeter, `m:${u.id}`)}
+              />
+              {locked ? (
+                <input type="text" readOnly value={`${baselines[u.id] || ""} ${u.unit}`} style={lockedInput} />
+              ) : (
+              <input
+                className="ob-in"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder={t("reg.reading", { example: u.ph[0] })}
+                value={baselines[u.id]}
+                onChange={e => setBaselines(b => ({...b,[u.id]:normDecimal(e.target.value)}))}
+                onBlur={() => markTouched(`b:${u.id}`)}
+                style={editInput(hasBaseline(u), `b:${u.id}`)}
+              />
+              )}
+            </div>
+          </div>
+          );
+        })}
+      </div>
+      {/* Only while solar is offered (it is commented out of UTILS for now). */}
+      {SOLAR_UTILS.length > 0 && !isSolarOnly && !allLocked && <div style={{fontSize:11,color:T.textSoft,marginTop:16,textAlign:"center"}}>{t("reg.solar")}</div>}
+      {allLocked && <div style={{fontSize:11,color:T.textSoft,marginTop:16,textAlign:"center"}}>{t("reg.allLocked")}</div>}
+      {!allMetersFilled && <div style={{fontSize:11,color:Object.keys(touched).length ? (T === DARK ? "#f08c78" : "#b3261e") : T.textSoft,marginTop:6,textAlign:"center"}}>{t("reg.missing")}</div>}
+      <button className="ob-btn" onClick={handleDone} disabled={!allMetersFilled} style={!allMetersFilled?{background:T.bgAlt,color:T.textMid,border:`1px solid ${T.border}`,cursor:"not-allowed"}:undefined}>{allLocked ? t("reg.done.locked") : (isSolarOnly ? t("reg.done.solar") : t("reg.done"))}</button>
+      {/* The owner, 3 December: "I must be able to log in with my admin wallet, but
+          it makes me register a meter." An admin wallet doesn't need one to manage
+          the app: straight to the admin panel, nothing registered. In Dutch, like
+          the admin panel itself (the owner, 19 December). */}
+      {onAdmin && (
+        <button data-admin-skip onClick={onAdmin}
+          style={{marginTop:12,width:"100%",maxWidth:320,background:"transparent",border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",fontSize:13,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
+          🛡️ Admin: open het adminpaneel zonder meter
+        </button>
+      )}
+    </div>
+  );
+}
+
+// A QR code of this page, for moving from a computer to a phone. The encoder is
+// only loaded on a computer.
+export function PhoneQr({ T }) {
+  const [src, setSrc] = useState("");
+  useEffect(() => {
+    let live = true;
+    import("qrcode")
+      .then((m) => (m.default || m).toDataURL(window.location.origin + window.location.pathname, { margin: 1, width: 360, color: { dark: "#14301f", light: "#ffffff" } }))
+      .then((u) => { if (live) setSrc(u); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, []);
+  return src
+    ? <img src={src} alt={t("v.qrAlt")} width={180} height={180} style={{ display: "block", margin: "0 auto 12px", borderRadius: 8, border: `1px solid ${T.border}` }} />
+    : <div className="vz-icon">📱</div>;
+}
