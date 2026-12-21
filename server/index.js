@@ -1634,6 +1634,7 @@ app.post("/reward", async (req, res) => {
       const mk = String(req.body.meterNo).trim().toLowerCase();
       confirmDevice(req.body.address, req.body.device);
       store.setPhotoAt(req.body.utility, mk);
+      store.clearRefusal(req.body.address);
       let gap = null;
       try { gap = holdReaderAfterPhoto({ address: req.body.address, utility: req.body.utility, meterNo: req.body.meterNo, reading: req.body.reading }); } catch (e) { console.error("[reader-gap]", e?.message || e); }
       if (regSeen) store.setMeterRegs(req.body.utility, mk, registers, regSeen);
