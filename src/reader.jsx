@@ -4,7 +4,7 @@ import { useState, useEffect, Fragment } from "react";
 import { useWallet } from "./wallet.jsx";
 import { t, getLang } from "./i18n.js";
 import { NETWORK, REWARD_API, INGEST_FLAG } from "./network.js";
-import { DARK, GUIDE_URL, BRIDGE_JS_URL, USAGE_RANGES, RULES, MAX_SPAN_DAYS, SERVER_NEXT_AT, fetchT, fmtDay, fmtWhen, validDeviceToken } from "./App.jsx";
+import { DARK, GUIDE_URL, BRIDGE_JS_URL, USAGE_RANGES, MAX_SPAN_DAYS, SERVER_NEXT_AT, fetchT, fmtDay, fmtWhen, validDeviceToken, nextReadingAt } from "./App.jsx";
 
 // A t() text with **bold** parts and {name} slots filled with React nodes (a
 // token, an address), for the setup steps that mix the two.
@@ -580,7 +580,7 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
   // else the last payout plus the cooldown.
   const nextAt = Object.prototype.hasOwnProperty.call(SERVER_NEXT_AT, "electric")
     ? (Number(SERVER_NEXT_AT.electric) || 0)
-    : (lastPayout?.at ? lastPayout.at + RULES.cooldownMs : 0);
+    : nextReadingAt(lastPayout?.at || 0);
   // Automatic payouts wait for a photo (the server's AUTO_PHOTO rule): the timeline
   // says so, and there is nothing to claim until then.
   const photoPaused = Number(latest?.photoDueAt) > 0 && Date.now() > Number(latest.photoDueAt);

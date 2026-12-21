@@ -74,6 +74,9 @@ async function startServerOnce({ state = {}, env = {}, port: fixedPort, waitRead
       INGEST_MIN_INTERVAL_MS: "0",
       // The wallet check reads the chain; off unless a test is about it (wallet-check.test.js).
       WALLET_CHECK: "off",
+      // One reading per calendar day: off unless a test is about it (one-a-day.test.js),
+      // or tests that set a cooldown from "21 hours ago" would pass or fail by the hour.
+      ONE_READING_PER_DAY: "off",
       // Keep the real file backend: tests assert on what was persisted.
       UPSTASH_REDIS_REST_URL: "",
       UPSTASH_REDIS_REST_TOKEN: "",
