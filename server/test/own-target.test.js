@@ -1,7 +1,7 @@
 // The household's own target (grant review, 11 December 2026). A flat 8 kWh a day
 // let a one-person flat earn for doing nothing. Now each household earns, per day,
 // for every kWh it stays below 90% of its own daily average of the last 30 days;
-// the first 14 measured days keep the flat 8. The average is capped at 20 kWh a day,
+// the first 7 measured days keep the flat 8 (14 until 22 December). The average is capped at 20 kWh a day,
 // and a sudden fall right after a week of unusually high use is flagged.
 
 import { test, describe, before, after } from "node:test";
@@ -16,8 +16,16 @@ const days = (n, perDay, endDaysAgo = 1, now = Date.now()) =>
 
 describe("targetFor", () => {
   const now = Date.now();
-  test("fewer than 14 measured days: the flat 8 kWh", () => {
-    assert.deepEqual(targetFor("electric", days(13, 5, 1, now), now), { perDay: 8, personal: false, measuredDays: 13, avg: 5 });
+  test("fewer than 7 measured days: the flat 8 kWh", () => {
+    assert.deepEqual(targetFor("electric", days(6, 5, 1, now), now), { perDay: 8, personal: false, measuredDays: 6, avg: 5 });
+  });
+  // The owner, 22 December: a household above 8 kWh a day earned nothing for two
+  // weeks and could give up before its own target came. Seven days now.
+  test("7 measured days: its own target already (a heat pump at 15 a day gets 13.5)", () => {
+    const t = targetFor("electric", days(7, 15, 1, now), now);
+    assert.equal(t.personal, true);
+    assert.equal(t.perDay, 13.5);
+    assert.equal(t.measuredDays, 7);
   });
   test("14 days or more: 90% of the own average", () => {
     const t = targetFor("electric", days(20, 5, 1, now), now);
@@ -83,12 +91,12 @@ describe("a household that uses clearly less than its own average", () => {
     const r = await srv.post("/wallet/seen", { address: WALLET, device: PHONE });
     const m = r.body.lastReadings.find((x) => x.meterNo === "e1000");
     assert.equal(m.target.personal, true);
-    assert.equal(m.target.minDays, 14);
+    assert.equal(m.target.minDays, 7);
     assert.ok(m.target.perDay > 4 && m.target.perDay < 4.5, `own average fell a little: ${m.target.perDay}`);
   });
 });
 
-describe("a new household: the flat 8 kWh for its first 14 days, no waiting", () => {
+describe("a new household: the flat 8 kWh for its first 7 days, no waiting", () => {
   let srv;
   before(async () => { srv = await startServer({ state: stateWith(days(5, 5)), env: { COOLDOWN_MS: "0" } }); });
   after(async () => { await srv.stop(); });

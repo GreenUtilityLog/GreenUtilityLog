@@ -465,7 +465,8 @@ await step("Meter: while the last payout's wait runs, the photo button says how 
 
 await step("Meter: the target says it is the flat 8 kWh until the household's own average is measured", async () => {
   // The grant review (11 December): each household is measured against 90% of its own
-  // 30-day average, the flat 8 kWh for its first 14 measured days. The app says which.
+  // 30-day average, the flat 8 kWh for its first 7 measured days (14 until 22
+  // December). The app says which.
   await page.locator(".bnav button").nth(1).click(); await wait(800);
   // A real tap on the photo box opens the camera: nothing lies over it (the owner,
   // 13 December: "the camera doesn't open when I tap").
@@ -500,7 +501,7 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   const own = page.locator("[data-own-target]");
   assert.ok(await own.isVisible(), "opened, the line about the target shows");
   assert.equal(await own.count(), 1, "the line about the target is shown");
-  assert.match(await own.innerText(), /^8 kWh a day for now — your own target \(90% of your 30-day average\) starts after 1[34] more measured days\.$/);
+  assert.match(await own.innerText(), /^8 kWh a day for now — your own target \(90% of your 30-day average\) starts after [67] more measured days\.$/);
   // Two tariff registers: the field below is their sum, worked out by the app, so it
   // says "Total reading", not "above <last reading>" (the owner, 13 December).
   const dual = page.getByRole("checkbox", { name: /My meter shows two readings/ });

@@ -323,7 +323,7 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
                   <div data-own-target style={{marginTop:3}}>
                     {OWN_TARGETS[u.id].personal
                       ? t("m.target.own", { perDay: nfTarget(targetPerDay(u.id)), unit: u.unit })
-                      : t("m.target.flat", { perDay: nfTarget(targetPerDay(u.id)), unit: u.unit, left: Math.max(1, Math.ceil((Number(OWN_TARGETS[u.id].minDays) || 14) - (Number(OWN_TARGETS[u.id].measuredDays) || 0))) })}
+                      : t("m.target.flat", { perDay: nfTarget(targetPerDay(u.id)), unit: u.unit, left: Math.max(1, Math.ceil((Number(OWN_TARGETS[u.id].minDays) || 7) - (Number(OWN_TARGETS[u.id].measuredDays) || 0))) })}
                   </div>
                 )}
               </details>

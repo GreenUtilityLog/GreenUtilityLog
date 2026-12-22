@@ -102,7 +102,7 @@ export const UTILS = [
 //   reward = max(0, benchmark × days - usage) * rate     (consumption meters)
 //   reward = usage * rate                                (solar — produced energy)
 // USAGE_BENCHMARK is the flat target per day, used from the first submission until
-// 14 days of the meter's own use are measured; then the server's own target for the
+// 7 days of the meter's own use are measured; then the server's own target for the
 // meter (OWN_TARGETS below) replaces it. A reading that saves nothing, and a meter's
 // first reading (it only sets the starting point), is recorded without a reward.
 export const REWARD_BASE     = { electric: 0, gas: 0, water: 0, solar: 0 };
@@ -111,7 +111,7 @@ export const USAGE_BENCHMARK = { electric: 8,   gas: 6,   water: 300, solar: 0  
 
 // Each meter's own target per day, from the server (/wallet/seen → lastReadings[].target):
 // 90% of the household's own daily average of the last 30 days, or the flat one above
-// while fewer than 14 days are measured (server/config.js targetFor). Filled when the
+// while fewer than 7 days are measured (server/config.js targetFor). Filled when the
 // server answers; until then, and for a meter it doesn't know, the flat target.
 export const OWN_TARGETS = {};
 

@@ -740,7 +740,7 @@ export default {
       },
       {
         "t": "Získávej B3TR",
-        "d": "Každá kWh spotřebovaná pod cílem (8 kWh denně během prvních 14 dnů, pak 90 % tvého vlastního 30denního průměru) vynese B3TR na testnetu. První odečet nastaví tvůj výchozí stav; odečet bez úspory se zapíše, ale neodmění. Svůj součet sleduj na kartě Domů a své pořadí v Žebříčku."
+        "d": "Každá kWh spotřebovaná pod cílem (8 kWh denně během prvních 7 dnů, pak 90 % tvého vlastního 30denního průměru) vynese B3TR na testnetu. První odečet nastaví tvůj výchozí stav; odečet bez úspory se zapíše, ale neodmění. Svůj součet sleduj na kartě Domů a své pořadí v Žebříčku."
       }
     ],
     "faqs": [
@@ -770,7 +770,7 @@ export default {
       },
       {
         "q": "Stav je odeslaný, ale B3TR nepřišly — proč?",
-        "a": "První odečet jen nastaví tvůj výchozí stav a odečet se spotřebou na úrovni cíle (8 kWh denně během prvních 14 dnů, pak 90 % tvého vlastního 30denního průměru) nebo vyšší se zapíše bez odměny — B3TR přicházejí jen za ušetřené kWh. Úplně odmítnuto? Nejčastější důvody: nový stav není vyšší než poslední, fotka už byla použitá, nebo pro tuto energii běží čekací doba. Na tomto telefonu už dostala výplatu jiná peněženka? Jedna osoba, jedna peněženka: vydělávat může jen první peněženka v telefonu. Zkus novou fotku skutečného elektroměru."
+        "a": "První odečet jen nastaví tvůj výchozí stav a odečet se spotřebou na úrovni cíle (8 kWh denně během prvních 7 dnů, pak 90 % tvého vlastního 30denního průměru) nebo vyšší se zapíše bez odměny — B3TR přicházejí jen za ušetřené kWh. Úplně odmítnuto? Nejčastější důvody: nový stav není vyšší než poslední, fotka už byla použitá, nebo pro tuto energii běží čekací doba. Na tomto telefonu už dostala výplatu jiná peněženka? Jedna osoba, jedna peněženka: vydělávat může jen první peněženka v telefonu. Zkus novou fotku skutečného elektroměru."
       },
       {
         "q": "Kdo může aplikaci používat?",
@@ -808,7 +808,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Klepni na Připojit a otevři VeWorld (přepnutý na Mainnet) nebo WalletConnect.",
-    "earn": "Každá kWh spotřebovaná pod cílem (8 kWh denně během prvních 14 dnů, pak 90 % tvého vlastního 30denního průměru) vynese skutečné B3TR do tvé vlastní peněženky. První odečet nastaví tvůj výchozí stav; odečet bez úspory se zapíše, ale neodmění. Svůj součet sleduj na kartě Domů a své pořadí v Žebříčku.",
+    "earn": "Každá kWh spotřebovaná pod cílem (8 kWh denně během prvních 7 dnů, pak 90 % tvého vlastního 30denního průměru) vynese skutečné B3TR do tvé vlastní peněženky. První odečet nastaví tvůj výchozí stav; odečet bez úspory se zapíše, ale neodmění. Svůj součet sleduj na kartě Domů a své pořadí v Žebříčku.",
     "real": "Ano. Aplikace běží na mainnetu VeChain: získané B3TR jsou skutečné tokeny ve tvé vlastní peněžence. Částka za ušetřenou kWh se řídí týdenním rozpočtem VeBetterDAO.",
     "wallet": "Zkontroluj, že je VeWorld přepnutý na Mainnet. V mobilu použij prohlížeč v aplikaci nebo QR kód WalletConnect."
   },

@@ -110,6 +110,8 @@ jobs:
             # change there can be checked from here.
             "maxPayout": (h.get("rules") or {}).get("maxPayout"),
             "autoPhotoDays": (h.get("rules") or {}).get("autoPhotoDays"),
+            # Measured days on the flat target before a household's own (OWN_MIN_DAYS).
+            "ownMinDays": (h.get("rules") or {}).get("ownMinDays"),
             "passes": h.get("passCount"), "phones": (h.get("device") or {}).get("known"),
             # Open flags only: ones the admin marked done (/admin/flags/resolve) are left out.
             "flagged": h.get("flaggedCount"), "waitingB3TR": waiting, "stateKB": round(size / 1000),

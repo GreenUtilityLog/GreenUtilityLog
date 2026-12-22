@@ -740,7 +740,7 @@ export default {
       },
       {
         "t": "Ganha B3TR",
-        "d": "Cada kWh que gastas abaixo do objetivo (8 kWh por dia nos teus primeiros 14 dias, depois 90% da tua própria média de 30 dias) dá B3TR na testnet. A tua primeira leitura define o teu ponto de partida; uma leitura sem poupança fica registada, mas não é recompensada. Acompanha o teu total no Início e a tua posição na Classificação."
+        "d": "Cada kWh que gastas abaixo do objetivo (8 kWh por dia nos teus primeiros 7 dias, depois 90% da tua própria média de 30 dias) dá B3TR na testnet. A tua primeira leitura define o teu ponto de partida; uma leitura sem poupança fica registada, mas não é recompensada. Acompanha o teu total no Início e a tua posição na Classificação."
       }
     ],
     "faqs": [
@@ -770,7 +770,7 @@ export default {
       },
       {
         "q": "Enviei, mas não recebi B3TR — porquê?",
-        "a": "A tua primeira leitura só define o teu ponto de partida, e uma leitura em que gastaste o objetivo (8 kWh por dia nos teus primeiros 14 dias, depois 90% da tua própria média de 30 dias) ou mais fica registada sem recompensa — os B3TR vêm só dos kWh poupados. Foi recusada de vez? Os motivos mais comuns: a nova leitura não é superior à última, a foto foi reutilizada, ou há um tempo de espera ativo para esse serviço. Já foi paga outra carteira neste telemóvel? Uma pessoa, uma carteira: só a primeira carteira num telemóvel pode ganhar. Experimenta uma foto nova de um contador real."
+        "a": "A tua primeira leitura só define o teu ponto de partida, e uma leitura em que gastaste o objetivo (8 kWh por dia nos teus primeiros 7 dias, depois 90% da tua própria média de 30 dias) ou mais fica registada sem recompensa — os B3TR vêm só dos kWh poupados. Foi recusada de vez? Os motivos mais comuns: a nova leitura não é superior à última, a foto foi reutilizada, ou há um tempo de espera ativo para esse serviço. Já foi paga outra carteira neste telemóvel? Uma pessoa, uma carteira: só a primeira carteira num telemóvel pode ganhar. Experimenta uma foto nova de um contador real."
       },
       {
         "q": "Quem pode usar a app?",
@@ -808,7 +808,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Toca em Ligar e abre a VeWorld (definida para Mainnet) ou o WalletConnect.",
-    "earn": "Cada kWh que gastas abaixo do objetivo (8 kWh por dia nos teus primeiros 14 dias, depois 90% da tua própria média de 30 dias) dá B3TR reais na tua própria carteira. A tua primeira leitura define o teu ponto de partida; uma leitura sem poupança fica registada, mas não é recompensada. Acompanha o teu total no Início e a tua posição na Classificação.",
+    "earn": "Cada kWh que gastas abaixo do objetivo (8 kWh por dia nos teus primeiros 7 dias, depois 90% da tua própria média de 30 dias) dá B3TR reais na tua própria carteira. A tua primeira leitura define o teu ponto de partida; uma leitura sem poupança fica registada, mas não é recompensada. Acompanha o teu total no Início e a tua posição na Classificação.",
     "real": "Sim. A app corre na Mainnet da VeChain: os B3TR que ganhas são tokens reais na tua própria carteira. O valor por kWh poupado segue o orçamento semanal da VeBetterDAO.",
     "wallet": "Confirma que a VeWorld está definida para Mainnet. No telemóvel, usa o browser dentro da app ou o QR do WalletConnect."
   },

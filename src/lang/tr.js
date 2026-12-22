@@ -740,7 +740,7 @@ export default {
       },
       {
         "t": "B3TR kazan",
-        "d": "Hedefin (ilk 14 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, testnet'te B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et."
+        "d": "Hedefin (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, testnet'te B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et."
       }
     ],
     "faqs": [
@@ -770,7 +770,7 @@ export default {
       },
       {
         "q": "Gönderdim ama B3TR almadım — neden?",
-        "a": "İlk okuman yalnızca başlangıç noktanı belirler; hedefi (ilk 14 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) ya da daha fazlasını kullandığın bir okuma ise ödülsüz kaydedilir — B3TR yalnızca tasarruf edilen kWh'den gelir. Tamamen mi reddedildi? En yaygın nedenler: yeni okuma bir öncekinden yüksek değil, fotoğraf daha önce kullanılmış ya da o sayaç için bekleme süresi devam ediyor. Bu telefonda daha önce başka bir cüzdana mı ödeme yapıldı? Bir kişi, bir cüzdan: bir telefonda yalnızca ilk cüzdan kazanabilir. Gerçek bir sayacın yeni bir fotoğrafını çekmeyi dene."
+        "a": "İlk okuman yalnızca başlangıç noktanı belirler; hedefi (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) ya da daha fazlasını kullandığın bir okuma ise ödülsüz kaydedilir — B3TR yalnızca tasarruf edilen kWh'den gelir. Tamamen mi reddedildi? En yaygın nedenler: yeni okuma bir öncekinden yüksek değil, fotoğraf daha önce kullanılmış ya da o sayaç için bekleme süresi devam ediyor. Bu telefonda daha önce başka bir cüzdana mı ödeme yapıldı? Bir kişi, bir cüzdan: bir telefonda yalnızca ilk cüzdan kazanabilir. Gerçek bir sayacın yeni bir fotoğrafını çekmeyi dene."
       },
       {
         "q": "Uygulamayı kimler kullanabilir?",
@@ -808,7 +808,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Bağlan'a dokun ve VeWorld'ü (Mainnet'e ayarlı) veya WalletConnect'i aç.",
-    "earn": "Hedefin (ilk 14 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, kendi cüzdanına gerçek B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et.",
+    "earn": "Hedefin (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, kendi cüzdanına gerçek B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et.",
     "real": "Evet. Uygulama VeChain mainnet üzerinde çalışıyor: kazandığın B3TR'ler kendi cüzdanındaki gerçek token'lar. Tasarruf edilen kWh başına miktar, haftalık VeBetterDAO bütçesine bağlıdır.",
     "wallet": "VeWorld'ün Mainnet'e ayarlı olduğundan emin ol. Mobilde uygulama içi tarayıcıyı veya WalletConnect QR kodunu kullan."
   },
