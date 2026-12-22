@@ -7,7 +7,7 @@ import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import express from "express";
 import cors from "cors";
 import { COOLDOWN_MS, nextReadingAt, nextDayStartAfter, ONE_READING_PER_DAY, DAY_TZ } from "./config.js";
-import { PORT, ALLOWED_ORIGINS, NETWORK, NODE_URL, APP_ID, OCR_ENABLED, isBanned, REQUIRE_PASS, PASSPORT_GRANTS_ACCESS, ACCESS_MODES, defaultAccess, UNITS, pickUtility, pickAnyUtility, isEnabledUtility, MAX_PAYOUT_PER_SUBMISSION, ENABLED_UTILITIES, REWARD_BASE, USAGE_BOUNDS, targetFor, OWN_MIN_DAYS } from "./config.js";
+import { PORT, ALLOWED_ORIGINS, NETWORK, NODE_URL, APP_ID, OCR_ENABLED, isBanned, REQUIRE_PASS, PASSPORT_GRANTS_ACCESS, ACCESS_MODES, defaultAccess, UNITS, pickUtility, pickAnyUtility, isEnabledUtility, MAX_PAYOUT_PER_SUBMISSION, ENABLED_UTILITIES, REWARD_BASE, USAGE_BOUNDS, targetFor, OWN_MIN_DAYS, ownCapPerDay } from "./config.js";
 import { validateSubmission, validMeterNo } from "./verify.js";
 import { verifyPhoto, checkReadingOnPhoto, readingCheckMode, meterNoOnPhoto, meterNoCheckMode, photoPrint, printDistance } from "./media.js";
 import { store, refCodeOf } from "./store.js";
@@ -2331,7 +2331,9 @@ app.post("/wallet/seen", async (req, res) => {
         // 30-day average) or, while fewer than OWN_MIN_DAYS days are measured, the flat one.
         const own = targetFor(m.utility, store.usageSamples(m.utility, m.meterNo));
         return { utility: m.utility, meterNo: m.meterNo, reading: m.last, at: store.lastReadingAt(m.utility, m.meterNo) || null,
-          target: { perDay: own.perDay, personal: own.personal, measuredDays: own.measuredDays, minDays: OWN_MIN_DAYS } };
+          // avg and capPerDay: so Home can say where the target comes from ("90% of
+          // your average of 10 kWh") — people didn't get it (the owner, 22 December).
+          target: { perDay: own.perDay, personal: own.personal, measuredDays: own.measuredDays, minDays: OWN_MIN_DAYS, avg: own.avg, capPerDay: ownCapPerDay(m.utility) } };
       }),
   });
 });

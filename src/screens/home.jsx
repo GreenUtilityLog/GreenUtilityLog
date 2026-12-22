@@ -1,7 +1,7 @@
 import { DARK, GM_PAGE, UTIL_ICONS, VOTE_LATER_KEY, fetchT, getColorBg, noLeadEmoji, utilName, validDeviceToken } from "../App.jsx";
 import { SERVER_NEXT_AT } from "../lib/cooldown.js";
 import { fmtWhen, nf, subTs } from "../lib/format.js";
-import { UTILS, countReadingDays, levelFor, levelName, nextReadingAt } from "../lib/rules.js";
+import { UTILS, countReadingDays, levelFor, levelName, nextReadingAt, nfTarget } from "../lib/rules.js";
 import { getLang, t, weekdayInitials } from "../i18n.js";
 import { NETWORK, REWARD_API } from "../network.js";
 import { HistItem, StreakCalendar } from "./progress.jsx";
@@ -122,6 +122,31 @@ export function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
   );
 }
 
+// The household's target, where it comes from and what it earns (the owner, 22
+// December: "people don't seem to get it"). It was only on the submit screen,
+// behind "How is this calculated?". `target` is the server's for this wallet's
+// meter (/wallet/seen → lastReadings[].target); without one, nothing is shown.
+export function TargetCard({ target, T }) {
+  const u = UTILS.find((x) => x.id === "electric");
+  const perDay = Number(target?.perDay);
+  if (!u || !target || !Number.isFinite(perDay)) return null;
+  const avg = Number(target.avg), cap = Number(target.capPerDay);
+  const left = Math.max(1, Math.ceil((Number(target.minDays) || 7) - (Number(target.measuredDays) || 0)));
+  const where = !target.personal
+    ? t("today.target.flat", { left })
+    : Number.isFinite(cap) && cap > 0 && Number.isFinite(avg) && avg > cap
+      ? t("today.target.capped", { cap: nfTarget(cap), unit: u.unit })
+      : Number.isFinite(avg) ? t("today.target.own", { avg: nf(avg, 1), unit: u.unit }) : null;
+  return (
+    <div data-target-card={target.personal ? "own" : "flat"} style={{ margin: "0 14px 14px", background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: "12px" }}>
+      <div style={{ fontSize: 11.5, fontWeight: 700, color: T.textSoft }}>{t("today.target")}</div>
+      <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4, color: T.text }}>{t("today.target.perDay", { perDay: nfTarget(perDay), unit: u.unit })}</div>
+      {where && <div style={{ fontSize: 12, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{where}</div>}
+      <div style={{ fontSize: 12, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{t("today.target.how", { unit: u.unit, rate: nf(u.rate, 2) })}</div>
+    </div>
+  );
+}
+
 // A new VeBetterDAO voting round, and this wallet hasn't voted in it yet (the server
 // reads it from XAllocationVoting, /wallet/seen → vote). More votes mean a bigger
 // weekly allocation for the app; on mainnet a vote also keeps the wallet earning
@@ -144,7 +169,7 @@ export function VoteReminder({ vote, wallet, T }) {
   );
 }
 
-export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onOpenReader, vote, T }) {
+export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onOpenReader, vote, target, T }) {
   return (
     <>
       <div className="sub-header">
@@ -168,6 +193,7 @@ export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onO
       )}
 
       <TodayPanel subs={subs} wallet={wallet} setTab={setTab} onOpenReader={onOpenReader} T={T} />
+      {wallet && <TargetCard target={target} T={T} />}
       
       <div className="hero">
         <div className="hero-label">{t("home.total")}</div>

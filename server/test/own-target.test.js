@@ -92,6 +92,10 @@ describe("a household that uses clearly less than its own average", () => {
     const m = r.body.lastReadings.find((x) => x.meterNo === "e1000");
     assert.equal(m.target.personal, true);
     assert.equal(m.target.minDays, 7);
+    // Where the target comes from, for Home: the average it is 90% of, and its cap.
+    assert.ok(m.target.avg > 4.5 && m.target.avg < 5, `own average: ${m.target.avg}`);
+    assert.ok(Math.abs(m.target.avg * 0.9 - m.target.perDay) < 0.01, "the target is 90% of the average sent (avg rounded to 0.01)");
+    assert.equal(m.target.capPerDay, 20);
     assert.ok(m.target.perDay > 4 && m.target.perDay < 4.5, `own average fell a little: ${m.target.perDay}`);
   });
 });
