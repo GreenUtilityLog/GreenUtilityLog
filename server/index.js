@@ -291,6 +291,8 @@ app.get("/health", async (req, res) => {
       utilities: [...ENABLED_UTILITIES],
       // Days between photos that keep a self-built reader's automatic payouts going.
       autoPhotoDays: Math.round(AUTO_PHOTO_EVERY_MS / 86400000),
+      // Measured days a household keeps the flat target before its own (config.js).
+      ownMinDays: OWN_MIN_DAYS,
     },
     // Whether the typed reading must be on the photo (off without an OCR provider).
     readingCheck: readingCheckMode(ocrEnabled()),
@@ -2326,7 +2328,7 @@ app.post("/wallet/seen", async (req, res) => {
       .filter((m) => ENABLED_UTILITIES.has(m.utility) && m.last != null)
       .map((m) => {
         // The target this meter's next reading is judged against: its own (90% of its
-        // 30-day average) or, while fewer than 14 days are measured, the flat one.
+        // 30-day average) or, while fewer than OWN_MIN_DAYS days are measured, the flat one.
         const own = targetFor(m.utility, store.usageSamples(m.utility, m.meterNo));
         return { utility: m.utility, meterNo: m.meterNo, reading: m.last, at: store.lastReadingAt(m.utility, m.meterNo) || null,
           target: { perDay: own.perDay, personal: own.personal, measuredDays: own.measuredDays, minDays: OWN_MIN_DAYS } };

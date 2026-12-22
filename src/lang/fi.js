@@ -740,7 +740,7 @@ export default {
       },
       {
         "t": "Ansaitse B3TR",
-        "d": "Jokainen kWh, jonka kulutat alle tavoitteen (8 kWh päivässä ensimmäiset 14 päivää, sitten 90 % omasta 30 päivän keskiarvostasi), tuo B3TR-tokeneita testnetissä. Ensimmäinen lukemasi asettaa lähtölukemasi; lukema ilman säästöä kirjataan, mutta siitä ei makseta palkkiota. Seuraa kokonaissummaasi Koti-näkymässä ja sijoitustasi Tulostaulukossa."
+        "d": "Jokainen kWh, jonka kulutat alle tavoitteen (8 kWh päivässä ensimmäiset 7 päivää, sitten 90 % omasta 30 päivän keskiarvostasi), tuo B3TR-tokeneita testnetissä. Ensimmäinen lukemasi asettaa lähtölukemasi; lukema ilman säästöä kirjataan, mutta siitä ei makseta palkkiota. Seuraa kokonaissummaasi Koti-näkymässä ja sijoitustasi Tulostaulukossa."
       }
     ],
     "faqs": [
@@ -770,7 +770,7 @@ export default {
       },
       {
         "q": "Lähetin lukeman, mutta en saanut B3TR-tokeneita — miksi?",
-        "a": "Ensimmäinen lukemasi vain asettaa lähtölukemasi, ja lukema, jossa kulutit tavoitteen (8 kWh päivässä ensimmäiset 14 päivää, sitten 90 % omasta 30 päivän keskiarvostasi) verran tai enemmän, kirjataan ilman palkkiota — B3TR tulee vain säästetyistä kilowattitunneista. Hylättiinkö lukema kokonaan? Yleisimmät syyt: uusi lukema ei ole edellistä suurempi, kuvaa käytettiin uudelleen tai mittarilla on odotusaika käynnissä. Onko tällä puhelimella jo maksettu toiseen lompakkoon? Yksi ihminen, yksi lompakko: vain puhelimen ensimmäinen lompakko voi ansaita. Kokeile uutta kuvaa oikeasta mittarista."
+        "a": "Ensimmäinen lukemasi vain asettaa lähtölukemasi, ja lukema, jossa kulutit tavoitteen (8 kWh päivässä ensimmäiset 7 päivää, sitten 90 % omasta 30 päivän keskiarvostasi) verran tai enemmän, kirjataan ilman palkkiota — B3TR tulee vain säästetyistä kilowattitunneista. Hylättiinkö lukema kokonaan? Yleisimmät syyt: uusi lukema ei ole edellistä suurempi, kuvaa käytettiin uudelleen tai mittarilla on odotusaika käynnissä. Onko tällä puhelimella jo maksettu toiseen lompakkoon? Yksi ihminen, yksi lompakko: vain puhelimen ensimmäinen lompakko voi ansaita. Kokeile uutta kuvaa oikeasta mittarista."
       },
       {
         "q": "Kuka voi käyttää sovellusta?",
@@ -808,7 +808,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Napauta Yhdistä ja avaa VeWorld (Mainnet-tilassa) tai WalletConnect.",
-    "earn": "Jokainen kWh, jonka kulutat alle tavoitteen (8 kWh päivässä ensimmäiset 14 päivää, sitten 90 % omasta 30 päivän keskiarvostasi), tuo oikeita B3TR-tokeneita omaan lompakkoosi. Ensimmäinen lukemasi asettaa lähtölukemasi; lukema ilman säästöä kirjataan, mutta siitä ei makseta palkkiota. Seuraa kokonaissummaasi Koti-näkymässä ja sijoitustasi Tulostaulukossa.",
+    "earn": "Jokainen kWh, jonka kulutat alle tavoitteen (8 kWh päivässä ensimmäiset 7 päivää, sitten 90 % omasta 30 päivän keskiarvostasi), tuo oikeita B3TR-tokeneita omaan lompakkoosi. Ensimmäinen lukemasi asettaa lähtölukemasi; lukema ilman säästöä kirjataan, mutta siitä ei makseta palkkiota. Seuraa kokonaissummaasi Koti-näkymässä ja sijoitustasi Tulostaulukossa.",
     "real": "Kyllä. Sovellus toimii VeChainin mainnetissä: ansaitsemasi B3TR-tokenit ovat oikeita tokeneita omassa lompakossasi. Määrä säästettyä kilowattituntia kohden seuraa VeBetterDAOn viikkobudjettia.",
     "wallet": "Varmista, että VeWorld on Mainnet-tilassa. Käytä mobiilissa sovelluksen sisäistä selainta tai WalletConnectin QR-koodia."
   },

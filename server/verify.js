@@ -110,7 +110,7 @@ export function validateSubmission(body, opts = {}) {
   // without a payout.
   const firstReading = last == null;
   // This meter's own target per day: 90% of its own average of the last 30 days,
-  // or the flat one while fewer than 14 days are measured (config.js targetFor).
+  // or the flat one while fewer than OWN_MIN_DAYS days are measured (config.js targetFor).
   const samples = store.usageSamples(utility, meterKey);
   const own = targetFor(utility, samples, at);
   const amount = firstReading || nearZero ? 0 : computeReward(utility, usage, days, own.perDay);
