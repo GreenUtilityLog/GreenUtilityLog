@@ -22,18 +22,20 @@
     "@vitejs/plugin-react": "^6.1.2",
     "tesseract.js": "5.1.1",
     "tesseract.js-core": "5.1.1",
-    "vite": "^8.3.5",
+    "vite": "^8.3.8",
     "vite-plugin-node-polyfills": "^0.28.0"
   },
   "overrides": {
     "valtio": "1.13.2",
     "use-sync-external-store": "1.6.0",
-    "ws": "^8.22.1",
+    "ws": "^8.23.4",
     "zod": "^4.6.7",
     "@walletconnect/sign-client": "2.23.10",
     "@walletconnect/core": "2.23.10",
     "@walletconnect/utils": "2.23.10",
     "@walletconnect/types": "2.23.10",
-    "viem": "2.57.7"
+    "viem": "2.57.7",
+    "es-toolkit": "1.54.0",
+    "dompurify": "^3.5.2"
   }
 }
