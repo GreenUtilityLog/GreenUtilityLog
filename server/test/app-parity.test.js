@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as server from "../config.js";
 import * as app from "../../src/lib/rules.js";
+import { savingOf } from "../reward.js";
 
 const UTILS = ["electric", "gas", "water", "solar"];
 
@@ -76,4 +77,24 @@ test("and the next reading may come at the same moment", () => {
     assert.equal(app.nextReadingAt(t), server.nextReadingAt(t), iso);
   }
   assert.equal(app.nextReadingAt(0), server.nextReadingAt(0));
+});
+
+test("the submit screen's saving: from the same target as the reward, to the cent", () => {
+  // Discord, 23 December: a target of 0.93 kWh read as 0.9, so 0.88 kWh used showed
+  // "0.0 kWh saved" next to +0.03 B3TR.
+  const pv = app.previewSaving(0.93, 1, 0.88);
+  assert.ok(Math.abs(pv.saved - 0.05) < 1e-9, `saved ${pv.saved}`);
+  assert.equal(pv.savedDigits, 2);
+  assert.equal(pv.targetDigits, 2, "0.93, not 0.9");
+  assert.equal(app.previewSaving(8, 1, 3).targetDigits, 1);
+  // The saving shown is the one the server writes on chain and pays on (savedKwh).
+  for (const perDay of [0.93, 2.25, 4.5, 8]) {
+    for (const span of [0.75, 1, 2.5, 7]) {
+      for (const usage of [0.2, 0.5, 0.88, 0.92, 0.95, 2, 7, 8.04, 30]) {
+        const { savedKwh } = savingOf({ utility: "electric", usage, days: span, perDay });
+        const { saved } = app.previewSaving(perDay, span, usage);
+        assert.ok(Math.abs(saved - savedKwh) < 0.001, `${usage} over ${span} d against ${perDay}: screen ${saved}, chain ${savedKwh}`);
+      }
+    }
+  }
 });
