@@ -433,3 +433,116 @@ def test_a_token_with_spaces_around_it_is_sent_trimmed():
     session = _session()
     asyncio.run(_push(hass, _entry(**{CONF_TOKEN: " tok-123\n"}), session))
     assert session.post.call_args[1]["json"]["token"] == "tok-123"
+
+
+# ── the next push at the server's nextAt ─────────────────────────────────────
+# After a reading in the wait the server says when one can be paid (nextAt). The
+# next push used to come only with the interval (12 h by default), so a payout
+# that only needed the meter's next reading waited half a day.
+
+import time  # noqa: E402
+
+from custom_components.greenutilitylog import _next_at_of  # noqa: E402
+from custom_components.greenutilitylog.const import NEXT_MARGIN_SECONDS  # noqa: E402
+
+
+class _Later:
+    """Records async_call_later instead of starting a timer."""
+
+    def __init__(self):
+        self.calls = []
+        self.cancelled = 0
+
+    def __call__(self, hass, delay, job):
+        self.calls.append((delay, job))
+
+        def _cancel():
+            self.cancelled += 1
+
+        return _cancel
+
+
+@pytest.fixture
+def later(monkeypatch):
+    rec = _Later()
+    monkeypatch.setattr(sys.modules["homeassistant.helpers.event"], "async_call_later", rec, raising=False)
+
+    class _Job:
+        def __init__(self, target, name=None, cancel_on_shutdown=None):
+            self.target = target
+            self.cancel_on_shutdown = cancel_on_shutdown
+
+    monkeypatch.setattr(sys.modules["homeassistant.core"], "HassJob", _Job, raising=False)
+    return rec
+
+
+import json  # noqa: E402
+
+
+def _answer(next_in_seconds):
+    return json.dumps({"ok": True, "nextAt": int((time.time() + next_in_seconds) * 1000)})
+
+
+def test_a_reading_in_the_wait_sends_the_next_one_at_next_at(later):
+    """Two hours to nextAt, a 12-hour interval: the next push comes a minute after nextAt."""
+    pusher = asyncio.run(_push(FakeHass({METER: FakeState("8421.3")}), _entry(**{CONF_INTERVAL: 720}), _session(body=_answer(2 * 3600))))
+    assert pusher.last_error is None
+    assert len(later.calls) == 1
+    delay, job = later.calls[0]
+    assert abs(delay - (2 * 3600 + NEXT_MARGIN_SECONDS)) < 5
+    assert job.cancel_on_shutdown is True
+    assert pusher.next_push_at is not None
+
+
+def test_the_extra_push_really_pushes(later):
+    hass = FakeHass({METER: FakeState("8421.3")})
+    pusher = GreenUtilityLogPusher(hass, _entry(**{CONF_INTERVAL: 720}))
+    session = _session(body=_answer(3600))
+    with patch("custom_components.greenutilitylog.async_get_clientsession", return_value=session):
+        asyncio.run(pusher.async_push())
+        _, job = later.calls[0]
+        asyncio.run(job.target())
+    assert session.post.call_count == 2
+    assert pusher.next_push_at is not None, "the second answer named nextAt again"
+
+
+def test_a_paid_reading_leaves_it_to_the_interval(later):
+    """Paid now: nextAt is the next day, after the 12-hour interval — no extra push."""
+    asyncio.run(_push(FakeHass({METER: FakeState("8421.3")}), _entry(**{CONF_INTERVAL: 720}), _session(body=_answer(20 * 3600))))
+    assert later.calls == []
+
+
+def test_a_short_interval_needs_no_extra_push(later):
+    asyncio.run(_push(FakeHass({METER: FakeState("8421.3")}), _entry(**{CONF_INTERVAL: 60}), _session(body=_answer(3600))))
+    assert later.calls == []
+
+
+@pytest.mark.parametrize("body", ["{}", "", "not json", "[1]", '{"nextAt": "soon"}', '{"nextAt": true}', '{"nextAt": -5}', '{"nextAt": 1e400}', '{"nextAt": 1000}'])
+def test_no_usable_next_at_means_no_extra_push(later, body):
+    pusher = asyncio.run(_push(FakeHass({METER: FakeState("8421.3")}), _entry(**{CONF_INTERVAL: 720}), _session(body=body)))
+    assert pusher.last_error is None, "a push that arrived is a success, whatever the answer"
+    assert later.calls == []
+
+
+def test_a_later_push_replaces_the_waiting_one(later):
+    hass = FakeHass({METER: FakeState("8421.3")})
+    pusher = GreenUtilityLogPusher(hass, _entry(**{CONF_INTERVAL: 720}))
+    with patch("custom_components.greenutilitylog.async_get_clientsession", return_value=_session(body=_answer(3 * 3600))):
+        asyncio.run(pusher.async_push())
+        asyncio.run(pusher.async_push())
+    assert len(later.calls) == 2
+    assert later.cancelled == 1, "only one extra push waits at a time"
+
+
+def test_unloading_drops_the_waiting_push(later):
+    hass = FakeHass({METER: FakeState("8421.3")})
+    pusher = GreenUtilityLogPusher(hass, _entry(**{CONF_INTERVAL: 720}))
+    with patch("custom_components.greenutilitylog.async_get_clientsession", return_value=_session(body=_answer(3600))):
+        asyncio.run(pusher.async_push())
+    pusher.async_stop()
+    assert later.cancelled == 1
+    assert pusher.next_push_at is None
+
+
+def test_next_at_is_read_as_milliseconds():
+    assert _next_at_of('{"nextAt": 1798070400000}').isoformat() == "2026-12-24T00:00:00+00:00"

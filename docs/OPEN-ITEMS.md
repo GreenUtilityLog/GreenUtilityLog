@@ -271,7 +271,7 @@ Met een foto kan elk land al meedoen. Voor elk nieuw land geldt eerst: de taal, 
 - [x] Menubalk: Androids knoppenbalk (48 px) bedekte de labels in een in-app-browser die tot onderaan tekent; tot 56 px telt nu mee (#272)
 - [x] Meterkaart: de titel noemt Home Assistant net als de instellink; knop "📸 Maak nu de foto" onder de fotomelding; "nu" in de tijdlijn in dezelfde stijl als GISTEREN/VANDAAG (#272)
 - [x] "Volledig klassement ↓" op Voortgang opende de lijst ver onder beeld, zodat het leek alsof de knop niets deed; hij scrolt er nu ook heen (#274)
-- [ ] De Home Assistant-integratie (HACS, Python) kijkt nog niet naar `nextAt`: na een stand in de wachttijd komt de volgende pas na het ingestelde interval (standaard 12 uur)
+- [x] De Home Assistant-integratie (HACS, Python) kijkt nu ook naar `nextAt`: na een stand in de wachttijd stuurt hij de volgende een minuut nadat de server hem kan betalen, niet pas na het interval (standaard 12 uur). Het sensorattribuut `next_push` toont wanneer. Integratie 1.4.0 (#312)
 
 ## Walletcheck (17 december)
 - [x] `WALLET_CHECK=flag` in Render (keuze eigenaar, 17-12): een wallet die uit dezelfde bron gevuld is als 3 andere (vaak een beurs) krijgt nu gewoon zijn beloning en komt alleen bij de meldingen. De watchdog toont de instelling (`walletCheck`) (#282)

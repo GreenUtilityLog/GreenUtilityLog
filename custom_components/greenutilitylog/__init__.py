@@ -12,9 +12,10 @@ in the UI whether pushing actually works.
 from __future__ import annotations
 
 import asyncio
+import json
 import math
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import aiohttp
@@ -37,6 +38,7 @@ from .const import (
     FAILED_PUSH_RETRIES,
     FAILED_PUSH_RETRY_MINUTES,
     LOGGER,
+    NEXT_MARGIN_SECONDS,
     PUSH_RETRY_WAIT_SECONDS,
     PUSH_TIMEOUT_SECONDS,
     PUSH_TRIES,
@@ -67,6 +69,11 @@ class GreenUtilityLogPusher:
         self._cancel_retry: Callable[[], None] | None = None
         self._retries_left = 0
         self._stopped = False
+        # When the server can next pay a reading (its nextAt), and the extra push
+        # scheduled for it, if that comes before the next interval.
+        self.server_next_at: datetime | None = None
+        self.next_push_at: datetime | None = None
+        self._cancel_next: Callable[[], None] | None = None
 
     def add_listener(self, cb: Callable[[], None]) -> Callable[[], None]:
         """Subscribe to push results. Returns the unsubscribe callable.
@@ -100,8 +107,49 @@ class GreenUtilityLogPusher:
         # paths and a future seventh would silently stop updating the sensor.
         try:
             await self._push_once()
+            if self.last_error is None:
+                self._schedule_at_next()
         finally:
             self._notify()
+
+    def _schedule_at_next(self) -> None:
+        """Push again just after the server's nextAt, when that is before the next interval.
+
+        The server pays one reading per wait (and per calendar day). A reading sent
+        during the wait is kept, not paid; the one after nextAt is paid. With a 12-hour
+        interval that one could come up to 12 hours late.
+        """
+        self.async_cancel_next()
+        if self._stopped or self.server_next_at is None:
+            return
+        until = (self.server_next_at - dt_util.utcnow()).total_seconds()
+        minutes = int(self._options().get(CONF_INTERVAL, DEFAULT_INTERVAL_MINUTES))
+        wait = until + NEXT_MARGIN_SECONDS
+        if until <= 0 or wait >= minutes * 60:
+            return  # payable now, or the regular interval comes first anyway
+        from homeassistant.core import HassJob
+        from homeassistant.helpers.event import async_call_later
+
+        self.next_push_at = dt_util.utcnow() + timedelta(seconds=wait)
+        LOGGER.debug("GreenUtilityLog: the server can pay a reading from %s — sending the next one then", self.server_next_at)
+        self._cancel_next = async_call_later(
+            self.hass,
+            wait,
+            HassJob(self._async_next_push, "GreenUtilityLog next payable", cancel_on_shutdown=True),
+        )
+
+    async def _async_next_push(self, _now: Any = None) -> None:
+        self._cancel_next = None
+        self.next_push_at = None
+        if not self._stopped:
+            await self.async_timed_push()
+
+    @callback
+    def async_cancel_next(self) -> None:
+        if self._cancel_next is not None:
+            self._cancel_next()
+            self._cancel_next = None
+        self.next_push_at = None
 
     async def async_timed_push(self, _now: Any = None) -> None:
         """A push from a timer: once Home Assistant has started, then every interval.
@@ -145,6 +193,7 @@ class GreenUtilityLogPusher:
         """On unload: drop a pending retry, and schedule none from a push still running."""
         self._stopped = True
         self.async_cancel_retry()
+        self.async_cancel_next()
 
     async def _push_once(self) -> None:
         opts = self._options()
@@ -203,6 +252,7 @@ class GreenUtilityLogPusher:
         # wake, and with two pushes a day nearly every push is the one that wakes
         # it. So: 90 s per try, and two more tries for what passes on its own (a
         # timeout, 429, 502-504). A refused token or reading fails at once.
+        next_at: datetime | None = None
         for attempt in range(1, PUSH_TRIES + 1):
             retry = False
             try:
@@ -212,6 +262,7 @@ class GreenUtilityLogPusher:
                     timeout=aiohttp.ClientTimeout(total=PUSH_TIMEOUT_SECONDS),
                 ) as resp:
                     if resp.status < 400:
+                        next_at = _next_at_of(await resp.text())
                         break
                     body = (await resp.text())[:200]
                     self.last_error = f"server said {resp.status}: {body}"
@@ -229,7 +280,22 @@ class GreenUtilityLogPusher:
         self.last_reading = reading
         self.last_success = dt_util.utcnow()
         self.last_error = None
+        self.server_next_at = next_at
         LOGGER.debug("GreenUtilityLog: pushed %s", reading)
+
+
+def _next_at_of(body: str) -> datetime | None:
+    """The server's nextAt (ms since 1970) from a push's answer, or None."""
+    try:
+        n = json.loads(body or "{}").get("nextAt")
+    except (ValueError, AttributeError, TypeError):
+        return None
+    if isinstance(n, bool) or not isinstance(n, (int, float)) or not math.isfinite(n) or n <= 0:
+        return None
+    try:
+        return datetime.fromtimestamp(n / 1000, tz=timezone.utc)
+    except (OverflowError, OSError, ValueError):
+        return None
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

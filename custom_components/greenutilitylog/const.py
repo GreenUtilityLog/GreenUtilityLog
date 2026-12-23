@@ -44,6 +44,12 @@ PUSH_RETRY_WAIT_SECONDS = 20
 FAILED_PUSH_RETRY_MINUTES = 15
 FAILED_PUSH_RETRIES = 4
 
+# After a reading the server couldn't pay yet (it came during the wait), it says when
+# one can be paid (nextAt). The next push goes a minute after that when it comes
+# before the next interval, as the bridge does (#272); otherwise a payout that only
+# needed the meter's next reading waited up to 12 hours.
+NEXT_MARGIN_SECONDS = 60
+
 SERVICE_PUSH_NOW = "push_now"
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 

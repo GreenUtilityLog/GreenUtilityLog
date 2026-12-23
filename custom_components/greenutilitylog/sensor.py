@@ -82,4 +82,6 @@ class LastSentSensor(SensorEntity):
             "source_entity": opts.get(CONF_SOURCE_ENTITY),
             "last_sent": pusher.last_success,
             "last_error": pusher.last_error,
+            # The extra push at the server's nextAt, when one is waiting.
+            "next_push": pusher.next_push_at,
         }
