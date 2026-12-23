@@ -15,6 +15,7 @@ import { SubmitScreen } from "./screens/submit.jsx";
 import { Icon, SproutIcon } from "./screens/ui.jsx";
 import { SERVER_CHECK_PHOTO, SERVER_NEXT_AT, getCooldownRemaining, setCooldown, setCooldownWallet } from "./lib/cooldown.js";
 import { dayKey, fmtCooldown, fmtDay, localDayTs, nf, subTs } from "./lib/format.js";
+import { SignTimeout, signWithin } from "./lib/sign.js";
 import { PAYOUT_MS, getUnsyncedSubmissions, markBroadcasting, markFailed, markLater, markSynced, nextRetryAt, saveOfflineSubmission } from "./lib/offline.js";
 import { pickBestReading, pickMeterReading, readingMatchesPhoto } from "./lib/reading.js";
 import { OWN_TARGETS, UTILS, applyRules, checkAnomaly, checkPlausibility, computeReward, computeStreak, earnedTotal, floor2, mergeSubs, nearZeroUsage, serverSaving, spanDays } from "./lib/rules.js";
@@ -1589,7 +1590,7 @@ export default function App() {
     setRestoring(true);
     try {
       const content = `Green Utility Log — restore my setup\nWallet: ${wallet}\nNetwork: ${NETWORK}\nTime: ${new Date().toISOString()}`;
-      const cert = await requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet });
+      const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
       const certificate = { purpose: "identification", payload: { type: "text", content }, domain: cert.annex.domain, timestamp: cert.annex.timestamp, signer: cert.annex.signer, signature: cert.signature };
       const res = await fetchT(`${REWARD_API.replace(/\/$/, "")}/wallet/restore`, {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -1920,7 +1921,7 @@ export default function App() {
     setFixBusy(true);
     try {
       const content = `Green Utility Log — reconcile tariff registers\nWallet: ${wallet}\nMeter: ${fixBasis.meterNo}\nNetwork: ${NETWORK}\nTime: ${new Date().toISOString()}`;
-      const cert = await requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet });
+      const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
       const certificate = { purpose: "identification", payload: { type: "text", content }, domain: cert.annex.domain, timestamp: cert.annex.timestamp, signer: cert.annex.signer, signature: cert.signature };
       const res = await fetchT(`${REWARD_API.replace(/\/$/, "")}/meter/fix-basis`, {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -2168,7 +2169,7 @@ export default function App() {
           let certificate;
           try {
             const content = `Green Utility Log — confirm submission\nWallet: ${wallet}\nUtility: ${item.type}\nReading: ${item.cur}\nNetwork: ${NETWORK}\nTime: ${new Date().toISOString()}`;
-            const cert = await requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet });
+            const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
             certificate = { purpose: "identification", payload: { type: "text", content }, domain: cert.annex.domain, timestamp: cert.annex.timestamp, signer: cert.annex.signer, signature: cert.signature };
           } catch { continue; }
           if (cancelled) break;
@@ -2423,7 +2424,7 @@ export default function App() {
       // Bind the signature to this exact action+params (server re-derives + checks).
       const canonical = `/admin/move-rewards-pool|${JSON.stringify({ amount: amt }, ["amount"])}`;
       const content = `Green Utility Log — admin action\n${canonical}\nNetwork: ${NETWORK}\nWallet: ${wallet}\nTime: ${new Date().toISOString()}`;
-      const cert = await requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet });
+      const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
       const certificate = { purpose: "identification", payload: { type: "text", content }, domain: cert.annex.domain, timestamp: cert.annex.timestamp, signer: cert.annex.signer, signature: cert.signature };
       const res = await fetchT(`${REWARD_API.replace(/\/$/, "")}/admin/move-rewards-pool`, {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -2447,7 +2448,7 @@ export default function App() {
     // same string and rejects a cert that doesn't authorise it, or that's re-used).
     const canonical = `${path}|${JSON.stringify(b, Object.keys(b).sort())}`;
     const content = `Green Utility Log — admin action\n${canonical}\nNetwork: ${NETWORK}\nWallet: ${wallet}\nTime: ${new Date().toISOString()}`;
-    const cert = await requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet });
+    const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
     const certificate = { purpose: "identification", payload: { type: "text", content }, domain: cert.annex.domain, timestamp: cert.annex.timestamp, signer: cert.annex.signer, signature: cert.signature };
     const res = await fetchT(`${REWARD_API.replace(/\/$/, "")}${path}`, {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -2658,11 +2659,11 @@ export default function App() {
       let certificate;
       try {
         const content = `Green Utility Log — confirm automatic meter submission\nWallet: ${wallet}\nMeter: ${meterNo}\nNetwork: ${NETWORK}\nTime: ${new Date().toISOString()}`;
-        const cert = await requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet });
+        const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
         certificate = { purpose: "identification", payload: { type: "text", content }, domain: cert.annex.domain, timestamp: cert.annex.timestamp, signer: cert.annex.signer, signature: cert.signature };
-      } catch {
+      } catch (e) {
         setMeterAutoBusy(false);
-        showToast(t("s.sign"));
+        showToast(e instanceof SignTimeout ? t("s.signTimeout") : t("s.sign"));
         return;
       }
       sent = true;
@@ -2836,13 +2837,17 @@ export default function App() {
       let certificate;
       try {
         const content = `Green Utility Log — confirm submission\nWallet: ${wallet}\nUtility: ${selUtil}\nReading: ${reading}\nNetwork: ${NETWORK}\nTime: ${new Date().toISOString()}`;
-        const cert = await requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet });
+        // "Confirm in your wallet" on the button while the wallet is asked: nothing
+        // is on its way to VeChain yet, and the person has to act.
+        setBusy("sign");
+        const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
         certificate = { purpose: "identification", payload: { type: "text", content }, domain: cert.annex.domain, timestamp: cert.annex.timestamp, signer: cert.annex.signer, signature: cert.signature };
-      } catch {
+      } catch (e) {
         setBusy(false);
-        showToast(t("s.sign"));
+        showToast(e instanceof SignTimeout ? t("s.signTimeout") : t("s.sign"));
         return;
       }
+      setBusy(true);
       const device = await deviceInfo();
       sent = true;
       const res = await fetchT(`${REWARD_API.replace(/\/$/, "")}/reward`, {
