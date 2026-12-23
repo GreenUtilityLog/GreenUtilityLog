@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-22.
+Laatst bijgewerkt: 2026-12-23.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -49,8 +49,8 @@ Laatst bijgewerkt: 2026-12-22.
 - [x] Toegankelijkheid: dialogen met `role="dialog"`, focus erin, Tab blijft binnen, Escape sluit (#153)
 - [ ] Bijsnijden met het toetsenbord (pijltjestoetsen)
 - [x] Echte meervouden in 20 talen ("1 dag" / "6 dagen", Kroatisch/Roemeens met eigen vormen) via `{n:one=…|other=…}` en `Intl.PluralRules`; `check-langs` keurt "dag(en)"-teksten af. Home "Vandaag" toont 0.00 B3TR in plaats van een streepje (#233)
-- [ ] Menubalk onderin: lijn-iconen in plaats van emoji (voorstel 28-11-2026)
-- [ ] Bovenbalk rustiger: donkere modus en help naar Profiel/Instellingen (voorstel 28-11-2026, keuze eigenaar)
+- [x] Menubalk onderin: lijn-iconen in plaats van emoji, elke tab een eigen kleur (keuze eigenaar 4-12, optie C); de kleur blijft (eigenaar, 23-12)
+- [x] Bovenbalk: donkere modus en help blijven bovenin, met hun gekleurde iconen (keuze eigenaar, 23-12: niet naar Profiel)
 
 ## App — code
 - [x] Voortgang en PDF tellen mislukte uitbetalingen mee; "bespaard" rekent met één dag i.p.v. de periode (#158)
