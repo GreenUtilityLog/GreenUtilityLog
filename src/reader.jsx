@@ -6,6 +6,7 @@ import { t, getLang } from "./i18n.js";
 import { NETWORK, REWARD_API, INGEST_FLAG } from "./network.js";
 import { DARK, GUIDE_URL, BRIDGE_JS_URL, fetchT, validDeviceToken } from "./App.jsx";
 import { SERVER_NEXT_AT } from "./lib/cooldown.js";
+import { signWithin } from "./lib/sign.js";
 import { fmtDay, fmtWhen } from "./lib/format.js";
 import { MAX_SPAN_DAYS, USAGE_RANGES, nextReadingAt } from "./lib/rules.js";
 
@@ -53,7 +54,7 @@ function TibberSetup({ T, API, wallet, meterNo, token, latest, health, onLinked,
   const label = { display: "block", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".8px", color: T.textSoft, margin: "10px 0 5px" };
   const primary = { width: "100%", minHeight: 44, marginTop: 10, border: "none", borderRadius: 6, background: T.green2, color: T === DARK ? T.bg : "#fff", fontWeight: 800, fontSize: 13, cursor: "pointer" };
   const sign = async (content) => {
-    const cert = await requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet });
+    const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
     return { purpose: "identification", payload: { type: "text", content }, domain: cert.annex.domain, timestamp: cert.annex.timestamp, signer: cert.annex.signer, signature: cert.signature };
   };
   const connect = async () => {
@@ -179,7 +180,7 @@ function MojElektroSetup({ T, API, wallet, meterNo, latest, onLinked, requestCer
   const label = { display: "block", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".8px", color: T.textSoft, margin: "10px 0 5px" };
   const primary = { width: "100%", minHeight: 44, marginTop: 10, border: "none", borderRadius: 6, background: T.green2, color: T === DARK ? T.bg : "#fff", fontWeight: 800, fontSize: 13, cursor: "pointer" };
   const sign = async (content) => {
-    const cert = await requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet });
+    const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
     return { purpose: "identification", payload: { type: "text", content }, domain: cert.annex.domain, timestamp: cert.annex.timestamp, signer: cert.annex.signer, signature: cert.signature };
   };
   const connect = async () => {
@@ -263,7 +264,7 @@ function PowerfoxSetup({ T, API, wallet, meterNo, token, latest, health, onLinke
   const label = { display: "block", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".8px", color: T.textSoft, margin: "10px 0 5px" };
   const primary = { width: "100%", minHeight: 44, marginTop: 10, border: "none", borderRadius: 6, background: T.green2, color: T === DARK ? T.bg : "#fff", fontWeight: 800, fontSize: 13, cursor: "pointer" };
   const sign = async (content) => {
-    const cert = await requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet });
+    const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
     return { purpose: "identification", payload: { type: "text", content }, domain: cert.annex.domain, timestamp: cert.annex.timestamp, signer: cert.annex.signer, signature: cert.signature };
   };
   const connect = async () => {
@@ -435,7 +436,7 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
 
   const signCert = async () => {
     const content = `Green Utility Log — link smart meter\nWallet: ${wallet}\nNetwork: ${NETWORK}\nTime: ${new Date().toISOString()}`;
-    const cert = await requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet });
+    const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
     return { purpose: "identification", payload: { type: "text", content }, domain: cert.annex.domain, timestamp: cert.annex.timestamp, signer: cert.annex.signer, signature: cert.signature };
   };
 
@@ -522,7 +523,7 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
       // binds each signature to the action it was signed for, so a signature made
       // to pair a reader cannot be spent on moving a baseline.
       const content = `Green Utility Log — confirm starting point correction\nWallet: ${wallet}\nMeter: ${meterNo || ""}\nNetwork: ${NETWORK}\nTime: ${new Date().toISOString()}`;
-      const c = await requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet });
+      const c = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
       const certificate = { purpose: "identification", payload: { type: "text", content }, domain: c.annex.domain, timestamp: c.annex.timestamp, signer: c.annex.signer, signature: c.signature };
       const r = await fetchT(`${API}/meter/rebaseline`, {
         method: "POST", headers: { "Content-Type": "application/json" },

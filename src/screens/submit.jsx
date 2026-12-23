@@ -356,7 +356,7 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
                 : !readingReady
                 ? <button className="sbtn" disabled style={{opacity:.55}}>{t("m.btn.enter")}</button>
                 : <button className="sbtn" disabled={busy} onClick={handleSubmit}>
-                    {busy ? <><span className="spin-sm"/> {t("m.btn.busy")}</> : checkPhotoOk(selUtil) ? t("m.btn.check") : t("m.btn.submit")}
+                    {busy ? <><span className="spin-sm"/> {busy === "sign" ? t("m.btn.sign") : t("m.btn.busy")}</> : checkPhotoOk(selUtil) ? t("m.btn.check") : t("m.btn.submit")}
                   </button>
         }
       </div>

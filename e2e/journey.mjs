@@ -120,8 +120,11 @@ const ctx = await browser.newContext({ ...devices["iPhone 13"], locale: "nl-NL" 
 // How many times the wallet was asked to sign: an admin action that should need no
 // signature is checked against it.
 let signCount = 0;
+// Set by a step to keep the wallet from answering until it is released.
+let signHold = null;
 await ctx.exposeBinding("__gulSign", async (_src, msgJson) => {
   signCount++;
+  if (signHold) await signHold;
   const msg = JSON.parse(msgJson);
   const annex = { domain: `localhost:${APP_PORT}`, timestamp: Math.floor(Date.now() / 1000), signer: ADDR.toLowerCase() };
   const c = Certificate.of({ purpose: msg.purpose, payload: msg.payload, ...annex });
@@ -396,7 +399,19 @@ await step("intro, and registering the meter", async () => {
 });
 
 await step("a photo reading a day after the last one pays", async () => {
-  const r = await submitPhoto("1003.5", "02-paid");
+  // While the wallet is asked, the button says so: it said "Submitting on VeChain…"
+  // with nothing sent, and spun for good when the request never reached VeWorld.
+  let release;
+  signHold = new Promise((r) => { release = r; });
+  const sending = submitPhoto("1003.5", "02-paid");
+  let label = "";
+  try {
+    const btn = page.locator("button.sbtn", { hasText: "Confirm in your wallet" });
+    await btn.waitFor({ timeout: 10000 });
+    label = await btn.innerText();
+  } finally { signHold = null; release(); }
+  assert.match(label, /Confirm in your wallet…/);
+  const r = await sending;
   assert.ok(r, "the app sent the reading");
   assert.equal(r.status, 200, r.body);
   const b = JSON.parse(r.body);
