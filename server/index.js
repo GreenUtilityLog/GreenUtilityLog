@@ -7,7 +7,7 @@ import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import express from "express";
 import cors from "cors";
 import { COOLDOWN_MS, nextReadingAt, nextDayStartAfter, ONE_READING_PER_DAY, DAY_TZ } from "./config.js";
-import { PORT, ALLOWED_ORIGINS, NETWORK, NODE_URL, APP_ID, OCR_ENABLED, isBanned, REQUIRE_PASS, PASSPORT_GRANTS_ACCESS, ACCESS_MODES, defaultAccess, UNITS, pickUtility, pickAnyUtility, isEnabledUtility, MAX_PAYOUT_PER_SUBMISSION, ENABLED_UTILITIES, REWARD_BASE, USAGE_BOUNDS, targetFor, OWN_MIN_DAYS, ownCapPerDay } from "./config.js";
+import { PORT, ALLOWED_ORIGINS, NETWORK, NODE_URL, APP_ID, OCR_ENABLED, isBanned, REQUIRE_PASS, PASSPORT_GRANTS_ACCESS, ACCESS_MODES, defaultAccess, UNITS, pickUtility, pickAnyUtility, isEnabledUtility, MAX_PAYOUT_PER_SUBMISSION, ENABLED_UTILITIES, REWARD_BASE, USAGE_BOUNDS, targetFor, OWN_MIN_DAYS, ownCapPerDay, FRUGAL_PER_DAY, FRUGAL_B3TR_PER_DAY } from "./config.js";
 import { validateSubmission, validMeterNo } from "./verify.js";
 import { verifyPhoto, checkReadingOnPhoto, readingCheckMode, meterNoOnPhoto, meterNoCheckMode, photoPrint, printDistance } from "./media.js";
 import { store, refCodeOf } from "./store.js";
@@ -293,6 +293,10 @@ app.get("/health", async (req, res) => {
       autoPhotoDays: Math.round(AUTO_PHOTO_EVERY_MS / 86400000),
       // Measured days a household keeps the flat target before its own (config.js).
       ownMinDays: OWN_MIN_DAYS,
+      // Staying frugal counts too (config.js frugalBonus): at or under this a day...
+      frugalKwhPerDay: Number(FRUGAL_PER_DAY.electric) || 0,
+      // ...this much B3TR a day on top of the saving.
+      frugalPerDay: FRUGAL_B3TR_PER_DAY,
     },
     // Whether the typed reading must be on the photo (off without an OCR provider).
     readingCheck: readingCheckMode(ocrEnabled()),
@@ -3106,7 +3110,7 @@ if (PHOTO_RETENTION_MS > 0) {
     "PHOTO_MAX_AGE_DAYS", "AI_PHOTO_MIN_CONFIDENCE", "PHOTO_LIKENESS_REFUSE", "PHOTO_LIKENESS_FLAG",
     "CERT_MAX_AGE_MS", "OCR_DAILY_MAX", "OCR_DAILY_PER_IP", "BROADCAST_RETRY_MS", "REDIS_TIMEOUT_MS",
     "BUDGET_POOL_B3TR", "BUDGET_WAITING_B3TR", "PHOTO_BODIES_MAX", "PHOTO_CHECKS_PER_WALLET_DAY", "PHOTO_CHECKS_PER_DAY",
-    "RECEIPT_WAIT_MS", "WALLET_CHECK_DAYS", "WALLET_FUNDER_FLAG"];
+    "RECEIPT_WAIT_MS", "WALLET_CHECK_DAYS", "WALLET_FUNDER_FLAG", "FRUGAL_KWH_PER_DAY", "FRUGAL_B3TR_PER_DAY"];
   const bad = NUMERIC_ENV.filter((k) => String(process.env[k] ?? "").trim() !== "" && !Number.isFinite(Number(process.env[k])));
   if (bad.length) {
     console.error(`[boot] FATAL: these settings must be plain numbers: ${bad.map((k) => `${k}="${process.env[k]}"`).join(", ")}. Refusing to start.`);

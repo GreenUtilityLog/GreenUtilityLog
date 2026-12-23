@@ -139,6 +139,7 @@ export default {
     "today.target.capped": "90 % af dit eget gennemsnit, som tæller op til {cap} {unit} om dagen.",
     "today.target.flat": "Først det samme for alle. Dit eget mål (90 % af dit gennemsnit) starter efter {left} målte dage mere.",
     "today.target.how": "Brug mindre på en dag, så giver hver {unit} under målet {rate} B3TR.",
+    "today.target.frugal": "Holder du dig på højst {limit} {unit} om dagen, får du også {bonus} B3TR om dagen.",
     "when.today": "i dag {time}",
     "when.yesterday": "i går {time}",
     "when.tomorrow": "i morgen {time}",
@@ -177,10 +178,12 @@ export default {
     "m.rate.near": "Ingen belønning — næsten intet forbrug registreret",
     "m.rate.saved": "{saved} {unit} sparet × {rate} B3TR (mål ≤ {bench} {unit})",
     "m.rate.none": "Ingen besparelse — brugt {used} {unit}, målet er ≤ {bench} {unit}. Registreret, ingen belønning",
+    "m.rate.noneFrugal": "Ingen besparelse — brugt {used} {unit}, målet er ≤ {bench} {unit}",
     "m.impossible.t": "Det her bliver ikke godkendt",
     "m.impossible.d": "{used} {unit} mellem to aflæsninger er mere, end nogen bruger — der kan højst tælles {max} {unit}. Som regel betyder det, at dit startpunkt dækker ét tarif-tælleværk, mens denne aflæsning dækker begge. Tag billedet, og indsend alligevel: du får tilbudt en engangsrettelse, der får dem til at passe sammen.",
     "m.estimate": "Forventet belønning",
     "m.useLess": "Brug mindre, tjen mere · {rate}",
+    "m.frugal": "+{bonus} B3TR for at holde dig på højst {limit} {unit} om dagen",
     "m.firstSets": "Første aflæsning sætter dit startpunkt · besparelser udbetales fra den næste",
     "m.shared": "Ugens B3TR deles af alle: belønninger på {pct}%",
     "m.nearZero": "Næsten intet forbrug siden din sidste aflæsning — det registreres uden belønning. Tjek tallet?",
@@ -746,7 +749,7 @@ export default {
       },
       {
         "t": "Tjen B3TR",
-        "d": "Hver kWh, du bruger under målet (8 kWh om dagen de første 7 dage, derefter 90 % af dit eget gennemsnit over 30 dage), giver B3TR på testnet. Din første aflæsning sætter dit startpunkt; en aflæsning uden besparelse registreres, men belønnes ikke. Følg din total under Hjem og din placering på Ranglisten."
+        "d": "Hver kWh, du bruger under målet (8 kWh om dagen de første 7 dage, derefter 90 % af dit eget gennemsnit over 30 dage), giver B3TR på testnet. Din første aflæsning sætter dit startpunkt; en aflæsning uden besparelse registreres, men belønnes ikke. Følg din total under Hjem og din placering på Ranglisten. Holder du dig på højst 5 kWh om dagen, giver hver aflæsning også 1 B3TR om dagen, selv uden besparelse."
       }
     ],
     "faqs": [
@@ -776,7 +779,7 @@ export default {
       },
       {
         "q": "Jeg indsendte, men fik ingen B3TR — hvorfor?",
-        "a": "Din første aflæsning sætter kun dit startpunkt, og en aflæsning, hvor du brugte målet (8 kWh om dagen de første 7 dage, derefter 90 % af dit eget gennemsnit over 30 dage) eller mere, registreres uden belønning — B3TR kommer kun fra sparede kWh. Blev den helt afvist? De mest almindelige årsager: den nye aflæsning er ikke højere end din sidste, billedet er brugt før, eller der er ventetid på den forsyning. Er en anden wallet allerede blevet udbetalt på denne telefon? Én person, én wallet: kun den første wallet på en telefon kan tjene. Prøv med et nyt billede af en rigtig måler."
+        "a": "Din første aflæsning sætter kun dit startpunkt, og en aflæsning, hvor du brugte målet (8 kWh om dagen de første 7 dage, derefter 90 % af dit eget gennemsnit over 30 dage) eller mere, registreres uden belønning — B3TR kommer kun fra sparede kWh. Holder du dig på højst 5 kWh om dagen, giver hver aflæsning også 1 B3TR om dagen, selv uden besparelse. Blev den helt afvist? De mest almindelige årsager: den nye aflæsning er ikke højere end din sidste, billedet er brugt før, eller der er ventetid på den forsyning. Er en anden wallet allerede blevet udbetalt på denne telefon? Én person, én wallet: kun den første wallet på en telefon kan tjene. Prøv med et nyt billede af en rigtig måler."
       },
       {
         "q": "Hvem kan bruge appen?",
@@ -814,7 +817,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Tryk på Forbind, og åbn VeWorld (sat til Mainnet) eller WalletConnect.",
-    "earn": "Hver kWh, du bruger under målet (8 kWh om dagen de første 7 dage, derefter 90 % af dit eget gennemsnit over 30 dage), giver rigtige B3TR i din egen wallet. Din første aflæsning sætter dit startpunkt; en aflæsning uden besparelse registreres, men belønnes ikke. Følg din total under Hjem og din placering på Ranglisten.",
+    "earn": "Hver kWh, du bruger under målet (8 kWh om dagen de første 7 dage, derefter 90 % af dit eget gennemsnit over 30 dage), giver rigtige B3TR i din egen wallet. Din første aflæsning sætter dit startpunkt; en aflæsning uden besparelse registreres, men belønnes ikke. Følg din total under Hjem og din placering på Ranglisten. Holder du dig på højst 5 kWh om dagen, giver hver aflæsning også 1 B3TR om dagen, selv uden besparelse.",
     "real": "Ja. Appen kører på VeChain mainnet: de B3TR, du tjener, er rigtige tokens i din egen wallet. Beløbet pr. sparet kWh følger det ugentlige VeBetterDAO-budget.",
     "wallet": "Sørg for, at VeWorld er skiftet til Mainnet. På mobilen skal du bruge browseren inde i appen eller WalletConnect-QR."
   },

@@ -562,7 +562,7 @@ await step("Home, History and Progress show it", async () => {
   // 22 December: "people don't seem to get it"). A new meter: the flat 8 for now.
   const goal = page.locator("[data-target-card]");
   assert.equal(await goal.getAttribute("data-target-card"), "flat", "a new meter has the flat target");
-  assert.match(await goal.innerText(), /^Your target\n8 kWh a day\nThe same for everyone at first\. Your own target \(90% of your average\) starts after [67] more measured days\.\nUse less in a day and every kWh below it earns 0\.61 B3TR\.$/);
+  assert.match(await goal.innerText(), /^Your target\n8 kWh a day\nThe same for everyone at first\. Your own target \(90% of your average\) starts after [67] more measured days\.\nUse less in a day and every kWh below it earns 0\.61 B3TR\.\nStay at or under 5 kWh a day and you also get 1 B3TR a day\.$/);
   // For screen readers: the content is one landmark with the screen's title as its
   // heading (audit, 20 December).
   assert.equal(await page.locator("main").count(), 1, "one main landmark");

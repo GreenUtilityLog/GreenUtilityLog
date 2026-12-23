@@ -25,10 +25,11 @@ describe("a normal photo submission", () => {
     const r = await submit(srv, { reading: 1004 });
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.match(r.body.txid, /^0x/);
-    // 4 kWh in a day against the 8 kWh benchmark: 4 kWh saved × 0.61 — and only
-    // that, there is no fixed amount for submitting.
-    assert.equal(r.body.amount, 2.44);
-    assert.match(srv.logs(), /\[payout:photo\] 0x\w{4}…\w{4} \+2\.44 B3TR \(0x/, "and the log shows it");
+    // 4 kWh in a day against the 8 kWh benchmark: 4 kWh saved × 0.61, and 1 for
+    // staying at or under 5 kWh a day (config.js frugalBonus) — there is no fixed
+    // amount for submitting.
+    assert.equal(r.body.amount, 3.44);
+    assert.match(srv.logs(), /\[payout:photo\] 0x\w{4}…\w{4} \+3\.44 B3TR \(0x/, "and the log shows it");
   });
 
   test("advances the stored baseline to the reading just paid", async () => {
@@ -88,7 +89,7 @@ describe("the stored baseline wins over anything the client sends", () => {
     // usage and 4 kWh saved — not 1004 kWh of usage.
     const r = await submit(srv, { reading: 1004, prevRead: 0 });
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.amount, 2.44);
+    assert.equal(r.body.amount, 3.44);
   });
 });
 

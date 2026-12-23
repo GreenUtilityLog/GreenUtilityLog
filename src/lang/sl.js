@@ -139,6 +139,7 @@ export default {
     "today.target.capped": "90 % tvojega lastnega povprečja, ki šteje do {cap} {unit} na dan.",
     "today.target.flat": "Na začetku enak za vse. Tvoj lastni cilj (90 % tvojega povprečja) se začne po še {left} izmerjenih dneh.",
     "today.target.how": "Porabi manj v dnevu in vsaka {unit} pod ciljem ti prinese {rate} B3TR.",
+    "today.target.frugal": "Če ostaneš pri največ {limit} {unit} na dan, dobiš še {bonus} B3TR na dan.",
     "when.today": "danes ob {time}",
     "when.yesterday": "včeraj ob {time}",
     "when.tomorrow": "jutri ob {time}",
@@ -177,10 +178,12 @@ export default {
     "m.rate.near": "Brez nagrade — zabeležene skoraj ni porabe",
     "m.rate.saved": "Prihranek {saved} {unit} × {rate} B3TR (cilj ≤ {bench} {unit})",
     "m.rate.none": "Ni prihranka — porabljeno {used} {unit}, cilj je ≤ {bench} {unit}. Zabeleženo, brez nagrade",
+    "m.rate.noneFrugal": "Ni prihranka — porabljeno {used} {unit}, cilj je ≤ {bench} {unit}",
     "m.impossible.t": "Tega ne bomo mogli sprejeti",
     "m.impossible.d": "{used} {unit} med odčitkoma je več, kot jih porabi kdorkoli — upošteva se lahko največ {max} {unit}. Običajno to pomeni, da tvoje izhodišče zajema en tarifni register, ta odčitek pa oba. Vseeno posnemi fotografijo in oddaj: ponujen ti bo enkratni popravek, ki ju uskladi.",
     "m.estimate": "Ocenjena nagrada",
     "m.useLess": "Porabi manj, zasluži več · {rate}",
+    "m.frugal": "+{bonus} B3TR, ker ostajaš pri največ {limit} {unit} na dan",
     "m.firstSets": "Prvi odčitek določi izhodišče · prihranki se izplačujejo od naslednjega",
     "m.shared": "Tedenski B3TR si delimo vsi: nagrade so trenutno {pct} %",
     "m.nearZero": "Od zadnjega odčitka skoraj ni porabe — to se zabeleži brez nagrade. Preveriš številko?",
@@ -746,7 +749,7 @@ export default {
       },
       {
         "t": "Služi B3TR",
-        "d": "Vsaka kWh, ki jo porabiš pod ciljem (8 kWh na dan prvih 7 dni, nato 90 % tvojega lastnega 30-dnevnega povprečja), prinese B3TR na Testnetu. Prvi odčitek določi tvoje izhodišče; odčitek brez prihranka se zabeleži, a ni nagrajen. Svoj skupni zaslužek spremljaj na zavihku Domov, svoje mesto pa na Lestvici."
+        "d": "Vsaka kWh, ki jo porabiš pod ciljem (8 kWh na dan prvih 7 dni, nato 90 % tvojega lastnega 30-dnevnega povprečja), prinese B3TR na Testnetu. Prvi odčitek določi tvoje izhodišče; odčitek brez prihranka se zabeleži, a ni nagrajen. Svoj skupni zaslužek spremljaj na zavihku Domov, svoje mesto pa na Lestvici. Če ostaneš pri največ 5 kWh na dan, ti vsak odčitek prinese še 1 B3TR na dan, tudi brez prihranka."
       }
     ],
     "faqs": [
@@ -776,7 +779,7 @@ export default {
       },
       {
         "q": "Odčitek je oddan, B3TR pa ni — zakaj?",
-        "a": "Tvoj prvi odčitek samo določi izhodišče, odčitek, pri katerem je poraba dosegla cilj (8 kWh na dan prvih 7 dni, nato 90 % tvojega lastnega 30-dnevnega povprečja) ali več, pa se zabeleži brez nagrade — B3TR prinese samo prihranjena kWh. Je bil odčitek povsem zavrnjen? Najpogostejši razlogi: novi odčitek ni višji od zadnjega, fotografija je bila uporabljena že prej ali za ta števec še teče čakalni čas. Je bila na tem telefonu že izplačana druga denarnica? Ena oseba, ena denarnica: služi lahko samo prva denarnica na telefonu. Poskusi z novo fotografijo pravega števca."
+        "a": "Tvoj prvi odčitek samo določi izhodišče, odčitek, pri katerem je poraba dosegla cilj (8 kWh na dan prvih 7 dni, nato 90 % tvojega lastnega 30-dnevnega povprečja) ali več, pa se zabeleži brez nagrade — B3TR prinese samo prihranjena kWh. Če ostaneš pri največ 5 kWh na dan, ti vsak odčitek prinese še 1 B3TR na dan, tudi brez prihranka. Je bil odčitek povsem zavrnjen? Najpogostejši razlogi: novi odčitek ni višji od zadnjega, fotografija je bila uporabljena že prej ali za ta števec še teče čakalni čas. Je bila na tem telefonu že izplačana druga denarnica? Ena oseba, ena denarnica: služi lahko samo prva denarnica na telefonu. Poskusi z novo fotografijo pravega števca."
       },
       {
         "q": "Kdo lahko uporablja aplikacijo?",
@@ -814,7 +817,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Tapni Poveži in odpri VeWorld (nastavljen na Mainnet) ali WalletConnect.",
-    "earn": "Vsaka kWh, ki jo porabiš pod ciljem (8 kWh na dan prvih 7 dni, nato 90 % tvojega lastnega 30-dnevnega povprečja), prinese prave B3TR v tvojo denarnico. Prvi odčitek določi tvoje izhodišče; odčitek brez prihranka se zabeleži, a ni nagrajen. Svoj skupni zaslužek spremljaj na zavihku Domov, svoje mesto pa na Lestvici.",
+    "earn": "Vsaka kWh, ki jo porabiš pod ciljem (8 kWh na dan prvih 7 dni, nato 90 % tvojega lastnega 30-dnevnega povprečja), prinese prave B3TR v tvojo denarnico. Prvi odčitek določi tvoje izhodišče; odčitek brez prihranka se zabeleži, a ni nagrajen. Svoj skupni zaslužek spremljaj na zavihku Domov, svoje mesto pa na Lestvici. Če ostaneš pri največ 5 kWh na dan, ti vsak odčitek prinese še 1 B3TR na dan, tudi brez prihranka.",
     "real": "Da. Aplikacija teče na VeChain Mainnetu: B3TR, ki jih zaslužiš, so pravi žetoni v tvoji denarnici. Znesek na prihranjeno kWh sledi tedenskemu proračunu VeBetterDAO.",
     "wallet": "Preveri, ali je VeWorld preklopljen na Mainnet. Na telefonu uporabi brskalnik v aplikaciji ali kodo QR WalletConnect."
   },

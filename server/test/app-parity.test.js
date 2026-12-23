@@ -45,6 +45,20 @@ test("the reward for the same reading is the same, to the cent", () => {
   assert.ok(n > 200);
 });
 
+test("staying frugal: the same limit, amount and bonus", () => {
+  assert.equal(app.RULES.frugalKwhPerDay, server.FRUGAL_PER_DAY.electric);
+  assert.equal(app.RULES.frugalPerDay, server.FRUGAL_B3TR_PER_DAY);
+  assert.equal(app.FRUGAL_MIN_SPAN_DAYS, server.FRUGAL_MIN_SPAN_DAYS);
+  assert.deepEqual(app.FRUGAL_FLOOR_PER_DAY, server.FRUGAL_FLOOR_PER_DAY);
+  for (const u of UTILS) {
+    for (const usage of [0, 0.5, 0.99, 1, 3.3, 4.99, 5, 5.01, 6.9, 7, 9, 10, 11, 34, 36]) {
+      for (const days of [1 / 24, 0.5, 0.74, 0.75, 1, 2, 7, 10]) {
+        assert.equal(app.frugalBonus(u, usage, days), server.frugalBonus(u, usage, days), `${u} ${usage} over ${days} d`);
+      }
+    }
+  }
+});
+
 test("one reading a day: the next calendar day starts at the same moment", () => {
   // Every hour across a year, both summer-time changes included.
   const from = Date.parse("2026-12-01T00:00:00Z");

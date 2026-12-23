@@ -1,7 +1,7 @@
 import { DARK, GM_PAGE, UTIL_ICONS, VOTE_LATER_KEY, fetchT, getColorBg, noLeadEmoji, utilName, validDeviceToken } from "../App.jsx";
 import { SERVER_NEXT_AT } from "../lib/cooldown.js";
 import { fmtWhen, nf, subTs } from "../lib/format.js";
-import { UTILS, countReadingDays, levelFor, levelName, nextReadingAt, nfTarget } from "../lib/rules.js";
+import { RULES, UTILS, countReadingDays, levelFor, levelName, nextReadingAt, nfTarget } from "../lib/rules.js";
 import { getLang, t, weekdayInitials } from "../i18n.js";
 import { NETWORK, REWARD_API } from "../network.js";
 import { HistItem, StreakCalendar } from "./progress.jsx";
@@ -143,6 +143,10 @@ export function TargetCard({ target, T }) {
       <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4, color: T.text }}>{t("today.target.perDay", { perDay: nfTarget(perDay), unit: u.unit })}</div>
       {where && <div style={{ fontSize: 12, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{where}</div>}
       <div style={{ fontSize: 12, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{t("today.target.how", { unit: u.unit, rate: nf(u.rate, 2) })}</div>
+      {/* Staying frugal counts too (the owner, 23 December; server config.js frugalBonus). */}
+      {RULES.frugalPerDay > 0 && RULES.frugalKwhPerDay > 0 && (
+        <div data-frugal style={{ fontSize: 12, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{t("today.target.frugal", { limit: nfTarget(RULES.frugalKwhPerDay), unit: u.unit, bonus: nfTarget(RULES.frugalPerDay) })}</div>
+      )}
     </div>
   );
 }

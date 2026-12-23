@@ -1,7 +1,7 @@
 import { ChunkBoundary, SmartMeterCard, TURNSTILE_SITE_KEY, UTIL_ICONS, getColorBg, utilName, validDeviceToken } from "../App.jsx";
 import { checkPhotoOk, getCooldownRemaining } from "../lib/cooldown.js";
 import { fmtCooldown, nf, normDecimal } from "../lib/format.js";
-import { MAX_SPAN_DAYS, MIN_SPAN_DAYS, OWN_TARGETS, SAVING_UTILS, USAGE_RANGES, UTILS, nearZeroUsage, nfTarget, targetPerDay } from "../lib/rules.js";
+import { MAX_SPAN_DAYS, MIN_SPAN_DAYS, OWN_TARGETS, RULES, SAVING_UTILS, USAGE_RANGES, UTILS, frugalBonus, nearZeroUsage, nfTarget, targetPerDay } from "../lib/rules.js";
 import { t } from "../i18n.js";
 import { VerifyZone } from "./photo.jsx";
 import { Fragment, Suspense, useEffect, useState } from "react";
@@ -257,11 +257,16 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
           // Almost no usage pays nothing (as the server does), so the line must not
           // promise a saving it won't pay.
           const nearZero = isSaving && nearZeroUsage(u.id, usage(), days);
+          // Staying frugal counts too (rules.js frugalBonus): part of the amount
+          // shown, so it gets its own line, and "no reward" must not stand next to it.
+          const bonus = isSaving && !nearZero && !isFirst ? frugalBonus(u.id, usage(), span) : 0;
           const rateText = isSaving
             ? (nearZero
                 ? t("m.rate.near")
                 : saved > 0
                 ? t("m.rate.saved", { saved: nf(saved, 1), unit: u.unit, rate: u.rate, bench })
+                : bonus > 0
+                ? t("m.rate.noneFrugal", { used: usage(), unit: u.unit, bench })
                 : t("m.rate.none", { used: usage(), unit: u.unit, bench }))
             : `${usage()} ${u.unit} produced × ${u.rate} B3TR`;
           // Beyond this the submission cannot be paid under any span, so promising a
@@ -292,6 +297,9 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
                 <div className="rp-rate">{!isFirst
                   ? t("m.useLess", { rate: rateText })
                   : t("m.firstSets")}</div>)}
+                {bonus > 0 && (
+                  <div data-frugal className="rp-rate" style={{marginTop:3}}>{t("m.frugal", { bonus: nfTarget(bonus), limit: nfTarget(RULES.frugalKwhPerDay), unit: u.unit })}</div>
+                )}
                 {rewardFactor < 1 && (
                   <div className="rp-rate" style={{marginTop:3}}>{t("m.shared", { pct: Math.round(rewardFactor * 100) })}</div>
                 )}

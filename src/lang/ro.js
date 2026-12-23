@@ -139,6 +139,7 @@ export default {
     "today.target.capped": "90% din propria ta medie, care se socotește până la {cap} {unit} pe zi.",
     "today.target.flat": "La început e aceeași pentru toți. Ținta ta proprie (90% din media ta) începe după încă {left} zile măsurate.",
     "today.target.how": "Consumă mai puțin într-o zi și fiecare {unit} sub țintă îți aduce {rate} B3TR.",
+    "today.target.frugal": "Rămâi la cel mult {limit} {unit} pe zi și primești în plus {bonus} B3TR pe zi.",
     "when.today": "azi la {time}",
     "when.yesterday": "ieri la {time}",
     "when.tomorrow": "mâine la {time}",
@@ -177,10 +178,12 @@ export default {
     "m.rate.near": "Fără recompensă — aproape niciun consum înregistrat",
     "m.rate.saved": "{saved} {unit} economisiți × {rate} B3TR (ținta ≤ {bench} {unit})",
     "m.rate.none": "Nicio economie — ai consumat {used} {unit}, ținta e ≤ {bench} {unit}. Înregistrat, fără recompensă",
+    "m.rate.noneFrugal": "Nicio economie — ai consumat {used} {unit}, ținta e ≤ {bench} {unit}",
     "m.impossible.t": "Asta nu va fi acceptată",
     "m.impossible.d": "{used} {unit} între două citiri e mai mult decât consumă oricine — maximul care poate fi luat în calcul e {max} {unit}. De obicei înseamnă că punctul tău de plecare acoperă un singur registru de tarif, iar citirea asta le acoperă pe amândouă. Fă poza și trimite oricum: ți se va oferi o corecție unică, ce le aliniază.",
     "m.estimate": "Recompensă estimată",
     "m.useLess": "Consumi mai puțin, câștigi mai mult · {rate}",
+    "m.frugal": "+{bonus} B3TR pentru că rămâi la cel mult {limit} {unit} pe zi",
     "m.firstSets": "Prima citire îți stabilește punctul de plecare · economiile se plătesc de la următoarea",
     "m.shared": "B3TR din săptămâna asta se împart între toți: recompense la {pct}%",
     "m.nearZero": "Aproape niciun consum de la ultima ta citire — asta se înregistrează fără recompensă. Verifici numărul?",
@@ -746,7 +749,7 @@ export default {
       },
       {
         "t": "Câștigă B3TR",
-        "d": "Fiecare kWh consumat sub țintă (8 kWh pe zi în primele 7 zile, apoi 90% din propria ta medie pe 30 de zile) îți aduce B3TR pe Testnet. Prima citire îți stabilește punctul de plecare; o citire fără economie se înregistrează, dar nu se recompensează. Totalul îl vezi în Acasă, iar locul tău în Clasament."
+        "d": "Fiecare kWh consumat sub țintă (8 kWh pe zi în primele 7 zile, apoi 90% din propria ta medie pe 30 de zile) îți aduce B3TR pe Testnet. Prima citire îți stabilește punctul de plecare; o citire fără economie se înregistrează, dar nu se recompensează. Totalul îl vezi în Acasă, iar locul tău în Clasament. Dacă rămâi la cel mult 5 kWh pe zi, fiecare citire îți aduce și 1 B3TR pe zi, chiar și fără economie."
       }
     ],
     "faqs": [
@@ -776,7 +779,7 @@ export default {
       },
       {
         "q": "Am trimis, dar n-am primit B3TR — de ce?",
-        "a": "Prima citire doar îți stabilește punctul de plecare, iar o citire în care ai consumat cât ținta (8 kWh pe zi în primele 7 zile, apoi 90% din propria ta medie pe 30 de zile) sau mai mult se înregistrează fără recompensă — B3TR vin doar din kWh economisiți. Citirea a fost refuzată de tot? Cele mai dese motive: citirea nouă nu e mai mare decât ultima, poza a fost refolosită sau e activă o pauză de așteptare pentru acea utilitate. Pe telefonul ăsta a fost deja plătit alt portofel? O persoană, un portofel: doar primul portofel de pe un telefon poate câștiga. Încearcă o poză nouă a unui contor real."
+        "a": "Prima citire doar îți stabilește punctul de plecare, iar o citire în care ai consumat cât ținta (8 kWh pe zi în primele 7 zile, apoi 90% din propria ta medie pe 30 de zile) sau mai mult se înregistrează fără recompensă — B3TR vin doar din kWh economisiți. Dacă rămâi la cel mult 5 kWh pe zi, fiecare citire îți aduce și 1 B3TR pe zi, chiar și fără economie. Citirea a fost refuzată de tot? Cele mai dese motive: citirea nouă nu e mai mare decât ultima, poza a fost refolosită sau e activă o pauză de așteptare pentru acea utilitate. Pe telefonul ăsta a fost deja plătit alt portofel? O persoană, un portofel: doar primul portofel de pe un telefon poate câștiga. Încearcă o poză nouă a unui contor real."
       },
       {
         "q": "Cine poate folosi aplicația?",
@@ -814,7 +817,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Apasă Conectează și deschide VeWorld (setat pe Mainnet) sau WalletConnect.",
-    "earn": "Fiecare kWh consumat sub țintă (8 kWh pe zi în primele 7 zile, apoi 90% din propria ta medie pe 30 de zile) îți aduce B3TR reali în propriul portofel. Prima citire îți stabilește punctul de plecare; o citire fără economie se înregistrează, dar nu se recompensează. Totalul îl vezi în Acasă, iar locul tău în Clasament.",
+    "earn": "Fiecare kWh consumat sub țintă (8 kWh pe zi în primele 7 zile, apoi 90% din propria ta medie pe 30 de zile) îți aduce B3TR reali în propriul portofel. Prima citire îți stabilește punctul de plecare; o citire fără economie se înregistrează, dar nu se recompensează. Totalul îl vezi în Acasă, iar locul tău în Clasament. Dacă rămâi la cel mult 5 kWh pe zi, fiecare citire îți aduce și 1 B3TR pe zi, chiar și fără economie.",
     "real": "Da. Aplicația rulează pe VeChain Mainnet: B3TR pe care îi câștigi sunt tokenuri reale în propriul portofel. Suma pe kWh economisit depinde de bugetul săptămânal VeBetterDAO.",
     "wallet": "Asigură-te că VeWorld e setat pe Mainnet. Pe mobil, folosește browserul din aplicație sau codul QR WalletConnect."
   },

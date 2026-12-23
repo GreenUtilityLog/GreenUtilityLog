@@ -137,7 +137,25 @@ export const MIN_SPAN_DAYS = 1 / 24;
 // or a longer cooldown, is also what the app previews and counts down.
 // maxPayout is flat, NOT multiplied by the span: claiming daily should beat saving
 // a week and claiming once.
-export const RULES = { cooldownMs: 20 * 60 * 60 * 1000, maxPayout: 4, oneReadingPerDay: 1 };
+// frugalKwhPerDay / frugalPerDay: staying frugal counts too (server: config.js
+// frugalBonus) — at or under that much electricity a day, that much B3TR a day on
+// top of the saving.
+export const RULES = { cooldownMs: 20 * 60 * 60 * 1000, maxPayout: 4, oneReadingPerDay: 1, frugalKwhPerDay: 5, frugalPerDay: 1 };
+
+// The bonus for staying frugal (server: config.js frugalBonus, FRUGAL_MIN_SPAN_DAYS).
+export const FRUGAL_MIN_SPAN_DAYS = 0.75;
+// Under this a day is an empty house, not a frugal one (server: FRUGAL_FLOOR_PER_DAY).
+export const FRUGAL_FLOOR_PER_DAY = { electric: 1 };
+export function frugalBonus(utilId, usage, days = 1) {
+  const limit = utilId === "electric" ? RULES.frugalKwhPerDay : 0;
+  if (!(limit > 0) || !(RULES.frugalPerDay > 0)) return 0;
+  const d = Number(days);
+  if (!(d >= FRUGAL_MIN_SPAN_DAYS)) return 0;
+  const span = Math.min(d, MAX_SPAN_DAYS);
+  const u = typeof usage === "number" ? usage : NaN;
+  if (!(Number.isFinite(u) && u >= (FRUGAL_FLOOR_PER_DAY[utilId] ?? 0) * span) || u > limit * span) return 0;
+  return +(RULES.frugalPerDay * span).toFixed(2);
+}
 
 // The calendar day the server counts in (rules.dayTz): one reading per day.
 export let DAY_TZ = "Europe/Amsterdam";
@@ -196,7 +214,7 @@ export function computeReward(utilId, usage, days = 1, perDay = targetPerDay(uti
   let amount;
   if (SAVING_UTILS.has(utilId)) {
     const saved = Math.max(0, perDay * span - usage);
-    amount = base + saved * rate;
+    amount = base + saved * rate + frugalBonus(utilId, usage, span);
   } else {
     amount = base + Math.max(0, usage) * rate;
   }
