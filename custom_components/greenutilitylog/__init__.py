@@ -262,7 +262,12 @@ class GreenUtilityLogPusher:
                     timeout=aiohttp.ClientTimeout(total=PUSH_TIMEOUT_SECONDS),
                 ) as resp:
                     if resp.status < 400:
-                        next_at = _next_at_of(await resp.text())
+                        # Arrived. An answer that can't be read leaves it a success
+                        # without a nextAt, rather than a failure sent again.
+                        try:
+                            next_at = _next_at_of(await resp.text())
+                        except Exception:  # noqa: BLE001
+                            next_at = None
                         break
                     body = (await resp.text())[:200]
                     self.last_error = f"server said {resp.status}: {body}"

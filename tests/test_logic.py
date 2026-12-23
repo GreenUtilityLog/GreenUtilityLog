@@ -546,3 +546,13 @@ def test_unloading_drops_the_waiting_push(later):
 
 def test_next_at_is_read_as_milliseconds():
     assert _next_at_of('{"nextAt": 1798070400000}').isoformat() == "2026-12-24T00:00:00+00:00"
+
+
+def test_an_answer_that_cannot_be_read_leaves_the_push_a_success(later):
+    session = _session()
+    session.post.return_value.__aenter__.return_value.text = AsyncMock(side_effect=OSError("connection reset"))
+    pusher = asyncio.run(_push(FakeHass({METER: FakeState("8421.3")}), _entry(**{CONF_INTERVAL: 720}), session))
+    assert session.post.call_count == 1, "not sent again"
+    assert pusher.last_error is None
+    assert pusher.last_reading == 8421.3
+    assert later.calls == []
