@@ -266,3 +266,45 @@ async def test_unload_stops_cleanly(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     # The pusher must be dropped, or a reload would leak one per cycle.
     assert entry.entry_id not in hass.data.get(DOMAIN, {})
+
+
+async def test_a_reading_in_the_wait_is_followed_at_next_at(hass: HomeAssistant) -> None:
+    """The server says when a reading can next be paid; the next push goes then.
+
+    With the 12-hour interval it used to wait the whole interval, while the payout
+    only needed the meter's next reading at nextAt.
+    """
+    import json
+    import time
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    _set_meter(hass, "8421.3")
+    session = _session(body=json.dumps({"ok": True, "nextAt": int((time.time() + 2 * 3600) * 1000)}))
+    entry = MockConfigEntry(domain=DOMAIN, data={**DATA, CONF_INTERVAL: 720}, unique_id=METER)
+    entry.add_to_hass(hass)
+    with patch(
+        "custom_components.greenutilitylog.async_get_clientsession", return_value=session
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        assert session.post.call_count == 1
+        assert _pusher(hass, entry).next_push_at is not None
+
+        state = hass.states.get("sensor.greenutilitylog_last_sent_reading")
+        assert state.attributes.get("next_push") is not None
+
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=110))
+        await hass.async_block_till_done()
+        assert session.post.call_count == 1, "not before nextAt"
+
+        _set_meter(hass, "8423.0")
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=125))
+        await hass.async_block_till_done()
+        assert session.post.call_count == 2
+        assert _pusher(hass, entry).last_reading == 8423.0
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()

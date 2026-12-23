@@ -31,6 +31,11 @@ A push that fails (the meter sensor not up yet after a restart, the server
 unreachable) is tried again after 15 minutes, up to four times, instead of a whole
 interval later.
 
+A reading that arrives while the server still waits (it pays one reading a day) is
+kept, and the server answers when the next one can be paid. The integration sends
+the next reading a minute after that, instead of a whole interval (12 hours) later.
+The diagnostic sensor shows that moment as `next_push`.
+
 ## What you get
 
 - A diagnostic sensor **Last sent reading** — the last value successfully sent, with
