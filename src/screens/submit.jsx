@@ -1,7 +1,7 @@
 import { ChunkBoundary, SmartMeterCard, TURNSTILE_SITE_KEY, UTIL_ICONS, getColorBg, utilName, validDeviceToken } from "../App.jsx";
 import { checkPhotoOk, getCooldownRemaining } from "../lib/cooldown.js";
 import { fmtCooldown, nf, normDecimal } from "../lib/format.js";
-import { MAX_SPAN_DAYS, MIN_SPAN_DAYS, OWN_TARGETS, RULES, SAVING_UTILS, USAGE_RANGES, UTILS, frugalBonus, nearZeroUsage, nfTarget, previewSaving, targetPerDay } from "../lib/rules.js";
+import { MAX_SPAN_DAYS, MIN_SPAN_DAYS, OWN_TARGETS, RULES, SAVING_UTILS, USAGE_RANGES, UTILS, frugalBonus, nearZeroUsage, nfTarget, oneRegisterSuspect, previewSaving, targetPerDay } from "../lib/rules.js";
 import { t } from "../i18n.js";
 import { VerifyZone } from "./photo.jsx";
 import { Fragment, Suspense, useEffect, useState } from "react";
@@ -161,6 +161,14 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
             and the app adds them up; the photo only has to show one of the two. */}
         {u.id === "electric" && (
           <div style={{ margin: "2px 0 12px" }}>
+            {/* Measured far too low for a home: most likely one of two registers
+                (rules.js oneRegisterSuspect). Said here, right above the box that
+                fixes it. */}
+            {!dualTariff && oneRegisterSuspect(OWN_TARGETS.electric) && (
+              <div data-one-register style={{ marginBottom: 8, padding: "9px 11px", fontSize: 12, lineHeight: 1.5, color: T.text, background: "rgba(224,168,0,0.12)", border: "1px solid #e0a800", borderRadius: 6 }}>
+                {t("m.oneReg", { avg: nf(Number(OWN_TARGETS.electric.avg), 1), unit: u.unit })}
+              </div>
+            )}
             <label style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, cursor: "pointer", fontSize: 13, fontWeight: 700, color: T.text }}>
               <input type="checkbox" style={{ width: 22, height: 22, flexShrink: 0, accentColor: T.green2 }} checked={!!dualTariff} onChange={e => { setDualTariff(e.target.checked); if (!e.target.checked) { setRegLow(""); setRegNormal(""); setReading(""); } }} />
               {t("m.dual")}

@@ -118,6 +118,18 @@ export const OWN_TARGETS = {};
 // A target as people say it: 8, not 8.0; 4.5 stays 4.5.
 export const nfTarget = (v) => nf(v, Math.abs(Number(v) - Math.round(Number(v))) < 0.05 ? 0 : 1);
 
+// A meter measured at under this much electricity a day most likely shows two
+// registers (1.8.1 and 1.8.2) and only one of them is being entered: a lived-in
+// home runs at least a fridge, about 1 kWh a day (Discord, 23 December: a meter
+// at about 1 kWh a day whose target fell to 0.93). Asked, not assumed: a small
+// flat can be this low. `target`: the server's for the meter (/wallet/seen).
+export const ONE_REGISTER_HINT_PER_DAY = 1.5;
+export function oneRegisterSuspect(target) {
+  if (target?.avg == null || target.avg === "") return false;
+  const avg = Number(target.avg), days = Number(target.measuredDays);
+  return Number.isFinite(avg) && avg >= 0 && avg < ONE_REGISTER_HINT_PER_DAY && days >= 3;
+}
+
 export const targetPerDay = (utilId) => {
   const n = Number(OWN_TARGETS[utilId]?.perDay);
   return Number.isFinite(n) && n >= 0 ? n : (USAGE_BENCHMARK[utilId] ?? 0);

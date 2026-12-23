@@ -98,3 +98,15 @@ test("the submit screen's saving: from the same target as the reward, to the cen
     }
   }
 });
+
+test("a meter far too low for a home: asked whether it shows two registers", () => {
+  assert.equal(app.oneRegisterSuspect({ avg: 0.95, measuredDays: 10 }), true, "about 1 kWh a day");
+  assert.equal(app.oneRegisterSuspect({ avg: 1.49, measuredDays: 3 }), true);
+  assert.equal(app.oneRegisterSuspect({ avg: 0, measuredDays: 5 }), true, "nothing at all, too");
+  assert.equal(app.oneRegisterSuspect({ avg: 1.5, measuredDays: 10 }), false, "1.5 itself is a small flat");
+  assert.equal(app.oneRegisterSuspect({ avg: 3.3, measuredDays: 20 }), false, "a frugal home");
+  assert.equal(app.oneRegisterSuspect({ avg: 0.9, measuredDays: 2 }), false, "not on two days of data");
+  for (const t of [null, undefined, {}, { avg: null, measuredDays: 9 }, { avg: "", measuredDays: 9 }, { avg: "x", measuredDays: 9 }, { avg: -1, measuredDays: 9 }]) {
+    assert.equal(app.oneRegisterSuspect(t), false, JSON.stringify(t));
+  }
+});
