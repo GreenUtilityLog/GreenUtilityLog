@@ -1,7 +1,7 @@
 import { ChunkBoundary, SmartMeterCard, TURNSTILE_SITE_KEY, UTIL_ICONS, getColorBg, utilName, validDeviceToken } from "../App.jsx";
 import { checkPhotoOk, getCooldownRemaining } from "../lib/cooldown.js";
 import { fmtCooldown, nf, normDecimal } from "../lib/format.js";
-import { MAX_SPAN_DAYS, MIN_SPAN_DAYS, OWN_TARGETS, RULES, SAVING_UTILS, USAGE_RANGES, UTILS, frugalBonus, nearZeroUsage, nfTarget, targetPerDay } from "../lib/rules.js";
+import { MAX_SPAN_DAYS, MIN_SPAN_DAYS, OWN_TARGETS, RULES, SAVING_UTILS, USAGE_RANGES, UTILS, frugalBonus, nearZeroUsage, nfTarget, previewSaving, targetPerDay } from "../lib/rules.js";
 import { t } from "../i18n.js";
 import { VerifyZone } from "./photo.jsx";
 import { Fragment, Suspense, useEffect, useState } from "react";
@@ -251,8 +251,10 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
 
         {readingReady && (() => {
           const span  = Math.min(Math.max(Number(days) > 0 ? Number(days) : 1, MIN_SPAN_DAYS), MAX_SPAN_DAYS);
-          const bench = +(targetPerDay(u.id) * span).toFixed(1);
-          const saved = Math.max(0, bench - usage());
+          // The same unrounded target as the reward (rules.js previewSaving).
+          const pv = previewSaving(targetPerDay(u.id), span, usage());
+          const bench = nf(pv.target, pv.targetDigits);
+          const saved = pv.saved;
           const isSaving = SAVING_UTILS.has(u.id);
           // Almost no usage pays nothing (as the server does), so the line must not
           // promise a saving it won't pay.
@@ -264,7 +266,7 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
             ? (nearZero
                 ? t("m.rate.near")
                 : saved > 0
-                ? t("m.rate.saved", { saved: nf(saved, 1), unit: u.unit, rate: u.rate, bench })
+                ? t("m.rate.saved", { saved: nf(saved, pv.savedDigits), unit: u.unit, rate: u.rate, bench })
                 : bonus > 0
                 ? t("m.rate.noneFrugal", { used: usage(), unit: u.unit, bench })
                 : t("m.rate.none", { used: usage(), unit: u.unit, bench }))

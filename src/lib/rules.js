@@ -206,6 +206,18 @@ export function spanDays(msSinceLastReading) {
   return Math.min(Math.max(d, MIN_SPAN_DAYS), MAX_SPAN_DAYS);
 }
 
+// The saving the submit screen shows, from the same unrounded target as the
+// reward. It took the target rounded to 0.1 first: a target of 0.93 kWh became
+// 0.9, so 0.88 kWh used read as "0.0 kWh saved" next to +0.03 B3TR (Discord,
+// 23 December), and a saving under 0.05 kWh could read as "no saving, no reward"
+// next to an amount. Under 1, two decimals, so a small target and saving show.
+export function previewSaving(perDay, span, usage) {
+  const target = Math.max(0, Number(perDay) * Number(span)) || 0;
+  const saved = Math.max(0, target - (Number(usage) || 0));
+  const digits = (v) => (v > 0 && v < 1 ? 2 : 1);
+  return { target, saved, targetDigits: digits(target), savedDigits: digits(saved) };
+}
+
 export function computeReward(utilId, usage, days = 1, perDay = targetPerDay(utilId)) {
   const u = UTILS.find(x => x.id === utilId) || {};
   const span = Math.min(Math.max(Number(days) > 0 ? Number(days) : 1, MIN_SPAN_DAYS), MAX_SPAN_DAYS);
