@@ -210,6 +210,8 @@ let seenCheckPhoto = false;
 // When set, /wallet/seen says this about the voting round open now (the vote reminder).
 let seenVote = null;
 const seenVoteLog = [];
+// When set, /wallet/seen says the meter's own average is this low (one register of two).
+let seenLowAvg = 0;
 // Outside requests: the API goes to the local server, the VeChain node to the
 // stand-in, the rest is dropped (fonts, WalletConnect, …) so the run needs no network.
 const GENESIS = { id: "0x000000000b2bce3c70bc649a02749e8687721b09ed2e15997f466536b20bb127", number: 0, timestamp: 1530014400, gasLimit: 10000000, parentID: "0xffffffff00000000000000000000000000000000000000000000000000000000", size: 170, beneficiary: "0x0000000000000000000000000000000000000000", gasUsed: 0, totalScore: 0, txsRoot: "0x" + "0".repeat(64), txsFeatures: 0, stateRoot: "0x" + "0".repeat(64), receiptsRoot: "0x" + "0".repeat(64), signer: "0x0000000000000000000000000000000000000000", isTrunk: true, transactions: [] };
@@ -236,6 +238,11 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
       if (readerHeld && u.pathname === "/meter/latest") {
         const j = await res.json();
         return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, heldForReview: true }) });
+      }
+      if (seenLowAvg && u.pathname === "/wallet/seen") {
+        const j = await res.json();
+        const lastReadings = (j.lastReadings || []).map((r) => ({ ...r, target: { ...(r.target || {}), avg: seenLowAvg, measuredDays: 10, personal: true, perDay: +(seenLowAvg * 0.9).toFixed(3) } }));
+        return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, lastReadings }) });
       }
       if (seenVote && u.pathname === "/wallet/seen") {
         const j = await res.json();
@@ -559,6 +566,33 @@ await step("Home: a new voting round, not voted yet: a reminder, put off per rou
     await home();
     assert.equal(await page.locator("[data-vote-reminder]").count(), 0, "gone once voted");
   } finally { seenVote = null; }
+  await wait(30000); // the server allows 30 requests a minute from one address
+});
+
+await step("a meter measured far too low for a home: asked about a second register", async () => {
+  // Discord, 23 December: a meter at about 1 kWh a day, most likely one register of
+  // two (1.8.1 and 1.8.2); its target fell to 0.93 and it earned next to nothing.
+  seenLowAvg = 0.92;
+  try {
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+    await page.locator(".bnav button").nth(0).click(); await wait(800);
+    const card = page.locator("[data-target-card] [data-one-register]");
+    await card.waitFor({ timeout: 10000 });
+    assert.equal(await card.innerText(), "That is very low for a home. Does your meter show two readings (1.8.1 and 1.8.2)? Enter both under Meter.");
+    await page.locator(".bnav button").nth(1).click(); await wait(800);
+    const hint = page.locator(".form-card [data-one-register]");
+    await hint.waitFor({ timeout: 10000 });
+    assert.match(await hint.innerText(), /^Your meter averages only 0\.9 kWh a day\. That's very low for a home/);
+    await shot("02c-one-register");
+    // Ticking the box it points to answers it.
+    await page.getByText("My meter shows two readings").click(); await wait(300);
+    assert.equal(await page.locator(".form-card [data-one-register]").count(), 0, "gone once both registers are asked for");
+    await page.getByText("My meter shows two readings").click(); await wait(300);
+  } finally { seenLowAvg = 0; }
+  // A normal average: no question.
+  await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+  await page.locator(".bnav button").nth(0).click(); await wait(800);
+  assert.equal(await page.locator("[data-one-register]").count(), 0, "not for an ordinary home");
   await wait(30000); // the server allows 30 requests a minute from one address
 });
 
