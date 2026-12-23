@@ -9,7 +9,7 @@ import {
   VeChainPrivateKeySigner,
 } from "@vechain/sdk-network";
 import { Clause, Address, ABIFunction, HDKey, Transaction, HexUInt } from "@vechain/sdk-core";
-import { NODE_URL, CONTRACTS, APP_ID, APP_VERSION, USAGE_BENCHMARK, SAVING_UTILS, MAX_SPAN_DAYS, MIN_SPAN_DAYS } from "./config.js";
+import { NODE_URL, CONTRACTS, APP_ID, APP_VERSION, USAGE_BENCHMARK, SAVING_UTILS, MAX_SPAN_DAYS, MIN_SPAN_DAYS, frugalBonus } from "./config.js";
 
 // The official VeBetterDAO distribution call (X2EarnRewardsPool v10 ABI). The
 // CONTRACT builds the standard proof-of-impact JSON on-chain from these typed
@@ -208,7 +208,11 @@ const savedBelowBenchmark = (utility, usage, days, perDay = null) => Math.max(0,
 // baseline as one day's use).
 export function savingOf({ utility, usage, days = 1, noImpact = false, firstReading = false, perDay = null }) {
   const u = Math.max(0, Number(usage) || 0);
+  // The part paid for staying frugal (config.js frugalBonus), apart from the saving,
+  // so the chain and the app can tell the two apart.
+  const frugal = noImpact || firstReading ? 0 : frugalBonus(utility, u, spanOf(days));
   return {
+    ...(frugal > 0 ? { frugalB3tr: frugal } : {}),
     ...(firstReading ? {} : { days: +spanOf(days).toFixed(2) }),
     ...(SAVING_UTILS.has(utility) ? { savedKwh: noImpact ? 0 : +savedBelowBenchmark(utility, u, days, perDay).toFixed(3) } : {}),
     // The target per day the saving was measured against (the household's own, or the flat one).

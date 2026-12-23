@@ -139,6 +139,7 @@ export default {
     "today.target.capped": "90% twojej własnej średniej, liczonej maksymalnie do {cap} {unit} dziennie.",
     "today.target.flat": "Na początku taki sam dla wszystkich. Twój własny cel (90% twojej średniej) zacznie się po kolejnych {left} zmierzonych dniach.",
     "today.target.how": "Zużyj mniej w ciągu dnia, a każda {unit} poniżej celu da ci {rate} B3TR.",
+    "today.target.frugal": "Zużywaj do {limit} {unit} dziennie, a dostaniesz dodatkowo {bonus} B3TR dziennie.",
     "when.today": "dziś {time}",
     "when.yesterday": "wczoraj {time}",
     "when.tomorrow": "jutro {time}",
@@ -177,10 +178,12 @@ export default {
     "m.rate.near": "Brak nagrody — prawie zerowe zużycie",
     "m.rate.saved": "Zaoszczędzone {saved} {unit} × {rate} B3TR (cel ≤ {bench} {unit})",
     "m.rate.none": "Brak oszczędności — zużycie {used} {unit}, cel to ≤ {bench} {unit}. Zapisano, bez nagrody",
+    "m.rate.noneFrugal": "Brak oszczędności — zużycie {used} {unit}, cel to ≤ {bench} {unit}",
     "m.impossible.t": "To nie zostanie przyjęte",
     "m.impossible.d": "{used} {unit} między odczytami to więcej, niż ktokolwiek zużywa — maksymalnie da się zaliczyć {max} {unit}. Zwykle oznacza to, że twój punkt startowy obejmuje jeden rejestr taryfy, a ten odczyt oba. Zrób zdjęcie i mimo to wyślij: dostaniesz jednorazową korektę, która to wyrówna.",
     "m.estimate": "Szacowana nagroda",
     "m.useLess": "Zużywaj mniej, zarabiaj więcej · {rate}",
+    "m.frugal": "+{bonus} B3TR za zużycie do {limit} {unit} dziennie",
     "m.firstSets": "Pierwszy odczyt ustala punkt startowy · oszczędności są wypłacane od następnego",
     "m.shared": "B3TR z tego tygodnia dzielą wszyscy: nagrody na poziomie {pct}%",
     "m.nearZero": "Prawie zerowe zużycie od ostatniego odczytu — zostanie zapisane bez nagrody. Sprawdzisz liczbę?",
@@ -746,7 +749,7 @@ export default {
       },
       {
         "t": "Zarabiaj B3TR",
-        "d": "Każda kWh zużyta poniżej celu (8 kWh dziennie przez pierwsze 7 dni, potem 90% twojej własnej średniej z 30 dni) daje B3TR na Testnet. Pierwszy odczyt ustala twój punkt startowy; odczyt bez oszczędności jest zapisywany, ale nie nagradzany. Swoją sumę śledzisz na ekranie Start, a pozycję na karcie Ranking."
+        "d": "Każda kWh zużyta poniżej celu (8 kWh dziennie przez pierwsze 7 dni, potem 90% twojej własnej średniej z 30 dni) daje B3TR na Testnet. Pierwszy odczyt ustala twój punkt startowy; odczyt bez oszczędności jest zapisywany, ale nie nagradzany. Swoją sumę śledzisz na ekranie Start, a pozycję na karcie Ranking. Jeśli zużywasz do 5 kWh dziennie, każdy odczyt daje też 1 B3TR dziennie, nawet bez oszczędności."
       }
     ],
     "faqs": [
@@ -776,7 +779,7 @@ export default {
       },
       {
         "q": "Odczyt wysłany, a B3TR brak — dlaczego?",
-        "a": "Pierwszy odczyt tylko ustala twój punkt startowy, a odczyt, przy którym zużycie było równe celowi (8 kWh dziennie przez pierwsze 7 dni, potem 90% twojej własnej średniej z 30 dni) lub wyższe, jest zapisywany bez nagrody — B3TR daje tylko zaoszczędzona kWh. Zgłoszenie zostało całkiem odrzucone? Najczęstsze powody: nowy odczyt nie jest wyższy od poprzedniego, zdjęcie zostało użyte ponownie albo dla tego licznika trwa czas oczekiwania. Na tym telefonie wypłacono już na inny portfel? Jedna osoba, jeden portfel: zarabiać może tylko pierwszy portfel na danym telefonie. Spróbuj z nowym zdjęciem prawdziwego licznika."
+        "a": "Pierwszy odczyt tylko ustala twój punkt startowy, a odczyt, przy którym zużycie było równe celowi (8 kWh dziennie przez pierwsze 7 dni, potem 90% twojej własnej średniej z 30 dni) lub wyższe, jest zapisywany bez nagrody — B3TR daje tylko zaoszczędzona kWh. Jeśli zużywasz do 5 kWh dziennie, każdy odczyt daje też 1 B3TR dziennie, nawet bez oszczędności. Zgłoszenie zostało całkiem odrzucone? Najczęstsze powody: nowy odczyt nie jest wyższy od poprzedniego, zdjęcie zostało użyte ponownie albo dla tego licznika trwa czas oczekiwania. Na tym telefonie wypłacono już na inny portfel? Jedna osoba, jeden portfel: zarabiać może tylko pierwszy portfel na danym telefonie. Spróbuj z nowym zdjęciem prawdziwego licznika."
       },
       {
         "q": "Kto może korzystać z aplikacji?",
@@ -814,7 +817,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Dotknij Połącz i otwórz VeWorld (ustawiony na Mainnet) lub WalletConnect.",
-    "earn": "Każda kWh zużyta poniżej celu (8 kWh dziennie przez pierwsze 7 dni, potem 90% twojej własnej średniej z 30 dni) daje prawdziwe B3TR we własnym portfelu. Pierwszy odczyt ustala twój punkt startowy; odczyt bez oszczędności jest zapisywany, ale nie nagradzany. Swoją sumę śledzisz na ekranie Start, a pozycję na karcie Ranking.",
+    "earn": "Każda kWh zużyta poniżej celu (8 kWh dziennie przez pierwsze 7 dni, potem 90% twojej własnej średniej z 30 dni) daje prawdziwe B3TR we własnym portfelu. Pierwszy odczyt ustala twój punkt startowy; odczyt bez oszczędności jest zapisywany, ale nie nagradzany. Swoją sumę śledzisz na ekranie Start, a pozycję na karcie Ranking. Jeśli zużywasz do 5 kWh dziennie, każdy odczyt daje też 1 B3TR dziennie, nawet bez oszczędności.",
     "real": "Tak. Aplikacja działa na VeChain Mainnet: zarabiane B3TR to prawdziwe tokeny we własnym portfelu. Kwota za zaoszczędzoną kWh zależy od tygodniowego budżetu VeBetterDAO.",
     "wallet": "Upewnij się, że VeWorld jest przełączony na Mainnet. Na telefonie użyj przeglądarki w aplikacji lub kodu QR WalletConnect."
   },

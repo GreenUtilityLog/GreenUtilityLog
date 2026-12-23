@@ -24,7 +24,8 @@ describe("a quiet week: the pot covers full rates", () => {
   test("pays the full amount", async () => {
     const r = await submit(srv, "quiet");
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.amount, 2.44);
+    // 4 kWh saved × 0.61, and 1 for staying at or under 5 kWh a day (config.js frugalBonus).
+    assert.equal(r.body.amount, 3.44);
     assert.equal(r.body.factor, 1);
   });
 });
@@ -44,15 +45,15 @@ describe("a busy week: everyone gets the same smaller share", () => {
     assert.ok(f > 0.45 && f < 0.55, `factor ${f}`);
     const r = await submit(srv, "busy");
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.fullAmount, 2.44);
-    assert.equal(r.body.amount, Math.floor(2.44 * r.body.factor * 100 + 1e-6) / 100);
+    assert.equal(r.body.fullAmount, 3.44);
+    assert.equal(r.body.amount, Math.floor(3.44 * r.body.factor * 100 + 1e-6) / 100);
   });
 
   test("and records the full-rate amount as demand, not the scaled one", async () => {
     // New payouts are summed per day (payDays) instead of one row each.
     const sum = (s) => Object.values(s.payDays || {}).reduce((a, n) => a + n, 0);
     const st = await srv.waitForState((s) => sum(s) > 0);
-    assert.equal(Math.round(sum(st) * 100) / 100, 2.44);
+    assert.equal(Math.round(sum(st) * 100) / 100, 3.44);
   });
 });
 

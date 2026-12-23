@@ -21,6 +21,7 @@ describe("rules and the next allowed submission", () => {
       // Off in the tests unless one is about it (helpers.mjs, one-a-day.test.js).
       oneReadingPerDay: 0, dayTz: "Europe/Amsterdam",
       ownMinDays: 7,
+      frugalKwhPerDay: 5, frugalPerDay: 1,
     });
   });
 

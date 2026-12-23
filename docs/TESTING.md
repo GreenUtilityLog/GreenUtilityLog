@@ -46,8 +46,10 @@ doet de server.
 
 ### 4. Verdien B3TR 🎉
 - Je verdient voor wat je **onder je norm** blijft, over de periode sinds je vorige
-  stand: per kWh onder die norm **0,61 B3TR**. De norm is de eerste 14 gemeten dagen
+  stand: per kWh onder die norm **0,61 B3TR**. De norm is de eerste 7 gemeten dagen
   8 kWh per dag, daarna 90% van je eigen daggemiddelde over de laatste 30 dagen.
+- Zuinig blijven telt ook: blijf je op of onder **5 kWh per dag**, dan krijg je
+  daarbovenop **1 B3TR per dag**, ook zonder besparing.
 - Hooguit **4 B3TR** per uitbetaling (de eerste week op mainnet **1**), en ongeveer
   één uitbetaling per dag (20 uur ertussen).
 - Je **eerste** stand is alleen je startpunt; vanaf de tweede wordt je besparing betaald.
@@ -64,7 +66,7 @@ doet de server.
 - De stand die je intypte staat **niet op de foto**.
 - Je zit nog in de **20 uur** sinds je vorige uitbetaling; de tijdlijn bij de
   uitlezer laat zien vanaf wanneer.
-- Je verbruikte **meer dan je norm** (eerst 8 kWh per dag, daarna 90% van je eigen gemiddelde): dan is er geen besparing.
+- Je verbruikte **meer dan je norm** (eerst 8 kWh per dag, daarna 90% van je eigen gemiddelde) én meer dan 5 kWh per dag: dan is er geen besparing en geen beloning.
 
 **Mijn foto wordt geweigerd.**
 Gebruik een **echte, scherpe foto** van je eigen meter. Geen screenshots of foto's

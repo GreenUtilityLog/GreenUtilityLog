@@ -112,6 +112,8 @@ jobs:
             "autoPhotoDays": (h.get("rules") or {}).get("autoPhotoDays"),
             # Measured days on the flat target before a household's own (OWN_MIN_DAYS).
             "ownMinDays": (h.get("rules") or {}).get("ownMinDays"),
+            # B3TR a day for staying frugal (FRUGAL_B3TR_PER_DAY; 0 = off).
+            "frugalPerDay": (h.get("rules") or {}).get("frugalPerDay"),
             "passes": h.get("passCount"), "phones": (h.get("device") or {}).get("known"),
             # Open flags only: ones the admin marked done (/admin/flags/resolve) are left out.
             "flagged": h.get("flaggedCount"), "waitingB3TR": waiting, "stateKB": round(size / 1000),

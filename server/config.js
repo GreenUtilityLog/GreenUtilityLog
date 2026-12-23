@@ -167,6 +167,33 @@ export function targetFor(utility, samples = [], now = Date.now()) {
   return { perDay, personal: true, measuredDays, avg: +avg.toFixed(2) };
 }
 
+// ── Staying frugal counts too (the owner, 23 December) ───────────────────────
+// The own target is 90% of a household's own average, so a household that is
+// already frugal (3 kWh a day, against about 7 for an average Dutch home) has
+// almost nothing left to save and earned next to nothing. Every household that
+// stays at or under FRUGAL_PER_DAY a day now gets FRUGAL_B3TR_PER_DAY on top of
+// what it saved, per day the reading covers — the same rule for everyone, inside
+// the same flat ceiling per reading. Only over at least FRUGAL_MIN_SPAN_DAYS (a
+// few hours, a night, use far less than a day's share), and not under
+// FRUGAL_FLOOR_PER_DAY: a home that is lived in runs at least a fridge (about
+// 1 kWh a day). Less is an empty house — a holiday home, a meter nobody lives
+// behind — which would otherwise earn every day for doing nothing.
+export const FRUGAL_PER_DAY      = { electric: Number(process.env.FRUGAL_KWH_PER_DAY || 5) };
+export const FRUGAL_B3TR_PER_DAY = Number(process.env.FRUGAL_B3TR_PER_DAY || 1);
+export const FRUGAL_MIN_SPAN_DAYS = 0.75;
+export const FRUGAL_FLOOR_PER_DAY = { electric: 1 };
+// The bonus for `usage` over `days` (the span, clamped as in computeReward): B3TR.
+export function frugalBonus(utility, usage, days = 1) {
+  const limit = Number(FRUGAL_PER_DAY[utility]);
+  if (!(limit > 0) || !(FRUGAL_B3TR_PER_DAY > 0) || !SAVING_UTILS.has(utility)) return 0;
+  const d = Number(days);
+  if (!(d >= FRUGAL_MIN_SPAN_DAYS)) return 0;
+  const span = Math.min(d, MAX_SPAN_DAYS);
+  const u = typeof usage === "number" ? usage : NaN;
+  if (!(Number.isFinite(u) && u >= (FRUGAL_FLOOR_PER_DAY[utility] ?? 0) * span) || u > limit * span) return 0;
+  return +(FRUGAL_B3TR_PER_DAY * span).toFixed(2);
+}
+
 // `perDay`: the target per day for this meter (targetFor); the flat one without it.
 export function computeReward(utility, usage, days = 1, perDay = null) {
   const span = Math.min(Math.max(Number(days) > 0 ? Number(days) : 1, MIN_SPAN_DAYS), MAX_SPAN_DAYS);
@@ -176,7 +203,7 @@ export function computeReward(utility, usage, days = 1, perDay = null) {
   if (SAVING_UTILS.has(utility)) {
     const target = Number.isFinite(Number(perDay)) && perDay != null ? Number(perDay) : (USAGE_BENCHMARK[utility] ?? 0);
     const saved = Math.max(0, target * span - usage);
-    amount = base + saved * rate;
+    amount = base + saved * rate + frugalBonus(utility, usage, span);
   } else {
     // solar / production meters: reward the clean energy produced
     amount = base + Math.max(0, usage) * rate;

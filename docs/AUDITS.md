@@ -94,6 +94,12 @@ touch the money path or fraud checks:
   for a sudden fall after unusually high use.
 - **22 December 2026, #304:** the flat 8 kWh now holds for a household's first
   7 measured days instead of 14; the cap and the flags are unchanged.
+- **23 December 2026, #308:** staying frugal counts too. The own target falls with
+  the household's average, so a home already at 3 kWh a day had almost nothing
+  left to save. At or under 5 kWh a day now pays 1 B3TR a day on top of the
+  saving, inside the 4 B3TR ceiling, but not under 1 kWh a day (an empty house
+  would otherwise earn for nothing), and is written on chain apart from it
+  (`frugalB3tr`), so the saving claimed as impact stays only what was saved.
 - **11 December 2026, #269:** a reading far below the household's own pattern
   (under 40% of its own average, over at least 18 hours) is flagged for review.
 

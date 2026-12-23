@@ -139,6 +139,7 @@ export default {
     "today.target.capped": "Kendi ortalamanın %90'ı; ortalama günde en fazla {cap} {unit} sayılır.",
     "today.target.flat": "Başta herkes için aynı. Kendi hedefin (ortalamanın %90'ı) {left} ölçülen gün daha sonra başlar.",
     "today.target.how": "Bir günde daha az kullan; hedefin altındaki her {unit} sana {rate} B3TR kazandırır.",
+    "today.target.frugal": "Günde en fazla {limit} {unit} kullanırsan günde ayrıca {bonus} B3TR alırsın.",
     "when.today": "bugün {time}",
     "when.yesterday": "dün {time}",
     "when.tomorrow": "yarın {time}",
@@ -177,10 +178,12 @@ export default {
     "m.rate.near": "Ödül yok — neredeyse hiç kullanım kaydedilmedi",
     "m.rate.saved": "{saved} {unit} tasarruf × {rate} B3TR (hedef ≤ {bench} {unit})",
     "m.rate.none": "Tasarruf yok — {used} {unit} kullanıldı, hedef ≤ {bench} {unit}. Kaydedildi, ödül yok",
+    "m.rate.noneFrugal": "Tasarruf yok — {used} {unit} kullanıldı, hedef ≤ {bench} {unit}",
     "m.impossible.t": "Bu kabul edilmeyecek",
     "m.impossible.d": "İki okuma arasında {used} {unit}, kimsenin kullanamayacağı kadar fazla — en fazla {max} {unit} sayılabilir. Bu genelde başlangıç noktanın tek bir tarife değerini, bu okumanın ise ikisini birden kapsadığı anlamına gelir. Yine de fotoğrafı çekip gönder: ikisini eşitleyen tek seferlik bir düzeltme önerilecek.",
     "m.estimate": "Tahmini Ödül",
     "m.useLess": "Az kullan, çok kazan · {rate}",
+    "m.frugal": "Günde en fazla {limit} {unit} kullandığın için +{bonus} B3TR",
     "m.firstSets": "İlk okuma başlangıç noktanı belirler · tasarruflar bir sonrakinden itibaren ödenir",
     "m.shared": "Bu haftanın B3TR'si herkes arasında paylaşılıyor: ödüller %{pct} oranında",
     "m.nearZero": "Son okumandan bu yana neredeyse hiç kullanım yok — bu, ödülsüz olarak kaydedilir. Sayıyı kontrol eder misin?",
@@ -746,7 +749,7 @@ export default {
       },
       {
         "t": "B3TR kazan",
-        "d": "Hedefin (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, testnet'te B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et."
+        "d": "Hedefin (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, testnet'te B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et. Günde en fazla 5 kWh kullanırsan, tasarruf olmasa bile her okuma günde ayrıca 1 B3TR kazandırır."
       }
     ],
     "faqs": [
@@ -776,7 +779,7 @@ export default {
       },
       {
         "q": "Gönderdim ama B3TR almadım — neden?",
-        "a": "İlk okuman yalnızca başlangıç noktanı belirler; hedefi (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) ya da daha fazlasını kullandığın bir okuma ise ödülsüz kaydedilir — B3TR yalnızca tasarruf edilen kWh'den gelir. Tamamen mi reddedildi? En yaygın nedenler: yeni okuma bir öncekinden yüksek değil, fotoğraf daha önce kullanılmış ya da o sayaç için bekleme süresi devam ediyor. Bu telefonda daha önce başka bir cüzdana mı ödeme yapıldı? Bir kişi, bir cüzdan: bir telefonda yalnızca ilk cüzdan kazanabilir. Gerçek bir sayacın yeni bir fotoğrafını çekmeyi dene."
+        "a": "İlk okuman yalnızca başlangıç noktanı belirler; hedefi (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) ya da daha fazlasını kullandığın bir okuma ise ödülsüz kaydedilir — B3TR yalnızca tasarruf edilen kWh'den gelir. Günde en fazla 5 kWh kullanırsan, tasarruf olmasa bile her okuma günde ayrıca 1 B3TR kazandırır. Tamamen mi reddedildi? En yaygın nedenler: yeni okuma bir öncekinden yüksek değil, fotoğraf daha önce kullanılmış ya da o sayaç için bekleme süresi devam ediyor. Bu telefonda daha önce başka bir cüzdana mı ödeme yapıldı? Bir kişi, bir cüzdan: bir telefonda yalnızca ilk cüzdan kazanabilir. Gerçek bir sayacın yeni bir fotoğrafını çekmeyi dene."
       },
       {
         "q": "Uygulamayı kimler kullanabilir?",
@@ -814,7 +817,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Bağlan'a dokun ve VeWorld'ü (Mainnet'e ayarlı) veya WalletConnect'i aç.",
-    "earn": "Hedefin (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, kendi cüzdanına gerçek B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et.",
+    "earn": "Hedefin (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, kendi cüzdanına gerçek B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et. Günde en fazla 5 kWh kullanırsan, tasarruf olmasa bile her okuma günde ayrıca 1 B3TR kazandırır.",
     "real": "Evet. Uygulama VeChain mainnet üzerinde çalışıyor: kazandığın B3TR'ler kendi cüzdanındaki gerçek token'lar. Tasarruf edilen kWh başına miktar, haftalık VeBetterDAO bütçesine bağlıdır.",
     "wallet": "VeWorld'ün Mainnet'e ayarlı olduğundan emin ol. Mobilde uygulama içi tarayıcıyı veya WalletConnect QR kodunu kullan."
   },

@@ -33,6 +33,15 @@ checks it and pays out on-chain.
   7 measured days, then 90% of the household's own daily average over the last 30
   days (that average capped at 20 kWh a day). Every B3TR is kWh saved × 0.61. There is no fixed amount for submitting; a reading that saves
   nothing is recorded (it is the starting point for the next) but not paid.
+- Staying frugal counts too: a household that stays at or under 5 kWh a day
+  (an average Dutch home uses about 7) gets 1 B3TR per day the reading covers on
+  top of its saving, within the same 4 B3TR per reading. Its own target falls with
+  its average, so without this an already frugal home had nothing left to earn.
+  Not over a few hours (at least 18 hours), and not under 1 kWh a day (a lived-in
+  home runs at least a fridge; less is an empty house), and
+  written on chain apart from the saving (`frugalB3tr`). `FRUGAL_KWH_PER_DAY` and
+  `FRUGAL_B3TR_PER_DAY` (0 switches it off); `/health` → `rules.frugalKwhPerDay`,
+  `rules.frugalPerDay`.
   Almost no usage (under 0.1 kWh a day) is recorded without a reward and flagged:
   that is a stale or repeated reading, not a saving.
 - A meter's **first** reading only sets the starting point and pays nothing;

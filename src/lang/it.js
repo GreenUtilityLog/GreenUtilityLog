@@ -139,6 +139,7 @@ export default {
     "today.target.capped": "Il 90% della tua media, che conta fino a {cap} {unit} al giorno.",
     "today.target.flat": "All'inizio uguale per tutti. Il tuo obiettivo personale (il 90% della tua media) parte dopo altri {left} giorni misurati.",
     "today.target.how": "Consuma meno in un giorno e ogni {unit} sotto l'obiettivo ti dà {rate} B3TR.",
+    "today.target.frugal": "Resta a {limit} {unit} al giorno o meno e ricevi anche {bonus} B3TR al giorno.",
     "when.today": "oggi {time}",
     "when.yesterday": "ieri {time}",
     "when.tomorrow": "domani {time}",
@@ -177,10 +178,12 @@ export default {
     "m.rate.near": "Nessuna ricompensa — consumo quasi nullo",
     "m.rate.saved": "{saved} {unit} risparmiati × {rate} B3TR (obiettivo ≤ {bench} {unit})",
     "m.rate.none": "Nessun risparmio — hai usato {used} {unit}, l'obiettivo è ≤ {bench} {unit}. Registrata, senza ricompensa",
+    "m.rate.noneFrugal": "Nessun risparmio — hai usato {used} {unit}, l'obiettivo è ≤ {bench} {unit}",
     "m.impossible.t": "Questa lettura non sarà accettata",
     "m.impossible.d": "{used} {unit} tra due letture sono più di quanto chiunque consumi — il massimo conteggiabile è {max} {unit}. Di solito significa che il tuo punto di partenza copre un solo registro tariffario, mentre questa lettura li copre entrambi. Scatta comunque la foto e invia: ti verrà proposta una correzione una tantum che li allinea.",
     "m.estimate": "Ricompensa stimata",
     "m.useLess": "Consuma meno, guadagna di più · {rate}",
+    "m.frugal": "+{bonus} B3TR perché resti a {limit} {unit} al giorno o meno",
     "m.firstSets": "La prima lettura fissa il tuo punto di partenza · il risparmio viene pagato dalla successiva",
     "m.shared": "I B3TR di questa settimana sono condivisi da tutti: ricompense al {pct}%",
     "m.nearZero": "Consumo quasi nullo dalla tua ultima lettura — viene registrata senza ricompensa. Vuoi controllare il numero?",
@@ -746,7 +749,7 @@ export default {
       },
       {
         "t": "Guadagna B3TR",
-        "d": "Ogni kWh che consumi sotto l'obiettivo (8 kWh al giorno nei primi 7 giorni, poi il 90% della tua media degli ultimi 30 giorni) ti fa guadagnare B3TR su Testnet. La prima lettura fissa il tuo punto di partenza; una lettura senza risparmio viene registrata, ma non premiata. Segui il tuo totale nella Home e la tua posizione nella Classifica."
+        "d": "Ogni kWh che consumi sotto l'obiettivo (8 kWh al giorno nei primi 7 giorni, poi il 90% della tua media degli ultimi 30 giorni) ti fa guadagnare B3TR su Testnet. La prima lettura fissa il tuo punto di partenza; una lettura senza risparmio viene registrata, ma non premiata. Segui il tuo totale nella Home e la tua posizione nella Classifica. Se resti a 5 kWh al giorno o meno, ogni lettura ti dà anche 1 B3TR al giorno, anche senza risparmio."
       }
     ],
     "faqs": [
@@ -776,7 +779,7 @@ export default {
       },
       {
         "q": "Ho inviato ma non ho ricevuto B3TR — perché?",
-        "a": "La tua prima lettura fissa solo il punto di partenza, e una lettura in cui hai consumato quanto l'obiettivo (8 kWh al giorno nei primi 7 giorni, poi il 90% della tua media degli ultimi 30 giorni) o di più viene registrata senza ricompensa — i B3TR arrivano solo dai kWh risparmiati. Invio rifiutato del tutto? I motivi più comuni: la nuova lettura non è più alta dell'ultima, la foto era già stata usata, oppure è attiva un'attesa per quell'utenza. Su questo telefono è già stato pagato un altro wallet? Una persona, un wallet: solo il primo wallet su un telefono può guadagnare. Prova con una foto nuova di un contatore vero."
+        "a": "La tua prima lettura fissa solo il punto di partenza, e una lettura in cui hai consumato quanto l'obiettivo (8 kWh al giorno nei primi 7 giorni, poi il 90% della tua media degli ultimi 30 giorni) o di più viene registrata senza ricompensa — i B3TR arrivano solo dai kWh risparmiati. Se resti a 5 kWh al giorno o meno, ogni lettura ti dà anche 1 B3TR al giorno, anche senza risparmio. Invio rifiutato del tutto? I motivi più comuni: la nuova lettura non è più alta dell'ultima, la foto era già stata usata, oppure è attiva un'attesa per quell'utenza. Su questo telefono è già stato pagato un altro wallet? Una persona, un wallet: solo il primo wallet su un telefono può guadagnare. Prova con una foto nuova di un contatore vero."
       },
       {
         "q": "Chi può usare l'app?",
@@ -814,7 +817,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Tocca Connetti e apri VeWorld (impostato su Mainnet) o WalletConnect.",
-    "earn": "Ogni kWh che consumi sotto l'obiettivo (8 kWh al giorno nei primi 7 giorni, poi il 90% della tua media degli ultimi 30 giorni) ti fa guadagnare B3TR veri nel tuo wallet. La prima lettura fissa il tuo punto di partenza; una lettura senza risparmio viene registrata, ma non premiata. Segui il tuo totale nella Home e la tua posizione nella Classifica.",
+    "earn": "Ogni kWh che consumi sotto l'obiettivo (8 kWh al giorno nei primi 7 giorni, poi il 90% della tua media degli ultimi 30 giorni) ti fa guadagnare B3TR veri nel tuo wallet. La prima lettura fissa il tuo punto di partenza; una lettura senza risparmio viene registrata, ma non premiata. Segui il tuo totale nella Home e la tua posizione nella Classifica. Se resti a 5 kWh al giorno o meno, ogni lettura ti dà anche 1 B3TR al giorno, anche senza risparmio.",
     "real": "Sì. L'app gira su VeChain Mainnet: i B3TR che guadagni sono token veri nel tuo wallet. L'importo per kWh risparmiato segue il budget settimanale di VeBetterDAO.",
     "wallet": "Assicurati che VeWorld sia impostato su Mainnet. Da telefono, usa il browser interno dell'app o il QR di WalletConnect."
   },
