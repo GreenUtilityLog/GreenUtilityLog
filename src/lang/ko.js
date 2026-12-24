@@ -88,6 +88,8 @@ export default {
     "home.vote.keep": "투표하면 다음 주에도 보상이 계속돼요.",
     "home.vote.cta": "지금 투표",
     "home.vote.later": "나중에",
+    "home.paid.now": "방금 한 가정에 지급됨",
+    "home.paid.last": "최근 한 가정에 지급됨",
     "home.total": "총 B3TR 적립",
     "home.inWallet": "지갑 잔액: {amount} B3TR · ",
     "home.powered": "VeBetterDAO 제공",

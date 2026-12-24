@@ -88,6 +88,8 @@ export default {
     "home.vote.keep": "投票すると、来週も報酬を受け取り続けられます。",
     "home.vote.cta": "今すぐ投票",
     "home.vote.later": "あとで",
+    "home.paid.now": "ある家庭にたった今支払い",
+    "home.paid.last": "ある家庭への最新の支払い",
     "home.total": "獲得した B3TR の合計",
     "home.inWallet": "ウォレット内：{amount} B3TR · ",
     "home.powered": "Powered by VeBetterDAO",

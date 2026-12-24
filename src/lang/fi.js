@@ -88,6 +88,8 @@ export default {
     "home.vote.keep": "Äänestämällä saat palkkioita myös ensi viikolla.",
     "home.vote.cta": "Äänestä nyt",
     "home.vote.later": "Myöhemmin",
+    "home.paid.now": "Juuri maksettu kotitaloudelle",
+    "home.paid.last": "Viimeisin maksu kotitaloudelle",
     "home.total": "B3TR ansaittu yhteensä",
     "home.inWallet": "Lompakossasi: {amount} B3TR · ",
     "home.powered": "Mahdollistajana VeBetterDAO",

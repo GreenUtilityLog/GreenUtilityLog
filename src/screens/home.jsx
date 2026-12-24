@@ -1,6 +1,7 @@
-import { DARK, GM_PAGE, UTIL_ICONS, VOTE_LATER_KEY, fetchT, getColorBg, noLeadEmoji, utilName, validDeviceToken } from "../App.jsx";
+import { ACTIVE_NODE, CONTRACTS, DARK, GM_PAGE, UTIL_ICONS, VEBETTER_APP_ID, VOTE_LATER_KEY, fetchT, getColorBg, noLeadEmoji, utilName, validDeviceToken } from "../App.jsx";
 import { SERVER_NEXT_AT } from "../lib/cooldown.js";
-import { fmtWhen, nf, subTs } from "../lib/format.js";
+import { fetchLatestPayout } from "../leaderboard.js";
+import { fmtWhen, nf, payoutLine, subTs } from "../lib/format.js";
 import { RULES, UTILS, countReadingDays, levelFor, levelName, nextReadingAt, nfTarget, oneRegisterSuspect } from "../lib/rules.js";
 import { getLang, t, weekdayInitials } from "../i18n.js";
 import { NETWORK, REWARD_API } from "../network.js";
@@ -177,6 +178,45 @@ export function VoteReminder({ vote, wallet, T }) {
   );
 }
 
+// The app's newest payout to anyone, from the chain: "Just paid to a household
+// +0.61 B3TR · 1 min. ago". Read again every minute, only while the app is on screen.
+// Kept outside the component, so going back to Home shows it at once.
+const PAYOUT_EVERY_MS = 60000;
+let payoutSeen = null;
+let payoutReadAt = 0;
+export function LatestPayout({ T }) {
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    const ac = new AbortController();
+    const look = async () => {
+      if (document.visibilityState === "hidden") return;
+      redraw((n) => n + 1); // "1 min. ago" moves on, also when nothing new was paid
+      if (Date.now() - payoutReadAt < PAYOUT_EVERY_MS - 1000) return;
+      payoutReadAt = Date.now();
+      try {
+        payoutSeen = await fetchLatestPayout({ node: ACTIVE_NODE, contract: CONTRACTS.X2EarnRewardsPool, appId: VEBETTER_APP_ID, signal: ac.signal });
+        redraw((n) => n + 1);
+      } catch {
+        // Left the screen halfway: the next visit asks again right away. A node that
+        // doesn't answer: the last one stays, and the next minute tries again.
+        if (ac.signal.aborted) payoutReadAt = 0;
+      }
+    };
+    look();
+    const id = setInterval(look, PAYOUT_EVERY_MS);
+    document.addEventListener("visibilitychange", look);
+    return () => { ac.abort(); clearInterval(id); document.removeEventListener("visibilitychange", look); };
+  }, []);
+  const line = payoutLine(payoutSeen);
+  if (!line) return null;
+  return (
+    <div data-latest-payout={line.fresh ? "fresh" : "earlier"} style={{ margin: "0 14px 14px", padding: "10px 12px", borderRadius: 10, background: T.card, border: `1px solid ${T.border}`, display: "flex", alignItems: "center", gap: 10, fontSize: 12, lineHeight: 1.45, color: T.textMid }}>
+      <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: line.fresh ? T.green3 : T.border }} />
+      <span style={{ minWidth: 0 }}>{t(line.fresh ? "home.paid.now" : "home.paid.last")} <b style={{ color: T.text, whiteSpace: "nowrap" }}>+{line.amount} B3TR</b> · <span style={{ whiteSpace: "nowrap" }}>{line.ago}</span></span>
+    </div>
+  );
+}
+
 export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onOpenReader, vote, target, T }) {
   return (
     <>
@@ -202,6 +242,7 @@ export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onO
 
       <TodayPanel subs={subs} wallet={wallet} setTab={setTab} onOpenReader={onOpenReader} T={T} />
       {wallet && <TargetCard target={target} T={T} />}
+      <LatestPayout T={T} />
       
       <div className="hero">
         <div className="hero-label">{t("home.total")}</div>

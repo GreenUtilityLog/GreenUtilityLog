@@ -88,6 +88,8 @@ export default {
     "home.vote.keep": "Når du stemmer, får du belønninger også neste uke.",
     "home.vote.cta": "Stem nå",
     "home.vote.later": "Senere",
+    "home.paid.now": "Nettopp utbetalt til en husholdning",
+    "home.paid.last": "Siste utbetaling til en husholdning",
     "home.total": "B3TR tjent totalt",
     "home.inWallet": "I lommeboken: {amount} B3TR · ",
     "home.powered": "Drevet av VeBetterDAO",

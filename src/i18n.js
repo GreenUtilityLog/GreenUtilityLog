@@ -189,6 +189,8 @@ const ROWS = [
   ["home.vote.keep", "Voting also keeps your rewards going next week.", "Wie stemt, blijft volgende week ook beloningen ontvangen.", "Wer abstimmt, bekommt auch nächste Woche weiter Belohnungen.", "Voter vous permet aussi de continuer à gagner la semaine prochaine.", "Votar también mantiene tus recompensas la próxima semana."],
   ["home.vote.cta", "Vote now", "Nu stemmen", "Jetzt abstimmen", "Voter maintenant", "Votar ahora"],
   ["home.vote.later", "Later", "Later", "Später", "Plus tard", "Más tarde"],
+  ["home.paid.now", "Just paid to a household", "Net uitbetaald aan een huishouden", "Gerade an einen Haushalt ausgezahlt", "Vient d'être versé à un foyer", "Recién pagado a un hogar"],
+  ["home.paid.last", "Latest payout to a household", "Laatste uitbetaling aan een huishouden", "Letzte Auszahlung an einen Haushalt", "Dernier versement à un foyer", "Último pago a un hogar"],
   ["home.total", "Total B3TR Earned", "Totaal verdiend", "Insgesamt verdient", "Total gagné", "Total ganado"],
   ["home.inWallet", "In your wallet: {amount} B3TR · ", "In je wallet: {amount} B3TR · ", "In deiner Wallet: {amount} B3TR · ", "Dans votre wallet : {amount} B3TR · ", "En tu wallet: {amount} B3TR · "],
   ["home.powered", "Powered by VeBetterDAO", "Powered by VeBetterDAO", "Powered by VeBetterDAO", "Propulsé par VeBetterDAO", "Impulsado por VeBetterDAO"],

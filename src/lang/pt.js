@@ -88,6 +88,8 @@ export default {
     "home.vote.keep": "Ao votar, continuas a receber recompensas na próxima semana.",
     "home.vote.cta": "Votar agora",
     "home.vote.later": "Mais tarde",
+    "home.paid.now": "Acabado de pagar a uma família",
+    "home.paid.last": "Último pagamento a uma família",
     "home.total": "Total de B3TR ganhos",
     "home.inWallet": "Na tua carteira: {amount} B3TR · ",
     "home.powered": "Com a tecnologia da VeBetterDAO",

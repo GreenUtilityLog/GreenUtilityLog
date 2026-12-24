@@ -189,7 +189,7 @@ VeChain reageerde op 11-12 met vragen en wijzigingen; het antwoord is dezelfde d
 
 ## Later, als de app loopt (ideeën uit HangnDry, november)
 - [x] Klassement met "Deze week / Altijd" (standaard deze week, vanaf maandag 00:00) en per wallet de reeks (🔥 dagen op rij met een uitbetaling), uit de chain; in 20 talen
-- [ ] Live teller "Net uitbetaald +x B3TR · 1 min geleden" uit de chain
+- [x] Live regel op Home: "Net uitbetaald aan een huishouden +x B3TR · 1 min geleden", elke minuut uit de chain; na een uur "Laatste uitbetaling", na twee dagen weg. Zonder adres (#318)
 - [ ] Eenmalige B3TR-bonus per niveau (Vonk, Vlam, Zonnestraal, Groene centrale), met plafond, via de bestaande uitbetaling; bedragen nog kiezen
 - [ ] Reeksbonus per week (bijv. +5–10%), binnen het weekbudget; anti-farming (één wallet per telefoon, meter, foto) moet overeind blijven
 - [x] Teller "x van y inzendingen deze week" / wachttijd zichtbaar op Home: staat er sinds de lancering (28-11) in het Vandaag-paneel. "Deze week" met "x van 7 dagen", "Volgende beloning mogelijk" en een staaf per dag. Telt dagen met een uitbetaling, niet ingestuurde standen (afgevinkt 24-12, #313)

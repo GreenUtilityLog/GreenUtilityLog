@@ -88,6 +88,8 @@ export default {
     "home.vote.keep": "Votând, primești recompense și săptămâna viitoare.",
     "home.vote.cta": "Votează acum",
     "home.vote.later": "Mai târziu",
+    "home.paid.now": "Tocmai plătit unei gospodării",
+    "home.paid.last": "Ultima plată către o gospodărie",
     "home.total": "Total B3TR câștigat",
     "home.inWallet": "În portofel: {amount} B3TR · ",
     "home.powered": "Susținut de VeBetterDAO",

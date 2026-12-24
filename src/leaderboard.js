@@ -171,6 +171,32 @@ async function readLeaderboard({ node, contract, appId, max }) {
   return { ok: true, rows, truncated };
 }
 
+// The newest payout of the app, for the line on Home: { b3tr, at (ms), tx }, or null
+// when there is none. One event, not the whole board, so Home can ask every minute.
+export async function fetchLatestPayout({ node, contract, appId, signal } = {}) {
+  if (!node || !contract || isUnsetAppId(appId)) return null;
+  const to = await bestBlockNumber(node, signal);
+  const res = await fetch(`${node}/logs/event`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      range: { unit: "block", from: 0, to },
+      options: { offset: 0, limit: 1 },
+      criteriaSet: [{ address: contract, topic0: REWARD_TOPIC, topic1: appId }],
+      order: "desc",
+    }),
+    signal,
+  });
+  if (!res.ok) throw new Error(`logs/event responded ${res.status}`);
+  const log = (await res.json())?.[0];
+  if (!log) return null;
+  return {
+    b3tr: Number(decodeRewardData(log.data).amount / 10n ** 14n) / 1e4,
+    at: (log.meta?.blockTimestamp || 0) * 1000,
+    tx: `${log.meta?.txID || ""}-${log.meta?.clauseIndex ?? 0}`,
+  };
+}
+
 // Reconstruct one wallet's full submission history straight from chain by
 // decoding the proof JSON we wrote into each RewardDistributed event. This lets
 // the app restore a user's earnings, history and streak on any device — the

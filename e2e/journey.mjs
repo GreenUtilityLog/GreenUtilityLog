@@ -603,6 +603,8 @@ await step("Home, History and Progress show it", async () => {
   assert.doesNotMatch(await text(), /\btier\b/i, "no app tier on Home");
   // The app's level, by readings sent in: one reading so far is the first level.
   assert.match(await text(), /Drop \| level/i, "the level on Home");
+  // Nobody was paid on this chain yet: no line about a latest payout.
+  assert.equal(await page.locator("[data-latest-payout]").count(), 0, "no payout, no line");
   // No reader yet: Home invites one without promising "no photos" — a reader's
   // payouts still need one photo every 30 days (audit, 20 December).
   assert.match(await text(), /one photo a month is enough/, "the reader card says a photo a month");
@@ -1152,6 +1154,13 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     // first look at the board already reads this clock.
     await page.clock.setFixedTime(now);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+    // Home's line about the app's newest payout, read from the same chain: the
+    // newcomer's 1.5 B3TR, this very moment. No address on it.
+    const live = page.locator("[data-latest-payout]");
+    await live.waitFor({ timeout: 10000 });
+    await shot("13b-latest-payout");
+    assert.equal(await live.getAttribute("data-latest-payout"), "fresh");
+    assert.equal((await live.innerText()).trim(), "Net uitbetaald aan een huishouden +1,50 B3TR · nu");
     await page.locator(".bnav button").nth(2).click(); await wait(2500);
     const top = page.locator('[data-board="top"]');
     await top.waitFor({ timeout: 10000 });

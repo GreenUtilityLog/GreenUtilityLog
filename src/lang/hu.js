@@ -88,6 +88,8 @@ export default {
     "home.vote.keep": "Ha szavazol, jövő héten is kapsz jutalmat.",
     "home.vote.cta": "Szavazok most",
     "home.vote.later": "Később",
+    "home.paid.now": "Most fizettük ki egy háztartásnak",
+    "home.paid.last": "Legutóbbi kifizetés egy háztartásnak",
     "home.total": "Összes szerzett B3TR",
     "home.inWallet": "A tárcádban: {amount} B3TR · ",
     "home.powered": "A VeBetterDAO támogatásával",

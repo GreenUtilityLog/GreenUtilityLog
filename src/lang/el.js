@@ -88,6 +88,8 @@ export default {
     "home.vote.keep": "Με την ψήφο σου συνεχίζεις να κερδίζεις και την επόμενη εβδομάδα.",
     "home.vote.cta": "Ψήφισε τώρα",
     "home.vote.later": "Αργότερα",
+    "home.paid.now": "Μόλις πληρώθηκε σε ένα νοικοκυριό",
+    "home.paid.last": "Τελευταία πληρωμή σε ένα νοικοκυριό",
     "home.total": "Συνολικά B3TR που κέρδισες",
     "home.inWallet": "Στο πορτοφόλι σου: {amount} B3TR · ",
     "home.powered": "Με την υποστήριξη του VeBetterDAO",

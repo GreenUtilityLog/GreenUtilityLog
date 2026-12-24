@@ -88,6 +88,8 @@ export default {
     "home.vote.keep": "Oy vermek, gelecek hafta da ödül almaya devam etmeni sağlar.",
     "home.vote.cta": "Şimdi oy ver",
     "home.vote.later": "Sonra",
+    "home.paid.now": "Az önce bir haneye ödendi",
+    "home.paid.last": "Bir haneye yapılan son ödeme",
     "home.total": "Kazanılan Toplam B3TR",
     "home.inWallet": "Cüzdanında: {amount} B3TR · ",
     "home.powered": "VeBetterDAO desteğiyle",

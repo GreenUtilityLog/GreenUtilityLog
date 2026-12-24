@@ -88,6 +88,8 @@ export default {
     "home.vote.keep": "Glasanjem nastavljaš primati nagrade i sljedeći tjedan.",
     "home.vote.cta": "Glasaj sada",
     "home.vote.later": "Kasnije",
+    "home.paid.now": "Upravo isplaćeno kućanstvu",
+    "home.paid.last": "Zadnja isplata kućanstvu",
     "home.total": "Ukupno zarađeno B3TR",
     "home.inWallet": "U novčaniku: {amount} B3TR · ",
     "home.powered": "Pokreće VeBetterDAO",
