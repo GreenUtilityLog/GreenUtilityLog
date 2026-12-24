@@ -216,6 +216,8 @@ export default {
     "v.align.short": "Indram kun talrækken, og scan",
     "v.align.long": "Indram KUN talrækken (f.eks. 003755) — udelad al tekst over eller under den",
     "v.whole": "Hele billedet",
+    "v.crop.frame": "Ramme om aflæsningen",
+    "v.crop.keys": "Piletasterne flytter rammen, Shift + piletaster ændrer størrelsen, Enter scanner.",
     "v.scan": "Scan dette område",
     "v.retake": "Tag igen",
     "v.retakePhoto": "Tag billedet igen",

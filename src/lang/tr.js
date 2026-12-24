@@ -216,6 +216,8 @@ export default {
     "v.align.short": "Yalnızca rakam satırını çerçevele, sonra tara",
     "v.align.long": "YALNIZCA rakam satırını çerçevele (örn. 003755) — üstündeki veya altındaki yazıları dışarıda bırak",
     "v.whole": "Tüm fotoğraf",
+    "v.crop.frame": "Okumanın etrafındaki çerçeve",
+    "v.crop.keys": "Ok tuşları çerçeveyi taşır, Shift + ok tuşları boyutunu değiştirir, Enter tarar.",
     "v.scan": "Bu alanı tara",
     "v.retake": "Tekrar çek",
     "v.retakePhoto": "Fotoğrafı tekrar çek",

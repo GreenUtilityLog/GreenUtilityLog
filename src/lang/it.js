@@ -216,6 +216,8 @@ export default {
     "v.align.short": "Inquadra solo la riga di cifre, poi scansiona",
     "v.align.long": "Inquadra SOLO la riga di cifre (es. 003755) — lascia fuori qualsiasi testo sopra o sotto",
     "v.whole": "Foto intera",
+    "v.crop.frame": "Riquadro attorno alla lettura",
+    "v.crop.keys": "Le frecce spostano il riquadro, Maiusc + frecce lo ridimensionano, Invio scansiona.",
     "v.scan": "Scansiona quest'area",
     "v.retake": "Rifai",
     "v.retakePhoto": "Rifai la foto",

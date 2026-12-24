@@ -216,6 +216,8 @@ export default {
     "v.align.short": "Enquadra só a linha dos dígitos e lê",
     "v.align.long": "Enquadra SÓ a linha dos dígitos (p. ex. 003755) — deixa de fora qualquer texto por cima ou por baixo",
     "v.whole": "Foto inteira",
+    "v.crop.frame": "Moldura à volta da leitura",
+    "v.crop.keys": "As setas movem a moldura, Shift + setas mudam o tamanho, Enter lê.",
     "v.scan": "Ler esta área",
     "v.retake": "Repetir",
     "v.retakePhoto": "Repetir foto",

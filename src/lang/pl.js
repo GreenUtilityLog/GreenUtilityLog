@@ -216,6 +216,8 @@ export default {
     "v.align.short": "Zaznacz tylko rząd cyfr, potem skanuj",
     "v.align.long": "Zaznacz TYLKO rząd cyfr (np. 003755) — bez tekstu nad nim i pod nim",
     "v.whole": "Całe zdjęcie",
+    "v.crop.frame": "Ramka wokół odczytu",
+    "v.crop.keys": "Strzałki przesuwają ramkę, Shift + strzałki zmieniają jej rozmiar, Enter skanuje.",
     "v.scan": "Skanuj ten obszar",
     "v.retake": "Powtórz",
     "v.retakePhoto": "Zrób zdjęcie ponownie",

@@ -216,6 +216,8 @@ export default {
     "v.align.short": "Uokviri samo vrstico s številkami, nato skeniraj",
     "v.align.long": "Uokviri SAMO vrstico s številkami (npr. 003755) — brez besedila nad ali pod njo",
     "v.whole": "Cela fotografija",
+    "v.crop.frame": "Okvir okoli odčitka",
+    "v.crop.keys": "Puščične tipke premikajo okvir, Shift + puščične tipke mu spremenijo velikost, Enter skenira.",
     "v.scan": "Skeniraj to območje",
     "v.retake": "Ponovi",
     "v.retakePhoto": "Ponovno fotografiraj",

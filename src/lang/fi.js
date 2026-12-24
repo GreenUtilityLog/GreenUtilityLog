@@ -216,6 +216,8 @@ export default {
     "v.align.short": "Rajaa vain numerorivi ja skannaa",
     "v.align.long": "Rajaa VAIN numerorivi (esim. 003755) — jätä pois kaikki teksti sen ylä- ja alapuolelta",
     "v.whole": "Koko kuva",
+    "v.crop.frame": "Kehys lukeman ympärillä",
+    "v.crop.keys": "Nuolinäppäimet siirtävät kehystä, Vaihto + nuolinäppäimet muuttavat sen kokoa, Enter skannaa.",
     "v.scan": "Skannaa tämä alue",
     "v.retake": "Ota uudelleen",
     "v.retakePhoto": "Ota kuva uudelleen",

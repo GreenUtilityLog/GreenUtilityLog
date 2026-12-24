@@ -216,6 +216,8 @@ export default {
     "v.align.short": "숫자 줄만 박스로 선택한 뒤 스캔하세요",
     "v.align.long": "숫자 줄만 박스로 선택하세요(예: 003755). 위아래 글자는 빼 주세요",
     "v.whole": "전체 사진",
+    "v.crop.frame": "검침값을 둘러싼 박스",
+    "v.crop.keys": "화살표 키로 박스를 옮기고, Shift + 화살표 키로 크기를 바꾸고, Enter로 스캔합니다.",
     "v.scan": "이 영역 스캔",
     "v.retake": "다시 찍기",
     "v.retakePhoto": "사진 다시 찍기",

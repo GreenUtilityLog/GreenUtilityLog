@@ -319,6 +319,8 @@ const ROWS = [
   ["v.align.short", "Box only the digits row, then scan", "Kader alleen de rij cijfers in en scan", "Rahme nur die Ziffernreihe ein und scanne", "Encadrez seulement la ligne de chiffres, puis scannez", "Encuadra solo la fila de cifras y escanea"],
   ["v.align.long", "Box ONLY the digits row (e.g. 003755) — leave out any text above or below it", "Kader ALLEEN de rij cijfers in (bv. 003755) — laat tekst erboven of eronder weg", "Rahme NUR die Ziffernreihe ein (z. B. 003755) — ohne Text darüber oder darunter", "Encadrez UNIQUEMENT la ligne de chiffres (ex. 003755) — sans le texte au-dessus ou en dessous", "Encuadra SOLO la fila de cifras (p. ej. 003755) — sin el texto de arriba o abajo"],
   ["v.whole", "Whole photo", "Hele foto", "Ganzes Foto", "Photo entière", "Foto entera"],
+  ["v.crop.frame", "Frame around the reading", "Kader om de stand", "Rahmen um den Stand", "Cadre autour du relevé", "Marco alrededor de la lectura"],
+  ["v.crop.keys", "Arrow keys move the frame, Shift + arrow keys resize it, Enter scans.", "Pijltjestoetsen verplaatsen het kader, Shift + pijltjestoetsen maken het groter of kleiner, Enter scant.", "Pfeiltasten verschieben den Rahmen, Umschalt + Pfeiltasten ändern die Größe, Enter scannt.", "Les flèches déplacent le cadre, Maj + flèches le redimensionnent, Entrée scanne.", "Las flechas mueven el marco, Mayús + flechas cambian su tamaño, Intro escanea."],
   ["v.scan", "Scan this area", "Scan dit deel", "Diesen Bereich scannen", "Scanner cette zone", "Escanear esta zona"],
   ["v.retake", "Retake", "Opnieuw", "Neu aufnehmen", "Reprendre", "Repetir"],
   ["v.retakePhoto", "Retake photo", "Foto opnieuw maken", "Foto neu aufnehmen", "Reprendre la photo", "Repetir la foto"],

@@ -216,6 +216,8 @@ export default {
     "v.align.short": "Uokviri samo red znamenki, pa skeniraj",
     "v.align.long": "Uokviri SAMO red znamenki (npr. 003755) — izostavi tekst iznad ili ispod njega",
     "v.whole": "Cijela fotografija",
+    "v.crop.frame": "Okvir oko očitanja",
+    "v.crop.keys": "Strelice pomiču okvir, Shift + strelice mijenjaju mu veličinu, Enter skenira.",
     "v.scan": "Skeniraj ovo područje",
     "v.retake": "Ponovi",
     "v.retakePhoto": "Ponovi fotografiju",

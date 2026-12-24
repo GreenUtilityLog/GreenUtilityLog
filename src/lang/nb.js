@@ -216,6 +216,8 @@ export default {
     "v.align.short": "Ramme inn bare tallraden, og skann",
     "v.align.long": "Ramme inn BARE tallraden (f.eks. 003755) – ta ikke med tekst over eller under",
     "v.whole": "Hele bildet",
+    "v.crop.frame": "Ramme rundt målerstanden",
+    "v.crop.keys": "Piltastene flytter rammen, Shift + piltaster endrer størrelsen, Enter skanner.",
     "v.scan": "Skann dette området",
     "v.retake": "Ta på nytt",
     "v.retakePhoto": "Ta bildet på nytt",

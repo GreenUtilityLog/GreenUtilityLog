@@ -216,6 +216,8 @@ export default {
     "v.align.short": "Încadrează doar rândul de cifre, apoi scanează",
     "v.align.long": "Încadrează DOAR rândul de cifre (ex. 003755) — lasă afară orice text de deasupra sau de dedesubt",
     "v.whole": "Toată poza",
+    "v.crop.frame": "Chenar în jurul citirii",
+    "v.crop.keys": "Săgețile mută chenarul, Shift + săgeți îi schimbă dimensiunea, Enter scanează.",
     "v.scan": "Scanează zona asta",
     "v.retake": "Refă",
     "v.retakePhoto": "Refă poza",

@@ -216,6 +216,8 @@ export default {
     "v.align.short": "数字の行だけを枠で囲んでスキャン",
     "v.align.long": "数字の行（例：003755）だけを枠で囲んでください。上下の文字は含めないでください",
     "v.whole": "写真全体",
+    "v.crop.frame": "検針値を囲む枠",
+    "v.crop.keys": "矢印キーで枠を移動、Shift + 矢印キーで大きさを変更、Enter でスキャン。",
     "v.scan": "この範囲をスキャン",
     "v.retake": "撮り直す",
     "v.retakePhoto": "写真を撮り直す",

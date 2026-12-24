@@ -1,5 +1,6 @@
-import { HIDDEN_FILE_INPUT, IS_MOBILE, OVERLAY_INSET, checkFileMeta, clampBox, detectScreenshot, hashImage, ocrFullText, photoTooOld, runOCR, uploadablePhoto, useDialog, usedHashes } from "../App.jsx";
+import { HIDDEN_FILE_INPUT, IS_MOBILE, OVERLAY_INSET, checkFileMeta, detectScreenshot, hashImage, ocrFullText, photoTooOld, runOCR, uploadablePhoto, useDialog, usedHashes } from "../App.jsx";
 import { checkPhotoOk, getCooldownRemaining } from "../lib/cooldown.js";
+import { clampBox, cropKey } from "../lib/crop.js";
 import { fmtCooldown } from "../lib/format.js";
 import { meterNoMatches, pickPlausibleReading } from "../lib/reading.js";
 import { checkAnomaly, checkPlausibility, computeSecurityScore, spanDays } from "../lib/rules.js";
@@ -11,13 +12,15 @@ import { COLOR, FONT } from "../theme.js";
 
 // Full-screen "align the reading" step: the user drags/resizes a box over the
 // meter's digits, and only that region is handed to OCR — exactly how purpose-built
-// meter apps avoid reading barcodes/serials/nameplate text. Returns a cropped Blob
+// meter apps avoid reading barcodes/serials/nameplate text. On a phone or tablet with
+// a keyboard the arrow keys do the same (lib/crop.js), Enter scans. Returns a cropped Blob
 // (or null = use the whole photo) to the caller.
 export function MeterCropper({ imgUrl, onCancel, onConfirm }) {
   const dlg = useDialog(onCancel, t("v.align"));
   const imgRef = useRef(null);
   const dRef = useRef(null);            // displayed + natural dimensions
   const drag = useRef(null);
+  const frame = useRef(null);
   const [d, setD] = useState(null);
   const [box, setBox] = useState(null); // {x,y,w,h} in displayed pixels
 
@@ -45,6 +48,11 @@ export function MeterCropper({ imgUrl, onCancel, onConfirm }) {
     setBox({ x: (w - bw) / 2, y: (h - bh) / 2, w: bw, h: bh });
   };
 
+  // The frame has the focus as soon as it is there, so a keyboard works at once. After
+  // a touch the browser draws no focus ring, and the line about the keys stays away.
+  const shown = !!box;
+  useEffect(() => { if (shown) frame.current?.focus({ preventScroll: true }); }, [shown]);
+
   const onDown = (mode) => (e) => {
     e.preventDefault(); e.stopPropagation();
     drag.current = { mode, sx: e.clientX, sy: e.clientY, box };
@@ -62,30 +70,42 @@ export function MeterCropper({ imgUrl, onCancel, onConfirm }) {
     } catch { onConfirm(null); }
   };
 
+  const onKey = (e) => {
+    if (e.key === "Enter") { e.preventDefault(); scan(); return; }
+    const next = cropKey(e, box, d);
+    if (next) { e.preventDefault(); setBox(next); }
+  };
+
   const btn = { flex: 1, padding: "13px", borderRadius: 6, fontSize: FONT.xs, fontWeight: 800, cursor: "pointer" };
+  // The frame's shadow darkens the photo around it; the texts and buttons lie above it,
+  // or they look switched off.
+  const above = { position: "relative", zIndex: 1 };
   // Rendered on document.body: inside the screen's own stacking context (.z1) the
   // bottom nav was drawn over it, covering "Retake" on short phones. Solid, so the
   // form behind doesn't show through.
   return createPortal(
     <div {...dlg} style={{position:"fixed",inset:OVERLAY_INSET,background:COLOR.cameraBg,zIndex:360,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:16}}>
-      <div style={{color:COLOR.white,fontSize:FONT.sm,fontWeight:800,marginBottom:4,textAlign:"center"}}>{t("v.align")}</div>
-      <div style={{color:"rgba(255,255,255,0.7)",fontSize:FONT.xs,marginBottom:14,textAlign:"center"}}>{t("v.align.long")}</div>
+      <div style={{...above,color:COLOR.white,fontSize:FONT.sm,fontWeight:800,marginBottom:4,textAlign:"center"}}>{t("v.align")}</div>
+      <div style={{...above,color:"rgba(255,255,255,0.7)",fontSize:FONT.xs,marginBottom:14,textAlign:"center"}}>
+        {t("v.align.long")}
+        <div id="crop-keys">{t("v.crop.keys")}</div>
+      </div>
       <div style={{position:"relative",maxWidth:"100%",maxHeight:"60vh",touchAction:"none"}}>
         <img ref={imgRef} src={imgUrl} onLoad={onImgLoad} alt="" draggable={false}
           style={{display:"block",maxWidth:"100%",maxHeight:"60vh",userSelect:"none",pointerEvents:"none",borderRadius:6}} />
         {box && (
-          <div onPointerDown={onDown("move")}
+          <div ref={frame} className="crop-frame" tabIndex={0} role="group" aria-label={t("v.crop.frame")} aria-describedby="crop-keys" onKeyDown={onKey} onPointerDown={onDown("move")}
             style={{position:"absolute",left:box.x,top:box.y,width:box.w,height:box.h,border:`2px solid ${COLOR.leaf}`,boxShadow:"0 0 0 9999px rgba(0,0,0,0.5)",borderRadius:6,cursor:"move",touchAction:"none"}}>
             <div onPointerDown={onDown("resize")}
               style={{position:"absolute",right:-13,bottom:-13,width:28,height:28,borderRadius:"50%",background:COLOR.leaf,border:`2px solid ${COLOR.white}`,cursor:"nwse-resize",touchAction:"none"}} />
           </div>
         )}
       </div>
-      <div style={{display:"flex",gap:10,marginTop:20,width:"100%",maxWidth:340}}>
+      <div style={{...above,display:"flex",gap:10,marginTop:20,width:"100%",maxWidth:340}}>
         <button onClick={()=>onConfirm(null)} style={{...btn,border:"1px solid rgba(255,255,255,0.3)",background:"transparent",color:COLOR.white}}>{t("v.whole")}</button>
         <button onClick={scan} style={{...btn,flex:2,border:"none",background:COLOR.leafDeep,color:COLOR.white}}>{t("v.scan")}</button>
       </div>
-      <button onClick={onCancel} style={{marginTop:12,minHeight:44,padding:"0 16px",background:"transparent",border:"none",color:"rgba(255,255,255,0.7)",fontSize:FONT.xs,fontWeight:700,letterSpacing:0,cursor:"pointer"}}>{t("v.retake")}</button>
+      <button onClick={onCancel} style={{...above,marginTop:12,minHeight:44,padding:"0 16px",background:"transparent",border:"none",color:"rgba(255,255,255,0.7)",fontSize:FONT.xs,fontWeight:700,letterSpacing:0,cursor:"pointer"}}>{t("v.retake")}</button>
     </div>,
     document.body,
   );

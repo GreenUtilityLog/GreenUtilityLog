@@ -29,7 +29,7 @@ Laatst bijgewerkt: 2026-12-24.
 - [x] Knoppen minimaal 44 px (wallet-knop, help, dubbeltarief-vinkje, Sluiten, Retake); taalkeuze 36 px (#150)
 - [x] Invoervelden 16 px (iPhone zoomt nu in) en zichtbare focusrand (`:focus-visible`) (#148, #150)
 - [x] Formuliercontrast: randen, placeholders, foutkleur, "pending"-label (#150)
-- [x] Vaste lettergroottes (12/14/16/20/28/40; er waren er 38, tot 8 px klein) en alle kleuren als tokens in `src/theme.js`; een test weigert losse waarden. Nagemeten in 9 talen op 320 en 390 px: 92 afgekapte teksten werden er 0 (#319)
+- [x] Vaste lettergroottes (12/14/16/20/28/40; er waren er 38, tot 8 px klein) en alle kleuren als tokens in `src/theme.js`; een test weigert losse waarden. Nagemeten in 9 talen op 320 en 390 px: 92 afgekapte teksten werden er 0 (#317)
 - [x] Datums overal hetzelfde (`Intl.DateTimeFormat`, `fmtDay`) (#150)
 - [x] Geschiedenis: beloning als hoofdgetal, verbruik in de titel, meternummer kort (#153)
 - [x] Offline-melding als balk met uitleg in plaats van een rood stipje (#150)
@@ -47,7 +47,7 @@ Laatst bijgewerkt: 2026-12-24.
   - [x] Foutmeldingen van de server (#168)
   - Bewust Engels: de Home Assistant-stappen (volgen HA's eigen menu's) en het beheerscherm (alleen eigenaar)
 - [x] Toegankelijkheid: dialogen met `role="dialog"`, focus erin, Tab blijft binnen, Escape sluit (#153)
-- [ ] Bijsnijden met het toetsenbord (pijltjestoetsen)
+- [x] Meterfoto bijsnijden met het toetsenbord (telefoon of tablet met toetsenbord): pijltjes verplaatsen het kader, Shift + pijltjes maken het groter of kleiner, Enter scant; de uitleg verschijnt pas bij toetsgebruik (#317)
 - [x] Echte meervouden in 20 talen ("1 dag" / "6 dagen", Kroatisch/Roemeens met eigen vormen) via `{n:one=…|other=…}` en `Intl.PluralRules`; `check-langs` keurt "dag(en)"-teksten af. Home "Vandaag" toont 0.00 B3TR in plaats van een streepje (#233)
 - [x] Menubalk onderin: lijn-iconen in plaats van emoji, elke tab een eigen kleur (keuze eigenaar 4-12, optie C); de kleur blijft (eigenaar, 23-12)
 - [x] Bovenbalk: donkere modus en help blijven bovenin, met hun gekleurde iconen (keuze eigenaar, 23-12: niet naar Profiel)
@@ -189,7 +189,7 @@ VeChain reageerde op 11-12 met vragen en wijzigingen; het antwoord is dezelfde d
 
 ## Later, als de app loopt (ideeën uit HangnDry, november)
 - [x] Klassement met "Deze week / Altijd" (standaard deze week, vanaf maandag 00:00) en per wallet de reeks (🔥 dagen op rij met een uitbetaling), uit de chain; in 20 talen
-- [x] Live regel op Home: "Net uitbetaald aan een huishouden +x B3TR · 1 min geleden", elke minuut uit de chain; na een uur "Laatste uitbetaling", na twee dagen weg. Zonder adres (#318)
+- [x] Live regel op Home: "Net uitbetaald aan een huishouden +x B3TR · 1 min geleden", elke minuut uit de chain; na een uur "Laatste uitbetaling", na twee dagen weg. Zonder adres (#317)
 - [ ] Eenmalige B3TR-bonus per niveau (Vonk, Vlam, Zonnestraal, Groene centrale), met plafond, via de bestaande uitbetaling; bedragen nog kiezen
 - [ ] Reeksbonus per week (bijv. +5–10%), binnen het weekbudget; anti-farming (één wallet per telefoon, meter, foto) moet overeind blijven
 - [x] Teller "x van y inzendingen deze week" / wachttijd zichtbaar op Home: staat er sinds de lancering (28-11) in het Vandaag-paneel. "Deze week" met "x van 7 dagen", "Volgende beloning mogelijk" en een staaf per dag. Telt dagen met een uitbetaling, niet ingestuurde standen (afgevinkt 24-12, #313)

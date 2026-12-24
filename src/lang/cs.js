@@ -216,6 +216,8 @@ export default {
     "v.align.short": "Ohraničuj jen řádek číslic, pak skenuj",
     "v.align.long": "Ohraničuj JEN řádek číslic (např. 003755) — text nad ním a pod ním vynech",
     "v.whole": "Celá fotka",
+    "v.crop.frame": "Rámeček kolem stavu",
+    "v.crop.keys": "Šipky posouvají rámeček, Shift + šipky mění jeho velikost, Enter skenuje.",
     "v.scan": "Skenovat tuto oblast",
     "v.retake": "Znovu",
     "v.retakePhoto": "Vyfotit znovu",

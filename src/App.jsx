@@ -1193,6 +1193,9 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 /* A visible focus ring for keyboard and switch users. !important because a dozen
    inputs set outline:none inline. Mouse and touch don't trigger :focus-visible. */
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outline:2px solid ${T.green3}!important;outline-offset:2px;}
+#crop-keys{display:none;margin-top:4px;}
+[role="dialog"]:has(.crop-frame:focus-visible) #crop-keys{display:block;}
+.crop-frame:focus-visible{outline:3px solid ${COLOR.white}!important;outline-offset:3px;}
 [data-lang-picker]:has(select:focus-visible){outline:2px solid ${T.green3};outline-offset:2px;}
 /* iOS zooms the page into any field with text under 16px, and stays zoomed.
    On phone widths every field gets 16px, whatever its own style says. */
@@ -1232,16 +1235,6 @@ export const PI_ICON = {
   check: <path d="M4 12l5 5L20 6" />,
   passport: <><rect x="4" y="3" width="16" height="18" rx="2" /><circle cx="12" cy="10" r="3" /><path d="M8 17c1-2 7-2 8 0" /></>,
 };
-
-export function clampBox(b, dd) {
-  if (!dd) return b;
-  const nb = { ...b };
-  nb.w = Math.max(48, Math.min(nb.w, dd.w));
-  nb.h = Math.max(28, Math.min(nb.h, dd.h));
-  nb.x = Math.max(0, Math.min(nb.x, dd.w - nb.w));
-  nb.y = Math.max(0, Math.min(nb.y, dd.h - nb.h));
-  return nb;
-}
 
 // Full-screen overlays behave as dialogs: focus moves in when one opens, Tab stays
 // inside it, Escape closes it (when it can be closed) and focus goes back to where

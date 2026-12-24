@@ -216,6 +216,8 @@ export default {
     "v.align.short": "Csak a számsort keretezd be, aztán olvasd be",
     "v.align.long": "CSAK a számsort keretezd be (pl. 003755) — a fölötte vagy alatta lévő szöveg maradjon ki",
     "v.whole": "Teljes fotó",
+    "v.crop.frame": "Keret a mérőállás körül",
+    "v.crop.keys": "A nyilak mozgatják a keretet, a Shift + nyilak átméretezik, az Enter beolvas.",
     "v.scan": "Ennek a résznek a beolvasása",
     "v.retake": "Újra",
     "v.retakePhoto": "Új fotó",

@@ -340,12 +340,30 @@ async function step(name, fn) {
 }
 
 // Photograph the meter, enter the reading, submit. `shown` is what the photo shows.
-async function submitPhoto(reading, label, shown = reading) {
+async function submitPhoto(reading, label, shown = reading, { keys = false } = {}) {
   await page.locator(".bnav button").nth(1).click(); await wait(800);
   await page.locator("#gul-meter-photo").setInputFiles({ name: "meter.jpg", mimeType: "image/jpeg", buffer: await meterPhoto(shown) });
   await wait(1200);
   const scan = page.getByRole("button", { name: /Scan this area|Scan dit deel/i }).first();
-  if (await scan.count()) await scan.click();
+  if (keys) {
+    // The frame around the digits by keyboard: arrows move it, with Shift they resize
+    // it, Enter scans (server/test/crop-keys.test.js has the edges).
+    const frame = page.locator(".crop-frame");
+    assert.equal(await frame.evaluate((el) => el === document.activeElement), true, "the frame has the focus");
+    // What the keys do is said once a key is used, not to someone who only touches.
+    await page.keyboard.press("Tab"); await page.keyboard.press("Shift+Tab");
+    assert.equal(await page.locator("#crop-keys").isVisible(), true, "the keys are explained");
+    const a = await frame.boundingBox();
+    for (const k of ["ArrowRight", "ArrowRight", "ArrowUp"]) await page.keyboard.press(k);
+    const b = await frame.boundingBox();
+    assert.deepEqual([b.x - a.x, b.y - a.y, b.width - a.width, b.height - a.height].map(Math.round), [8, -4, 0, 0], "the arrows moved the frame");
+    for (const k of ["Shift+ArrowLeft", "Shift+ArrowDown"]) await page.keyboard.press(k);
+    const c = await frame.boundingBox();
+    assert.deepEqual([c.x - b.x, c.y - b.y, c.width - b.width, c.height - b.height].map(Math.round), [0, 0, -4, 4], "Shift + arrows resized it");
+    await shot(`${label}-crop-keys`);
+    await page.keyboard.press("Enter"); await wait(300);
+    assert.equal(await frame.count(), 0, "Enter scans");
+  } else if (await scan.count()) await scan.click();
   await page.getByText(/✓ Verified|Verification failed|✓ Gecontroleerd|Controle mislukt/i).first().waitFor({ timeout: 90000 });
   await page.locator("input[inputmode=decimal]:visible").last().fill(String(reading));
   await wait(300);
@@ -786,7 +804,7 @@ await step("no answer from the server: a clear message, not the browser's \"Fail
   if (await photoTab.count()) { await photoTab.click(); await wait(500); }
   dropReward = true;
   try {
-    await submitPhoto("1007.0", "07d-no-answer");
+    await submitPhoto("1007.0", "07d-no-answer", "1007.0", { keys: true });
     const t = (await page.locator("body").innerText()).replace(/\n+/g, " | ");
     assert.match(t, /no answer from the server \(the connection dropped or the server is restarting\)/, t.slice(0, 600));
     assert.match(t, /check your history before trying again/);
@@ -835,9 +853,12 @@ await step("Dutch: the app, and the server's messages", async () => {
   const picker = page.locator("select[aria-label]").first();
   assert.equal(await picker.locator("option").count(), 22, "22 languages in the dropdown");
   assert.equal(await page.getByRole("radio").count(), 0, "no wall of language buttons");
-  // The owner, 3 December: it was too big. It shows at the row's size (13px); the
-  // real select over it keeps 16px, so an iPhone doesn't zoom in on a tap.
-  assert.equal(await page.locator("[data-lang-picker]").evaluate((el) => getComputedStyle(el).fontSize), "13px", "the picker at the row's size");
+  // The owner, 3 December: it was too big. It shows at the row's size (its
+  // label, next to it); the real select over it keeps 16px, so an iPhone doesn't zoom
+  // in on a tap.
+  const [rowSize, pickerSize] = await page.locator("[data-lang-picker]").evaluate((el) => [el.previousElementSibling, el].map((x) => getComputedStyle(x).fontSize));
+  assert.equal(pickerSize, rowSize, "the picker at the row's size");
+  assert.equal(rowSize, "14px", "the row's size");
   assert.equal(await picker.evaluate((el) => getComputedStyle(el).fontSize), "16px", "the select itself stays 16px");
   await shot("09b-settings-language");
   await page.locator('select[aria-label]').first().selectOption("nl"); await wait(1000);

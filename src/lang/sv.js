@@ -216,6 +216,8 @@ export default {
     "v.align.short": "Rama in bara sifferraden och skanna",
     "v.align.long": "Rama in BARA sifferraden (t.ex. 003755) — ta inte med text ovanför eller under",
     "v.whole": "Hela fotot",
+    "v.crop.frame": "Ram runt mätarställningen",
+    "v.crop.keys": "Piltangenterna flyttar ramen, Skift + piltangenter ändrar storleken, Enter skannar.",
     "v.scan": "Skanna det här området",
     "v.retake": "Ta om",
     "v.retakePhoto": "Ta om fotot",
