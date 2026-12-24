@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, lazy, Suspense, Component } from "react";
+import { COLOR, DARK, FONT, LIGHT, TINTS, TINTS_DARK } from "./theme.js";
 import { t, getLang, setLang, LANGS, langPack, onLangChange } from "./i18n.js";
 import { HELP_I18N, HELP_MAINNET } from "./help.js";
 import { NETWORK, REWARD_API, TESTNET_BANNER, MAIN_APP_URL, ownStorageKeys, IDB_NAME } from "./network.js";
@@ -62,9 +63,9 @@ export class ChunkBoundary extends Component {
     if (!this.state.failed) return this.props.children;
     const T = this.props.T || {};
     return (
-      <div role="alert" style={{ margin: "14px", padding: "16px", textAlign: "center", fontSize: 13, color: T.text, background: T.card, border: `1px solid ${T.border}`, borderRadius: 10 }}>
+      <div role="alert" style={{ margin: "14px", padding: "16px", textAlign: "center", fontSize: FONT.sm, color: T.text, background: T.card, border: `1px solid ${T.border}`, borderRadius: 10 }}>
         <div style={{ marginBottom: 10 }}>{t("load.failed")}</div>
-        <button type="button" onClick={() => window.location.reload()} style={{ minHeight: 44, padding: "0 18px", borderRadius: 8, border: "none", background: T.green3 || "#2d6a4f", color: "#fff", fontWeight: 700, cursor: "pointer" }}>{t("load.reload")}</button>
+        <button type="button" onClick={() => window.location.reload()} style={{ minHeight: 44, padding: "0 18px", borderRadius: 8, border: "none", background: T.green3, color: COLOR.white, fontWeight: 700, cursor: "pointer" }}>{t("load.reload")}</button>
       </div>
     );
   }
@@ -452,34 +453,6 @@ function useOnlineStatus() {
 // THEME
 // ────────────────────────────────────────────────────────────────────────────
 
-const LIGHT = {
-  bg:"#ede9e2", bgAlt:"#e4e0d8", white:"#f5f2ec",
-  green1:"#1a3326", green2:"#264d3a", green3:"#3f6a52", green4:"#90b8a2", green5:"#dce8e1",
-  text:"#0d1812", textMid:"#334a3e", textSoft:"#54685e",
-  border:"#cbc6bc", shadow:"rgba(13,24,18,0.05)", shadowMd:"rgba(13,24,18,0.10)",
-  electric:"#8a4200", electricBg:"#f0e8de", electricBorder:"#b89070",
-  gas:"#7a1c1c",      gasBg:"#ede0e0",    gasBorder:"#b88a8a",
-  water:"#10386a",    waterBg:"#dde8f4",  waterBorder:"#80a8cc",
-  solar:"#264d3a",    solarBg:"#dce8e1",  solarBorder:"#90b8a2",
-  eco:"#264d3a",      ecoBg:"#dce8e1",    ecoBorder:"#90b8a2",
-  card:"#f5f2ec", navBg:"rgba(237,233,226,0.97)",
-  heroFrom:"#1a3326", heroTo:"#264d3a",
-};
-export const DARK = {
-  // bgAlt is a step lighter than card: empty calendar cells, chips and inputs on
-  // a card used to be the card's own colour and disappeared.
-  bg:"#0e1714", bgAlt:"#22332b", white:"#1b2a23",
-  green1:"#83cb9f", green2:"#69af86", green3:"#97dcad", green4:"#2c463a", green5:"#16241c",
-  text:"#e9e6df", textMid:"#a8c4b4", textSoft:"#7e988a",
-  border:"#2a4034", shadow:"rgba(0,0,0,0.38)", shadowMd:"rgba(0,0,0,0.52)",
-  electric:"#dc8f50", electricBg:"#201408", electricBorder:"#4a2e0c",
-  gas:"#db6060",      gasBg:"#200e0e",    gasBorder:"#4a1818",
-  water:"#549bdf",    waterBg:"#0c1622",  waterBorder:"#173a64",
-  solar:"#69af86",    solarBg:"#0e1c14",  solarBorder:"#1f3e2d",
-  eco:"#69af86",      ecoBg:"#0e1c14",    ecoBorder:"#1f3e2d",
-  card:"#17241e", navBg:"rgba(14,23,20,0.97)",
-  heroFrom:"#102218", heroTo:"#1f3d2d",
-};
 
 // The chrome used platform emoji — a red question mark, a yellow moon, a blue
 // person, a multicoloured camera — over a muted sage palette they had nothing to do
@@ -1005,199 +978,199 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 
 /* 100dvh (not 100vh) so mobile browser chrome can't push the CTA below the fold;
    overflow-y:auto keeps it usable on very short screens. */
-.intro-screen{position:fixed;inset:0;background:linear-gradient(135deg,#1a3326 0%,#264d3a 100%);z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 28px 32px;height:100vh;height:100dvh;overflow-y:auto;}
-.intro-btn{margin-top:40px;width:100%;max-width:280px;min-height:52px;background:#e6f2ea;border:none;border-radius:8px;padding:15px;color:#14301f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s;text-transform:none;letter-spacing:0;box-shadow:0 8px 24px rgba(0,0,0,0.25);}
+.intro-screen{position:fixed;inset:0;background:linear-gradient(135deg,${COLOR.forest} 0%,${COLOR.forestLight} 100%);z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 28px 32px;height:100vh;height:100dvh;overflow-y:auto;}
+.intro-btn{margin-top:40px;width:100%;max-width:280px;min-height:52px;background:${COLOR.mintPale};border:none;border-radius:8px;padding:15px;color:${COLOR.ink};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.md}px;font-weight:800;cursor:pointer;transition:all .2s;text-transform:none;letter-spacing:0;box-shadow:0 8px 24px rgba(0,0,0,0.25);}
 /* The one primary button on the dark green screens (intro, connect): light on
    dark, 12:1. It used to be the background's own green and read as disabled. */
-.intro-btn:hover{background:#ffffff;box-shadow:0 12px 32px rgba(0,0,0,0.3);transform:translateY(-2px);}
-.intro-btn:focus-visible{outline:3px solid #a8e0bd;outline-offset:3px;}
+.intro-btn:hover{background:${COLOR.white};box-shadow:0 12px 32px rgba(0,0,0,0.3);transform:translateY(-2px);}
+.intro-btn:focus-visible{outline:3px solid ${COLOR.mint};outline-offset:3px;}
 .gi-track{position:relative;flex:1;width:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .gi-track::-webkit-scrollbar{display:none}
-.pi{justify-content:flex-start;padding:0;overflow:hidden;background:linear-gradient(180deg,#13281d 0%,#1d3a2b 100%)}
-.pi-top{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) 24px 0;color:#fff;font-size:14px;font-weight:700;letter-spacing:-.1px;min-height:58px}
-.pi-skip{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.72);font-size:13px;font-weight:600;min-height:44px;padding:0 4px;cursor:pointer}
-.pi-skip:hover,.pi-skip:focus-visible{color:#fff}
+.pi{justify-content:flex-start;padding:0;overflow:hidden;background:linear-gradient(180deg,${COLOR.introFrom} 0%,${COLOR.introTo} 100%)}
+.pi-top{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) 24px 0;color:${COLOR.white};font-size:${FONT.sm}px;font-weight:700;letter-spacing:-.1px;min-height:58px}
+.pi-skip{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.72);font-size:${FONT.sm}px;font-weight:600;min-height:44px;padding:0 4px;cursor:pointer}
+.pi-skip:hover,.pi-skip:focus-visible{color:${COLOR.white}}
 .pi-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;justify-content:center;overflow-y:auto;padding:0 24px}
 .pi-body{width:100%;max-width:392px;margin:auto 0;padding:20px 0;text-align:left;opacity:0;transition:opacity .35s ease}
 .pi-slide.on .pi-body{opacity:1}
-.pi-k{font-size:11px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#a8e0bd;margin:0 0 10px}
-.pi-t{font-size:28px;line-height:1.18;letter-spacing:-.6px;font-weight:800;color:#fff;margin:0 0 12px}
-.pi-s{font-size:14.5px;line-height:1.55;color:rgba(255,255,255,.75);margin:0}
+.pi-k{font-size:${FONT.xs}px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:${COLOR.mint};margin:0 0 10px}
+.pi-t{font-size:${FONT.xl}px;line-height:1.18;letter-spacing:-.6px;font-weight:800;color:${COLOR.white};margin:0 0 12px}
+.pi-s{font-size:${FONT.sm}px;line-height:1.55;color:rgba(255,255,255,.75);margin:0}
 .pi-list{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.14)}
 .pi-li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.14)}
-.pi-li b{display:block;font-size:14px;font-weight:700;color:#fff;line-height:1.4}
-.pi-li span:not(.pi-ic):not(.pi-num){display:block;font-size:12.5px;color:rgba(255,255,255,.72);margin-top:2px;line-height:1.45}
+.pi-li b{display:block;font-size:${FONT.sm}px;font-weight:700;color:${COLOR.white};line-height:1.4}
+.pi-li span:not(.pi-ic):not(.pi-num){display:block;font-size:${FONT.xs}px;color:rgba(255,255,255,.72);margin-top:2px;line-height:1.45}
 .pi-ic{width:32px;height:32px;border-radius:8px;background:rgba(168,224,189,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.pi-ic svg{width:17px;height:17px;stroke:#a8e0bd;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pi-num{width:24px;height:24px;border-radius:50%;border:1.5px solid #a8e0bd;color:#a8e0bd;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.pi-ic svg{width:17px;height:17px;stroke:${COLOR.mint};fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pi-num{width:24px;height:24px;border-radius:50%;border:1.5px solid ${COLOR.mint};color:${COLOR.mint};font-size:${FONT.xs}px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
 .pi-calc{margin-top:18px;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.04)}
-.pi-r{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:rgba(255,255,255,.75);padding:3px 0}
-.pi-r b{color:#fff;font-weight:700;white-space:nowrap}
+.pi-r{display:flex;justify-content:space-between;gap:10px;font-size:${FONT.sm}px;color:rgba(255,255,255,.75);padding:3px 0}
+.pi-r b{color:${COLOR.white};font-weight:700;white-space:nowrap}
 .pi-r.tot{border-top:1px solid rgba(255,255,255,.14);margin-top:6px;padding-top:8px}
-.pi-r.tot b{color:#a8e0bd}
+.pi-r.tot b{color:${COLOR.mint}}
 .pi-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin:6px 0 4px;overflow:hidden}
-.pi-bar i{display:block;height:100%;width:75%;border-radius:3px;background:#a8e0bd}
-.pi-note{font-size:12.5px;color:rgba(255,255,255,.75);margin:14px 0 0;line-height:1.5}
-.pi-note a{color:#fff;font-weight:700}
+.pi-bar i{display:block;height:100%;width:75%;border-radius:3px;background:${COLOR.mint}}
+.pi-note{font-size:${FONT.xs}px;color:rgba(255,255,255,.75);margin:14px 0 0;line-height:1.5}
+.pi-note a{color:${COLOR.white};font-weight:700}
 .pi-foot{width:100%;max-width:440px;padding:8px 24px calc(env(safe-area-inset-bottom,0px) + 22px)}
 @media (prefers-reduced-motion: reduce){.pi-body{transition:none}}
 
 .hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:${T.white};border-bottom:1px solid ${T.border};position:sticky;top:${BANNER_H}px;z-index:20;transition:background .25s;gap:16px;}
 .logo{display:flex;align-items:center;gap:10px;flex:1;min-width:0;}
-.logo-mark{width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,#142c1e,#214834 55%,#3c6a50);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;box-shadow:0 2px 8px ${T.shadow};font-weight:700;font-size:11px;}
-.logo-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;font-weight:800;color:${T.text};letter-spacing:-0.5px;line-height:1;}
+.logo-mark{width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,${COLOR.logoFrom},${COLOR.logoMid} 55%,${COLOR.logoTo});display:flex;align-items:center;justify-content:center;color:${COLOR.white};flex-shrink:0;box-shadow:0 2px 8px ${T.shadow};font-weight:700;font-size:${FONT.xs}px;}
+.logo-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.sm}px;font-weight:800;color:${T.text};letter-spacing:-0.5px;line-height:1;}
 .hdr-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
-.dark-toggle{width:44px;height:44px;border-radius:6px;background:transparent;border:1px solid ${T.border};display:flex;align-items:center;justify-content:center;cursor:pointer;color:${T.textMid};transition:all .15s;flex-shrink:0;font-size:14px;}
+.dark-toggle{width:44px;height:44px;border-radius:6px;background:transparent;border:1px solid ${T.border};display:flex;align-items:center;justify-content:center;cursor:pointer;color:${T.textMid};transition:all .15s;flex-shrink:0;font-size:${FONT.sm}px;}
 .dark-toggle:hover{border-color:${T.green3};color:${T.green3};}
-.wallet-pill{display:flex;align-items:center;gap:6px;background:transparent;border:1px solid ${T.border};border-radius:6px;padding:5px 10px;min-height:44px;box-sizing:border-box;cursor:pointer;transition:all .15s;flex-shrink:0;font-size:11px;font-weight:600;}
+.wallet-pill{display:flex;align-items:center;gap:6px;background:transparent;border:1px solid ${T.border};border-radius:6px;padding:5px 10px;min-height:44px;box-sizing:border-box;cursor:pointer;transition:all .15s;flex-shrink:0;font-size:${FONT.xs}px;font-weight:600;}
 .wallet-pill:hover,.wallet-pill.connected{border-color:${T.green3};color:${T.green3};}
 .wdot{width:5px;height:5px;border-radius:50%;background:${T.green3};animation:wpulse 2.5s infinite;flex-shrink:0;}
 .wdot.off{background:${T.textSoft};animation:none;}
 @keyframes wpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.65)}}
-.waddr{font-family:'SF Mono',Menlo,'Courier New',monospace;font-size:10px;color:${T.textMid};letter-spacing:0;}
+.waddr{font-family:'SF Mono',Menlo,'Courier New',monospace;font-size:${FONT.xs}px;color:${T.textMid};letter-spacing:0;}
 /* Phones: the name may take two lines rather than be cut to "Green Utility L",
    the buttons shrink a little, and the online dot only shows when OFFLINE.
    AFTER the rules it overrides — placed before them, it lost and did nothing. */
-@media (max-width:430px){.hdr{padding:10px 12px;gap:8px;}.logo{gap:8px;}.logo-name{white-space:normal;font-size:14px;letter-spacing:-0.4px;line-height:1.1;}.hdr-actions{gap:6px;}.dark-toggle{width:44px;height:44px;}.hdr-online.is-online{display:none!important;}.wallet-pill{padding:5px 8px;}}
+@media (max-width:430px){.hdr{padding:10px 12px;gap:8px;}.logo{gap:8px;}.logo-name{white-space:normal;font-size:${FONT.sm}px;letter-spacing:-0.4px;line-height:1.1;}.hdr-actions{gap:6px;}.dark-toggle{width:44px;height:44px;}.hdr-online.is-online{display:none!important;}.wallet-pill{padding:5px 8px;}}
 
 .hero{margin:16px 14px 0;border-radius:10px;border:1px solid ${T.border};background:${T.card};padding:22px;position:relative;overflow:hidden;}
-.hero-label{font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};margin-bottom:12px;}
-.hero-amount{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:44px;font-weight:800;color:${T.text};line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums;}
-.hero-amount span{font-size:14px;font-weight:700;color:${T.textSoft};margin-left:8px;letter-spacing:0;}
-.hero-usd{font-size:10px;color:${T.textSoft};margin-top:8px;}
+.hero-label{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.textSoft};margin-bottom:12px;}
+.hero-amount{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.xxl}px;font-weight:800;color:${T.text};line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums;}
+.hero-amount span{font-size:${FONT.sm}px;font-weight:700;color:${T.textSoft};margin-left:8px;letter-spacing:0;}
+.hero-usd{font-size:${FONT.xs}px;color:${T.textSoft};margin-top:8px;}
 .hero-chips{display:flex;gap:0;margin-top:20px;padding-top:18px;border-top:1px solid ${T.border};}
 .hchip{flex:1;padding-right:18px;margin-right:18px;border-right:1px solid ${T.border};}
 .hchip:last-child{border-right:none;margin-right:0;padding-right:0;}
-.hchip-val{font-size:20px;font-weight:800;color:${T.text};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1;font-variant-numeric:tabular-nums;}
-.hchip-key{white-space:nowrap;font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};margin-top:5px;}
+.hchip-val{font-size:${FONT.lg}px;font-weight:800;color:${T.text};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1;font-variant-numeric:tabular-nums;}
+.hchip-key{white-space:nowrap;font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.textSoft};margin-top:5px;}
 
 .sec{display:flex;align-items:center;gap:12px;margin:24px 14px 14px;padding:0;}
 .sec-line{flex:1;height:1px;background:${T.border};}
-.sec-txt{font-size:11.5px;font-weight:800;letter-spacing:0;color:${T.textSoft};}
+.sec-txt{font-size:${FONT.xs}px;font-weight:800;letter-spacing:0;color:${T.textSoft};}
 
 .util-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 14px 16px;}
 .ucard{background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:14px;transition:all .2s;cursor:pointer;}
 .ucard:hover{border-color:${T.green3};}
-.ucard-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;color:${T.green2};font-size:16px;}
-.ucard-name{font-size:12px;font-weight:700;letter-spacing:0;color:${T.text};}
-.ucard-reads{font-size:10px;color:${T.textSoft};margin-top:4px;font-weight:500;}
-.ucard-b3tr{font-size:16px;font-weight:800;margin-top:9px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;}
+.ucard-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;color:${T.green2};font-size:${FONT.md}px;}
+.ucard-name{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.text};}
+.ucard-reads{font-size:${FONT.xs}px;color:${T.textSoft};margin-top:4px;font-weight:500;}
+.ucard-b3tr{font-size:${FONT.md}px;font-weight:800;margin-top:9px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;}
 
 .calendar{margin:0 14px 14px;background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:16px;}
 .cal-hdr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:13px;}
-.cal-month{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:13px;font-weight:800;letter-spacing:0;color:${T.text};}
-.cal-streak{font-size:11px;font-weight:600;color:${T.green3};display:flex;align-items:center;gap:5px;}
+.cal-month{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.sm}px;font-weight:800;letter-spacing:0;color:${T.text};}
+.cal-streak{font-size:${FONT.xs}px;font-weight:600;color:${T.green3};display:flex;align-items:center;gap:5px;}
 .cal-streak svg{width:15px;height:15px;}
 .cal-days-hdr{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px;}
-.cal-day-name{text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:${T.textSoft};}
+.cal-day-name{text-align:center;font-size:${FONT.xs}px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:${T.textSoft};}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
-.cal-cell{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:${T.textSoft};background:${T.bgAlt};}
-.cal-cell.has-sub{background:${T.green1};color:${T === DARK ? T.bg : "#fff"};font-weight:600;}
+.cal-cell{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:${FONT.xs}px;font-weight:500;color:${T.textSoft};background:${T.bgAlt};}
+.cal-cell.has-sub{background:${T.green1};color:${T === DARK ? T.bg : COLOR.white};font-weight:600;}
 .cal-cell.today{outline:1.5px solid ${T.green3};outline-offset:-1px;}
 .cal-cell.empty{opacity:0;}
 
 .hitem{margin:0 14px 6px;background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:13px 14px;display:flex;align-items:center;gap:12px;transition:all .2s;}
 .hitem:hover{border-color:${T.green3};}
-.hicon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.hicon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:${FONT.md}px;flex-shrink:0;}
 .hinfo{flex:1;min-width:0;}
-.htitle{font-size:12px;font-weight:700;letter-spacing:0;color:${T.text};}
-.hdate{font-size:11.5px;color:${T.textSoft};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin-top:2px;}
+.htitle{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.text};}
+.hdate{font-size:${FONT.xs}px;color:${T.textSoft};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin-top:2px;}
 .hright{text-align:right;flex-shrink:0;}
-.hb3tr{font-size:16px;font-weight:800;color:${T.green1};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;}
-.hstatus{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:1px 5px;border-radius:999px;margin-top:4px;display:inline-block;}
+.hb3tr{font-size:${FONT.md}px;font-weight:800;color:${T.green1};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;}
+.hstatus{font-size:${FONT.xs}px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:1px 5px;border-radius:999px;margin-top:4px;display:inline-block;}
 .s-confirmed{background:${T.green5};color:${T.green2};border:1px solid ${T.green4};}
-.s-pending{background:rgba(230,160,40,.12);color:${T === DARK ? "#e7b45a" : "#8a5a00"};border:1px solid rgba(230,160,40,.45);}
-.s-failed{background:rgba(220,80,60,.10);color:#c0392b;border:1px solid rgba(220,80,60,.45);}
+.s-pending{background:rgba(230,160,40,.12);color:${T === DARK ? COLOR.pendingTextDark : COLOR.pendingText};border:1px solid rgba(230,160,40,.45);}
+.s-failed{background:rgba(220,80,60,.10);color:${COLOR.danger};border:1px solid rgba(220,80,60,.45);}
 .s-recorded{background:${T.bgAlt};color:${T.textMid};border:1px solid ${T.border};}
 
 .sub-header{padding:20px 18px 10px;}
-.sub-title{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:22px;font-weight:800;color:${T.text};letter-spacing:-0.4px;}
-.sub-sub{font-size:12px;color:${T.textSoft};margin-top:4px;letter-spacing:0;}
+.sub-title{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.lg}px;font-weight:800;color:${T.text};letter-spacing:-0.4px;}
+.sub-sub{font-size:${FONT.xs}px;color:${T.textSoft};margin-top:4px;letter-spacing:0;}
 .util-selector{display:grid;grid-template-columns:repeat(${UTILS.length},1fr);margin:0 14px 14px;border:1px solid ${T.border};border-radius:6px;overflow:hidden;}
-.utab{display:flex;flex-direction:column;align-items:center;gap:3px;background:${T.card};border-right:1px solid ${T.border};padding:10px 4px;cursor:pointer;transition:background .12s,color .12s;font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;border-radius:0;}
+.utab{display:flex;flex-direction:column;align-items:center;gap:3px;background:${T.card};border-right:1px solid ${T.border};padding:10px 4px;cursor:pointer;transition:background .12s,color .12s;font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.textSoft};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;border-radius:0;}
 .utab:last-child{border-right:none;}
 .utab:hover,.utab.active{background:var(--ubg);color:var(--uc);}
-.utab-icon{font-size:18px;}
+.utab-icon{font-size:${FONT.lg}px;}
 
 .verify-zone{margin:0 14px 12px;border-radius:10px;overflow:hidden;border:1px solid ${T.border};background:${T.card};transition:border-color .15s;cursor:pointer;}
 .verify-zone:hover{border-color:${T.green3};}
 .verify-zone.verified{background:${T.green5};}
 .verify-zone.error{border-color:${T.gas};background:${T.gasBg};}
 .vz-idle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:26px;text-align:center;}
-.vz-icon{font-size:26px;margin-bottom:2px;}
-.vz-title{font-size:12px;font-weight:700;letter-spacing:0;color:${T.text};}
-.vz-sub{font-size:10px;color:${T.textSoft};}
-.vz-meter{font-size:10px;font-weight:700;font-family:'SF Mono',Menlo,'Courier New',monospace;color:${T.green1};background:${T.bgAlt};border:1px solid ${T.border};border-radius:6px;padding:2px 8px;letter-spacing:.4px;}
+.vz-icon{font-size:${FONT.xl}px;margin-bottom:2px;}
+.vz-title{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.text};}
+.vz-sub{font-size:${FONT.xs}px;color:${T.textSoft};}
+.vz-meter{font-size:${FONT.xs}px;font-weight:700;font-family:'SF Mono',Menlo,'Courier New',monospace;color:${T.green1};background:${T.bgAlt};border:1px solid ${T.border};border-radius:6px;padding:2px 8px;letter-spacing:.4px;}
 .vz-verifying{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px;}
 .ai-ring{width:36px;height:36px;border-radius:50%;border:2px solid ${T.border};border-top-color:${T.green3};animation:spin .8s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
 .ai-steps{display:flex;flex-direction:column;gap:2px;width:100%;}
-.ai-step{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:500;color:${T.textSoft};padding:4px 10px;border-radius:6px;transition:color .2s;}
+.ai-step{display:flex;align-items:center;gap:8px;font-size:${FONT.xs}px;font-weight:500;color:${T.textSoft};padding:4px 10px;border-radius:6px;transition:color .2s;}
 .ai-step.done{color:${T.green3};}
 .ai-step.active{color:${T.text};font-weight:700;}
-.ai-step-icon{font-size:10px;width:12px;text-align:center;}
+.ai-step-icon{font-size:${FONT.xs}px;width:12px;text-align:center;}
 .vz-result{padding:14px 16px;}
 .vr-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
-.vr-badge{display:flex;align-items:center;gap:4px;background:transparent;border:1px solid ${T.green3};border-radius:999px;padding:3px 7px;font-size:11.5px;font-weight:700;color:${T.green3};letter-spacing:0;}
-.vr-summary{font-size:11px;color:${T.textMid};line-height:1.55;}
-.vr-retry{font-size:11.5px;font-weight:700;color:${T.green3};margin-top:7px;cursor:pointer;letter-spacing:0;}
+.vr-badge{display:flex;align-items:center;gap:4px;background:transparent;border:1px solid ${T.green3};border-radius:999px;padding:3px 7px;font-size:${FONT.xs}px;font-weight:700;color:${T.green3};letter-spacing:0;}
+.vr-summary{font-size:${FONT.xs}px;color:${T.textMid};line-height:1.55;}
+.vr-retry{font-size:${FONT.xs}px;font-weight:700;color:${T.green3};margin-top:7px;cursor:pointer;letter-spacing:0;}
 .vz-photo{width:100%;max-height:160px;object-fit:cover;border-radius:6px;border:1px solid ${T.border};margin-bottom:10px;display:block;}
 .vz-photo.sm{max-height:90px;}
 
 .form-card{margin:0 14px 14px;background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:16px;}
 .irow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
 .igroup{display:flex;flex-direction:column;gap:4px;}
-.ilabel{font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};display:flex;align-items:center;gap:6px;}
-.utag{border-radius:4px;padding:1px 4px;font-size:10.5px;font-weight:700;background:var(--ubg);color:var(--uc);border:1px solid var(--uborder);text-transform:uppercase;letter-spacing:.6px;}
-.ifield{width:100%;min-height:44px;box-sizing:border-box;background:${T.bg};border:1px solid ${T === DARK ? T.border : "#8f8a80"};border-radius:6px;padding:10px;color:${T.text};font-family:'SF Mono',Menlo,'Courier New',monospace;font-size:16px;transition:border-color .15s;}
+.ilabel{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.textSoft};display:flex;align-items:center;gap:6px;}
+.utag{border-radius:4px;padding:1px 4px;font-size:${FONT.xs}px;font-weight:700;background:var(--ubg);color:var(--uc);border:1px solid var(--uborder);text-transform:uppercase;letter-spacing:.6px;}
+.ifield{width:100%;min-height:44px;box-sizing:border-box;background:${T.bg};border:1px solid ${T === DARK ? T.border : COLOR.fieldBorder};border-radius:6px;padding:10px;color:${T.text};font-family:'SF Mono',Menlo,'Courier New',monospace;font-size:${FONT.md}px;transition:border-color .15s;}
 .ifield:focus{border-color:var(--uc,${T.green3});}
 /* The registration fields type in a monospace font; their example text in that
    font read as an already-filled value ("Huidige stand · bv. 3834"). */
-.ob-in::placeholder{color:${T.textSoft};opacity:1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;font-style:italic;}
-.ifield::placeholder{color:${T.textSoft};opacity:1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;}
+.ob-in::placeholder{color:${T.textSoft};opacity:1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.sm}px;font-style:italic;}
+.ifield::placeholder{color:${T.textSoft};opacity:1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.sm}px;}
 .reward-preview{background:${T.bgAlt};border:1px solid ${T.border};border-left:1px solid ${T.border};border-radius:6px;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-.rp-label{font-size:11.5px;font-weight:700;letter-spacing:0;color:${T.textSoft};}
-.rp-rate{font-size:11.5px;color:${T.textSoft};margin-top:3px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
-.rp-val{font-size:28px;font-weight:800;color:${T.text};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;}
-.rp-b3tr{font-size:11.5px;color:${T.textSoft};letter-spacing:0;}
-.sbtn{width:100%;background:${T.green2};border:none;border-radius:6px;padding:14px;color:${T === DARK ? T.bg : "#fff"};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all .2s;letter-spacing:0;text-transform:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;}
+.rp-label{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.textSoft};}
+.rp-rate{font-size:${FONT.xs}px;color:${T.textSoft};margin-top:3px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+.rp-val{font-size:${FONT.xl}px;font-weight:800;color:${T.text};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;}
+.rp-b3tr{font-size:${FONT.xs}px;color:${T.textSoft};letter-spacing:0;}
+.sbtn{width:100%;background:${T.green2};border:none;border-radius:6px;padding:14px;color:${T === DARK ? T.bg : COLOR.white};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.sm}px;font-weight:800;cursor:pointer;transition:all .2s;letter-spacing:0;text-transform:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;}
 .sbtn:hover:not(:disabled){box-shadow:none;transform:none;filter:brightness(1.08);}
 .sbtn:disabled{opacity:.4;cursor:not-allowed;}
 
-.page-title{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:22px;font-weight:800;color:${T.text};padding:20px 18px 4px;letter-spacing:-0.4px;}
+.page-title{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.lg}px;font-weight:800;color:${T.text};padding:20px 18px 4px;letter-spacing:-0.4px;}
 .chart-card{margin:0 14px 10px;background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:16px;}
 .chart-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
-.chart-title{font-size:12px;font-weight:700;letter-spacing:0;color:${T.text};}
+.chart-title{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.text};}
 
 .lb-item{margin:0 14px 6px;background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:11px;transition:all .2s;}
 .lb-item:hover{border-color:${T.green3};}
 .lb-item.me{border-left:1px solid ${T.green3};border-color:${T.green3};}
-.lb-rank{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;font-weight:700;color:${T.textSoft};width:22px;text-align:center;flex-shrink:0;font-variant-numeric:tabular-nums;}
-.lb-name{font-size:12.5px;font-weight:700;text-transform:none;letter-spacing:0;color:${T.text};display:flex;align-items:center;gap:6px;}
-.lb-b3tr{font-size:13px;font-weight:800;color:${T.green1};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;}
+.lb-rank{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.md}px;font-weight:700;color:${T.textSoft};width:22px;text-align:center;flex-shrink:0;font-variant-numeric:tabular-nums;}
+.lb-name{font-size:${FONT.xs}px;font-weight:700;text-transform:none;letter-spacing:0;color:${T.text};display:flex;align-items:center;gap:6px;}
+.lb-b3tr{font-size:${FONT.sm}px;font-weight:800;color:${T.green1};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;}
 
 .profile-hero{margin:0 14px 14px;border:1px solid ${T.border};border-left:1px solid ${T.border};border-radius:10px;background:${T.card};padding:20px;}
-.pname{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:20px;font-weight:800;color:${T.text};letter-spacing:-0.4px;}
+.pname{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.lg}px;font-weight:800;color:${T.text};letter-spacing:-0.4px;}
 .pstat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:0 14px 14px;}
 .pstat{background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:13px;text-align:center;}
-.pstat-val{font-size:22px;font-weight:800;color:${T.text};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;}
-.pstat-key{font-size:11.5px;font-weight:600;letter-spacing:0;color:${T.textSoft};margin-top:3px;}
+.pstat-val{font-size:${FONT.lg}px;font-weight:800;color:${T.text};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;}
+.pstat-key{font-size:${FONT.xs}px;font-weight:600;letter-spacing:0;color:${T.textSoft};margin-top:3px;}
 .toggle{width:34px;height:19px;border-radius:10px;background:${T.border};border:none;cursor:pointer;position:relative;transition:background .18s;flex-shrink:0;}
 .toggle.on{background:${T.green3};}
-.toggle-dot{position:absolute;top:3px;left:3px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .16s;box-shadow:0 1px 2px rgba(0,0,0,.2);}
+.toggle-dot{position:absolute;top:3px;left:3px;width:13px;height:13px;border-radius:50%;background:${COLOR.white};transition:transform .16s;box-shadow:0 1px 2px rgba(0,0,0,.2);}
 .toggle.on .toggle-dot{transform:translateX(15px);}
 
 .bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:${T.navBg};border-top:1px solid ${T.border};display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:10px 0 max(10px, var(--gul-safe-bottom, 0px));z-index:20;backdrop-filter:blur(20px);}
 .nitem{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border:none;background:none;color:${T.textSoft};transition:all .18s;padding:6px 2px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;position:relative;}
 .nitem.active{color:${T.green2};}
 .nitem.active::before{content:'';position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:20px;height:2px;background:${T.green3};border-radius:1px;}
-.nicon{font-size:17px;width:30px;height:26px;display:flex;align-items:center;justify-content:center;color:inherit;}
-.nlabel{font-size:11.5px;font-weight:700;letter-spacing:0;}
+.nicon{font-size:${FONT.md}px;width:30px;height:26px;display:flex;align-items:center;justify-content:center;color:inherit;}
+.nlabel{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;}
 
 /* 400, above the admin screen's 320: at 200 every message the admin panel
    produced rendered UNDER it, so signing an action showed nothing at all.
    Any new full-screen overlay must stay below this. */
-.toast{position:fixed;bottom:calc(84px + var(--gul-safe-bottom, 0px));left:50%;transform:translateX(-50%);background:${T.text};border-radius:8px;padding:10px 16px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:700;letter-spacing:.3px;color:${T.bg};z-index:400;width:max-content;max-width:min(88vw,420px);white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.4;animation:toastin .18s ease;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+.toast{position:fixed;bottom:calc(84px + var(--gul-safe-bottom, 0px));left:50%;transform:translateX(-50%);background:${T.text};border-radius:8px;padding:10px 16px;font-size:${FONT.sm}px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:700;letter-spacing:.3px;color:${T.bg};z-index:400;width:max-content;max-width:min(88vw,420px);white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.4;animation:toastin .18s ease;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
 @keyframes toastin{from{opacity:0;transform:translateX(-50%) translateY(-5px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 
 .modal{background:${T.card};border-radius:14px 14px 0 0;padding:24px 18px 36px;width:100%;max-width:420px;border-top:1px solid ${T.border};animation:slideup .22s ease;box-shadow:0 -4px 16px ${T.shadowMd};}
@@ -1205,17 +1178,17 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 
 .onboard{position:fixed;inset:${OVERLAY_INSET || 0};background:${T.bg};z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 28px;}
 .onboard::before,.onboard::after{content:"";display:block;flex:1 0 32px;}
-.ob-icon{font-size:56px;margin-bottom:20px;animation:obpop .3s ease;}
-.ob-title{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:28px;font-weight:800;color:${T.text};text-align:center;line-height:1.2;margin-bottom:12px;letter-spacing:-0.6px;}
-.ob-sub{font-size:14px;color:${T.textMid};text-align:center;line-height:1.7;max-width:320px;}
+.ob-icon{font-size:${FONT.xxl}px;margin-bottom:20px;animation:obpop .3s ease;}
+.ob-title{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.xl}px;font-weight:800;color:${T.text};text-align:center;line-height:1.2;margin-bottom:12px;letter-spacing:-0.6px;}
+.ob-sub{font-size:${FONT.sm}px;color:${T.textMid};text-align:center;line-height:1.7;max-width:320px;}
 @keyframes obpop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
-.ob-btn{margin-top:24px;width:100%;max-width:280px;background:${T.green2};border:none;border-radius:6px;padding:15px;color:${T === DARK ? T.bg : "#fff"};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all .2s;text-transform:none;letter-spacing:0;min-height:48px;}
+.ob-btn{margin-top:24px;width:100%;max-width:280px;background:${T.green2};border:none;border-radius:6px;padding:15px;color:${T === DARK ? T.bg : COLOR.white};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.sm}px;font-weight:800;cursor:pointer;transition:all .2s;text-transform:none;letter-spacing:0;min-height:48px;}
 .ob-btn:hover{box-shadow:0 6px 20px rgba(26,51,38,0.3);transform:translateY(-1px);}
 
-.spin-sm{width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
+.spin-sm{width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:${COLOR.white};border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
 .filter-row{display:flex;gap:5px;padding:0 14px 13px;overflow-x:auto;}
-.fchip{flex-shrink:0;padding:4px 11px;border-radius:2px;font-size:11.5px;font-weight:700;cursor:pointer;border:1px solid ${T.border};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;transition:all .12s;letter-spacing:0;background:${T.card};color:${T.textSoft};}
-.fchip.active{background:${T.green1};color:${T === DARK ? T.bg : "#fff"};border-color:${T.green1};}
+.fchip{flex-shrink:0;padding:4px 11px;border-radius:2px;font-size:${FONT.xs}px;font-weight:700;cursor:pointer;border:1px solid ${T.border};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;transition:all .12s;letter-spacing:0;background:${T.card};color:${T.textSoft};}
+.fchip.active{background:${T.green1};color:${T === DARK ? T.bg : COLOR.white};border-color:${T.green1};}
 
 /* A visible focus ring for keyboard and switch users. !important because a dozen
    inputs set outline:none inline. Mouse and touch don't trigger :focus-visible. */
@@ -1223,7 +1196,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 [data-lang-picker]:has(select:focus-visible){outline:2px solid ${T.green3};outline-offset:2px;}
 /* iOS zooms the page into any field with text under 16px, and stays zoomed.
    On phone widths every field gets 16px, whatever its own style says. */
-@media (max-width: 820px){input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select{font-size:16px!important;}}
+@media (max-width: 820px){input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select{font-size:${FONT.md}px!important;}}
 /* Bouncing logos and pulsing dots loop for ever; people who asked their system for
    less motion get none. */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}
@@ -1411,14 +1384,6 @@ export const ICONS = {
   lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
   coin: <><circle cx="12" cy="12" r="9" /><path d="M9 9h4.5a1.5 1.5 0 0 1 0 3H9h5a1.5 1.5 0 0 1 0 3H9zM11 7v2M11 15v2" /></>,
 };
-// Soft colour per subject: [stroke, light background]; dark mode tints the stroke.
-export const TINTS = {
-  green: ["#2f7a52", "#dff0e4"], amber: ["#b7791f", "#f8ecd2"], orange: ["#c2552d", "#f9e2d8"],
-  blue: ["#2f6fa8", "#dfeaf7"], purple: ["#6b5bb5", "#ebe6f8"], teal: ["#1f7f86", "#dbeff0"], grey: ["#7d8781", "#ebe7e0"],
-};
-export const TINTS_DARK = {
-  green: ["#7fd1a2"], amber: ["#e8b85c"], orange: ["#ee9572"], blue: ["#86b6e6"], purple: ["#b2a5ee"], teal: ["#6cc6cc"], grey: ["#9aa39e"],
-};
 // A text from the language files that starts with an emoji, shown next to a line
 // icon instead: without its emoji.
 export const noLeadEmoji = (s) => String(s || "").replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "");
@@ -1521,9 +1486,9 @@ export function TestnetBanner() {
   if (!TESTNET_BANNER) return null;
   return (
     // One line, exactly BANNER_H tall: the header and overlays are offset by that.
-    <div style={{position:"fixed",top:0,left:0,right:0,zIndex:2147483000,height:BANNER_H,boxSizing:"border-box",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",background:"#7a4a00",color:"#fff",fontSize:11,fontWeight:700,textAlign:"center",padding:"5px 12px",letterSpacing:".3px",lineHeight:"16px",fontFamily:"-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif"}}>
+    <div style={{position:"fixed",top:0,left:0,right:0,zIndex:2147483000,height:BANNER_H,boxSizing:"border-box",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",background:COLOR.bannerBg,color:COLOR.white,fontSize:FONT.xs,fontWeight:700,textAlign:"center",padding:"5px 12px",letterSpacing:".3px",lineHeight:"16px",fontFamily:"-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif"}}>
       {t("testnet.banner")}
-      {MAIN_APP_URL && <> · <a href={MAIN_APP_URL} style={{color:"#fff",textDecoration:"underline"}}>{t("testnet.realApp")}</a></>}
+      {MAIN_APP_URL && <> · <a href={MAIN_APP_URL} style={{color:COLOR.white,textDecoration:"underline"}}>{t("testnet.realApp")}</a></>}
     </div>
   );
 }
@@ -2909,7 +2874,7 @@ export default function App() {
         if (firstTime) setTab("submit");
       }} utils={regUtils} editMode={regEdit} existingBaselines={baselines} existingMeters={meters} canRestore={serverHasMeter && !regEdit} onRestore={restoreSetup} restoring={restoring}
         onAdmin={isAdmin && !regEdit ? () => { closeRegistration(); setShowAdmin(true); } : null} T={T} />}
-      {showAdmin && isAdmin && <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.4)",color:"#fff",zIndex:400}}>Laden…</div>}><AdminScreen onClose={() => setShowAdmin(false)} T={T} wallet={wallet} onFundPool={handleFundPool} onMoveToRewardsPool={handleMoveToRewardsPool} onDisableRewardsPool={handleDisableRewardsPool} onSetDistributionPaused={handleSetDistributionPaused} onSetTeamShare={handleSetTeamShare} onSetTeamWallet={handleSetTeamWallet} onAssignSignaler={handleAssignSignaler} onClaimB3TR={FAUCET_ENABLED ? handleClaimB3TR : null} onAdminApi={adminApi} onAdminRead={adminRead} onAdminSignOut={adminSignOut} onToast={showToast} /></Suspense></ChunkBoundary>}
+      {showAdmin && isAdmin && <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.4)",color:COLOR.white,zIndex:400}}>Laden…</div>}><AdminScreen onClose={() => setShowAdmin(false)} T={T} wallet={wallet} onFundPool={handleFundPool} onMoveToRewardsPool={handleMoveToRewardsPool} onDisableRewardsPool={handleDisableRewardsPool} onSetDistributionPaused={handleSetDistributionPaused} onSetTeamShare={handleSetTeamShare} onSetTeamWallet={handleSetTeamWallet} onAssignSignaler={handleAssignSignaler} onClaimB3TR={FAUCET_ENABLED ? handleClaimB3TR : null} onAdminApi={adminApi} onAdminRead={adminRead} onAdminSignOut={adminSignOut} onToast={showToast} /></Suspense></ChunkBoundary>}
       {showHelp && <HelpScreen onLang={changeLang} onClose={() => setShowHelp(false)} onFeedback={() => { setShowHelp(false); setShowFeedback(true); }} T={T} />}
       {showFeedback && <FeedbackScreen onClose={() => setShowFeedback(false)} onToast={showToast} wallet={wallet} tab={tab} T={T} />}
       {toast && (toast.sticky ? (
@@ -2917,9 +2882,9 @@ export default function App() {
           <div style={{wordBreak:"break-word"}}>{toast.msg}</div>
           <div style={{display:"flex",gap:8,marginTop:10}}>
             <button onClick={() => { navigator.clipboard?.writeText(toast.msg).catch(() => {}); }}
-              style={{flex:1,background:T.gas,color:T.bg,border:0,borderRadius:6,padding:"8px 10px",fontSize:11,fontWeight:800,cursor:"pointer"}}>{t("toast.copyError")}</button>
+              style={{flex:1,background:T.gas,color:T.bg,border:0,borderRadius:6,padding:"8px 10px",fontSize:FONT.xs,fontWeight:800,cursor:"pointer"}}>{t("toast.copyError")}</button>
             <button onClick={() => setToast(null)}
-              style={{background:"transparent",color:T.gas,border:`1px solid ${T.gasBorder}`,borderRadius:6,padding:"8px 12px",fontSize:11,fontWeight:800,cursor:"pointer"}}>{t("toast.close")}</button>
+              style={{background:"transparent",color:T.gas,border:`1px solid ${T.gasBorder}`,borderRadius:6,padding:"8px 12px",fontSize:FONT.xs,fontWeight:800,cursor:"pointer"}}>{t("toast.close")}</button>
           </div>
         </div>
       ) : (
@@ -2974,13 +2939,13 @@ export default function App() {
           {/* Offline was only a red dot in the header: nothing said that a reading
               taken now isn't lost. */}
           {!online && (
-            <div role="status" style={{margin:"10px 14px 0",padding:"10px 12px",fontSize:12.5,lineHeight:1.5,fontWeight:600,color:T.text,background:T.bgAlt,border:`1px solid ${T.border}`,borderRadius:6}}>
+            <div role="status" style={{margin:"10px 14px 0",padding:"10px 12px",fontSize:FONT.xs,lineHeight:1.5,fontWeight:600,color:T.text,background:T.bgAlt,border:`1px solid ${T.border}`,borderRadius:6}}>
               {t("offline.bar")}
             </div>
           )}
 
           {networkMismatch && (
-            <div role="alert" style={{margin:"10px 14px 0",padding:"10px 12px",fontSize:11.5,lineHeight:1.5,fontWeight:600,color:"#7a1c1c",background:"#fdecec",border:"1px solid #e3a3a3",borderRadius:6}}>
+            <div role="alert" style={{margin:"10px 14px 0",padding:"10px 12px",fontSize:FONT.xs,lineHeight:1.5,fontWeight:600,color:COLOR.wine,background:COLOR.alertBg,border:`1px solid ${COLOR.alertBorder}`,borderRadius:6}}>
               {t("net.mismatch", { app: NETWORK, server: serverNetwork })}
             </div>
           )}
@@ -2993,8 +2958,8 @@ export default function App() {
             : <NoAccessScreen wallet={wallet} T={T} onSwitch={openConnectModal} onToast={showToast} />)}
 
           {checkingAccess && (
-            <div role="status" data-gate="checking" style={{margin:"24px 16px",padding:"22px 18px",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,textAlign:"center",fontSize:13,color:T.textMid}}>
-              <div aria-hidden="true" style={{fontSize:26,marginBottom:8}}>🔐</div>{t("noacc.checking")}
+            <div role="status" data-gate="checking" style={{margin:"24px 16px",padding:"22px 18px",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,textAlign:"center",fontSize:FONT.sm,color:T.textMid}}>
+              <div aria-hidden="true" style={{fontSize:FONT.xl,marginBottom:8}}>🔐</div>{t("noacc.checking")}
             </div>
           )}
 

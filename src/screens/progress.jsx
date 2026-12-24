@@ -1,4 +1,4 @@
-import { ACTIVE_NODE, CONTRACTS, DARK, ECO_APPLIANCE_LABELS, EXPLORER, TINTS, TINTS_DARK, UTIL_ICONS, VEBETTER_APP_ID, getColorBg, getUtil, utilName } from "../App.jsx";
+import { ACTIVE_NODE, CONTRACTS, ECO_APPLIANCE_LABELS, EXPLORER, UTIL_ICONS, VEBETTER_APP_ID, getColorBg, getUtil, utilName } from "../App.jsx";
 import { dayKey, fmtDay, localDayTs, nf, shortAddr, subTs } from "../lib/format.js";
 import { SAVING_UTILS, UTILS, computeStreak, countReadingDays, countReadings, earnedTotal, impactOf, levelFor, levelName, nfTarget, paidAmount, targetPerDay } from "../lib/rules.js";
 import { rankBoard } from "../board.js";
@@ -7,6 +7,7 @@ import { fetchOnChainLeaderboard } from "../leaderboard.js";
 import { GalaxyMemberNext } from "./profile.jsx";
 import { Icon, IconTile } from "./ui.jsx";
 import { useEffect, useRef, useState } from "react";
+import { COLOR, DARK, FONT, TINTS, TINTS_DARK } from "../theme.js";
 
 export function StreakCalendar({ subs }) {
   const today = new Date();
@@ -92,7 +93,7 @@ export function HistItem({ s, T }) {
       <div className="hright" title={s.status === "recorded" ? (s.note || t("h.recordedNote")) : undefined}>
         {s.status === "recorded"
           ? <div className="hb3tr" style={{ color: T.textSoft }}>—</div>
-          : <div className="hb3tr" style={s.status === "failed" ? { color: T.textSoft, textDecoration: "line-through" } : undefined}>+{nf(parseFloat(s.b3tr))} <span style={{ fontSize: 10, fontWeight: 700 }}>B3TR</span></div>}
+          : <div className="hb3tr" style={s.status === "failed" ? { color: T.textSoft, textDecoration: "line-through" } : undefined}>+{nf(parseFloat(s.b3tr))} <span style={{ fontSize: FONT.xs, fontWeight: 700 }}>B3TR</span></div>}
         <div className={`hstatus s-${s.status}`}>{["confirmed", "pending", "failed", "recorded"].includes(s.status) ? t(`h.st.${s.status}`) : s.status}</div>
       </div>
     </Row>
@@ -204,10 +205,10 @@ export function ChartsScreen({ subs, T, part }) {
 
   const Tile = ({ icon, val, unit, label, sub }) => (
     <div className="pstat">
-      <div style={{fontSize:16,marginBottom:2}}>{icon}</div>
-      <div className="pstat-val" style={{fontSize:19}}>{val}<span style={{fontSize:11,fontWeight:600,color:T.textSoft}}> {unit}</span></div>
-      <div style={{fontSize:11.5,fontWeight:700,letterSpacing:0,color:T.textSoft,marginTop:2}}>{label}</div>
-      {sub && <div style={{fontSize:10,color:T.textSoft,marginTop:1}}>{sub}</div>}
+      <div style={{fontSize:FONT.md,marginBottom:2}}>{icon}</div>
+      <div className="pstat-val" style={{fontSize:FONT.lg}}>{val}<span style={{fontSize:FONT.xs,fontWeight:600,color:T.textSoft}}> {unit}</span></div>
+      <div style={{fontSize:FONT.xs,fontWeight:700,letterSpacing:0,color:T.textSoft,marginTop:2}}>{label}</div>
+      {sub && <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:1}}>{sub}</div>}
     </div>
   );
 
@@ -216,7 +217,7 @@ export function ChartsScreen({ subs, T, part }) {
       {[{ icon: "leaf", tint: "green", v: co2Label, k: t("c.co2") }, { icon: "bolt", tint: "amber", v: `${nf(kwhSaved, kwhSaved >= 100 ? 0 : 1)} kWh`, k: t("c.saved") }, { icon: "flame", tint: "orange", v: t("c.days", { n: streak }), k: t("c.streak") }].map(x => (
         <div key={x.k} className="pstat" style={{padding:"10px 6px"}}>
           <div style={{display:"flex",justifyContent:"center"}}><IconTile name={x.icon} tint={x.tint} T={T} size={30} /></div>
-          <div className="pstat-val" style={{fontSize:16,marginTop:3}}>{x.v}</div>
+          <div className="pstat-val" style={{fontSize:FONT.md,marginTop:3}}>{x.v}</div>
           <div className="pstat-key">{x.k}</div>
         </div>
       ))}
@@ -232,9 +233,9 @@ export function ChartsScreen({ subs, T, part }) {
         </div>
       )}
       <div className="chart-card" style={{textAlign:"center",padding:"28px 16px"}}>
-        <div style={{fontSize:26,marginBottom:8}}>📊</div>
-        <div style={{fontSize:12,fontWeight:700,color:T.text,marginBottom:4}}>{t("c.noData")}</div>
-        <div style={{fontSize:11,color:T.textSoft,lineHeight:1.5}}>{t("c.noData.d")}</div>
+        <div style={{fontSize:FONT.xl,marginBottom:8}}>📊</div>
+        <div style={{fontSize:FONT.xs,fontWeight:700,color:T.text,marginBottom:4}}>{t("c.noData")}</div>
+        <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.5}}>{t("c.noData.d")}</div>
       </div>
     </>
   );
@@ -263,7 +264,7 @@ export function ChartsScreen({ subs, T, part }) {
           <div role="group" aria-label={t("c.savedPer")} style={{display:"flex",gap:4}}>
             {[["week", t("c.week")], ["month", t("c.month")]].map(([id, name]) => (
               <button key={id} type="button" aria-pressed={period === id} onClick={() => setPeriod(id)}
-                style={{minHeight:32,padding:"0 10px",borderRadius:999,border:`1px solid ${period === id ? T.green3 : T.border}`,background: period === id ? T.green3 : "transparent",color: period === id ? "#fff" : T.textMid,fontSize:11,fontWeight:700,cursor:"pointer"}}>{name}</button>
+                style={{minHeight:32,padding:"0 10px",borderRadius:999,border:`1px solid ${period === id ? T.green3 : T.border}`,background: period === id ? T.green3 : "transparent",color: period === id ? COLOR.white : T.textMid,fontSize:FONT.xs,fontWeight:700,cursor:"pointer"}}>{name}</button>
             ))}
           </div>
         </div>
@@ -271,15 +272,19 @@ export function ChartsScreen({ subs, T, part }) {
           {periods.map((p, i) => (
             <div key={p.start} title={`${periodLabel(p.start)}: ${nf(p.saved, 1)} kWh`}
               style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"flex-end",height:"100%"}}>
-              {p.saved > 0 && p.saved === periodMax && <div style={{fontSize:10.5,fontWeight:700,color:T.textMid,fontFamily:mono,marginBottom:2}}>{nf(p.saved, 1)}</div>}
+              {p.saved > 0 && p.saved === periodMax && <div style={{fontSize:FONT.xs,fontWeight:700,color:T.textMid,fontFamily:mono,marginBottom:2}}>{nf(p.saved, 1)}</div>}
               <div style={{width:"100%",height: periodMax > 0 ? `${Math.max(4, (p.saved / periodMax) * 72)}%` : "4px",background: p.saved > 0 ? T.green3 : T.bgAlt,borderRadius:"4px 4px 0 0",opacity: i === periods.length - 1 ? 1 : 0.85}} />
             </div>
           ))}
         </div>
         <div style={{display:"flex",gap:4,padding:"2px 2px 0"}}>
-          {periods.map((p, i) => <div key={p.start} style={{flex:1,textAlign:"center",fontSize:10,color: i === periods.length - 1 ? T.green3 : T.textSoft,fontWeight: i === periods.length - 1 ? 700 : 400,overflow:"hidden",whiteSpace:"nowrap"}}>{i === periods.length - 1 ? t("c.now") : periodLabel(p.start)}</div>)}
+          {/* Eight dates next to each other don't fit on a phone: every other week, back from now. */}
+          {periods.map((p, i) => {
+            const back = periods.length - 1 - i;
+            return <div key={p.start} style={{flex:"1 1 0",minWidth:0,display:"flex",justifyContent:"center",fontSize:FONT.xs,color: back === 0 ? T.green3 : T.textSoft,fontWeight: back === 0 ? 700 : 400,whiteSpace:"nowrap"}}>{back === 0 ? t("c.now") : period === "month" || back % 2 === 0 ? periodLabel(p.start) : ""}</div>;
+          })}
         </div>
-        <div style={{fontSize:11.5,color:T.textMid,marginTop:10,lineHeight:1.45}} data-testid="period-now">
+        <div style={{fontSize:FONT.xs,color:T.textMid,marginTop:10,lineHeight:1.45}} data-testid="period-now">
           {nowP.n
             ? t(period === "month" ? "c.periodNowM" : "c.periodNowW", { kwh: nf(nowP.saved, 1), avg: nowP.avg != null ? nf(nowP.avg, 1) : "–", target: nfTarget(targetPerDay("electric")) })
             : t(period === "month" ? "c.periodNoneM" : "c.periodNoneW")}
@@ -290,16 +295,16 @@ export function ChartsScreen({ subs, T, part }) {
       <div className="chart-card" data-chart="calendar">
         <div className="chart-hdr">
           <div className="chart-title">{t("c.cal")}</div>
-          <div style={{fontSize:10,color:T.textSoft}}>{t("c.calSub", { n: calHit, d: calPast.length })}</div>
+          <div style={{fontSize:FONT.xs,color:T.textSoft}}>{t("c.calSub", { n: calHit, d: calPast.length })}</div>
         </div>
         <div style={{display:"grid",gridTemplateColumns:`auto repeat(${CAL_WEEKS}, minmax(0, 1fr))`,gridTemplateRows:"repeat(7, auto)",gridAutoFlow:"column",gap:3,marginTop:6}}>
-          {weekdayInitials().map((w, i) => <div key={`w${i}`} aria-hidden="true" style={{fontSize:9,color:T.textSoft,paddingRight:4,lineHeight:1,display:"flex",alignItems:"center"}}>{i % 2 === 0 ? w : ""}</div>)}
+          {weekdayInitials().map((w, i) => <div key={`w${i}`} aria-hidden="true" style={{fontSize:FONT.xs,color:T.textSoft,paddingRight:4,lineHeight:1,display:"flex",alignItems:"center"}}>{i % 2 === 0 ? w : ""}</div>)}
           {calDays.map((d) => (
             <div key={d.key} title={d.future ? "" : `${fmtDay(d.key)}${d.state ? ` · ${t(d.state === "paid" ? "c.calPaid" : "c.calRecorded")}` : ""}`} data-state={d.state || (d.future ? "future" : "none")}
               style={{aspectRatio:"1",borderRadius:3,background: d.future ? "transparent" : d.state === "paid" ? T.green3 : d.state === "recorded" ? (T.green4 || T.bgAlt) : T.bgAlt,border: d.future ? `1px dashed ${T.border}` : "none",opacity: d.future ? 0.5 : 1}} />
           ))}
         </div>
-        <div style={{display:"flex",gap:12,marginTop:8,fontSize:10.5,color:T.textMid}}>
+        <div style={{display:"flex",gap:12,marginTop:8,fontSize:FONT.xs,color:T.textMid}}>
           <span><span style={{display:"inline-block",width:9,height:9,borderRadius:2,background:T.green3,marginRight:4,verticalAlign:"middle"}}/>{t("c.calPaid")}</span>
           <span><span style={{display:"inline-block",width:9,height:9,borderRadius:2,background:T.green4 || T.bgAlt,marginRight:4,verticalAlign:"middle"}}/>{t("c.calRecorded")}</span>
         </div>
@@ -310,10 +315,10 @@ export function ChartsScreen({ subs, T, part }) {
         <div className="chart-card" data-chart="outlook">
           <div className="chart-hdr"><div className="chart-title">{t("c.outlook")}</div></div>
           {outlook.soon
-            ? <div style={{fontSize:11.5,color:T.textSoft,lineHeight:1.5}}>{t("c.outlookSoon")}</div>
+            ? <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.5}}>{t("c.outlookSoon")}</div>
             : <>
-                <div style={{fontSize:15,fontWeight:800,color:T.text,lineHeight:1.35}}>{t("c.outlookLine", { kwh: roundYear(outlook.kwh), b3tr: roundYear(outlook.b3tr) })}</div>
-                <div style={{fontSize:11,color:T.textSoft,marginTop:4,lineHeight:1.5}}>{t("c.outlookBasis", { d: outlook.days })}</div>
+                <div style={{fontSize:FONT.md,fontWeight:800,color:T.text,lineHeight:1.35}}>{t("c.outlookLine", { kwh: roundYear(outlook.kwh), b3tr: roundYear(outlook.b3tr) })}</div>
+                <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:4,lineHeight:1.5}}>{t("c.outlookBasis", { d: outlook.days })}</div>
               </>}
         </div>
       )}
@@ -346,14 +351,14 @@ export function ChartsScreen({ subs, T, part }) {
           <div key={u.id} className="chart-card">
             <div className="chart-hdr">
               <div className="chart-title">{saving ? t("c.usageVsTarget", { label: utilName(u.id) }) : t("c.production", { label: utilName(u.id) })}</div>
-              <div style={{fontSize:10,color:T.textSoft}}>{series.length ? t("c.avg", { n: nf(avg, 1), unit: saving ? t("c.perDayUnit", { unit: u.unit }) : u.unit }) : ""}</div>
+              <div style={{fontSize:FONT.xs,color:T.textSoft}}>{series.length ? t("c.avg", { n: nf(avg, 1), unit: saving ? t("c.perDayUnit", { unit: u.unit }) : u.unit }) : ""}</div>
             </div>
             {series.length ? (
               <>
                 <div style={{position:"relative",height:110,display:"flex",alignItems:"flex-end",gap:2,padding:"14px 2px 0"}}>
                   {bench > 0 && (
                     <div style={{position:"absolute",left:0,right:0,bottom:`${(bench / maxScale) * 100}%`,borderTop:`2px dashed ${T.textSoft}`,zIndex:1}}>
-                      <span style={{position:"absolute",right:2,top:-14,fontSize:10.5,fontWeight:700,color:T.textSoft,background:T.card,padding:"0 3px"}}>{t("c.target", { n: bench, unit: t("c.perDayUnit", { unit: u.unit }) })}</span>
+                      <span style={{position:"absolute",right:2,top:-14,fontSize:FONT.xs,fontWeight:700,color:T.textSoft,background:T.card,padding:"0 3px"}}>{t("c.target", { n: bench, unit: t("c.perDayUnit", { unit: u.unit }) })}</span>
                     </div>
                   )}
                   {series.map((d, i) => (
@@ -362,17 +367,17 @@ export function ChartsScreen({ subs, T, part }) {
                   ))}
                 </div>
                 <div style={{display:"flex",gap:2,padding:"2px 2px 0"}}>
-                  {series.map((d, i) => <div key={i} style={{flex:1,textAlign:"center",fontSize:10,color:T.textSoft}}>{d.label}</div>)}
+                  {series.map((d, i) => <div key={i} style={{flex:1,textAlign:"center",fontSize:FONT.xs,color:T.textSoft}}>{d.label}</div>)}
                 </div>
                 {saving && (
-                <div style={{display:"flex",gap:12,marginTop:8,fontSize:10.5,color:T.textMid}}>
+                <div style={{display:"flex",gap:12,marginTop:8,fontSize:FONT.xs,color:T.textMid}}>
                   <span><span style={{display:"inline-block",width:8,height:8,borderRadius:6,background:T.green3,marginRight:4,verticalAlign:"middle"}}/>{t("c.under", { n: underCount })}</span>
                   <span><span style={{display:"inline-block",width:8,height:8,borderRadius:6,background:T.electric,marginRight:4,verticalAlign:"middle"}}/>{t("c.above", { n: series.length - underCount })}</span>
                 </div>
                 )}
               </>
             ) : (
-              <div style={{padding:"18px 4px",fontSize:11,color:T.textSoft,textAlign:"center"}}>{t("c.noReadings")}</div>
+              <div style={{padding:"18px 4px",fontSize:FONT.xs,color:T.textSoft,textAlign:"center"}}>{t("c.noReadings")}</div>
             )}
           </div>
         );
@@ -382,19 +387,19 @@ export function ChartsScreen({ subs, T, part }) {
       <div className="chart-card">
         <div className="chart-hdr">
           <div className="chart-title">{t("c.perWeek")}</div>
-          <div style={{fontSize:10,color:T.textSoft}}>{t("c.last6")}</div>
+          <div style={{fontSize:FONT.xs,color:T.textSoft}}>{t("c.last6")}</div>
         </div>
         <div style={{position:"relative",height:90,display:"flex",alignItems:"flex-end",gap:4,padding:"12px 2px 0"}}>
           {weeks.map((w, i) => (
             <div key={i} title={`${wkLabel(w.start)} · ${nf(w.b3tr)} B3TR · ${t("p.rewards", { n: w.n })}`}
               style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"flex-end",height:"100%"}}>
-              {w.b3tr > 0 && w.b3tr === weekMax && <div style={{fontSize:10.5,fontWeight:700,color:T.textMid,fontFamily:mono,marginBottom:2}}>{nf(w.b3tr, 1)}</div>}
+              {w.b3tr > 0 && w.b3tr === weekMax && <div style={{fontSize:FONT.xs,fontWeight:700,color:T.textMid,fontFamily:mono,marginBottom:2}}>{nf(w.b3tr, 1)}</div>}
               <div style={{width:"100%",height: weekMax > 0 ? `${Math.max(4, (w.b3tr / weekMax) * 72)}%` : "4px",background: w.b3tr > 0 ? T.green3 : T.bgAlt,borderRadius:"4px 4px 0 0"}} />
             </div>
           ))}
         </div>
         <div style={{display:"flex",gap:4,padding:"2px 2px 0"}}>
-          {weeks.map((w, i) => <div key={i} style={{flex:1,textAlign:"center",fontSize:10,color: w.start === thisWeek ? T.green3 : T.textSoft,fontWeight: w.start === thisWeek ? 700 : 400}}>{w.start === thisWeek ? t("c.now") : wkLabel(w.start)}</div>)}
+          {weeks.map((w, i) => <div key={i} style={{flex:1,textAlign:"center",fontSize:FONT.xs,color: w.start === thisWeek ? T.green3 : T.textSoft,fontWeight: w.start === thisWeek ? 700 : 400}}>{w.start === thisWeek ? t("c.now") : wkLabel(w.start)}</div>)}
         </div>
       </div>
 
@@ -402,13 +407,13 @@ export function ChartsScreen({ subs, T, part }) {
         <div className="chart-card">
           <div className="chart-hdr"><div className="chart-title">{t("c.records")}</div></div>
           {bestDay && (
-            <div style={{display:"flex",justifyContent:"space-between",padding:"7px 0",borderBottom:`1px solid ${T.border}`,fontSize:11}}>
+            <div style={{display:"flex",justifyContent:"space-between",padding:"7px 0",borderBottom:`1px solid ${T.border}`,fontSize:FONT.xs}}>
               <span style={{color:T.textMid}}>{t("c.bestReading")}</span>
               <span style={{fontWeight:700,color:T.green3}}>{nf(usageOf(bestDay))} {getUtil(bestDay.type).unit} · {fmtDay(bestDay.date)}</span>
             </div>
           )}
           {bestReward && (
-            <div style={{display:"flex",justifyContent:"space-between",padding:"7px 0",fontSize:11}}>
+            <div style={{display:"flex",justifyContent:"space-between",padding:"7px 0",fontSize:FONT.xs}}>
               <span style={{color:T.textMid}}>{t("c.bestReward")}</span>
               <span style={{fontWeight:700,color:T.green3}}>+{nf(parseFloat(bestReward.b3tr) || 0)} B3TR · {fmtDay(bestReward.date)}</span>
             </div>
@@ -468,11 +473,11 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
     <div role="group" aria-label={t("p.period")} style={{ display: "inline-flex", gap: 2, padding: 2, background: T.bgAlt, borderRadius: 6 }}>
       {[["week", t("p.week")], ["all", t("p.allTime")]].map(([id, name]) => (
         <button key={id} type="button" aria-pressed={period === id} onClick={() => setPeriod(id)}
-          style={{ minHeight: 32, padding: "0 10px", border: "none", borderRadius: 5, cursor: "pointer", fontSize: 11, fontWeight: period === id ? 800 : 700, background: period === id ? T.card : "transparent", color: period === id ? T.text : T.textSoft }}>{name}</button>
+          style={{ minHeight: 32, padding: "0 10px", border: "none", borderRadius: 5, cursor: "pointer", fontSize: FONT.xs, fontWeight: period === id ? 800 : 700, background: period === id ? T.card : "transparent", color: period === id ? T.text : T.textSoft }}>{name}</button>
       ))}
     </div>
   );
-  const fire = (n) => (n >= 2 ? <span title={t("p.streakN", { n })} style={{ fontSize: 11, fontWeight: 700, color: T.textSoft, whiteSpace: "nowrap" }}>🔥{n}</span> : null);
+  const fire = (n) => (n >= 2 ? <span title={t("p.streakN", { n })} style={{ fontSize: FONT.xs, fontWeight: 700, color: T.textSoft, whiteSpace: "nowrap" }}>🔥{n}</span> : null);
 
   const myIndex = board.findIndex(d => d.isMe);
   const myRank = myIndex + 1;
@@ -511,7 +516,7 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
     setView("board");
     setTimeout(() => { try { tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); } catch { /* old browser */ } }, 0);
   };
-  const label = { fontSize:11.5, fontWeight:700, letterSpacing:0, color: T.textSoft };
+  const label = { fontSize:FONT.xs, fontWeight:700, letterSpacing:0, color: T.textSoft };
   const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 10 };
   const meterReadings = countReadings(subs);
   const lv = levelFor(countReadingDays(subs));
@@ -535,8 +540,8 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
             <IconTile name={lv.level.line} tint={lv.level.tint} T={T} size={44} />
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 18, fontWeight: 800, color: T.text }}>{t("p.level", { name: levelName(lv.level) })}</div>
-              <div style={{ fontSize: 12, color: T.textSoft, marginTop: 2 }}>
+              <div style={{ fontSize: FONT.lg, fontWeight: 800, color: T.text }}>{t("p.level", { name: levelName(lv.level) })}</div>
+              <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 2 }}>
                 {chain.status === "loading" ? t("p.loading") : isLive ? t("p.rank", { rank: myRank, total: board.length }) : t("p.rankLater")}
               </div>
             </div>
@@ -544,7 +549,7 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
           {lv.next && (
             <div style={{ textAlign: "right", flexShrink: 0 }}>
               <div style={label}>{t("p.next")}</div>
-              <div style={{ fontSize: 13, fontWeight: 800, color: T.text, marginTop: 2, display: "flex", alignItems: "center", gap: 6, justifyContent: "flex-end" }}><Icon name={lv.next.line} size={15} color={(T === DARK ? TINTS_DARK : TINTS)[lv.next.tint][0]} />{levelName(lv.next)}</div>
+              <div style={{ fontSize: FONT.sm, fontWeight: 800, color: T.text, marginTop: 2, display: "flex", alignItems: "center", gap: 6, justifyContent: "flex-end" }}><Icon name={lv.next.line} size={15} color={(T === DARK ? TINTS_DARK : TINTS)[lv.next.tint][0]} />{levelName(lv.next)}</div>
             </div>
           )}
         </div>
@@ -552,10 +557,10 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
           style={{ height: 8, borderRadius: 999, background: T.bgAlt, overflow: "hidden", marginTop: 12 }}>
           <div style={{ width: `${lv.pct}%`, height: "100%", background: T.green3, transition: "width .3s" }} />
         </div>
-        <div style={{ fontSize: 12, color: T.textMid, marginTop: 8 }}>
+        <div style={{ fontSize: FONT.xs, color: T.textMid, marginTop: 8 }}>
           {lv.next ? t("p.daysToLevel", { n: lv.toGo, name: levelName(lv.next), pct: lv.pct }) : t("p.topLevel")}
         </div>
-        <div style={{ fontSize: 12, color: T.textSoft, marginTop: 2 }}>{t("p.earnedTotal", { amount: nf(b3tr) })}</div>
+        <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 2 }}>{t("p.earnedTotal", { amount: nf(b3tr) })}</div>
       </div>
 
       {/* The leaderboard sat in the third tab under four stat cards, though the intro
@@ -568,17 +573,17 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
             {periodSwitch}
           </div>
           {period === "week" && !board.some((b) => b.b3tr > 0) && (
-            <div style={{ fontSize: 12, color: T.textSoft, marginBottom: 6 }}>{t("p.weekEmpty")}</div>
+            <div style={{ fontSize: FONT.xs, color: T.textSoft, marginBottom: 6 }}>{t("p.weekEmpty")}</div>
           )}
           {[...board.slice(0, 3), ...(myRank > 3 ? board.filter((b) => b.isMe) : [])].map((item) => (
-            <div key={item.isMe ? "me" : (item.rawAddr || item.name)} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 36, fontSize: 13 }}>
-              <span aria-hidden="true" style={{ width: 24, textAlign: "center", fontSize: item.rank <= 3 ? 18 : 13, fontWeight: 800, color: T.textSoft }}>{["🥇", "🥈", "🥉"][item.rank - 1] || item.rank}</span>
+            <div key={item.isMe ? "me" : (item.rawAddr || item.name)} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 36, fontSize: FONT.sm }}>
+              <span aria-hidden="true" style={{ width: 24, textAlign: "center", fontSize: item.rank <= 3 ? FONT.lg : FONT.sm, fontWeight: 800, color: T.textSoft }}>{["🥇", "🥈", "🥉"][item.rank - 1] || item.rank}</span>
               <span style={{ flex: 1, minWidth: 0, fontWeight: item.isMe ? 800 : 600, color: T.text, fontFamily: item.isMe ? undefined : "'SF Mono',Menlo,monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.isMe ? t("p.youRank", { rank: item.rank }) : item.name}</span>
               {fire(item.streak)}
-              <span style={{ fontWeight: 800, color: T.text }}>{nf(item.b3tr)} <span style={{ fontSize: 10, color: T.textSoft }}>B3TR</span></span>
+              <span style={{ fontWeight: 800, color: T.text }}>{nf(item.b3tr)} <span style={{ fontSize: FONT.xs, color: T.textSoft }}>B3TR</span></span>
             </div>
           ))}
-          <button type="button" data-full-board onClick={openFullBoard} style={{ marginTop: 8, minHeight: 40, width: "100%", border: `1px solid ${T.border}`, borderRadius: 6, background: "transparent", color: T.textMid, fontWeight: 700, fontSize: 12, cursor: "pointer" }}>{t("p.fullBoard")}</button>
+          <button type="button" data-full-board onClick={openFullBoard} style={{ marginTop: 8, minHeight: 40, width: "100%", border: `1px solid ${T.border}`, borderRadius: 6, background: "transparent", color: T.textMid, fontWeight: 700, fontSize: FONT.xs, cursor: "pointer" }}>{t("p.fullBoard")}</button>
         </div>
       )}
 
@@ -588,7 +593,7 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
       <div style={{ ...card, margin: "0 14px 12px", padding: 14 }}>
         <div style={{ ...label, marginBottom: 10 }}>{t("p.goals")}</div>
         {goals.map((g, i) => (
-          <div key={g.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, fontSize: 13, marginTop: i ? 10 : 0 }}>
+          <div key={g.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, fontSize: FONT.sm, marginTop: i ? 10 : 0 }}>
             <span style={{ fontWeight: 700, color: T.text, display: "flex", alignItems: "center", gap: 10 }}><IconTile name={g.icon} tint={g.tint} T={T} size={26} />{g.label}</span>
             <span style={{ fontWeight: 700, color: T.green3, textAlign: "right" }}>{g.left}</span>
           </div>
@@ -600,7 +605,7 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
           const on = view === id;
           return (
             <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setView(id)}
-              style={{ minHeight: 40, border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: on ? 800 : 700, background: on ? T.card : "transparent", color: on ? T.text : T.textSoft }}>
+              style={{ minHeight: 40, border: "none", borderRadius: 6, cursor: "pointer", fontSize: FONT.xs, fontWeight: on ? 800 : 700, background: on ? T.card : "transparent", color: on ? T.text : T.textSoft }}>
               {name}
             </button>
           );
@@ -611,7 +616,7 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
 
       {view === "board" && (<>
         {periodSwitch && <div style={{ margin: "0 14px 8px" }}>{periodSwitch}</div>}
-        <div style={{ margin: "0 14px 8px", fontSize: 11, color: chain.status === "live" ? T.green3 : T.textSoft, fontWeight: 700 }}>
+        <div style={{ margin: "0 14px 8px", fontSize: FONT.xs, color: chain.status === "live" ? T.green3 : T.textSoft, fontWeight: 700 }}>
           {chain.status === "loading" ? t("p.loading")
             : chain.status === "live" ? `${t("p.live", { n: board.length })}${chain.truncated ? t("p.more") : ""}`
             : (chain.reason === "unset_appid" ? t("p.noRank") : t("p.onlyYou"))}
@@ -619,34 +624,34 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
         <div style={{ ...card, margin: "0 14px 12px", overflow: "hidden" }}>
           {board.slice(0, 25).map((item, i, arr) => (
             <div key={item.isMe ? "me" : (item.rawAddr || item.name)} style={{ display: "grid", gridTemplateColumns: "28px 1fr auto", gap: 10, alignItems: "center", minHeight: 52, padding: "0 14px", background: item.isMe ? (T.green5 || T.bgAlt) : "transparent", borderBottom: i < arr.length - 1 ? `1px solid ${T.border}` : "none" }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: T.textSoft }}>{item.rank}</div>
+              <div style={{ fontSize: FONT.sm, fontWeight: 700, color: T.textSoft }}>{item.rank}</div>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: item.isMe ? 13 : 12, fontWeight: 700, color: T.text, fontFamily: item.isMe ? undefined : "'SF Mono',Menlo,monospace" }}>{item.isMe ? t("p.you") : item.name}</div>
-                <div style={{ fontSize: 11, color: T.textSoft }}>
+                <div style={{ fontSize: item.isMe ? FONT.sm : FONT.xs, fontWeight: 700, color: T.text, fontFamily: item.isMe ? undefined : "'SF Mono',Menlo,monospace" }}>{item.isMe ? t("p.you") : item.name}</div>
+                <div style={{ fontSize: FONT.xs, color: T.textSoft }}>
                   {item.count != null ? t("p.rewards", { n: item.count }) : t("p.streakN", { n: streak })}{item.count != null && item.streak >= 2 ? ` · 🔥 ${t("p.streakN", { n: item.streak })}` : ""}{item.isMe ? ` · ${shortAddr(wallet)}` : ""}
                 </div>
               </div>
-              <div style={{ fontSize: 13, fontWeight: 800, color: T.text }}>{nf(item.b3tr)}</div>
+              <div style={{ fontSize: FONT.sm, fontWeight: 800, color: T.text }}>{nf(item.b3tr)}</div>
             </div>
           ))}
         </div>
       </>)}
 
       {view === "badges" && (<>
-        <div data-badges="count" style={{ margin: "0 14px 8px", fontSize: 12, fontWeight: 700, color: T.textSoft }}>{t("b.count", { n: earnedN, total: badges.length })}</div>
+        <div data-badges="count" style={{ margin: "0 14px 8px", fontSize: FONT.xs, fontWeight: 700, color: T.textSoft }}>{t("b.count", { n: earnedN, total: badges.length })}</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, margin: "0 14px 12px" }}>
           {badges.map(b => (
             <div key={b.id} data-badge={b.id} data-earned={b.unlocked ? "1" : "0"} style={{ background: T.card, border: b.unlocked ? `1.5px solid ${(T === DARK ? TINTS_DARK : TINTS)[b.tint][0]}` : `1px solid ${T.border}`, borderRadius: 10, padding: "12px 6px", textAlign: "center" }}>
               {/* Earned: its own colour; not yet: grey. */}
               <div style={{ display: "flex", justifyContent: "center" }}><IconTile name={b.line} tint={b.unlocked ? b.tint : "grey"} T={T} size={38} round /></div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: b.unlocked ? T.text : T.textSoft, marginTop: 4 }}>{b.name}</div>
-              <div style={{ fontSize: 10, color: T.textSoft, marginTop: 2 }}>{b.unlocked ? t("b.earned") : t("b.locked", { how: b.how })}</div>
+              <div style={{ fontSize: FONT.xs, fontWeight: 700, color: b.unlocked ? T.text : T.textSoft, marginTop: 4 }}>{b.name}</div>
+              <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 2 }}>{b.unlocked ? t("b.earned") : t("b.locked", { how: b.how })}</div>
               {!b.unlocked && b.need > 1 && (
                 <div role="progressbar" aria-label={b.name} aria-valuemin={0} aria-valuemax={b.need} aria-valuenow={Math.min(b.have, b.need)} style={{ margin: "6px 8px 0" }}>
                   <div style={{ height: 4, borderRadius: 999, background: T.bgAlt, overflow: "hidden" }}>
                     <div style={{ width: `${Math.min(100, Math.floor((Math.max(0, b.have) / b.need) * 100))}%`, height: "100%", background: T.green3 }} />
                   </div>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: T.textMid, marginTop: 3 }}>{Math.min(b.have, b.need)} / {b.need}</div>
+                  <div style={{ fontSize: FONT.xs, fontWeight: 700, color: T.textMid, marginTop: 3 }}>{Math.min(b.have, b.need)} / {b.need}</div>
                 </div>
               )}
             </div>
@@ -664,7 +669,7 @@ export function HistoryScreen({ subs, T }) {
     <>
       <div style={{padding:"18px 20px 10px",display:"flex",justifyContent:"space-between",alignItems:"baseline"}}>
         <h1 className="page-title" style={{padding:0}}>{t("h.title")}</h1>
-        <div style={{fontSize:11,color:T.textSoft,fontFamily:"'SF Mono',Menlo,'Courier New',monospace"}}>{t("h.total", { n: subs.length })}</div>
+        <div style={{fontSize:FONT.xs,color:T.textSoft,fontFamily:"'SF Mono',Menlo,'Courier New',monospace"}}>{t("h.total", { n: subs.length })}</div>
       </div>
       <div className="filter-row">
         {[{id:"all",l:t("h.all")},...UTILS.map(u=>({id:u.id,l:utilName(u.id)}))].map(f=>(

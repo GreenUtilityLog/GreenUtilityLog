@@ -5,6 +5,7 @@ import { MAX_SPAN_DAYS, MIN_SPAN_DAYS, OWN_TARGETS, RULES, SAVING_UTILS, USAGE_R
 import { t } from "../i18n.js";
 import { VerifyZone } from "./photo.jsx";
 import { Fragment, Suspense, useEffect, useState } from "react";
+import { COLOR, FONT } from "../theme.js";
 
 export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUtil, aiOk, setAiOk, setPhoto, reading, setReading, prevRead, setPrevRead,
   dualTariff, setDualTariff, regLow, setRegLow, regNormal, setRegNormal, photoRegister,
@@ -54,7 +55,7 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
   // The chosen one filled, the other an outline (the audit, 20 December: the grey
   // filled one looked pressed, the chosen one only had a coloured edge).
   const methodBtn = (active) => ({
-    flex: 1, padding: "10px 8px", minHeight: 44, borderRadius: 6, fontSize: 12.5, fontWeight: 800, cursor: "pointer",
+    flex: 1, padding: "10px 8px", minHeight: 44, borderRadius: 6, fontSize: FONT.xs, fontWeight: 800, cursor: "pointer",
     border: `1px solid ${active ? (T[selUtil] || T.electric) : T.border}`,
     background: active ? (T[selUtil] || T.electric) : T.card,
     color: active ? T.card : T.textMid,
@@ -85,8 +86,8 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
 
       <div role="button" tabIndex={0} onClick={() => { if (!meterNo) onRegisterMeter?.([selUtil]); }}
         style={{margin:"0 14px 12px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:"9px 12px",background:meterNo?getColorBg(selUtil,T):T.gasBg,border:`1px solid ${meterNo?(T[selUtil+"Border"]||T.electricBorder):T.gasBorder}`,borderRadius:6,cursor:meterNo?"default":"pointer"}}>
-        <div style={{fontSize:11.5,fontWeight:700,letterSpacing:0,color:T.textSoft}}>{t("m.registered")}</div>
-        <div style={{fontSize:12,fontWeight:700,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",color:meterNo?(T[selUtil]||T.text):T.gas}}>{meterNo || t("m.tapRegister")}</div>
+        <div style={{fontSize:FONT.xs,fontWeight:700,letterSpacing:0,color:T.textSoft}}>{t("m.registered")}</div>
+        <div style={{fontSize:FONT.xs,fontWeight:700,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",color:meterNo?(T[selUtil]||T.text):T.gas}}>{meterNo || t("m.tapRegister")}</div>
       </div>
 
       {/* Method switch only once a reader exists — otherwise there's nothing to choose.
@@ -115,13 +116,13 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
               return (
                 <Fragment key={s.n}>
                   <div style={{display:"flex",alignItems:"center",gap:6,flex:"0 0 auto"}}>
-                    <div style={{width:22,height:22,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:800,
+                    <div style={{width:22,height:22,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:FONT.xs,fontWeight:800,
                       background: s.done ? (T.green3 || T.electric) : active ? getColorBg(selUtil, T) : "transparent",
-                      color: s.done ? "#fff" : fg,
+                      color: s.done ? COLOR.white : fg,
                       border: `1px solid ${s.done ? (T.green3 || T.electric) : active ? (T[selUtil] || T.electric) : T.border}`}}>
                       {s.done ? "✓" : s.n}
                     </div>
-                    <span style={{fontSize:11,fontWeight:active||s.done?700:600,color:fg,whiteSpace:"nowrap"}}>{s.label}</span>
+                    <span style={{fontSize:FONT.xs,fontWeight:active||s.done?700:600,color:fg,whiteSpace:"nowrap"}}>{s.label}</span>
                   </div>
                   {i < stepDefs.length - 1 && <div style={{flex:1,height:1,background:T.border,minWidth:8}} />}
                 </Fragment>
@@ -135,8 +136,8 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
           taken, where it can still be acted on (the server refuses the other one). */}
       {photoRegister && (
         <div role="note" style={{display:"flex",gap:10,alignItems:"flex-start",margin:"0 14px 12px",padding:"11px 12px",background:T.electricBg||T.bgAlt,border:`1px solid ${T.electricBorder||T.border}`,borderRadius:10}}>
-          <span aria-hidden="true" style={{fontSize:16,lineHeight:"20px"}}>📸</span>
-          <div style={{fontSize:12,color:T.text,lineHeight:1.5}}>
+          <span aria-hidden="true" style={{fontSize:FONT.md,lineHeight:"20px"}}>📸</span>
+          <div style={{fontSize:FONT.xs,color:T.text,lineHeight:1.5}}>
             <b>{t("m.register.photo", { reg: photoRegister === 1 ? t("m.register.low") : photoRegister === 2 ? t("m.register.normal") : t("m.register.n", { n: photoRegister }) })}</b>{" "}
             {t("m.register.wait")}
           </div>
@@ -165,11 +166,11 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
                 (rules.js oneRegisterSuspect). Said here, right above the box that
                 fixes it. */}
             {!dualTariff && oneRegisterSuspect(OWN_TARGETS.electric) && (
-              <div data-one-register style={{ marginBottom: 8, padding: "9px 11px", fontSize: 12, lineHeight: 1.5, color: T.text, background: "rgba(224,168,0,0.12)", border: "1px solid #e0a800", borderRadius: 6 }}>
+              <div data-one-register style={{ marginBottom: 8, padding: "9px 11px", fontSize: FONT.xs, lineHeight: 1.5, color: T.text, background: "rgba(224,168,0,0.12)", border: `1px solid ${COLOR.gold}`, borderRadius: 6 }}>
                 {t("m.oneReg", { avg: nf(Number(OWN_TARGETS.electric.avg), 1), unit: u.unit })}
               </div>
             )}
-            <label style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, cursor: "pointer", fontSize: 13, fontWeight: 700, color: T.text }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, cursor: "pointer", fontSize: FONT.sm, fontWeight: 700, color: T.text }}>
               <input type="checkbox" style={{ width: 22, height: 22, flexShrink: 0, accentColor: T.green2 }} checked={!!dualTariff} onChange={e => { setDualTariff(e.target.checked); if (!e.target.checked) { setRegLow(""); setRegNormal(""); setReading(""); } }} />
               {t("m.dual")}
             </label>
@@ -187,17 +188,17 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
                       value={regNormal} onChange={e => setRegNormal(normDecimal(e.target.value))} />
                   </div>
                 </div>
-                <div style={{ marginTop: 6, fontSize: 11, color: T.textSoft }}>
+                <div style={{ marginTop: 6, fontSize: FONT.xs, color: T.textSoft }}>
                   {t("m.dual.total")}{" "}
                   <b style={{ fontFamily: "'SF Mono',Menlo,monospace", color: T.text }}>{reading || "—"}</b> {u.unit}
-                  <span style={{ display: "block", marginTop: 3, fontSize: 10.5, lineHeight: 1.5 }}>
+                  <span style={{ display: "block", marginTop: 3, fontSize: FONT.xs, lineHeight: 1.5 }}>
                     {t("m.dual.explain")}
                   </span>
 
                 </div>
               </>
             ) : (
-              <div style={{ marginTop: 5, fontSize: 10.5, color: T.textSoft, lineHeight: 1.5 }}>
+              <div style={{ marginTop: 5, fontSize: FONT.xs, color: T.textSoft, lineHeight: 1.5 }}>
                 {t("m.dual.hint")}
               </div>
             )}
@@ -209,18 +210,18 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
             without cause is earnings thrown away. */}
         {fixBasis && (
           <div style={{ marginBottom: 12, padding: "11px 13px", background: T.bgAlt, border: `1px dashed ${T.border}`, borderRadius: 6 }}>
-            <div style={{ fontSize: 12, fontWeight: 800, color: T.text, marginBottom: 5 }}>
+            <div style={{ fontSize: FONT.xs, fontWeight: 800, color: T.text, marginBottom: 5 }}>
               {t("m.fix.title")}
             </div>
-            <div style={{ fontSize: 11, color: T.textSoft, lineHeight: 1.6 }}>
+            <div style={{ fontSize: FONT.xs, color: T.textSoft, lineHeight: 1.6 }}>
               {t("m.fix.text", { sum: `${fixBasis.registers.join(" + ")} = ${+(fixBasis.registers[0] + fixBasis.registers[1]).toFixed(3)}`, unit: u.unit })}
             </div>
             <div style={{ display: "flex", gap: 8, marginTop: 9, flexWrap: "wrap" }}>
               <button disabled={fixBusy} onClick={runFixBasis}
-                style={{ padding: "9px 12px", fontSize: 12, fontWeight: 700, color: "#fff", background: T[u.id] || T.electric, border: "none", borderRadius: 6, cursor: "pointer", opacity: fixBusy ? .6 : 1 }}>
+                style={{ padding: "9px 12px", fontSize: FONT.xs, fontWeight: 700, color: COLOR.white, background: T[u.id] || T.electric, border: "none", borderRadius: 6, cursor: "pointer", opacity: fixBusy ? .6 : 1 }}>
                 {fixBusy ? t("m.fix.busy") : t("m.fix.go")}
               </button>
-              <button disabled={fixBusy} onClick={() => dismissFixBasis?.()} style={{ background: "none", border: "none", color: T.textSoft, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>
+              <button disabled={fixBusy} onClick={() => dismissFixBasis?.()} style={{ background: "none", border: "none", color: T.textSoft, fontSize: FONT.xs, fontWeight: 700, cursor: "pointer" }}>
                 {t("m.fix.later")}
               </button>
             </div>
@@ -230,11 +231,11 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
         {knowPrev ? (
           <>
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,marginBottom:12,padding:"8px 12px",background:T.bgAlt,border:`1px solid ${T.border}`,borderRadius:6}}>
-              <div style={{fontSize:11,color:T.textSoft}}>{t("m.prev")}&nbsp;
+              <div style={{fontSize:FONT.xs,color:T.textSoft}}>{t("m.prev")}&nbsp;
                 <span style={{fontFamily:"'SF Mono',Menlo,'Courier New',monospace",fontWeight:700,color:T.text}}>{prevRead || lastKnown} {u.unit}</span>
                 <span style={{color:T.textSoft}}>{t("m.prev.from")}</span>
               </div>
-              <button onClick={()=>setEditPrev(true)} style={{background:"none",border:"none",color:T.green3||T[u.id]||T.electric,fontSize:11,fontWeight:700,cursor:"pointer",padding:"12px 10px",margin:"-12px -10px"}}>{t("m.edit")}</button>
+              <button onClick={()=>setEditPrev(true)} style={{background:"none",border:"none",color:T.green3||T[u.id]||T.electric,fontSize:FONT.xs,fontWeight:700,cursor:"pointer",padding:"12px 10px",margin:"-12px -10px"}}>{t("m.edit")}</button>
             </div>
             <div className="igroup">
               {/* With two tariff registers this field is their sum, worked out by the app:
@@ -287,7 +288,7 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
           const impossible = isSaving && usage() > ceiling;
           return (<>
             {impossible ? (
-              <div className="reward-preview" style={{ borderColor: "#e0a800" }}>
+              <div className="reward-preview" style={{ borderColor: COLOR.gold }}>
                 <div>
                   <div className="rp-label">{t("m.impossible.t")}</div>
                   <div className="rp-rate">
@@ -330,7 +331,7 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
             {/* How the target works, behind one line: three lines of small print
                 under the reward were too much at a glance (audit, 20 December). */}
             {isSaving && (
-              <details data-target-how style={{fontSize:11,color:T.textSoft,lineHeight:1.5,margin:"-6px 0 12px 2px"}}>
+              <details data-target-how style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.5,margin:"-6px 0 12px 2px"}}>
                 <summary style={{cursor:"pointer",fontWeight:700,color:T.textMid}}>{t("m.howCalc")}</summary>
                 {span > 1
                   ? t("m.target.span", { bench, unit: u.unit, perDay: nfTarget(targetPerDay(u.id)), days: nf(span, span % 1 ? 1 : 0) })
@@ -373,11 +374,11 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
 
       {/* Photo tips — collapsed by default so the photo flow stays clean. */}
       <div style={{margin:"14px 14px 0"}}>
-        <button onClick={() => setTipsOpen(o => !o)} style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.bgAlt,border:`1px solid ${T.border}`,borderRadius:6,padding:"9px 12px",cursor:"pointer",color:T.textMid,fontSize:11,fontWeight:700}}>
+        <button onClick={() => setTipsOpen(o => !o)} style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.bgAlt,border:`1px solid ${T.border}`,borderRadius:6,padding:"9px 12px",cursor:"pointer",color:T.textMid,fontSize:FONT.xs,fontWeight:700}}>
           <span>{t("m.tips")}</span><span style={{color:T.textSoft}}>{tipsOpen ? "▲" : "▼"}</span>
         </button>
         {tipsOpen && (
-          <ul style={{margin:"8px 2px 0",paddingLeft:20,fontSize:11,color:T.textSoft,lineHeight:1.7}}>
+          <ul style={{margin:"8px 2px 0",paddingLeft:20,fontSize:FONT.xs,color:T.textSoft,lineHeight:1.7}}>
             {/* tip6: a dark meter cupboard (the owner, 6 December: a faint display the phone could not read). */}
             {["m.tip1", "m.tip2", "m.tip3", "m.tip4", "m.tip6", "m.tip5"].map((k) => <li key={k}>{t(k)}</li>)}
           </ul>
@@ -388,13 +389,13 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
           a competing button, so the photo CTA stays the obvious one. */}
       {autoAvailable && !hasReader && (
         <div style={{margin:"12px 14px 0",textAlign:"center"}}>
-          <button onClick={() => setMethod("type")} style={{background:"none",border:"none",padding:"6px",cursor:"pointer",fontSize:11,fontWeight:700,color:T.textSoft,textDecoration:"underline"}}>
+          <button onClick={() => setMethod("type")} style={{background:"none",border:"none",padding:"6px",cursor:"pointer",fontSize:FONT.xs,fontWeight:700,color:T.textSoft,textDecoration:"underline"}}>
             {t("m.readerLink")}
           </button>
         </div>
       )}
       </>) : (
-        <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{margin:"14px",padding:"18px",textAlign:"center",fontSize:12,color:T.textSoft}}>…</div>}>
+        <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{margin:"14px",padding:"18px",textAlign:"center",fontSize:FONT.xs,color:T.textSoft}}>…</div>}>
           <SmartMeterCard embedded wallet={wallet} setReading={setReading} T={T} onAutoSubmit={onMeterAutoSubmit} autoBusy={meterAutoBusy} meterNo={meterNo} onTakePhoto={() => { setMethod("photo"); setTimeout(() => document.getElementById("gul-photo-step")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }} />
         </Suspense></ChunkBoundary>
       )}

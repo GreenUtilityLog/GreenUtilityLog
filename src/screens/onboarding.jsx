@@ -1,10 +1,11 @@
-import { DARK, GM_PAGE, SOLAR_UTILS, UTIL_ICONS, saveBaselines, saveMeters, useDialog, utilName } from "../App.jsx";
+import { GM_PAGE, SOLAR_UTILS, UTIL_ICONS, saveBaselines, saveMeters, useDialog, utilName } from "../App.jsx";
 import { normDecimal } from "../lib/format.js";
 import { UTILS } from "../lib/rules.js";
 import { getLang, t } from "../i18n.js";
 import { NETWORK } from "../network.js";
 import { LogoTile, PiItem } from "./ui.jsx";
 import { useEffect, useRef, useState } from "react";
+import { COLOR, DARK, FONT } from "../theme.js";
 
 export function IntroScreen({ onStart }) {
   const main = NETWORK === "mainnet";
@@ -101,7 +102,7 @@ export function IntroScreen({ onStart }) {
                 margin: "-10px -4px", borderRadius: 16,
                 // backgroundColor, not background: the shorthand would reset the clip
                 // and colour the whole tap area.
-                backgroundColor: i === slide ? "#a8e0bd" : "rgba(255,255,255,0.3)", transition: reduce ? "none" : "width .25s, background-color .25s", cursor: "pointer",
+                backgroundColor: i === slide ? COLOR.mint : "rgba(255,255,255,0.3)", transition: reduce ? "none" : "width .25s, background-color .25s", cursor: "pointer",
               }}
               onClick={() => go(i)}
             />
@@ -191,8 +192,8 @@ export function BaselineOnboarding({ onDone, utils, existingBaselines, existingM
       <div className="ob-sub" style={{color:T.textMid}}>{sub}</div>
       {canRestore && (
         <div data-restore style={{width:"100%",maxWidth:320,boxSizing:"border-box",marginTop:16,padding:"12px 14px",borderRadius:10,background:T.green5||T.bgAlt,border:`1px solid ${T.green3||T.border}`,textAlign:"left"}}>
-          <div style={{fontSize:13,fontWeight:800,color:T.text}}>{t("reg.restore.t")}</div>
-          <div style={{fontSize:11.5,color:T.textMid,lineHeight:1.5,marginTop:4}}>{t("reg.restore.s")}</div>
+          <div style={{fontSize:FONT.sm,fontWeight:800,color:T.text}}>{t("reg.restore.t")}</div>
+          <div style={{fontSize:FONT.xs,color:T.textMid,lineHeight:1.5,marginTop:4}}>{t("reg.restore.s")}</div>
           <button type="button" className="ob-btn" onClick={onRestore} disabled={restoring} style={{marginTop:10,width:"100%",...(restoring?{opacity:.6,cursor:"wait"}:{})}}>{restoring ? "…" : t("reg.restore.btn")}</button>
         </div>
       )}
@@ -200,13 +201,13 @@ export function BaselineOnboarding({ onDone, utils, existingBaselines, existingM
         {shown.map(u => {
           const needsMeter = required.includes(u);
           const locked = isLocked(u);
-          const lockedInput = {width:"100%",boxSizing:"border-box",background:T.bgAlt,border:`1px solid ${T.border}`,borderRadius:6,padding:"7px 10px",fontSize:13,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",color:T.textMid,outline:"none",marginBottom:6,cursor:"not-allowed"};
-          const editInput = (ok, key) => ({width:"100%",boxSizing:"border-box",background:T.bg,border:`1px solid ${(ok || !touched[key]) ? T.border : "rgba(220,80,60,0.7)"}`,borderRadius:6,padding:"9px 10px",fontSize:16,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",color:T.text,marginBottom:6});
+          const lockedInput = {width:"100%",boxSizing:"border-box",background:T.bgAlt,border:`1px solid ${T.border}`,borderRadius:6,padding:"7px 10px",fontSize:FONT.sm,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",color:T.textMid,outline:"none",marginBottom:6,cursor:"not-allowed"};
+          const editInput = (ok, key) => ({width:"100%",boxSizing:"border-box",background:T.bg,border:`1px solid ${(ok || !touched[key]) ? T.border : "rgba(220,80,60,0.7)"}`,borderRadius:6,padding:"9px 10px",fontSize:FONT.md,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",color:T.text,marginBottom:6});
           return (
           <div key={u.id} style={{display:"flex",alignItems:"flex-start",gap:12,background:T.card,borderRadius:6,padding:"10px 14px",border:`1px solid ${T.border}`}}>
             <span style={{width:22,height:22,display:"flex",alignItems:"center",justifyContent:"center",color:T[u.id]||T.text,flexShrink:0,marginTop:2}}>{UTIL_ICONS[u.id]}</span>
             <div style={{flex:1,minWidth:0}}>
-              <div style={{fontSize:11.5,fontWeight:700,letterSpacing:0,color:T.textSoft,marginBottom:4}}>{utilName(u.id)} <span style={{fontWeight:400}}>({u.unit})</span>{locked ? <span style={{fontWeight:400,textTransform:"none",letterSpacing:0,color:T.eco||T.text}}> · {t("reg.locked")}</span> : (!needsMeter && <span style={{fontWeight:400,textTransform:"none",letterSpacing:0}}> · {t("reg.optional")}</span>)}</div>
+              <div style={{fontSize:FONT.xs,fontWeight:700,letterSpacing:0,color:T.textSoft,marginBottom:4}}>{utilName(u.id)} <span style={{fontWeight:400}}>({u.unit})</span>{locked ? <span style={{fontWeight:400,textTransform:"none",letterSpacing:0,color:T.eco||T.text}}> · {t("reg.locked")}</span> : (!needsMeter && <span style={{fontWeight:400,textTransform:"none",letterSpacing:0}}> · {t("reg.optional")}</span>)}</div>
               <input
                 className="ob-in"
                 type="text"
@@ -238,9 +239,9 @@ export function BaselineOnboarding({ onDone, utils, existingBaselines, existingM
         })}
       </div>
       {/* Only while solar is offered (it is commented out of UTILS for now). */}
-      {SOLAR_UTILS.length > 0 && !isSolarOnly && !allLocked && <div style={{fontSize:11,color:T.textSoft,marginTop:16,textAlign:"center"}}>{t("reg.solar")}</div>}
-      {allLocked && <div style={{fontSize:11,color:T.textSoft,marginTop:16,textAlign:"center"}}>{t("reg.allLocked")}</div>}
-      {!allMetersFilled && <div style={{fontSize:11,color:Object.keys(touched).length ? (T === DARK ? "#f08c78" : "#b3261e") : T.textSoft,marginTop:6,textAlign:"center"}}>{t("reg.missing")}</div>}
+      {SOLAR_UTILS.length > 0 && !isSolarOnly && !allLocked && <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:16,textAlign:"center"}}>{t("reg.solar")}</div>}
+      {allLocked && <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:16,textAlign:"center"}}>{t("reg.allLocked")}</div>}
+      {!allMetersFilled && <div style={{fontSize:FONT.xs,color:Object.keys(touched).length ? (T === DARK ? COLOR.fieldErrorDark : COLOR.fieldError) : T.textSoft,marginTop:6,textAlign:"center"}}>{t("reg.missing")}</div>}
       <button className="ob-btn" onClick={handleDone} disabled={!allMetersFilled} style={!allMetersFilled?{background:T.bgAlt,color:T.textMid,border:`1px solid ${T.border}`,cursor:"not-allowed"}:undefined}>{allLocked ? t("reg.done.locked") : (isSolarOnly ? t("reg.done.solar") : t("reg.done"))}</button>
       {/* The owner, 3 December: "I must be able to log in with my admin wallet, but
           it makes me register a meter." An admin wallet doesn't need one to manage
@@ -248,7 +249,7 @@ export function BaselineOnboarding({ onDone, utils, existingBaselines, existingM
           the admin panel itself (the owner, 19 December). */}
       {onAdmin && (
         <button data-admin-skip onClick={onAdmin}
-          style={{marginTop:12,width:"100%",maxWidth:320,background:"transparent",border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",fontSize:13,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
+          style={{marginTop:12,width:"100%",maxWidth:320,background:"transparent",border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",fontSize:FONT.sm,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
           🛡️ Admin: open het adminpaneel zonder meter
         </button>
       )}
@@ -263,7 +264,7 @@ export function PhoneQr({ T }) {
   useEffect(() => {
     let live = true;
     import("qrcode")
-      .then((m) => (m.default || m).toDataURL(window.location.origin + window.location.pathname, { margin: 1, width: 360, color: { dark: "#14301f", light: "#ffffff" } }))
+      .then((m) => (m.default || m).toDataURL(window.location.origin + window.location.pathname, { margin: 1, width: 360, color: { dark: COLOR.ink, light: COLOR.white } }))
       .then((u) => { if (live) setSrc(u); })
       .catch(() => {});
     return () => { live = false; };

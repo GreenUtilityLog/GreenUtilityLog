@@ -7,6 +7,7 @@ import { t } from "../i18n.js";
 import { PhoneQr } from "./onboarding.jsx";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { COLOR, FONT } from "../theme.js";
 
 // Full-screen "align the reading" step: the user drags/resizes a box over the
 // meter's digits, and only that region is handed to OCR — exactly how purpose-built
@@ -61,30 +62,30 @@ export function MeterCropper({ imgUrl, onCancel, onConfirm }) {
     } catch { onConfirm(null); }
   };
 
-  const btn = { flex: 1, padding: "13px", borderRadius: 6, fontSize: 12, fontWeight: 800, cursor: "pointer" };
+  const btn = { flex: 1, padding: "13px", borderRadius: 6, fontSize: FONT.xs, fontWeight: 800, cursor: "pointer" };
   // Rendered on document.body: inside the screen's own stacking context (.z1) the
   // bottom nav was drawn over it, covering "Retake" on short phones. Solid, so the
   // form behind doesn't show through.
   return createPortal(
-    <div {...dlg} style={{position:"fixed",inset:OVERLAY_INSET,background:"#0a120e",zIndex:360,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:16}}>
-      <div style={{color:"#fff",fontSize:14,fontWeight:800,marginBottom:4,textAlign:"center"}}>{t("v.align")}</div>
-      <div style={{color:"rgba(255,255,255,0.7)",fontSize:11,marginBottom:14,textAlign:"center"}}>{t("v.align.long")}</div>
+    <div {...dlg} style={{position:"fixed",inset:OVERLAY_INSET,background:COLOR.cameraBg,zIndex:360,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:16}}>
+      <div style={{color:COLOR.white,fontSize:FONT.sm,fontWeight:800,marginBottom:4,textAlign:"center"}}>{t("v.align")}</div>
+      <div style={{color:"rgba(255,255,255,0.7)",fontSize:FONT.xs,marginBottom:14,textAlign:"center"}}>{t("v.align.long")}</div>
       <div style={{position:"relative",maxWidth:"100%",maxHeight:"60vh",touchAction:"none"}}>
         <img ref={imgRef} src={imgUrl} onLoad={onImgLoad} alt="" draggable={false}
           style={{display:"block",maxWidth:"100%",maxHeight:"60vh",userSelect:"none",pointerEvents:"none",borderRadius:6}} />
         {box && (
           <div onPointerDown={onDown("move")}
-            style={{position:"absolute",left:box.x,top:box.y,width:box.w,height:box.h,border:"2px solid #4CAF50",boxShadow:"0 0 0 9999px rgba(0,0,0,0.5)",borderRadius:6,cursor:"move",touchAction:"none"}}>
+            style={{position:"absolute",left:box.x,top:box.y,width:box.w,height:box.h,border:`2px solid ${COLOR.leaf}`,boxShadow:"0 0 0 9999px rgba(0,0,0,0.5)",borderRadius:6,cursor:"move",touchAction:"none"}}>
             <div onPointerDown={onDown("resize")}
-              style={{position:"absolute",right:-13,bottom:-13,width:28,height:28,borderRadius:"50%",background:"#4CAF50",border:"2px solid #fff",cursor:"nwse-resize",touchAction:"none"}} />
+              style={{position:"absolute",right:-13,bottom:-13,width:28,height:28,borderRadius:"50%",background:COLOR.leaf,border:`2px solid ${COLOR.white}`,cursor:"nwse-resize",touchAction:"none"}} />
           </div>
         )}
       </div>
       <div style={{display:"flex",gap:10,marginTop:20,width:"100%",maxWidth:340}}>
-        <button onClick={()=>onConfirm(null)} style={{...btn,border:"1px solid rgba(255,255,255,0.3)",background:"transparent",color:"#fff"}}>{t("v.whole")}</button>
-        <button onClick={scan} style={{...btn,flex:2,border:"none",background:"#2E7D32",color:"#fff"}}>{t("v.scan")}</button>
+        <button onClick={()=>onConfirm(null)} style={{...btn,border:"1px solid rgba(255,255,255,0.3)",background:"transparent",color:COLOR.white}}>{t("v.whole")}</button>
+        <button onClick={scan} style={{...btn,flex:2,border:"none",background:COLOR.leafDeep,color:COLOR.white}}>{t("v.scan")}</button>
       </div>
-      <button onClick={onCancel} style={{marginTop:12,minHeight:44,padding:"0 16px",background:"transparent",border:"none",color:"rgba(255,255,255,0.7)",fontSize:12,fontWeight:700,letterSpacing:0,cursor:"pointer"}}>{t("v.retake")}</button>
+      <button onClick={onCancel} style={{marginTop:12,minHeight:44,padding:"0 16px",background:"transparent",border:"none",color:"rgba(255,255,255,0.7)",fontSize:FONT.xs,fontWeight:700,letterSpacing:0,cursor:"pointer"}}>{t("v.retake")}</button>
     </div>,
     document.body,
   );
@@ -353,8 +354,8 @@ export function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading,
     <div className="verify-zone error">
       <div className="vz-result">
         {photoUrl && <img className="vz-photo" src={photoUrl} alt={t("v.captured")} />}
-        <div style={{fontSize:12,fontWeight:700,color:T?.gas||"#7a1c1c",marginBottom:8}}>{t("v.failed")}</div>
-        <div style={{fontSize:11,color:T?.textMid||"#666",marginBottom:12}}>{result.summary}</div>
+        <div style={{fontSize:FONT.xs,fontWeight:700,color:T.gas,marginBottom:8}}>{t("v.failed")}</div>
+        <div style={{fontSize:FONT.xs,color:T.textMid,marginBottom:12}}>{result.summary}</div>
         <div role="button" tabIndex={0} className="vr-retry" onClick={reset}>{t("v.tryAgain")}</div>
       </div>
     </div>
@@ -370,10 +371,10 @@ export function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading,
         </div>
         <div className="vr-summary">{result.summary}</div>
         {result.anomCheck?.anomaly && (
-          <div style={{marginTop:12,padding:10,background:T?.electricBg||"#fff3e0",border:`1px solid ${T?.electricBorder||"#FFB74D"}`,borderRadius:6}}>
-            <div style={{fontSize:11,fontWeight:700,color:T?.electric||"#E65100"}}>{t("v.high.t")}</div>
-            <div style={{fontSize:10,color:T?.textMid||"#666",marginTop:4}}>{result.anomCheck.avg ? t("v.high.pct", { pct: Math.round((result.usageVal/result.anomCheck.avg - 1)*100) }) : t("v.high.any")}</div>
-            <div style={{fontSize:10,color:T?.electric||"#E65100",marginTop:4,fontWeight:600}}>{t("v.high.ok")}</div>
+          <div style={{marginTop:12,padding:10,background:T.electricBg,border:`1px solid ${T.electricBorder}`,borderRadius:6}}>
+            <div style={{fontSize:FONT.xs,fontWeight:700,color:T.electric}}>{t("v.high.t")}</div>
+            <div style={{fontSize:FONT.xs,color:T.textMid,marginTop:4}}>{result.anomCheck.avg ? t("v.high.pct", { pct: Math.round((result.usageVal/result.anomCheck.avg - 1)*100) }) : t("v.high.any")}</div>
+            <div style={{fontSize:FONT.xs,color:T.electric,marginTop:4,fontWeight:600}}>{t("v.high.ok")}</div>
           </div>
         )}
         <div role="button" tabIndex={0} className="vr-retry tap44" onClick={reset} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reset(); } }}>{t("v.retakePhoto")}</div>

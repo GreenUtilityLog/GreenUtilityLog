@@ -1,4 +1,4 @@
-import { ACTIVE_NODE, CONTRACTS, DARK, GM_PAGE, UTIL_ICONS, VEBETTER_APP_ID, VOTE_LATER_KEY, fetchT, getColorBg, noLeadEmoji, utilName, validDeviceToken } from "../App.jsx";
+import { ACTIVE_NODE, CONTRACTS, GM_PAGE, UTIL_ICONS, VEBETTER_APP_ID, VOTE_LATER_KEY, fetchT, getColorBg, noLeadEmoji, utilName, validDeviceToken } from "../App.jsx";
 import { SERVER_NEXT_AT } from "../lib/cooldown.js";
 import { fetchLatestPayout } from "../leaderboard.js";
 import { fmtWhen, nf, payoutLine, subTs } from "../lib/format.js";
@@ -8,6 +8,7 @@ import { NETWORK, REWARD_API } from "../network.js";
 import { HistItem, StreakCalendar } from "./progress.jsx";
 import { Icon } from "./ui.jsx";
 import { useEffect, useState } from "react";
+import { COLOR, DARK, FONT } from "../theme.js";
 
 // Today at a glance: what was paid, when the next reward can come, whether the
 // reader is alive, and the week — the questions behind "my reading wasn't sent".
@@ -56,23 +57,23 @@ export function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
     : (() => { const last = paid.filter(s => s.type === "electric").reduce((m, s) => Math.max(m, subTs(s)), 0); return nextReadingAt(last); })();
   const max = Math.max(1, ...days.map(d => d.v));
   const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: "12px" };
-  const label = { fontSize:11.5, fontWeight:700, letterSpacing:0, color: T.textSoft };
+  const label = { fontSize:FONT.xs, fontWeight:700, letterSpacing:0, color: T.textSoft };
 
   if (!wallet) return null;
   return (
     <div style={{ margin: "0 14px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
-      <div style={{ background: T.heroFrom, border: T === DARK ? `1px solid ${T.border}` : "none", borderRadius: 10, padding: "16px", color: "#fff" }}>
+      <div style={{ background: T.heroFrom, border: T === DARK ? `1px solid ${T.border}` : "none", borderRadius: 10, padding: "16px", color: COLOR.white }}>
         <div style={{ ...label, color: "rgba(255,255,255,.7)" }}>{t("today.title")}</div>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginTop: 6 }}>
-          <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-.5px" }}>
-            {todayB3tr > 0 ? `+${nf(todayB3tr)}` : nf(0)} <span style={{ fontSize: 13, fontWeight: 700 }}>B3TR</span>
+          <div style={{ fontSize: FONT.xl, fontWeight: 800, letterSpacing: "-.5px" }}>
+            {todayB3tr > 0 ? `+${nf(todayB3tr)}` : nf(0)} <span style={{ fontSize: FONT.sm, fontWeight: 700 }}>B3TR</span>
           </div>
-          <div style={{ fontSize: 11, color: "rgba(255,255,255,.75)", textAlign: "right", lineHeight: 1.4 }}>
+          <div style={{ fontSize: FONT.xs, color: "rgba(255,255,255,.75)", textAlign: "right", lineHeight: 1.4 }}>
             {lastToday ? <>{t("today.paid", { time: new Date(subTs(lastToday)).toLocaleTimeString(getLang(), { hour: "2-digit", minute: "2-digit" }) })}<br />{lastToday.type === "eco" ? t("hist.eco") : t("today.reading")}</> : t("today.nothing")}
           </div>
         </div>
         <div style={{ height: 1, background: "rgba(255,255,255,.18)", margin: "12px 0" }} />
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 12 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: FONT.xs }}>
           <span style={{ color: "rgba(255,255,255,.75)" }}>{t("today.next")}</span>
           <span style={{ fontWeight: 800 }}>{nextAt > Date.now() ? fmtWhen(nextAt) : t("today.now")}</span>
         </div>
@@ -84,19 +85,19 @@ export function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
             <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: "50%", background: !reader?.paired ? T.border : reader.fresh ? T.green3 : reader.needsToken && !reader.at ? T.border : T.electric }} />
             {t("today.reader")}
           </div>
-          <div style={{ fontSize: 14, fontWeight: 800, marginTop: 6 }}>
+          <div style={{ fontSize: FONT.sm, fontWeight: 800, marginTop: 6 }}>
             {/* Paired on another phone: this one sees only the last payout, so "connected"
                 only when that is recent — it said "Connected" for a reader dead a week. */}
             {!reader ? "…" : !reader.paired ? t("today.reader.none") : reader.fresh ? t("today.reader.ok") : reader.needsToken && !reader.at ? t("today.reader.other") : t("today.reader.stale")}
           </div>
-          <div style={{ fontSize: 10.5, color: T.textSoft, marginTop: 2 }}>
+          <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 2 }}>
             {!reader?.paired ? t("today.reader.setup") : reader.at ? t("today.reader.last", { when: fmtWhen(reader.at) }) : t("today.reader.other")}
           </div>
         </button>
         <div style={card}>
           <div style={label}>{t("today.week")}</div>
-          <div style={{ fontSize: 14, fontWeight: 800, marginTop: 6, color: T.text }}>{nf(weekB3tr)} B3TR</div>
-          <div style={{ fontSize: 10.5, color: T.textSoft, marginTop: 2 }}>{t("today.weekDays", { n: weekDays })}</div>
+          <div style={{ fontSize: FONT.sm, fontWeight: 800, marginTop: 6, color: T.text }}>{nf(weekB3tr)} B3TR</div>
+          <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 2 }}>{t("today.weekDays", { n: weekDays })}</div>
         </div>
       </div>
 
@@ -108,12 +109,12 @@ export function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
           {days.map((d, i) => (
             <div key={i} title={`${d.name}: ${nf(d.v)} B3TR`} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: 4, height: "100%" }}>
               <div style={{ width: "100%", borderRadius: 6, height: d.v > 0 ? Math.round(10 + (d.v / max) * 42) : 4, background: d.v > 0 ? (T.green3 || T.eco) : T.border, outline: d.isToday ? `2px solid ${T.green4 || T.border}` : "none", outlineOffset: 2 }} />
-              <div style={{ fontSize: 10, fontWeight: d.isToday ? 800 : 700, color: d.isToday ? T.text : T.textSoft }}>{d.label}</div>
+              <div style={{ fontSize: FONT.xs, fontWeight: d.isToday ? 800 : 700, color: d.isToday ? T.text : T.textSoft }}>{d.label}</div>
             </div>
           ))}
         </div>
         {missed.length > 0 && (
-          <div style={{ fontSize: 10.5, color: T.textSoft, marginTop: 8, lineHeight: 1.5 }}>
+          <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 8, lineHeight: 1.5 }}>
             {t("today.missed", { days: missed.map(d => d.name).join(", ") })}
           </div>
         )}
@@ -140,17 +141,17 @@ export function TargetCard({ target, T }) {
       : Number.isFinite(avg) ? t("today.target.own", { avg: nf(avg, 1), unit: u.unit }) : null;
   return (
     <div data-target-card={target.personal ? "own" : "flat"} style={{ margin: "0 14px 14px", background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: "12px" }}>
-      <div style={{ fontSize: 11.5, fontWeight: 700, color: T.textSoft }}>{t("today.target")}</div>
-      <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4, color: T.text }}>{t("today.target.perDay", { perDay: nfTarget(perDay), unit: u.unit })}</div>
-      {where && <div style={{ fontSize: 12, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{where}</div>}
+      <div style={{ fontSize: FONT.xs, fontWeight: 700, color: T.textSoft }}>{t("today.target")}</div>
+      <div style={{ fontSize: FONT.lg, fontWeight: 800, marginTop: 4, color: T.text }}>{t("today.target.perDay", { perDay: nfTarget(perDay), unit: u.unit })}</div>
+      {where && <div style={{ fontSize: FONT.xs, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{where}</div>}
       {/* Far too low for a home: most likely one register of two (rules.js oneRegisterSuspect). */}
       {oneRegisterSuspect(target) && (
-        <div data-one-register style={{ fontSize: 12, color: T.text, marginTop: 6, padding: "7px 9px", lineHeight: 1.45, background: "rgba(224,168,0,0.12)", border: "1px solid #e0a800", borderRadius: 6 }}>{t("today.target.oneReg")}</div>
+        <div data-one-register style={{ fontSize: FONT.xs, color: T.text, marginTop: 6, padding: "7px 9px", lineHeight: 1.45, background: "rgba(224,168,0,0.12)", border: `1px solid ${COLOR.gold}`, borderRadius: 6 }}>{t("today.target.oneReg")}</div>
       )}
-      <div style={{ fontSize: 12, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{t("today.target.how", { unit: u.unit, rate: nf(u.rate, 2) })}</div>
+      <div style={{ fontSize: FONT.xs, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{t("today.target.how", { unit: u.unit, rate: nf(u.rate, 2) })}</div>
       {/* Staying frugal counts too (the owner, 23 December; server config.js frugalBonus). */}
       {RULES.frugalPerDay > 0 && RULES.frugalKwhPerDay > 0 && (
-        <div data-frugal style={{ fontSize: 12, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{t("today.target.frugal", { limit: nfTarget(RULES.frugalKwhPerDay), unit: u.unit, bonus: nfTarget(RULES.frugalPerDay) })}</div>
+        <div data-frugal style={{ fontSize: FONT.xs, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{t("today.target.frugal", { limit: nfTarget(RULES.frugalKwhPerDay), unit: u.unit, bonus: nfTarget(RULES.frugalPerDay) })}</div>
       )}
     </div>
   );
@@ -166,8 +167,8 @@ export function VoteReminder({ vote, wallet, T }) {
   const putOff = () => { const r = String(vote.round); setLater(r); try { localStorage.setItem(VOTE_LATER_KEY, r); } catch { /* no storage */ } };
   return (
     <div data-vote-reminder style={{ margin: "0 14px 14px", padding: "14px 16px", borderRadius: 10, background: T.card, border: `1px solid ${T.green4 || T.border}` }}>
-      <div style={{ fontSize: 15, fontWeight: 800, color: T.text, marginBottom: 4 }}>🗳️ {t("home.vote.t")}</div>
-      <div style={{ fontSize: 13, lineHeight: 1.5, color: T.textMid, marginBottom: 12 }}>
+      <div style={{ fontSize: FONT.md, fontWeight: 800, color: T.text, marginBottom: 4 }}>🗳️ {t("home.vote.t")}</div>
+      <div style={{ fontSize: FONT.sm, lineHeight: 1.5, color: T.textMid, marginBottom: 12 }}>
         {t("home.vote.d")}{NETWORK === "mainnet" ? ` ${t("home.vote.keep")}` : ""}
       </div>
       <div style={{ display: "flex", gap: 8 }}>
@@ -210,7 +211,7 @@ export function LatestPayout({ T }) {
   const line = payoutLine(payoutSeen);
   if (!line) return null;
   return (
-    <div data-latest-payout={line.fresh ? "fresh" : "earlier"} style={{ margin: "0 14px 14px", padding: "10px 12px", borderRadius: 10, background: T.card, border: `1px solid ${T.border}`, display: "flex", alignItems: "center", gap: 10, fontSize: 12, lineHeight: 1.45, color: T.textMid }}>
+    <div data-latest-payout={line.fresh ? "fresh" : "earlier"} style={{ margin: "0 14px 14px", padding: "10px 12px", borderRadius: 10, background: T.card, border: `1px solid ${T.border}`, display: "flex", alignItems: "center", gap: 10, fontSize: FONT.xs, lineHeight: 1.45, color: T.textMid }}>
       <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: line.fresh ? T.green3 : T.border }} />
       <span style={{ minWidth: 0 }}>{t(line.fresh ? "home.paid.now" : "home.paid.last")} <b style={{ color: T.text, whiteSpace: "nowrap" }}>+{line.amount} B3TR</b> · <span style={{ whiteSpace: "nowrap" }}>{line.ago}</span></span>
     </div>
@@ -231,9 +232,9 @@ export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onO
           an empty chart, a blank calendar — with nothing pointing at the one thing
           to do next. Until the first reading, that is the first thing on Home. */}
       {!(subs || []).some(x => x.type !== "eco") && (
-        <div style={{ margin: "0 14px 14px", padding: "18px 16px", borderRadius: 10, background: `linear-gradient(135deg,${T.heroFrom},${T.heroTo})`, color: "#fff" }}>
-          <div style={{ fontSize: 18, fontWeight: 800, marginBottom: 4, display: "flex", alignItems: "center", gap: 8 }}><Icon name="camera" size={20} color="#a8e0bd" />{noLeadEmoji(t("home.first.t"))}</div>
-          <div style={{ fontSize: 13.5, lineHeight: 1.5, color: "rgba(255,255,255,0.85)", marginBottom: 14 }}>
+        <div style={{ margin: "0 14px 14px", padding: "18px 16px", borderRadius: 10, background: `linear-gradient(135deg,${T.heroFrom},${T.heroTo})`, color: COLOR.white }}>
+          <div style={{ fontSize: FONT.lg, fontWeight: 800, marginBottom: 4, display: "flex", alignItems: "center", gap: 8 }}><Icon name="camera" size={20} color={COLOR.mint} />{noLeadEmoji(t("home.first.t"))}</div>
+          <div style={{ fontSize: FONT.sm, lineHeight: 1.5, color: "rgba(255,255,255,0.85)", marginBottom: 14 }}>
             {t("home.first.d")}
           </div>
           <button className="intro-btn" style={{ marginTop: 0, maxWidth: "none" }} onClick={() => setTab("submit")}>{t("home.first.cta")}</button>
@@ -252,7 +253,7 @@ export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onO
           <div className="hchip"><div className="hchip-val">{streak}</div><div className="hchip-key">{t("home.streak")}</div></div>
           <div className="hchip"><div className="hchip-val">{subs.length}</div><div className="hchip-key">{t("home.subs")}</div></div>
           {/* A name, not a number: smaller, and it wraps rather than being cut off. */}
-          <div className="hchip"><div className="hchip-val" style={{fontSize:15,lineHeight:1.2,overflowWrap:"anywhere"}}>{levelName(levelFor(countReadingDays(subs)).level)}</div><div className="hchip-key">{t("home.level")}</div></div>
+          <div className="hchip"><div className="hchip-val" style={{fontSize:FONT.md,lineHeight:1.2,overflowWrap:"anywhere"}}>{levelName(levelFor(countReadingDays(subs)).level)}</div><div className="hchip-key">{t("home.level")}</div></div>
         </div>
       </div>
 
@@ -285,7 +286,7 @@ export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onO
       {subs.slice(0,3).map(s => <HistItem key={s.id} s={s} T={T} />)}
       {/* The full history had no way in: no nav item or link opened it. */}
       {subs.length > 3 && (
-        <button onClick={() => setTab("history")} style={{display:"block",margin:"4px auto 12px",background:"transparent",border:"none",color:T.green3,fontSize:12,fontWeight:700,cursor:"pointer",padding:"10px 16px"}}>
+        <button onClick={() => setTab("history")} style={{display:"block",margin:"4px auto 12px",background:"transparent",border:"none",color:T.green3,fontSize:FONT.xs,fontWeight:700,cursor:"pointer",padding:"10px 16px"}}>
           {t("home.seeAll", { n: subs.length })}
         </button>
       )}

@@ -29,7 +29,7 @@ Laatst bijgewerkt: 2026-12-24.
 - [x] Knoppen minimaal 44 px (wallet-knop, help, dubbeltarief-vinkje, Sluiten, Retake); taalkeuze 36 px (#150)
 - [x] Invoervelden 16 px (iPhone zoomt nu in) en zichtbare focusrand (`:focus-visible`) (#148, #150)
 - [x] Formuliercontrast: randen, placeholders, foutkleur, "pending"-label (#150)
-- [ ] Vaste lettergroottes (12/14/16/20/28/40) en kleuren als tokens — kleinste tekst (9–9,5 px) al naar 10,5 px (#153)
+- [x] Vaste lettergroottes (12/14/16/20/28/40; er waren er 38, tot 8 px klein) en alle kleuren als tokens in `src/theme.js`; een test weigert losse waarden. Nagemeten in 9 talen op 320 en 390 px: 92 afgekapte teksten werden er 0 (#319)
 - [x] Datums overal hetzelfde (`Intl.DateTimeFormat`, `fmtDay`) (#150)
 - [x] Geschiedenis: beloning als hoofdgetal, verbruik in de titel, meternummer kort (#153)
 - [x] Offline-melding als balk met uitleg in plaats van een rood stipje (#150)
