@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-23.
+Laatst bijgewerkt: 2026-12-24.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -190,7 +190,7 @@ VeChain reageerde op 11-12 met vragen en wijzigingen; het antwoord is dezelfde d
 - [ ] Live teller "Net uitbetaald +x B3TR · 1 min geleden" uit de chain
 - [ ] Eenmalige B3TR-bonus per niveau (Vonk, Vlam, Zonnestraal, Groene centrale), met plafond, via de bestaande uitbetaling; bedragen nog kiezen
 - [ ] Reeksbonus per week (bijv. +5–10%), binnen het weekbudget; anti-farming (één wallet per telefoon, meter, foto) moet overeind blijven
-- [ ] Teller "x van y inzendingen deze week" / wachttijd zichtbaar op Home
+- [x] Teller "x van y inzendingen deze week" / wachttijd zichtbaar op Home: staat er sinds de lancering (28-11) in het Vandaag-paneel. "Deze week" met "x van 7 dagen", "Volgende beloning mogelijk" en een staaf per dag. Telt dagen met een uitbetaling, niet ingestuurde standen (afgevinkt 24-12, #313)
 - [ ] Mijlpaal-NFT's met eigen artwork (eigen contract + gas): pas na de B3TR-bonus
 - [ ] Beloningsvermenigvuldiger op basis van VOT3-stemmen: eerst bij VeBetterDAO navragen of dat mag
 - [ ] Spel **Stroomwachters** (idee eigenaar, 15-12, "misschien voor later"): samen tegen de blackout. Elke week een "storm" (Koudegolf, Feestdagenpiek…) met een gezamenlijk doel, bijv. samen 500 kWh netto onder ieders eigen gemiddelde (`netSaving`); een netbalk die vult, een stadskaart waarvan elke gehaalde storm een wijk verlicht, zeldzame badges, top-wachters en een knop om wachters uit te nodigen. Geen extra B3TR: alleen de gemeten besparing betaalt. Voorbeeldschermen: https://claude.ai/artifact/2zVk1SAyNfQD9P8sshMT87
