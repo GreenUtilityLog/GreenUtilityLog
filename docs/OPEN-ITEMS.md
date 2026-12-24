@@ -72,7 +72,8 @@ Laatst bijgewerkt: 2026-12-24.
 - [x] `decode-uri-component` via WalletConnect: WalletConnect 2.23.10 via `overrides` gebruikt `query-string` niet meer; `npm audit` voor de app 8 hoog → 0 (#218, verving #133)
 - [x] WalletConnect-QR na #218 getest door de eigenaar (29-11): verbinden en ondertekenen werken; #218 blijft
 - [ ] De WalletConnect-`overrides` in `package.json` weghalen zodra dapp-kit zelf een nieuwere WalletConnect meebrengt (2.3.3 zit nog op 2.19.2)
-- [ ] `elliptic` in de Node-polyfills (6× laag, alleen tijdens het bouwen, niet in de app)
+- [x] `elliptic` is weg: `vite-plugin-node-polyfills` (250 pakketten) vervangen door `buffer` + `process` en Vite's eigen `inject`; `npm audit` geeft nu 0 meldingen (#317)
+- [x] Overbodige code weg: 34 stijlregels en animaties, 13 teksten (×22 talen) en 3 serverfuncties die nergens gebruikt werden (#317)
 
 ## Server en koppelingen
 - [x] Transactie zonder ontvangstbewijs: elke minuut opnieuw gecontroleerd; na 15 min weg → melding voor de beheerder (#159)

@@ -142,19 +142,6 @@ const ROWS = [
   ["intro.5.c3", "Passport counts you as a person", "Passport telt je als persoon", "Passport zählt dich als Person", "Le Passport vous compte comme personne", "El Passport te cuenta como persona"],
   ["intro.slide", "Slide {n} of {total}", "Dia {n} van {total}", "Folie {n} von {total}", "Diapo {n} sur {total}", "Diapositiva {n} de {total}"],
 
-  // ── tutorial (Settings → Tutorial) ────────────────────────────────────────
-  ["tut.1.t", "Welcome to Green Utility Log", "Welkom bij Green Utility Log", "Willkommen bei Green Utility Log", "Bienvenue sur Green Utility Log", "Bienvenido a Green Utility Log"],
-  ["tut.1.s", "Log your electricity meter, use less, and earn B3TR rewards on VeChain.", "Leg je elektriciteitsmeter vast, verbruik minder en verdien B3TR op VeChain.", "Erfasse deinen Stromzähler, verbrauche weniger und verdiene B3TR auf VeChain.", "Relevez votre compteur, consommez moins et gagnez des B3TR sur VeChain.", "Registra tu contador, consume menos y gana B3TR en VeChain."],
-  ["tut.2.t", "How to Photograph", "Zo fotografeer je", "So fotografierst du", "Comment photographier", "Cómo hacer la foto"],
-  ["tut.2.s", "Meter must be clear, readable and unobstructed. Take a fresh photo each time.", "De meter moet scherp, leesbaar en vrij zichtbaar zijn. Maak elke keer een nieuwe foto.", "Der Zähler muss scharf, lesbar und frei sichtbar sein. Mach jedes Mal ein neues Foto.", "Le compteur doit être net, lisible et dégagé. Prenez une nouvelle photo à chaque fois.", "El contador debe verse nítido, legible y despejado. Haz una foto nueva cada vez."],
-  ["tut.3.t", "Electric Meter", "Elektriciteitsmeter", "Stromzähler", "Compteur électrique", "Contador de luz"],
-  ["tut.3.s", "The total in kWh on the meter's display. One reading a day — every kWh below the daily target earns B3TR.", "Het totaal in kWh op het display van de meter. Eén stand per dag — elke kWh onder de dagnorm levert B3TR op.", "Die Summe in kWh auf dem Zählerdisplay. Ein Stand pro Tag — jede kWh unter dem Tagesziel bringt B3TR.", "Le total en kWh sur l'écran du compteur. Un relevé par jour — chaque kWh sous l'objectif rapporte des B3TR.", "El total en kWh en la pantalla del contador. Una lectura al día — cada kWh por debajo del objetivo da B3TR."],
-  ["tut.4.t", "Earn & Compete", "Verdien en strijd mee", "Verdienen und mitmachen", "Gagnez et participez", "Gana y compite"],
-  ["tut.4.s.main", "Every day with a reading takes you further (💧 Drop to 🌍 Green power plant), builds your streak and moves you up the leaderboard.", "Elke dag met een stand brengt je verder (💧 Druppel tot 🌍 Groene centrale), bouwt je reeks op en brengt je hoger in het klassement.", "Jeder Tag mit einem Zählerstand bringt dich weiter (💧 Tropfen bis 🌍 Grünes Kraftwerk), baut deine Serie aus und bringt dich in der Rangliste nach oben.", "Chaque jour avec un relevé vous fait avancer (de 💧 Goutte à 🌍 Centrale verte), prolonge votre série et vous fait monter au classement.", "Cada día con una lectura te hace avanzar (de 💧 Gota a 🌍 Central verde), alarga tu racha y te sube en la clasificación."],
-  ["tut.4.s.test", "Every day with a reading takes you further (💧 Drop to 🌍 Green power plant), builds your streak and moves you up the leaderboard. Testnet: B3TR here are test tokens.", "Elke dag met een stand brengt je verder (💧 Druppel tot 🌍 Groene centrale), bouwt je reeks op en brengt je hoger in het klassement. Testnet: B3TR zijn hier testtokens.", "Jeder Tag mit einem Zählerstand bringt dich weiter (💧 Tropfen bis 🌍 Grünes Kraftwerk), baut deine Serie aus und bringt dich in der Rangliste nach oben. Testnet: B3TR sind hier Test-Token.", "Chaque jour avec un relevé vous fait avancer (de 💧 Goutte à 🌍 Centrale verte), prolonge votre série et vous fait monter au classement. Testnet : ici les B3TR sont des jetons de test.", "Cada día con una lectura te hace avanzar (de 💧 Gota a 🌍 Central verde), alarga tu racha y te sube en la clasificación. Testnet: aquí los B3TR son tokens de prueba."],
-  ["tut.done", "Start Tracking", "Aan de slag", "Loslegen", "Commencer", "Empezar"],
-  ["tut.skip", "Skip", "Overslaan", "Überspringen", "Passer", "Saltar"],
-
   // ── connect screen ────────────────────────────────────────────────────────
   ["gate.title", "Connect your wallet", "Verbind je wallet", "Verbinde deine Wallet", "Connectez votre wallet", "Conecta tu wallet"],
   ["gate.sub", "Sign in with VeWorld or WalletConnect to start logging meters and earning B3TR.", "Log in met VeWorld of WalletConnect om meterstanden vast te leggen en B3TR te verdienen.", "Melde dich mit VeWorld oder WalletConnect an, um Zählerstände zu erfassen und B3TR zu verdienen.", "Connectez-vous avec VeWorld ou WalletConnect pour relever vos compteurs et gagner des B3TR.", "Entra con VeWorld o WalletConnect para registrar lecturas y ganar B3TR."],
@@ -338,7 +325,6 @@ const ROWS = [
   ["v.failed", "⚠️ Verification failed", "⚠️ Controle mislukt", "⚠️ Prüfung fehlgeschlagen", "⚠️ Vérification échouée", "⚠️ Verificación fallida"],
   ["v.tryAgain", "Try again", "Probeer opnieuw", "Erneut versuchen", "Réessayer", "Reintentar"],
   ["v.ok", "✓ Verified", "✓ Gecontroleerd", "✓ Geprüft", "✓ Vérifié", "✓ Verificado"],
-  ["v.score", "Score: {n}", "Score: {n}", "Wert: {n}", "Score : {n}", "Puntuación: {n}"],
   ["v.high.t", "⚠️ High Usage Detected", "⚠️ Hoog verbruik", "⚠️ Hoher Verbrauch", "⚠️ Consommation élevée", "⚠️ Consumo alto"],
   ["v.high.pct", "This reading is {pct}% higher than your average.", "Deze stand is {pct}% hoger dan je gemiddelde.", "Dieser Stand liegt {pct} % über deinem Durchschnitt.", "Ce relevé est {pct} % au-dessus de votre moyenne.", "Esta lectura es un {pct} % más alta que tu media."],
   ["v.high.any", "This reading is significantly higher than your average.", "Deze stand is flink hoger dan je gemiddelde.", "Dieser Stand liegt deutlich über deinem Durchschnitt.", "Ce relevé est nettement au-dessus de votre moyenne.", "Esta lectura es bastante más alta que tu media."],
@@ -543,7 +529,6 @@ const ROWS = [
   ["c.tipUnder", "{label}: {v} {unit} — under target", "{label}: {v} {unit} — onder de norm", "{label}: {v} {unit} — unter dem Ziel", "{label} : {v} {unit} — sous l'objectif", "{label}: {v} {unit} — por debajo del objetivo"],
   ["c.tipAbove", "{label}: {v} {unit} — above target", "{label}: {v} {unit} — boven de norm", "{label}: {v} {unit} — über dem Ziel", "{label} : {v} {unit} — au-dessus de l'objectif", "{label}: {v} {unit} — por encima del objetivo"],
   ["c.tipProduced", "{label}: {v} {unit} produced", "{label}: {v} {unit} opgewekt", "{label}: {v} {unit} erzeugt", "{label} : {v} {unit} produits", "{label}: {v} {unit} producidos"],
-  ["dlg.tutorial", "Tutorial", "Uitleg", "Anleitung", "Tutoriel", "Tutorial"],
   ["gm.title", "VeBetterDAO GM NFT", "VeBetterDAO GM NFT", "VeBetterDAO GM NFT", "NFT GM VeBetterDAO", "NFT GM de VeBetterDAO"],
   // The GM NFT's level names (VeBetterDAO's own names are the English ones).
   ["gm.lv.1", "Earth", "Aarde", "Erde", "Terre", "Tierra"],

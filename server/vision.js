@@ -5,10 +5,6 @@
 
 import { GOOGLE_VISION_API_KEY } from "./config.js";
 
-export function visionEnabled() {
-  return !!GOOGLE_VISION_API_KEY;
-}
-
 // OCR an image (base64, with or without a data: prefix). Returns the full detected
 // text, or "" on any failure so the caller can fall back to in-browser OCR.
 // With { strict: true } an HTTP/network failure throws instead of returning "".

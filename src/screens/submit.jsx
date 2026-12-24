@@ -35,14 +35,14 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
     if (waitMs <= 0) return;
     const id = setInterval(() => setWaitTick((x) => x + 1), Math.min(30000, Math.max(1000, waitMs + 500)));
     return () => clearInterval(id);
-  }, [waitMs > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [waitMs > 0]);
   // Two clearly-offered ways to submit a meter reading: a photo, or type it / connect
   // a reader. The type/reader path (auto meter ingestion) is electricity-only, so for
   // other utilities we show only the photo path.
   const autoAvailable = selUtil === "electric";
   const [method, setMethod] = useState(startOnReader && autoAvailable ? "type" : "photo"); // "photo" | "type"
   useEffect(() => { if (!autoAvailable) setMethod("photo"); }, [autoAvailable]);
-  useEffect(() => { if (startOnReader) onStartedReader?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (startOnReader) onStartedReader?.(); }, []);
   // Most people never connect a reader, so don't make everyone choose between two
   // methods. The Photo/Auto switch only appears once a reader has actually been
   // paired (its device token is cached); otherwise the default path is just Photo,

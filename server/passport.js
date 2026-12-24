@@ -53,8 +53,6 @@ const SIGNAL_ABI = {
   outputs: [],
 };
 
-export const passportConfigured = () => Boolean(PASSPORT);
-
 // decodeResult hands back an array, a named object, or a bare value depending on
 // the shape — normalise to a positional array so callers can just index.
 function tuple(decoded) {
