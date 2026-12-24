@@ -81,7 +81,8 @@ Laatst bijgewerkt: 2026-12-24.
 - [x] `/reward-from-meter` zegt "niets gebruikt" als de boekhouding na een uitbetaling faalt (#159)
 - [x] Time-outs op Enode (15 s) en R2 (30 s); Google Vision-sleutel in een header. Roboflow neemt zijn sleutel alleen in de URL: die URL wordt nergens gelogd (#160)
 - [x] Snelheidslimiet per IPv6-/64 in plaats van per adres (#160)
-- [ ] `index.js` (2.400 regels) opsplitsen in routegroepen (beheer, koppelingen, uitbetaling); eco-resten zijn weg (alleen `/eco-action` → 410). Bewust nog niet gedaan: veel gedeelde toestand, eerst tests voor de admin-routes
+- [x] Tests voor de admin-routes (`server/test/admin-routes.test.js`): elke `/admin/*`-route die in `index.js` staat, wordt geweigerd zonder wallet, voor een wallet die geen admin is, voor de admin zonder handtekening, met een handtekening voor een andere actie en met een verzonnen sessie, zonder dat er iets verandert; een handtekening werkt één keer. De vier routes zonder test (`rename-meter`, `reset-cooldown`, `signal`, `passport`) zijn getest op wat ze doen. Elk faalt als de controle eruit gaat (#315)
+- [ ] `index.js` (3.300 regels) opsplitsen in routegroepen (beheer, koppelingen, uitbetaling); eco-resten zijn weg (alleen `/eco-action` → 410). Veel gedeelde toestand; de admin-routes hebben nu tests (#315), de splitsing zelf nog niet gedaan
 - [x] Tests voor: afsluiten met uitbetaling onderweg, `/admin/photo`, `/admin/move-rewards-pool` (#166)
 - [x] Servertests hingen in CI na een poortbotsing; nu opnieuw starten en `--test-force-exit` (#159)
 - [x] gul.js: versie in de `User-Agent` (server bewaart hem bij de stand), antwoorden max. 1 MB; een nu opgegeven `--ip` wint van een opgeslagen Tasmota/URL; add-on 1.5.3 (#160)
