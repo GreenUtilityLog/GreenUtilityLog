@@ -1292,6 +1292,13 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.match(await btn.innerText(), /Eén keer tekenen/, "one button to sign in once");
     await btn.click(); await wait(2500);
     await shot("13e-admin-wallets");
+    // Every step's label stays inside its own cell ("geweigerd" ran into "alleen geopend").
+    const spill = await page.$$eval("button[data-funnel]", (cells) => cells.filter((c) => {
+      const r = document.createRange(); r.selectNodeContents(c);
+      const box = c.getBoundingClientRect();
+      return [...r.getClientRects()].some((t) => t.left < box.left - 0.5 || t.right > box.right + 0.5);
+    }).map((c) => c.innerText));
+    assert.deepEqual(spill, [], "a step's label runs outside its cell");
     assert.equal(calls("/admin/session").length, 1, "signed once");
     assert.equal(calls("/admin/session")[0].status, 200);
     assert.equal(calls("/admin/wallets").pop()?.status, 200);

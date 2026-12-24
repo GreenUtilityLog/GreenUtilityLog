@@ -808,7 +808,7 @@ function FunnelSummary({ T, rows, active = null, onPick = null, activity = null,
   // Each step is a filter for the list below.
   const cell = (emoji, count, label, id) => (
     <button key={id} data-funnel={id} aria-pressed={active === id} onClick={() => onPick?.(id)} disabled={!onPick}
-      style={{flex:"1 1 0",minWidth:56,textAlign:"center",padding:"6px 2px",background:active === id ? (T.green5 || T.bgAlt) : "transparent",border:active === id ? `1px solid ${T.green4 || T.border}` : "1px solid transparent",borderRadius:8,cursor:onPick ? "pointer" : "default",color:"inherit",font:"inherit"}}>
+      style={{textAlign:"center",padding:"6px 2px",background:active === id ? (T.green5 || T.bgAlt) : "transparent",border:active === id ? `1px solid ${T.green4 || T.border}` : "1px solid transparent",borderRadius:8,cursor:onPick ? "pointer" : "default",color:"inherit",font:"inherit"}}>
       <div style={{fontSize:FONT.md,fontWeight:700,color:T.text}}>{emoji} {count}</div>
       <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.3}}>{label}</div>
     </button>
@@ -816,7 +816,7 @@ function FunnelSummary({ T, rows, active = null, onPick = null, activity = null,
   return (
     <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"6px 4px",marginBottom:8}}>
       <div data-funnel="total" style={{textAlign:"center",fontSize:FONT.xs,fontWeight:700,color:T.text,padding:"4px 0 2px"}}>👥 {rows.length} wallet{rows.length !== 1 ? "s" : ""} in totaal</div>
-      <div style={{display:"flex",flexWrap:"wrap"}}>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(3, minmax(0, 1fr))"}}>
         {cell("🚫", n.blocked, "geweigerd", "blocked")}
         {cell("👋", n.opened, "alleen geopend", "opened")}
         {cell("📝", n.typed, "geen eerste foto", "typed")}
