@@ -212,6 +212,11 @@ let seenVote = null;
 const seenVoteLog = [];
 // When set, /wallet/seen says the meter's own average is this low (one register of two).
 let seenLowAvg = 0;
+// The server allows 30 requests a minute from one address. The run used to wait those
+// minutes out, over four in all. Now every page load and every step comes from an
+// address of its own, as every visitor does; the limit itself has its own server tests.
+let visitor = 0;
+const visitorAddress = () => `10.77.${visitor >> 8}.${visitor & 255}`;
 // Outside requests: the API goes to the local server, the VeChain node to the
 // stand-in, the rest is dropped (fonts, WalletConnect, …) so the run needs no network.
 const GENESIS = { id: "0x000000000b2bce3c70bc649a02749e8687721b09ed2e15997f466536b20bb127", number: 0, timestamp: 1530014400, gasLimit: 10000000, parentID: "0xffffffff00000000000000000000000000000000000000000000000000000000", size: 170, beneficiary: "0x0000000000000000000000000000000000000000", gasUsed: 0, totalScore: 0, txsRoot: "0x" + "0".repeat(64), txsFeatures: 0, stateRoot: "0x" + "0".repeat(64), receiptsRoot: "0x" + "0".repeat(64), signer: "0x0000000000000000000000000000000000000000", isTrunk: true, transactions: [] };
@@ -230,7 +235,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
     if (u.pathname === "/wallet/seen" && seenDelayMs) await wait(seenDelayMs);
     const local = route.request().url().replace(API, `http://127.0.0.1:${API_PORT}`);
     try {
-      const res = await route.fetch({ url: local });
+      const res = await route.fetch({ url: local, headers: { ...route.request().headers(), "cf-connecting-ip": visitorAddress() } });
       if (photoOverdue && u.pathname === "/meter/latest") {
         const j = await res.json();
         return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, photoDueAt: Date.now() - 86400000 }) });
@@ -308,6 +313,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
 });
 
 const page = await ctx.newPage();
+page.on("request", (r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) visitor++; });
 // A failed request is expected (outside hosts are dropped, the app goes offline on
 // purpose); anything else in the console as an error is a problem.
 page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|net::ERR_|ERR_INTERNET_DISCONNECTED|Error getting account domain/.test(m.text())) problems.push("console: " + m.text().slice(0, 300)); });
@@ -328,6 +334,7 @@ const idbCount = () => page.evaluate(() => new Promise((res) => {
 
 let failed = 0;
 async function step(name, fn) {
+  visitor++;
   try { await fn(); log("ok  ", name); }
   catch (e) { failed++; log("FAIL", name, "—", e.message.split("\n").slice(0, 6).join(" / ")); await shot("FAIL-" + name.replace(/\W+/g, "_")); }
 }
@@ -472,7 +479,6 @@ await step("Meter: while the last payout's wait runs, the photo button says how 
     // for a check photo (the owner, 18 December: the reader sends the moment the
     // wait ends, so a photo never fitted in).
     seenCheckPhoto = true;
-    await wait(20000);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     await page.locator(".bnav button").nth(1).click(); await wait(800);
     await page.locator("[data-check-photo]").waitFor({ timeout: 10000 });
@@ -480,7 +486,6 @@ await step("Meter: while the last payout's wait runs, the photo button says how 
     assert.equal(await page.locator("button[data-wait]").count(), 0, "no locked button");
   } finally {
     seenNextAt = 0; seenCheckPhoto = false;
-    await wait(20000);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
   }
 });
@@ -537,15 +542,12 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   assert.ok(await page.getByText(/^Total reading/).count() >= 1, "labelled Total reading");
   await dual.uncheck(); await wait(300);
   assert.match(await page.locator("[data-current-reading]:visible").first().getAttribute("placeholder"), /^above /, "one register: above the last reading, as before");
-  // Not sent. Back to Home without a reload, and a pause: the server allows 30
-  // requests a minute from one address, and the reader steps after this one need theirs.
-  await page.locator(".bnav button").nth(0).click(); await wait(30000);
+  // Not sent. Back to Home without a reload.
+  await page.locator(".bnav button").nth(0).click(); await wait(600);
 });
 
 await step("Home: a new voting round, not voted yet: a reminder, put off per round", async () => {
-  // Each reload asks the server several things; the server allows 30 requests a minute
-  // from one address, so the reloads are spread out (a 429 here dropped the answer).
-  const home = async () => { await wait(20000); await page.reload({ waitUntil: "networkidle" }); await wait(1500); await page.locator(".bnav button").nth(0).click(); await wait(600); };
+  const home = async () => { await page.reload({ waitUntil: "networkidle" }); await wait(1500); await page.locator(".bnav button").nth(0).click(); await wait(600); };
   try {
     seenVote = { round: "51", voted: false };
     await home();
@@ -566,7 +568,6 @@ await step("Home: a new voting round, not voted yet: a reminder, put off per rou
     await home();
     assert.equal(await page.locator("[data-vote-reminder]").count(), 0, "gone once voted");
   } finally { seenVote = null; }
-  await wait(30000); // the server allows 30 requests a minute from one address
 });
 
 await step("a meter measured far too low for a home: asked about a second register", async () => {
@@ -593,7 +594,6 @@ await step("a meter measured far too low for a home: asked about a second regist
   await page.reload({ waitUntil: "networkidle" }); await wait(1500);
   await page.locator(".bnav button").nth(0).click(); await wait(800);
   assert.equal(await page.locator("[data-one-register]").count(), 0, "not for an ordinary home");
-  await wait(30000); // the server allows 30 requests a minute from one address
 });
 
 await step("Home, History and Progress show it", async () => {
@@ -977,12 +977,8 @@ await step("Italian: a language in its own file, fetched when picked and after a
     assert.ok(langHeaders.includes("it"), `the app sent X-GUL-Lang: it (${[...new Set(langHeaders)].join(",")})`);
     const dup = "this reading was already submitted — send it again once the meter has moved on";
     assert.ok(IT_SERVER[dup] && IT_SERVER[dup] !== dup, "the server file has it");
-    // One address for the whole run, 30 calls a minute: a 429 is asked again.
-    let pb = null;
-    for (let i = 0; i < 15 && !pb; i++) {
-      const pair = await fetch(`http://127.0.0.1:${API_PORT}/meter/pair`, { method: "POST", headers: { "Content-Type": "application/json", "X-GUL-Lang": "it" }, body: JSON.stringify({ address: "nope" }) });
-      if (pair.status === 429) await wait(5000); else pb = await pair.json();
-    }
+    const pair = await fetch(`http://127.0.0.1:${API_PORT}/meter/pair`, { method: "POST", headers: { "Content-Type": "application/json", "X-GUL-Lang": "it" }, body: JSON.stringify({ address: "nope" }) });
+    const pb = await pair.json();
     assert.equal(pb.error, IT_SERVER["invalid wallet address"], "a server message in Italian");
     assert.equal(pb.errorEn, "invalid wallet address");
     // Back to Dutch for the rest of the journey: a built-in language again, at once.
@@ -1101,8 +1097,6 @@ await step("a phone that lost its setup gets it back with one signature", async 
     }, a);
     await p3.reload({ waitUntil: "networkidle" }); await wait(2500);
     const card = p3.locator("[data-restore]");
-    // Two pages of this run poll the same server from one address, so its 30-a-minute
-    // limit can answer 429 here; the app asks again after 20 s (up to three times).
     for (let i = 0; i < 70 && !(await card.count()); i++) await wait(1000);
     assert.equal(await card.count(), 1, "the registration screen offers to restore");
     await card.scrollIntoViewIfNeeded(); await p3.screenshot({ path: join(OUT, "12-restore-offer.png") }).catch(() => {});
@@ -1214,29 +1208,14 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
 
 await step("invite links: Profile shares this wallet's link; a link's code goes to the server, then off the phone", async () => {
   await page.locator(".bnav button").nth(3).click(); await wait(600);
-  // The invite code comes with /wallet/seen; when the steps before used up this
-  // address's 30 calls a minute, that answer was a 429 and the button waits for the
-  // next one. A reload after the minute asks again.
   const invite = page.getByRole("button", { name: /Nodig iemand uit/ });
-  for (let i = 0; i < 3 && !(await invite.count()); i++) {
-    await wait(25000);
-    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
-    await page.locator(".bnav button").nth(3).click(); await wait(600);
-  }
   // The share sheet, caught: what Profile would share.
   await page.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
   await invite.click(); await wait(300);
   const shared = await page.evaluate(() => window.__shared);
   const code = String(shared?.url || "").match(/\?ref=([0-9a-f]{10})$/)?.[1];
   assert.ok(code, `an invite link: ${JSON.stringify(shared)}`);
-  // The server takes 30 calls a minute from one address, and this run is one
-  // address (the page's calls too): when the steps before used them up, it answers
-  // 429. Asked again until it answers; the page below copes the same way.
-  let own = null;
-  for (let i = 0; i < 15 && !own; i++) {
-    const r = await fetch(`http://127.0.0.1:${API_PORT}/wallet/seen`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: ADDR }) });
-    if (r.status === 429) await wait(5000); else own = await r.json();
-  }
+  const own = await (await fetch(`http://127.0.0.1:${API_PORT}/wallet/seen`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: ADDR }) })).json();
   assert.equal(code, own?.refCode, "this wallet's own code");
   // Opening a link: the code goes with /wallet/seen, then leaves the address bar and the phone.
   const sent = [], answers = [];
@@ -1249,13 +1228,6 @@ await step("invite links: Profile shares this wallet's link; a link's code goes 
     await page.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/?ref=0123456789`, { waitUntil: "networkidle" }); await wait(1500);
     assert.ok(sent.some((b) => JSON.parse(b).ref === "0123456789"), `the code went to the server: ${sent.join(" ")}`);
     assert.equal(await page.evaluate(() => location.search), "", "taken out of the address bar");
-    // A 429 here (see above) keeps the code on the phone, to go with the next
-    // /wallet/seen (here: the next load). A run whose leaderboard step stopped early
-    // once failed here that way.
-    for (let i = 0; i < 6 && !answers.includes(200); i++) {
-      if (answers.length) assert.equal(await stored(), "0123456789", `kept on the phone while the server refuses: ${answers.join(", ")}`);
-      await wait(15000); await page.reload({ waitUntil: "networkidle" }); await wait(1500);
-    }
     assert.ok(answers.includes(200), `the server took the code: ${answers.join(", ")}`);
     for (let i = 0; i < 20 && (await stored()) !== null; i++) await wait(250);
     assert.equal(await stored(), null, "and off the phone once sent");
