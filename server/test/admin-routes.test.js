@@ -1,19 +1,21 @@
 // ── Admin routes: who may call them, and the four that had no test ──────────
-// Before index.js is split into route groups, every /admin/* route has to be held
-// by a test, or a route that loses its signature check on the way goes unnoticed.
-// So: every route found in index.js is called without a wallet, by a wallet that
+// Every /admin/* route has to be held by a test, or a route that loses its
+// signature check (in a move between files, say) goes unnoticed. So: every route
+// found in index.js and routes/ is called without a wallet, by a wallet that
 // is not an admin, and by the admin with a signature for another action, and none
 // of them may change anything. Then rename-meter, reset-cooldown, signal and
 // passport, which had no test at all, are tested for what they do.
 
 import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { ABIFunction } from "@vechain/sdk-core";
 import { startServer, photo, stateWithBaseline, fakeNode, adminSigner, WALLET, OTHER } from "./helpers.mjs";
 
-const SOURCE = readFileSync(new URL("../index.js", import.meta.url), "utf8");
+// index.js and every route file under routes/.
+const SOURCE = [new URL("../index.js", import.meta.url), ...readdirSync(new URL("../routes/", import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => new URL(`../routes/${f}`, import.meta.url))]
+  .map((u) => readFileSync(u, "utf8")).join("\n");
 const ROUTES = [...new Set([...SOURCE.matchAll(/app\.(?:get|post|put|patch|delete)\(\s*"(\/admin[^"]*)"/g)].map((m) => m[1]))];
 // Ending a session needs only its token, by design: ending one harms no one.
 const OPEN = new Set(["/admin/session/end"]);

@@ -43,7 +43,7 @@ that cloud itself, with the login or personal token the user links once in the a
 
 ---
 
-## Endpoints (all in `server/index.js`)
+## Endpoints (`server/routes/links.js`, `server/routes/account.js`; ingest and payout in `server/index.js`)
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | POST | `/meter/pair` | wallet cert | issue a device token + ingest URL |
