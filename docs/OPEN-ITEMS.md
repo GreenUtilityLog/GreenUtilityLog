@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-24.
+Laatst bijgewerkt: 2026-12-25.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -72,6 +72,7 @@ Laatst bijgewerkt: 2026-12-24.
 - [x] `decode-uri-component` via WalletConnect: WalletConnect 2.23.10 via `overrides` gebruikt `query-string` niet meer; `npm audit` voor de app 8 hoog → 0 (#218, verving #133)
 - [x] WalletConnect-QR na #218 getest door de eigenaar (29-11): verbinden en ondertekenen werken; #218 blijft
 - [ ] De WalletConnect-`overrides` in `package.json` weghalen zodra dapp-kit zelf een nieuwere WalletConnect meebrengt (2.3.3 zit nog op 2.19.2)
+- [ ] Incident bij WalletConnect/Reown (21 en 22 december, bericht aan de eigenaar 25-12): nagekeken, de app gebruikt alleen het openbare project-ID en geen geheime sleutel, en alle WalletConnect-pakketten zijn van vóór het incident (nieuwste: juni 2026). Nog door de eigenaar: opnieuw inloggen op het Reown-dashboard zodra de site terug is, en de QR-code één keer testen (#317)
 - [x] `elliptic` is weg: `vite-plugin-node-polyfills` (250 pakketten) vervangen door `buffer` + `process` en Vite's eigen `inject`; `npm audit` geeft nu 0 meldingen (#317)
 - [x] Overbodige code weg: 34 stijlregels en animaties, 13 teksten (×22 talen) en 3 serverfuncties die nergens gebruikt werden (#317)
 
