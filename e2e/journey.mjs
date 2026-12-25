@@ -101,7 +101,7 @@ const SERVER_ENV = {
   // MojElektro is off unless switched on; here it is, against the stand-in above.
   MOJELEKTRO: "on", MOJELEKTRO_API_URL: `http://127.0.0.1:${MOJ.port}/mojelektro/v1`, POWERFOX_SECRET: "e2e-sealing-key-0123456789",
   // Not for reading the photo (no provider in the order): the phone does that here.
-  ANTHROPIC_API_KEY: "e2e", HELPDESK: "on", ANTHROPIC_BASE_URL: `http://127.0.0.1:${AI_PORT}`, OCR_PROVIDER_ORDER: "custom",
+  ANTHROPIC_API_KEY: "e2e", ANTHROPIC_BASE_URL: `http://127.0.0.1:${AI_PORT}`, OCR_PROVIDER_ORDER: "custom",
 };
 // `let`: the last step restarts it in the mainnet access mode.
 let server = proc(process.execPath, ["index.js"], SERVER_ENV, join(ROOT, "server"));
@@ -906,24 +906,66 @@ await step("Dutch: the app, and the server's messages", async () => {
   assert.match(await text(), /stand is al ingestuurd/, "and the app shows it");
 });
 
-await step("the helpdesk: \"Explain this\" under a refused photo, a question of one's own, and the mail", async () => {
+await step("\"Explain this\" under a refused photo: a fixed explanation, no AI, and the mail", async () => {
+  ai.photo = "inconclusive";
+  await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+  const asked = ai.asked.length, view = page.viewportSize(), sent = [];
+  const onRequest = (q) => sent.push(q.url());
+  try {
+    const r = await submitPhoto("1008.0", "10b-nl", "01008.0");
+    assert.equal(r?.status, 400, r?.body);
+    const refusal = JSON.parse(r.body).error;
+    assert.match(refusal, /^foto geweigerd: de foto kon niet gecontroleerd worden/, "Dutch all the way, the reason too");
+    page.on("request", onRequest);
+    const toast = page.locator(".toast");
+    await toast.locator("[data-explain]").click();
+    const why = toast.locator('[data-why="photo"]');
+    assert.match(await why.innerText(), /De app kon de cijfers op deze foto niet lezen\.\s+1\. Ga recht voor de meter staan/);
+    assert.equal(await toast.locator("[data-explain]").count(), 0, "asked once is enough");
+    await shot("10c-nl-explain");
+    const mail = decodeURIComponent(await why.locator("[data-why-mail]").getAttribute("href"));
+    assert.match(mail, /^mailto:greenutilitylog@gmail\.com\?subject=/);
+    for (const want of [refusal, ADDR]) assert.ok(mail.toLowerCase().includes(want.toLowerCase()), `in the mail: ${want}`);
+    // The smallest phone: all of it on screen or within the message's own scrolling.
+    await page.setViewportSize({ width: 320, height: 568 }); await wait(300);
+    const box = await toast.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= 320 && box.y >= 0 && box.y + box.height <= 568, `on a small screen: ${JSON.stringify(box)}`);
+    assert.ok(await toast.evaluate((el) => el.scrollWidth <= el.clientWidth), "nothing sticks out sideways");
+    await toast.getByRole("button", { name: "Sluiten" }).click(); await wait(300);
+    assert.equal(await page.locator(".toast").count(), 0, "closed");
+    assert.equal(ai.asked.length, asked, "the AI was not asked");
+    assert.deepEqual(sent.filter((u) => /\/help\//.test(u)), [], "and the server neither");
+  } finally {
+    page.off("request", onRequest);
+    await page.setViewportSize(view);
+    ai.photo = "clean";
+  }
+});
+
+await step("the AI helpdesk, only with HELPDESK=on: \"Explain this\", a question of one's own, and the mail", async () => {
+  const restart = async (env) => {
+    const old = server; const exited = new Promise((r) => old.on("exit", r));
+    old.kill("SIGTERM"); await exited;
+    server = proc(process.execPath, ["index.js"], env, join(ROOT, "server"));
+    await up(`http://127.0.0.1:${API_PORT}/health`);
+  };
+  await restart({ ...SERVER_ENV, HELPDESK: "on" });
   // The photo check can't judge this one: refused, and the message offers an explanation.
   ai.photo = "inconclusive";
   ai.help = { answer: "Er zit een weerspiegeling op het display.\n1. Kantel je telefoon iets.\nMeer hulp: https://greenutilitylog.github.io/GreenUtilityLog/guide.html. Niet hier: https://example.com/x", needs_team: false, team_summary: "Photo refused, glare." };
   // The last step's photo is still in the form.
   await page.reload({ waitUntil: "networkidle" }); await wait(1500);
   try {
-    const r = await submitPhoto("1008.0", "10b-nl", "01008.0");
+    const r = await submitPhoto("1008.0", "10d-nl", "01008.0");
     assert.equal(r?.status, 400, r?.body);
     const refusal = JSON.parse(r.body).error;
-    assert.match(refusal, /^foto geweigerd: de foto kon niet gecontroleerd worden/, "Dutch all the way, the reason too");
     let sentPhoto = 0;
     const onHelp = (q) => { if (/\/help\//.test(q.url()) && /"photo"/.test(q.postData() || "")) sentPhoto++; };
     page.on("request", onHelp);
     await page.locator("[data-explain]").click();
     const box = page.locator("[data-ask]");
     await box.locator("[data-answer]").first().waitFor({ timeout: 15000 });
-    await shot("10c-nl-helpdesk");
+    await shot("10e-nl-helpdesk");
     assert.equal(ai.asked.at(-1).image, false, "the photo stays out of it: text only");
     assert.equal(sentPhoto, 0, "and doesn't leave the phone for this");
     assert.match(ai.asked.at(-1).text, /^Answer in: Dutch/);
@@ -938,7 +980,7 @@ await step("the helpdesk: \"Explain this\" under a refused photo, a question of 
     await box.locator("[data-ask-input]").fill("Waar is mijn uitbetaling van maandag?");
     await box.locator("[data-ask-send]").click();
     await box.locator("[data-ask-team]").waitFor({ timeout: 15000 });
-    await shot("10d-nl-helpdesk-team");
+    await shot("10f-nl-helpdesk-team");
     assert.match(ai.asked.at(-1).text, /EARLIER\nUser: Waarom is dit geweigerd[\s\S]*QUESTION\nWaar is mijn uitbetaling van maandag\?/);
     // The mail to the team is ready: the summary, the question, the wallet.
     const mail = decodeURIComponent(await box.locator("[data-ask-mail]").getAttribute("href"));
@@ -947,6 +989,7 @@ await step("the helpdesk: \"Explain this\" under a refused photo, a question of 
     page.off("request", onHelp);
   } finally {
     ai.photo = "clean";
+    await restart(SERVER_ENV);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
   }
 });
@@ -1642,13 +1685,10 @@ await step("mainnet rule: VeBetterDAO's member check and the Passport", async ()
     // One next step on top, with one button (audit, 20 December): the NFT first.
     assert.equal(await gate.locator("[data-gate-next]").getAttribute("data-gate-next"), "has");
     assert.match(await gate.locator("[data-gate-next]").innerText(), /Je volgende stap[\s\S]*Haal een Galaxy Member \(GM\) NFT op VeBetterDAO\.[\s\S]*Open VeBetterDAO ↗/i);
-    // The helpdesk from the gate: it hears from the server what is missing.
-    ai.help = { answer: "Je wallet heeft nog geen GM NFT.", needs_team: false, team_summary: "No GM NFT." };
-    await gate.locator("[data-gate-ask]").click();
-    await page.locator("[data-answer]").first().waitFor({ timeout: 15000 });
-    await shot("12a-nl-gm-gate-helpdesk");
-    assert.match(ai.asked.at(-1).text, /access: NO\.[\s\S]*GM NFT NO[\s\S]*QUESTION\nWaarom kan ik nog niet meedoen/);
-    await page.getByRole("button", { name: "Sluiten" }).first().click(); await wait(400);
+    // How to get there, in fixed words, no AI and no mail: the team can't help with this.
+    await gate.locator("[data-gate-why]").click();
+    assert.match(await gate.locator('[data-why="has"]').innerText(), /Om mee te doen heb je een GM NFT nodig\. Daarmee laat je zien dat je bij VeBetterDAO hoort\.\s+1\. Open VeBetterDAO met deze wallet\./);
+    await shot("12a-nl-gm-gate-why");
     // The server says no to a payout too, not only the app.
     const r = await fetch(`http://127.0.0.1:${API_PORT}/wallet/seen`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: ADDR }) });
     assert.equal((await r.json()).hasPass, false, "the server refuses this wallet");
@@ -1666,6 +1706,8 @@ await step("mainnet rule: VeBetterDAO's member check and the Passport", async ()
     // The next step is now the vote, and when it counts.
     assert.equal(await gate.locator("[data-gate-next]").getAttribute("data-gate-next"), "voted");
     assert.match(await gate.locator("[data-gate-next]").innerText(), /Stem in deze ronde van VeBetterDAO — vanaf de volgende ronde doe je mee\./);
+    // The explanation stays open and follows the step.
+    assert.match(await gate.locator('[data-why="voted"]').innerText(), /Om te stemmen heb je VOT3 nodig/);
     await shot("12b-nl-gm-gate-novote");
     // It voted with that GM NFT (level 2): "Check again" opens the app.
     chain.voted = true;
@@ -1697,7 +1739,7 @@ await step("go-live: the same phone on the mainnet app, everything carried over"
     // carrying the testnet over at its first start.
     const MAIN_STATE = join(mkdtempSync(join(tmpdir(), "gul-e2e-main-")), "state.json");
     writeFileSync(MAIN_STATE, JSON.stringify({ settings: { access: "everyone" } }));
-    mainServer = proc(process.execPath, ["index.js"], { ...SERVER_ENV, PORT: String(MAIN_API_PORT), STATE_FILE: MAIN_STATE, MOJELEKTRO: "off", HELPDESK: "",
+    mainServer = proc(process.execPath, ["index.js"], { ...SERVER_ENV, PORT: String(MAIN_API_PORT), STATE_FILE: MAIN_STATE, MOJELEKTRO: "off",
       CARRY_OVER_KEY: "greenutilitylog:state", CARRY_OVER_URL: `http://127.0.0.1:${UPSTASH_PORT}`, CARRY_OVER_TOKEN: "e2e" }, join(ROOT, "server"));
     await up(`http://127.0.0.1:${MAIN_API_PORT}/health`);
     for (let i = 0; i < 40 && !JSON.parse(readFileSync(MAIN_STATE, "utf8")).settings?.carriedOver; i++) await wait(250);
@@ -1737,7 +1779,7 @@ await step("go-live: the same phone on the mainnet app, everything carried over"
     await page.getByRole("button", { name: /⚡/ }).first().click(); await wait(17000);
     await shot("15-mainnet-reader");
     assert.match(await text(), /1011[.,]25/, "the reader's new reading shows in the mainnet app");
-    // This server has the AI key but not HELPDESK=on, like the live one: Help is the
+    // The server has the AI key but not HELPDESK=on, like the live one: Help is the
     // FAQ alone, so nobody can ask a question that costs the owner money.
     await page.reload({ waitUntil: "networkidle" }); await wait(2000);
     await page.getByRole("button", { name: /^(Help|Hulp)/ }).first().click(); await wait(1000);

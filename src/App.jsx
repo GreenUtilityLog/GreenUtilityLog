@@ -14,6 +14,8 @@ import { ProfileScreen, SettingsScreen } from "./screens/profile.jsx";
 import { HistoryScreen, ProgressScreen } from "./screens/progress.jsx";
 import { SubmitScreen } from "./screens/submit.jsx";
 import { Icon, SproutIcon } from "./screens/ui.jsx";
+import { StickyToast } from "./screens/why.jsx";
+import { topicOf, whyOf } from "./lib/explain.js";
 import { SERVER_CHECK_PHOTO, SERVER_NEXT_AT, getCooldownRemaining, setCooldown, setCooldownWallet } from "./lib/cooldown.js";
 import { dayKey, fmtCooldown, fmtDay, localDayTs, nf, subTs } from "./lib/format.js";
 import { SignTimeout, signWithin } from "./lib/sign.js";
@@ -792,17 +794,17 @@ export async function fetchT(url, opts = {}, ms = 30000) {
     return await fetch(url, own ? { ...opts, signal: AbortSignal.timeout(ms) } : opts);
   } catch (e) {
     if (own && e?.name === "TimeoutError") {
-      throw new Error(ms >= PAYOUT_MS
+      throw Object.assign(new Error(ms >= PAYOUT_MS
         ? t("net.timeoutPay")
-        : t("net.timeout"));
+        : t("net.timeout")), { why: "later" });
     }
     // No answer at all: the browser only says "Failed to fetch" / "Load failed".
     // That is a dropped connection, the phone offline, or an answer it could not
     // read — say so in the user's language instead of the browser's words.
     if (e instanceof TypeError) {
-      throw new Error(ms >= PAYOUT_MS
+      throw Object.assign(new Error(ms >= PAYOUT_MS
         ? t("net.unreachablePay")
-        : t("net.unreachable"));
+        : t("net.unreachable")), { why: "later" });
     }
     throw e;
   }
@@ -1529,7 +1531,7 @@ export default function App() {
         body: JSON.stringify({ address: wallet, certificate }),
       });
       const d = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(d.error || t("s.serviceErr", { status: res.status }));
+      if (!res.ok) throw httpError(d.error || t("s.serviceErr", { status: res.status }), res.status, d.error ? d.errorEn : "no message from the server");
       const list = (Array.isArray(d.meters) ? d.meters : []).filter((m) => m && m.meterNo && UTILS.some((u) => u.id === m.utility));
       if (!list.length && !d.reader) { showToast(t("reg.restore.none")); return; }
       const nextM = { ...meters }, nextB = { ...baselines };
@@ -1546,7 +1548,7 @@ export default function App() {
       showToast(t("reg.restore.ok"));
     } catch (e) {
       if (/reject|cancel|denied/i.test(String(e?.message || ""))) return;
-      showToast(e?.message ? `❌ ${e.message}` : t("reg.restore.fail"));
+      showToast(e?.message ? `❌ ${e.message}` : t("reg.restore.fail"), whyOf(e));
     } finally { setRestoring(false); }
   };
   const [meters, setMeters]         = useState({ electric:"", gas:"", water:"", solar:"" });
@@ -1869,12 +1871,12 @@ export default function App() {
         }),
       }, PAYOUT_MS);
       const d = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(d.error || `could not reconcile (${res.status})`);
+      if (!res.ok) throw httpError(d.error || `could not reconcile (${res.status})`, res.status, d.errorEn);
       setFixBasis(null);
       setPrevRead(String(d.to));
       showToast(t("fix.done", { n: d.to, unit: d.unit || "" }));
     } catch (e) {
-      showToast(`❌ ${e?.message || t("fix.fail")}`);
+      showToast(`❌ ${e?.message || t("fix.fail")}`, whyOf(e));
     } finally { setFixBusy(false); }
   };
   const [regLow, setRegLow]         = useState("");
@@ -2057,12 +2059,14 @@ export default function App() {
   // Success/info toasts auto-hide; ERROR toasts stick until dismissed and can be
   // copied — a revert reason you can't read or screenshot is useless.
   const toastTimer = useRef(null);
-  const showToast = (msg) => {
+  // `why`: the topic of the explanation that goes with it (lib/explain.js), if any;
+  // such a message stays too, or there would be no time to ask for it.
+  const showToast = (msg, why = null) => {
     const text = String(msg ?? "");
     const isError = /^[❌⚠️✋🤖📸]|revert|failed|error/iu.test(text);
     clearTimeout(toastTimer.current);
-    setToast({ msg: text, sticky: isError });
-    if (!isError) toastTimer.current = setTimeout(() => setToast(null), 2400);
+    setToast({ id: Date.now() + Math.random(), msg: text, sticky: isError || !!why, error: isError, why });
+    if (!isError && !why) toastTimer.current = setTimeout(() => setToast(null), 2400);
   };
 
   // When connectivity returns (and a wallet is connected), submit any readings that
@@ -2088,7 +2092,7 @@ export default function App() {
       try {
         const pending = await getUnsyncedSubmissions();
         let synced = 0, uncertain = false;
-        const refused = [];
+        const refused = [], refusedWhy = [];
         for (const item of pending) {
           if (cancelled) break;
           if (!item.photo) continue; // legacy/photoless item — can't be paid (pruned next time)
@@ -2152,6 +2156,7 @@ export default function App() {
               const reason = data.error || `refused (${res.status})`;
               await markFailed(item.id, reason);
               refused.push(`${utilName(item.type)} ${item.cur}: ${reason}`);
+              refusedWhy.push(topicOf(data.errorEn || data.error));
             } else {
               await markBroadcasting(item.id, false);   // 5xx: try again next time
               uncertain = true;
@@ -2189,7 +2194,7 @@ export default function App() {
         // There is no queue screen, so a refused item is said out loud here, with
         // the server's reason, and dropped from the queue.
         if (refused.length) {
-          showToast(`${t("s.refused", { n: refused.length })}\n${refused.join("\n")}${syncedMsg ? `\n\n${syncedMsg}` : ""}`);
+          showToast(`${t("s.refused", { n: refused.length })}\n${refused.join("\n")}${syncedMsg ? `\n\n${syncedMsg}` : ""}`, refusedWhy.every((w) => w === refusedWhy[0]) ? refusedWhy[0] : null);
         } else if (syncedMsg) showToast(syncedMsg);
         const at = await nextRetryAt(wallet).catch(() => null);
         if (at && !cancelled) retryTimer = setTimeout(() => setSyncTick((n) => n + 1), Math.min(at - Date.now() + 1000, 2147483000));
@@ -2587,7 +2592,7 @@ export default function App() {
     if (!wallet) { openConnectModal(); return; }
     if (!online) { showToast(t("s.auto.offline")); return; }
     const meterNo = (meters["electric"] || "").trim();
-    if (!meterNo) { showToast(t("s.auto.noMeter")); return; }
+    if (!meterNo) { showToast(t("s.auto.noMeter"), "start"); return; }
     if (TURNSTILE_SITE_KEY && !captchaToken) { showToast("🤖 Complete the verification checkbox first"); return; }
     setMeterAutoBusy(true);
     const payWallet = wallet;
@@ -2600,7 +2605,7 @@ export default function App() {
         certificate = { purpose: "identification", payload: { type: "text", content }, domain: cert.annex.domain, timestamp: cert.annex.timestamp, signer: cert.annex.signer, signature: cert.signature };
       } catch (e) {
         setMeterAutoBusy(false);
-        showToast(e instanceof SignTimeout ? t("s.signTimeout") : t("s.sign"));
+        showToast(e instanceof SignTimeout ? t("s.signTimeout") : t("s.sign"), "sign");
         return;
       }
       sent = true;
@@ -2610,7 +2615,7 @@ export default function App() {
         body: JSON.stringify({ address: wallet, utility: "electric", meterNo, certificate, captchaToken }),
       }, PAYOUT_MS);
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw httpError(data.error || t("s.serviceErr", { status: res.status }), res.status, data.errorEn);
+      if (!res.ok) throw httpError(data.error || t("s.serviceErr", { status: res.status }), res.status, data.error ? data.errorEn : "no message from the server");
       const paid = Number(data.amount) || 0;
       if (!sameWallet(payWallet)) { showToast(t("auto.otherWallet", { amount: paid, wallet: `${payWallet.slice(0, 6)}…${payWallet.slice(-4)}` })); return; }
       // The server answers with the reading and the usage it paid for, not the
@@ -2620,12 +2625,12 @@ export default function App() {
       const prev = cur && data.usage != null && Number.isFinite(useN) ? String(+(curN - useN).toFixed(3)) : "";
       setSubs(prev0 => [{ id: Date.now(), type: "electric", meterNo, cur, prev, date: dayKey(new Date()), b3tr: data.recorded ? 0 : paid, status: data.recorded ? "recorded" : data.pending ? "pending" : "confirmed", txHash: data.txid || "", submittedAt: Date.now(), ...serverSaving(data), ...(data.recorded ? { note: data.reason || "" } : {}) }, ...prev0]);
       setCooldown("electric");
-      if (data.recorded) showToast(t("s.auto.recorded", { reason: data.reason || t("s.noSaving") }));
+      if (data.recorded) showToast(t("s.auto.recorded", { reason: data.reason || t("s.noSaving") }), data.reason ? topicOf(data.reasonEn || data.reason) : "nosave");
       else if (data.pending) { recheckPayout(payWallet); showToast(t("s.auto.pending", { amount: paid })); }
       else { setB3tr(b => b + paid); showToast(t("s.auto.paid", { amount: paid })); }
     } catch (e) {
       if (sent && !isRefusal(e)) recheckPayout(payWallet);
-      showToast(t("s.auto.failed", { reason: e?.message || t("s.tryLater") }));
+      showToast(t("s.auto.failed", { reason: e?.message || t("s.tryLater") }), whyOf(e));
     } finally {
       setMeterAutoBusy(false);
     }
@@ -2640,7 +2645,7 @@ export default function App() {
     // A reading without its registered meter can't be verified — block it.
     if (!meterNo) {
       setBusy(false);
-      showToast(t("s.noMeter"));
+      showToast(t("s.noMeter"), "start");
       return;
     }
 
@@ -2650,7 +2655,7 @@ export default function App() {
       const p = parseFloat(prevRead), r = parseFloat(reading);
       showToast(Number.isFinite(r) && Number.isFinite(p) && r < p
         ? t("s.lower")
-        : t("s.enter"));
+        : t("s.enter"), Number.isFinite(r) && Number.isFinite(p) && r < p ? "reading" : null);
       return;
     }
     // A reading that saves something but would pay nothing: this week's B3TR is
@@ -2659,7 +2664,7 @@ export default function App() {
     // reward, and is the starting point for the next one.
     if (fullReward() > 0 && !(earned > 0)) {
       setBusy(false);
-      showToast(t("s.budget"));
+      showToast(t("s.budget"), "budget");
       return;
     }
 
@@ -2675,7 +2680,7 @@ export default function App() {
     const cdRem = getCooldownRemaining(selUtil);
     if (cdRem > 0 && !SERVER_CHECK_PHOTO[selUtil]) {
       setBusy(false);
-      showToast(t("s.cooldown", { time: fmtCooldown(cdRem) }));
+      showToast(t("s.cooldown", { time: fmtCooldown(cdRem) }), "wait");
       return;
     }
 
@@ -2693,7 +2698,7 @@ export default function App() {
     const scaleMismatch = !!registers && plaus.tooHigh;
     if (!plaus.ok && !scaleMismatch) {
       setBusy(false);
-      showToast(plaus.reason ? `⚠️ ${plaus.reason}` : t("s.implausible"));
+      showToast(plaus.reason ? `⚠️ ${plaus.reason}` : t("s.implausible"), "reading");
       return;
     }
     // High compared with your own history: flagged for review, never blocked. The
@@ -2767,7 +2772,7 @@ export default function App() {
       // The server recomputes the payout from its own recorded baseline, so the
       // amount actually paid on-chain can differ from the client's `earned`. Show
       // and store the server's number when it returns one; fall back to `earned`.
-      let paidAmount = earned, recordedOnly = "";
+      let paidAmount = earned, recordedOnly = "", recordedWhy = null;
       // Prove wallet ownership: the user signs a gasless certificate, so the
       // backend can verify the submission really comes from `wallet` and won't
       // issue B3TR to an address someone just typed into the request.
@@ -2781,7 +2786,7 @@ export default function App() {
         certificate = { purpose: "identification", payload: { type: "text", content }, domain: cert.annex.domain, timestamp: cert.annex.timestamp, signer: cert.annex.signer, signature: cert.signature };
       } catch (e) {
         setBusy(false);
-        showToast(e instanceof SignTimeout ? t("s.signTimeout") : t("s.sign"));
+        showToast(e instanceof SignTimeout ? t("s.signTimeout") : t("s.sign"), "sign");
         return;
       }
       setBusy(true);
@@ -2793,7 +2798,7 @@ export default function App() {
         body: JSON.stringify({ utility: selUtil, reading, prevRead, ...(registers ? { registers } : {}), meterNo, address: wallet, photo: photo?.base64 || "", photoMime: photo?.mime || "", certificate, clientFlagged: !photoConfirmed || anom.anomaly, flagReason, ocrNums: photo?.ocrNums || [], meterNoConfirmed: photo?.meterNoConfirmed ?? null, avgUsage: anom.avg ?? null, captchaToken, device }),
       }, PAYOUT_MS);
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw httpError(data.error || t("s.serviceErr", { status: res.status }), res.status, data.errorEn);
+      if (!res.ok) throw httpError(data.error || t("s.serviceErr", { status: res.status }), res.status, data.error ? data.errorEn : "no message from the server");
       if (photo?.hash) rememberHash(photo.hash);
       // A check photo: nothing paid, nothing to add to the history; the reader goes on.
       if (data.checkPhoto) {
@@ -2806,7 +2811,7 @@ export default function App() {
       saving = serverSaving(data);
       onChainPending = !!data.pending;
       if (data.amount != null && Number.isFinite(Number(data.amount))) paidAmount = Number(data.amount);
-      if (data.recorded) { recordedOnly = data.reason || t("s.noSavingNote"); paidAmount = 0; }
+      if (data.recorded) { recordedOnly = data.reason || t("s.noSavingNote"); recordedWhy = data.reason ? topicOf(data.reasonEn || data.reason) : "nosave"; paidAmount = 0; }
 
       // Switched wallets while this was paying: the payout belongs to the wallet it
       // was sent for and shows in its history (from chain) once that one is back.
@@ -2849,7 +2854,7 @@ export default function App() {
         ? t("s.recorded", { reason: recordedOnly })
         : onChainPending
         ? `${t("s.pending", { amount: nf(paidAmount), net: NETWORK_LABEL })}${txid ? ` • TX: ${txid.slice(0, 10)}...` : ""}`
-        : `${t("s.paid", { amount: nf(paidAmount), net: NETWORK_LABEL })}${txid ? ` • TX: ${txid.slice(0, 10)}...` : ""}`);
+        : `${t("s.paid", { amount: nf(paidAmount), net: NETWORK_LABEL })}${txid ? ` • TX: ${txid.slice(0, 10)}...` : ""}`, recordedWhy);
       setBusy(false);
     } catch (e) {
       setBusy(false);
@@ -2863,7 +2868,7 @@ export default function App() {
         showToast(t("s.oneTariff"));
         return;
       }
-      showToast(t("s.failed", { reason: e?.message || t("s.cancelled") }));
+      showToast(t("s.failed", { reason: e?.message || t("s.cancelled") }), whyOf(e));
     }
   };
 
@@ -2889,19 +2894,8 @@ export default function App() {
       {showHelp && <HelpScreen helpdesk={helpdeskOn} start={askStart} wallet={wallet} tab={tab} onToast={showToast} onLang={changeLang} onClose={() => { setShowHelp(false); setAskStart(null); }} onFeedback={() => { setShowHelp(false); setAskStart(null); setShowFeedback(true); }} T={T} />}
       {showFeedback && <FeedbackScreen onClose={() => setShowFeedback(false)} onToast={showToast} wallet={wallet} tab={tab} T={T} />}
       {toast && (toast.sticky ? (
-        <div className="toast" role="status" aria-live="polite" style={{whiteSpace:"pre-wrap",maxWidth:"88vw",textAlign:"left",lineHeight:1.5,background:T.gasBg,color:T.gas,border:`1px solid ${T.gasBorder}`,padding:"12px 14px"}}>
-          <div style={{wordBreak:"break-word"}}>{toast.msg}</div>
-          {helpdeskOn && !showHelp && !showAdmin && (
-            <button data-explain onClick={() => { const about = toast; setToast(null); openAsk({ q: t("ask.explainQ"), refusal: about.msg.replace(/^\P{L}+/u, "").slice(0, 300) }); }}
-              style={{width:"100%",minHeight:44,marginTop:10,background:"transparent",color:T.gas,border:`1px solid ${T.gas}`,borderRadius:6,padding:"8px 10px",fontSize:FONT.xs,fontWeight:800,cursor:"pointer"}}>{t("ask.explain")}</button>
-          )}
-          <div style={{display:"flex",gap:8,marginTop:10}}>
-            <button onClick={() => { navigator.clipboard?.writeText(toast.msg).catch(() => {}); }}
-              style={{flex:1,background:T.gas,color:T.bg,border:0,borderRadius:6,padding:"8px 10px",fontSize:FONT.xs,fontWeight:800,cursor:"pointer"}}>{t("toast.copyError")}</button>
-            <button onClick={() => setToast(null)}
-              style={{background:"transparent",color:T.gas,border:`1px solid ${T.gasBorder}`,borderRadius:6,padding:"8px 12px",fontSize:FONT.xs,fontWeight:800,cursor:"pointer"}}>{t("toast.close")}</button>
-          </div>
-        </div>
+        <StickyToast key={toast.id} toast={toast} wallet={wallet} tab={tab} T={T} onClose={() => setToast(null)}
+          onAsk={helpdeskOn && !showHelp && !showAdmin ? () => { setToast(null); openAsk({ q: t("ask.explainQ"), refusal: toast.msg.replace(/^\P{L}+/u, "").slice(0, 300) }); } : null} />
       ) : (
         <div className="toast" role="status" aria-live="polite">{toast.msg}</div>
       ))}
