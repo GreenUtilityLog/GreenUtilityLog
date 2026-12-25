@@ -885,6 +885,8 @@ export const store = {
     boundProgress();
     persist();
   },
+  // The last refusal, while nothing was recorded after it: { msg, at } or null.
+  openRefusal: (addr) => openRefusal(state.progress[String(addr || "").toLowerCase()]),
   // A check photo that got through (it records no reading): the refusal before it
   // is history too.
   clearRefusal: (addr) => {

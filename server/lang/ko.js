@@ -166,5 +166,9 @@ export default {
   "paste the personal access token from developer.tibber.com": "developer.tibber.com의 개인 액세스 토큰을 붙여넣어 주세요",
   "this Tibber home is already connected to another wallet": "이 Tibber 집은 이미 다른 지갑에 연결되어 있어요",
   "this Tibber home is being connected right now, or was just connected to another wallet — try again in a few minutes": "이 Tibber 집을 지금 연결하고 있거나 방금 다른 지갑에 연결됐어요 — 몇 분 후 다시 시도해 주세요",
-  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "에코 보너스가 끝났어요 — 이제 보상은 계량기로 측정한, 절약한 전기에서 나와요"
+  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "에코 보너스가 끝났어요 — 이제 보상은 계량기로 측정한, 절약한 전기에서 나와요",
+  "type your question first": "먼저 질문을 입력해 주세요",
+  "that was the last question for today — try again tomorrow, or mail us": "오늘 할 수 있는 질문을 모두 사용했어요 — 내일 다시 시도하거나 메일을 보내 주세요",
+  "the helpdesk has reached this month's limit — please mail us": "헬프데스크가 이번 달 한도에 도달했어요 — 메일을 보내 주세요",
+  "the helpdesk can't answer right now — please try again later, or mail us": "지금은 헬프데스크가 답할 수 없어요 — 나중에 다시 시도하거나 메일을 보내 주세요"
 };

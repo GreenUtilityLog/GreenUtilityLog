@@ -166,5 +166,9 @@ export default {
   "paste the personal access token from developer.tibber.com": "επικόλλησε το προσωπικό access token από το developer.tibber.com",
   "this Tibber home is already connected to another wallet": "αυτό το σπίτι στο Tibber είναι ήδη συνδεδεμένο με άλλο πορτοφόλι",
   "this Tibber home is being connected right now, or was just connected to another wallet — try again in a few minutes": "αυτό το σπίτι στο Tibber συνδέεται αυτή τη στιγμή ή μόλις συνδέθηκε με άλλο πορτοφόλι — δοκίμασε ξανά σε λίγα λεπτά",
-  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "το οικολογικό μπόνους έληξε — οι ανταμοιβές προέρχονται πλέον από το ρεύμα που εξοικονομείς, όπως μετριέται στον μετρητή σου"
+  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "το οικολογικό μπόνους έληξε — οι ανταμοιβές προέρχονται πλέον από το ρεύμα που εξοικονομείς, όπως μετριέται στον μετρητή σου",
+  "type your question first": "γράψε πρώτα την ερώτησή σου",
+  "that was the last question for today — try again tomorrow, or mail us": "αυτή ήταν η τελευταία ερώτηση για σήμερα — δοκίμασε ξανά αύριο ή στείλε μας email",
+  "the helpdesk has reached this month's limit — please mail us": "η βοήθεια έφτασε το όριο αυτού του μήνα — στείλε μας email",
+  "the helpdesk can't answer right now — please try again later, or mail us": "η βοήθεια δεν μπορεί να απαντήσει αυτή τη στιγμή — δοκίμασε αργότερα ή στείλε μας email"
 };

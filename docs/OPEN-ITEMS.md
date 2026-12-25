@@ -314,6 +314,12 @@ Een gebruiker (wallet 0x9ac7…f9e2) zag "❌ Submission failed: Failed to fetch
 - [x] Een foto telde als "gebruikt" zodra de app hem had gecontroleerd, nog vóór het insturen: na zo'n mislukte inzending werd dezelfde foto daarna geweigerd als dubbel. Nu pas als de server hem heeft aangenomen (of hij offline in de wachtrij staat), met browsertest beide kanten op (#295)
 - [ ] Als het terugkomt: Render-logboek rond dat tijdstip bekijken (eigenaar); een uitbetaling die langer dan 100 s duurt, kan Cloudflare afbreken zonder leesbaar antwoord
 
+## Helpdesk (25 december)
+- [x] Vraagvak in Help (opdracht eigenaar, 25-12): een AI antwoordt in de taal van de app, met de regels van de app en wat de server over de eigen wallet weet (toegang, eerste foto, wachttijd; standen en weigeringen alleen op een telefoon waarop die wallet al betaald is). Hij kan alleen tekst schrijven: niets uitbetalen, niets deblokkeren. "Leg dit uit" onder een foutmelding stuurt na een geweigerde foto die foto mee; het toegangsscherm heeft een knop "Vraag waarom". Komt hij er niet uit, dan staat er een mail met samenvatting klaar. Hooguit 10 vragen per wallet en 20 per adres per dag, 3.000 per maand (`HELP_PER_…` in Render, uit met `HELPDESK=off`); de watchdog toont het aantal (`helpdesk`). Staat in "Wat bewaren jullie over mij?", 22 talen (#318)
+- [x] Gezien bij het bouwen: "foto geweigerd: the photo couldn't be checked…": de reden in een melding bleef in elke andere taal Engels, terwijl de vertaling er was. Nu vertaald, met test (#318)
+- [ ] De eerste weken de gestelde vragen volgen via de mails: wat vaak terugkomt, hoort in de regels (`server/helpdesk.js`) of in de FAQ. De vragen zelf bewaren we niet
+- [ ] Gezien bij het bouwen: wie voor het eerst verbindt, moet eerst een meternummer invullen en krijgt daarna pas te zien dat de wallet nog geen toegang heeft. Dat verklaart mogelijk een deel van de 29 meters zonder eerste foto. Voorstel: eerst de toegang tonen, dan pas de meter (keuze eigenaar)
+
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)
 - Captcha staat uit

@@ -4,7 +4,7 @@
 // Nothing here pays or changes a meter's starting point.
 
 import { timingSafeEqual } from "node:crypto";
-import { AUTO_PHOTO_EVERY_MS, ENABLED_UTILITIES, OWN_MIN_DAYS, nextReadingAt, ownCapPerDay, pickUtility, targetFor } from "../config.js";
+import { ENABLED_UTILITIES, OWN_MIN_DAYS, nextReadingAt, ownCapPerDay, pickUtility, targetFor } from "../config.js";
 import { voteStatus } from "../galaxy.js";
 import { helperStatus } from "../helper-version.js";
 import { dueRegister } from "../registers.js";
@@ -12,7 +12,7 @@ import { refCodeOf, store } from "../store.js";
 
 export function accountRoutes(app, {
   requireBoundCert, checkBoundCert, accessMode, accessOk, rolesRequired, passBlock, gmStatus, isAdminWallet,
-  knownDevice, withTimeout, autoNextAt, tooSoonAfterLast, checkPhotoMeter, photoRuleApplies, AUTO_CLAIM_ON_PUSH,
+  knownDevice, withTimeout, autoNextAt, tooSoonAfterLast, checkPhotoMeter, photoDueAt, AUTO_CLAIM_ON_PUSH,
 }) {
   // The app reports its connected wallet here so admin can see testers who haven't
   // earned on-chain yet. Deliberately unauthenticated — requiring a signature would mean
@@ -200,16 +200,8 @@ export function accountRoutes(app, {
       // Automatic payouts stopped because a photo showed the meter further ahead than
       // the reader reported (readerGap): until an admin resolves the flag.
       heldForReview: !!(link?.meterNo && store.readerHold(utility, String(link.meterNo).toLowerCase())),
-      // When automatic payouts pause until the next photo (null: no limit, or no
-      // photo-proven reading yet).
-      photoDueAt: (() => {
-        if (!link?.meterNo) return null;
-        const owed = store.photoOwed(utility, String(link.meterNo).toLowerCase());
-        if (owed != null) return owed;
-        if (!photoRuleApplies(r?.source || link?.source)) return null;
-        const shot = store.photoAt(utility, String(link.meterNo).toLowerCase());
-        return shot == null ? null : shot + AUTO_PHOTO_EVERY_MS;
-      })(),
+      // When automatic payouts pause until the next photo (index.js photoDueAt).
+      photoDueAt: photoDueAt(address),
       // A Powerfox account fetched by this server: when, and the last problem if any.
       powerfox: (() => { const pf = store.getPowerfox(address); return pf ? { linked: true, lastPullAt: pf.lastPullAt || null, lastError: pf.lastError || null } : null; })(),
       tibber: (() => { const tb = store.getTibber(address); return tb ? { linked: true, lastPullAt: tb.lastPullAt || null, lastError: tb.lastError || null } : null; })(),

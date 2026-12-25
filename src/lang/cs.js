@@ -409,6 +409,18 @@ export default {
     "noacc.open": "Otevřít Green Utility Log",
     "m.above": "nad {n}",
     "help.title": "❓ Nápověda a časté dotazy",
+    "ask.title": "Zeptej se",
+    "ask.sub": "Odpovídá AI (Claude od Anthropic) podle pravidel aplikace a stavu tvé peněženky. Může se mýlit. Nikdy sem nepiš svou obnovovací frázi.",
+    "ask.ph": "Například: proč mi nepřišly žádné B3TR?",
+    "ask.btn": "Zeptat se",
+    "ask.busy": "Dívám se na to…",
+    "ask.you": "Ty",
+    "ask.team": "Na tohle se musí podívat tým. Napiš nám: shrnutí je připravené.",
+    "ask.mail": "✉️ Napsat nám se shrnutím",
+    "ask.explain": "💬 Vysvětli mi to",
+    "ask.explainQ": "Proč to bylo zamítnuto a co s tím můžu udělat?",
+    "ask.gate": "💬 Zeptej se proč a co dělat",
+    "ask.gateQ": "Proč se ještě nemůžu zapojit a co mám udělat?",
     "help.guide": "📖 Automatický odečet elektroměru — úplný návod",
     "help.guideSub": "Čtečka P1, Home Assistant a další čtečky · krok za krokem",
     "reg.optional": "nepovinné",
@@ -802,7 +814,7 @@ export default {
       },
       {
         "q": "Co o mně ukládáte?",
-        "a": "Na blockchainu (veřejně a natrvalo): adresa tvé peněženky, číslo elektroměru, každý stav a co vynesl. To je doklad o úspoře, který VeBetterDAO vyžaduje.\nNa našem serveru: stavy tvého elektroměru a čekací doba, otisk každé fotky (aby ji nešlo použít znovu) a pro kontrolu malá kopie fotky na nejvýš 30 dní. Fotky může přečíst a zkontrolovat služba AI (Claude od Anthropic), aby odhalila podvrhy.\nZ tvého telefonu: náhodné ID aplikace a zakódovaný kód (hash) vytvořený z toho, co prohlížeč hlásí o zařízení: obrazovka, jazyk, časové pásmo, grafika. Telefon opouštějí jen tyto dva kódy. Nedá se z nich zjistit, kdo jsi; brání tomu, aby jeden telefon vydělával s mnoha peněženkami.\nPřihlašovací údaje Powerfox nebo token Tibber jsou uložené šifrovaně a slouží jen ke čtení tvého elektroměru; odpojením se smažou. Tvoje jméno a avatar zůstávají v tomto telefonu."
+        "a": "Na blockchainu (veřejně a natrvalo): adresa tvé peněženky, číslo elektroměru, každý stav a co vynesl. To je doklad o úspoře, který VeBetterDAO vyžaduje.\nNa našem serveru: stavy tvého elektroměru a čekací doba, otisk každé fotky (aby ji nešlo použít znovu) a pro kontrolu malá kopie fotky na nejvýš 30 dní. Fotky může přečíst a zkontrolovat služba AI (Claude od Anthropic), aby odhalila podvrhy. Na otázky pro podporu odpovídá stejná služba: dostane tvou otázku, stav tvé peněženky (ne její adresu) a, pokud se ptáš na zamítnutou fotku, i tu fotku. Tvoje otázky neukládáme.\nZ tvého telefonu: náhodné ID aplikace a zakódovaný kód (hash) vytvořený z toho, co prohlížeč hlásí o zařízení: obrazovka, jazyk, časové pásmo, grafika. Telefon opouštějí jen tyto dva kódy. Nedá se z nich zjistit, kdo jsi; brání tomu, aby jeden telefon vydělával s mnoha peněženkami.\nPřihlašovací údaje Powerfox nebo token Tibber jsou uložené šifrovaně a slouží jen ke čtení tvého elektroměru; odpojením se smažou. Tvoje jméno a avatar zůstávají v tomto telefonu."
       },
       {
         "q": "Chyba nebo nápad?",

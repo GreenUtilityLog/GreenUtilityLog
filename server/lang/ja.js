@@ -166,5 +166,9 @@ export default {
   "paste the personal access token from developer.tibber.com": "developer.tibber.com の個人アクセストークンを貼り付けてください",
   "this Tibber home is already connected to another wallet": "この Tibber ホームはすでに別のウォレットに接続されています",
   "this Tibber home is being connected right now, or was just connected to another wallet — try again in a few minutes": "この Tibber ホームは現在接続処理中か、別のウォレットに接続されたばかりです。数分後にもう一度お試しください",
-  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "エコボーナスは終了しました。今後の報酬は、メーターで測定した電力の節約分に基づきます"
+  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "エコボーナスは終了しました。今後の報酬は、メーターで測定した電力の節約分に基づきます",
+  "type your question first": "先に質問を入力してください",
+  "that was the last question for today — try again tomorrow, or mail us": "本日の質問回数の上限に達しました。明日もう一度お試しいただくか、メールでご連絡ください",
+  "the helpdesk has reached this month's limit — please mail us": "ヘルプデスクは今月の上限に達しました。メールでご連絡ください",
+  "the helpdesk can't answer right now — please try again later, or mail us": "ヘルプデスクは現在回答できません。後でもう一度お試しいただくか、メールでご連絡ください"
 };

@@ -409,6 +409,18 @@ export default {
     "noacc.open": "Abrir o Green Utility Log",
     "m.above": "acima de {n}",
     "help.title": "❓ Ajuda e perguntas frequentes",
+    "ask.title": "Faz uma pergunta",
+    "ask.sub": "Uma IA (o Claude, da Anthropic) responde com base nas regras da app e no estado da tua carteira. Pode enganar-se. Nunca escrevas a tua frase de recuperação.",
+    "ask.ph": "Por exemplo: porque não recebi B3TR?",
+    "ask.btn": "Perguntar",
+    "ask.busy": "Estou a ver…",
+    "ask.you": "Tu",
+    "ask.team": "Isto tem de ser visto pela equipa. Escreve-nos: o resumo está pronto.",
+    "ask.mail": "✉️ Escreve-nos com um resumo",
+    "ask.explain": "💬 Explica-me isto",
+    "ask.explainQ": "Porque foi recusado e o que posso fazer?",
+    "ask.gate": "💬 Pergunta porquê e o que fazer",
+    "ask.gateQ": "Porque ainda não posso participar e o que devo fazer?",
     "help.guide": "📖 Leitura automática do contador — guia completo",
     "help.guideSub": "Leitor P1, Home Assistant e outros leitores · passo a passo",
     "reg.optional": "opcional",
@@ -802,7 +814,7 @@ export default {
       },
       {
         "q": "O que guardam sobre mim?",
-        "a": "Na blockchain (pública e permanente): o endereço da tua carteira, o número do teu contador, cada leitura e quanto ganhou. É essa a prova de poupança que a VeBetterDAO pede.\nNo nosso servidor: as leituras do teu contador e o tempo de espera, uma impressão digital de cada foto (para não poder ser reutilizada) e, para revisão, uma pequena cópia da foto durante até 30 dias. As fotos podem ser lidas e verificadas por um serviço de IA (o Claude, da Anthropic) para detetar falsificações.\nDo teu telemóvel: um ID aleatório da app e um código baralhado (hash) feito a partir do que o browser indica sobre o dispositivo: ecrã, idioma, fuso horário, gráficos. Só estes dois códigos saem do telemóvel. Não permitem saber quem és; servem para impedir que um telemóvel ganhe com muitas carteiras.\nOs dados de acesso Powerfox ou o token Tibber são guardados encriptados e usados só para ler o teu contador; ao desligar, são apagados. O teu nome e avatar ficam neste telemóvel."
+        "a": "Na blockchain (pública e permanente): o endereço da tua carteira, o número do teu contador, cada leitura e quanto ganhou. É essa a prova de poupança que a VeBetterDAO pede.\nNo nosso servidor: as leituras do teu contador e o tempo de espera, uma impressão digital de cada foto (para não poder ser reutilizada) e, para revisão, uma pequena cópia da foto durante até 30 dias. As fotos podem ser lidas e verificadas por um serviço de IA (o Claude, da Anthropic) para detetar falsificações. As perguntas à ajuda são respondidas por esse mesmo serviço: recebe a tua pergunta, o estado da tua carteira (não o endereço) e, se perguntares sobre uma foto recusada, essa foto. Não guardamos as tuas perguntas.\nDo teu telemóvel: um ID aleatório da app e um código baralhado (hash) feito a partir do que o browser indica sobre o dispositivo: ecrã, idioma, fuso horário, gráficos. Só estes dois códigos saem do telemóvel. Não permitem saber quem és; servem para impedir que um telemóvel ganhe com muitas carteiras.\nOs dados de acesso Powerfox ou o token Tibber são guardados encriptados e usados só para ler o teu contador; ao desligar, são apagados. O teu nome e avatar ficam neste telemóvel."
       },
       {
         "q": "Encontraste um erro ou tens uma ideia?",

@@ -409,6 +409,18 @@ export default {
     "noacc.open": "Otwórz Green Utility Log",
     "m.above": "powyżej {n}",
     "help.title": "❓ Pomoc i FAQ",
+    "ask.title": "Zadaj pytanie",
+    "ask.sub": "Odpowiada AI (Claude od Anthropic) na podstawie zasad aplikacji i stanu twojego portfela. Może się mylić. Nigdy nie wpisuj swojej frazy odzyskiwania.",
+    "ask.ph": "Na przykład: dlaczego nie dostaję B3TR?",
+    "ask.btn": "Zapytaj",
+    "ask.busy": "Sprawdzam…",
+    "ask.you": "Ty",
+    "ask.team": "Tym musi zająć się zespół. Napisz do nas: podsumowanie jest gotowe.",
+    "ask.mail": "✉️ Napisz do nas z podsumowaniem",
+    "ask.explain": "💬 Wyjaśnij mi to",
+    "ask.explainQ": "Dlaczego to odrzucono i co mogę zrobić?",
+    "ask.gate": "💬 Zapytaj dlaczego i co zrobić",
+    "ask.gateQ": "Dlaczego nie mogę jeszcze brać udziału i co mam zrobić?",
     "help.guide": "📖 Automatyczny odczyt licznika — pełny poradnik",
     "help.guideSub": "Czytnik P1, Home Assistant i inne czytniki · krok po kroku",
     "reg.optional": "opcjonalnie",
@@ -802,7 +814,7 @@ export default {
       },
       {
         "q": "Co przechowujecie na mój temat?",
-        "a": "Na blockchainie (publicznie i na stałe): adres portfela, numer licznika, każdy odczyt i to, ile przyniósł. To dowód oszczędzania, którego wymaga VeBetterDAO.\nNa naszym serwerze: odczyty licznika i czas oczekiwania, odcisk każdego zdjęcia (by nie dało się go użyć ponownie) oraz, do weryfikacji, mała kopia zdjęcia przez maksymalnie 30 dni. Zdjęcia mogą być odczytywane i sprawdzane przez usługę AI (Claude od Anthropic), by wykryć fałszerstwa.\nZ twojego telefonu: losowy identyfikator aplikacji i zaszyfrowany kod (hash) utworzony z tego, co przeglądarka podaje o urządzeniu: ekran, język, strefa czasowa, grafika. Tylko te dwa kody opuszczają telefon. Nie da się z nich ustalić, kim jesteś; uniemożliwiają zarabianie z jednego telefonu na wielu portfelach.\nDane logowania Powerfox lub token Tibber są przechowywane w postaci zaszyfrowanej i używane tylko do odczytu licznika; odłączenie je usuwa. Twoje imię i awatar zostają na tym telefonie."
+        "a": "Na blockchainie (publicznie i na stałe): adres portfela, numer licznika, każdy odczyt i to, ile przyniósł. To dowód oszczędzania, którego wymaga VeBetterDAO.\nNa naszym serwerze: odczyty licznika i czas oczekiwania, odcisk każdego zdjęcia (by nie dało się go użyć ponownie) oraz, do weryfikacji, mała kopia zdjęcia przez maksymalnie 30 dni. Zdjęcia mogą być odczytywane i sprawdzane przez usługę AI (Claude od Anthropic), by wykryć fałszerstwa. Na pytania do pomocy odpowiada ta sama usługa: dostaje twoje pytanie, stan twojego portfela (bez adresu) oraz, jeśli pytasz o odrzucone zdjęcie, to zdjęcie. Nie przechowujemy twoich pytań.\nZ twojego telefonu: losowy identyfikator aplikacji i zaszyfrowany kod (hash) utworzony z tego, co przeglądarka podaje o urządzeniu: ekran, język, strefa czasowa, grafika. Tylko te dwa kody opuszczają telefon. Nie da się z nich ustalić, kim jesteś; uniemożliwiają zarabianie z jednego telefonu na wielu portfelach.\nDane logowania Powerfox lub token Tibber są przechowywane w postaci zaszyfrowanej i używane tylko do odczytu licznika; odłączenie je usuwa. Twoje imię i awatar zostają na tym telefonie."
       },
       {
         "q": "Masz błąd do zgłoszenia lub pomysł?",

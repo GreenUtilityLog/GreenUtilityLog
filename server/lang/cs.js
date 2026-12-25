@@ -166,5 +166,9 @@ export default {
   "paste the personal access token from developer.tibber.com": "vlož osobní přístupový token z developer.tibber.com",
   "this Tibber home is already connected to another wallet": "tato domácnost Tibber je už připojená k jiné peněžence",
   "this Tibber home is being connected right now, or was just connected to another wallet — try again in a few minutes": "tato domácnost Tibber se právě připojuje nebo byla právě připojena k jiné peněžence — zkus to za pár minut",
-  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "eko bonus skončil — odměny teď přicházejí za elektřinu, kterou ušetříš, měřenou na tvém elektroměru"
+  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "eko bonus skončil — odměny teď přicházejí za elektřinu, kterou ušetříš, měřenou na tvém elektroměru",
+  "type your question first": "nejdřív napiš svou otázku",
+  "that was the last question for today — try again tomorrow, or mail us": "to byla pro dnešek poslední otázka — zkus to zítra, nebo nám napiš e-mail",
+  "the helpdesk has reached this month's limit — please mail us": "podpora dosáhla limitu pro tento měsíc — napiš nám e-mail",
+  "the helpdesk can't answer right now — please try again later, or mail us": "podpora teď nemůže odpovědět — zkus to později, nebo nám napiš e-mail"
 };

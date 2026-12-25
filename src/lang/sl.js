@@ -409,6 +409,18 @@ export default {
     "noacc.open": "Odpri Green Utility Log",
     "m.above": "nad {n}",
     "help.title": "❓ Pomoč in pogosta vprašanja",
+    "ask.title": "Postavi vprašanje",
+    "ask.sub": "Odgovarja umetna inteligenca (Claude podjetja Anthropic) po pravilih aplikacije in stanju tvoje denarnice. Lahko se zmoti. Nikoli ne vpisuj svoje obnovitvene fraze.",
+    "ask.ph": "Na primer: zakaj mi B3TR niso prispeli?",
+    "ask.btn": "Vprašaj",
+    "ask.busy": "Preverjam…",
+    "ask.you": "Ti",
+    "ask.team": "To mora pogledati ekipa. Piši nam: povzetek je pripravljen.",
+    "ask.mail": "✉️ Piši nam s povzetkom",
+    "ask.explain": "💬 Razloži mi to",
+    "ask.explainQ": "Zakaj je bilo to zavrnjeno in kaj lahko naredim?",
+    "ask.gate": "💬 Vprašaj, zakaj in kaj storiti",
+    "ask.gateQ": "Zakaj še ne morem sodelovati in kaj naj naredim?",
     "help.guide": "📖 Samodejno odčitavanje števca — celoten vodnik",
     "help.guideSub": "Čitalnik P1, Home Assistant in drugi čitalniki · korak za korakom",
     "reg.optional": "neobvezno",
@@ -802,7 +814,7 @@ export default {
       },
       {
         "q": "Kaj hranite o meni?",
-        "a": "V verigi blokov (javno in trajno): naslov tvoje denarnice, številka števca, vsak odčitek in kaj je prinesel. To je dokaz o varčevanju, ki ga zahteva VeBetterDAO.\nNa našem strežniku: odčitki tvojega števca in čakalni čas, prstni odtis vsake fotografije (da je ni mogoče ponovno uporabiti) ter za pregled majhna kopija fotografije, do 30 dni. Fotografije lahko prebere in preveri storitev umetne inteligence (Claude podjetja Anthropic), da odkrije ponaredke.\nS tvojega telefona: naključni ID aplikacije in premešana koda (hash), izračunana iz tega, kar brskalnik sporoča o napravi: zaslon, jezik, časovni pas, grafika. Telefon zapustita samo ti dve kodi. Iz njiju ni mogoče ugotoviti, kdo si; preprečujeta, da bi en telefon služil z več denarnicami.\nPrijava Powerfox ali žeton Tibber se hrani šifrirano in se uporablja samo za branje tvojega števca; ob prekinitvi povezave se izbriše. Tvoje ime in avatar ostaneta na tem telefonu."
+        "a": "V verigi blokov (javno in trajno): naslov tvoje denarnice, številka števca, vsak odčitek in kaj je prinesel. To je dokaz o varčevanju, ki ga zahteva VeBetterDAO.\nNa našem strežniku: odčitki tvojega števca in čakalni čas, prstni odtis vsake fotografije (da je ni mogoče ponovno uporabiti) ter za pregled majhna kopija fotografije, do 30 dni. Fotografije lahko prebere in preveri storitev umetne inteligence (Claude podjetja Anthropic), da odkrije ponaredke. Na vprašanja za pomoč odgovarja ista storitev: dobi tvoje vprašanje, stanje tvoje denarnice (ne naslova) in, če sprašuješ o zavrnjeni fotografiji, to fotografijo. Tvojih vprašanj ne hranimo.\nS tvojega telefona: naključni ID aplikacije in premešana koda (hash), izračunana iz tega, kar brskalnik sporoča o napravi: zaslon, jezik, časovni pas, grafika. Telefon zapustita samo ti dve kodi. Iz njiju ni mogoče ugotoviti, kdo si; preprečujeta, da bi en telefon služil z več denarnicami.\nPrijava Powerfox ali žeton Tibber se hrani šifrirano in se uporablja samo za branje tvojega števca; ob prekinitvi povezave se izbriše. Tvoje ime in avatar ostaneta na tem telefonu."
       },
       {
         "q": "Opaziš napako ali imaš idejo?",

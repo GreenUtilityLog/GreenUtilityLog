@@ -19,6 +19,7 @@ const API_KEY = (process.env.ANTHROPIC_API_KEY || "").trim();
 // afford to check every photo. Set AI_PHOTO_MODEL=claude-sonnet-5-5 (or an Opus) to
 // spot better-made fakes at a few cents per check.
 const MODEL = (process.env.AI_PHOTO_MODEL || "claude-haiku-5-5").trim();
+export { MODEL as PHOTO_MODEL }; // the helpdesk uses the same one
 // Reject a payout only when a "bad" verdict carries at least this confidence.
 const MIN_CONFIDENCE = Number(process.env.AI_PHOTO_MIN_CONFIDENCE || "0.6");
 

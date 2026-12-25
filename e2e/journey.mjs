@@ -81,12 +81,27 @@ const mojApi = createServer((req, res) => {
   if (u.searchParams.get("usagePoint") !== MOJ.point) { res.statusCode = 404; return res.end("{}"); }
   res.end(JSON.stringify({ intervalBlocks: [{ readingType: "32.0.4.1.1.2.12.0.0.0.0.0.0.0.0.3.72.0", intervalReadings: [{ timestamp: mojStamp(MOJ.at), value: String(MOJ.reading) }] }] }));
 }).listen(MOJ.port, "127.0.0.1");
+// The AI service, answering the photo check and the helpdesk: every photo is fine unless
+// `ai.photo` says otherwise, and the helpdesk says what `ai.help` holds.
+const AI_PORT = 4396;
+const ai = { photo: "clean", help: null, asked: [] };
+createServer((req, res) => {
+  let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => {
+    const body = JSON.parse(b || "{}"), isHelp = b.includes("needs_team");
+    if (isHelp) ai.asked.push({ text: body.messages[0].content.find((c) => c.type === "text").text, images: body.messages[0].content.filter((c) => c.type === "image").length });
+    const out = isHelp ? ai.help : { evaluation_feasible: true, final_label: ai.photo, final_confidence: 0.9 };
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ id: "msg_e2e", type: "message", role: "assistant", model: body.model, content: [{ type: "text", text: JSON.stringify(out) }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } }));
+  });
+}).listen(AI_PORT, "127.0.0.1");
 const SERVER_ENV = {
   PORT: String(API_PORT), STATE_FILE: STATE, REQUIRE_CERT: "true", DISTRIBUTOR_DRY_RUN: "true", REQUIRE_PASS: "false",
   WALLET_CHECK: "off", INGEST_MIN_INTERVAL_MS: "0", COOLDOWN_MS: "0", OCR_ENABLED: "false", AUTO_CLAIM_ON_PUSH: "on",
   UPSTASH_REDIS_REST_URL: "", UPSTASH_REDIS_REST_TOKEN: "", NODE_URL: "http://127.0.0.1:9", NETWORK: "testnet",
   // MojElektro is off unless switched on; here it is, against the stand-in above.
   MOJELEKTRO: "on", MOJELEKTRO_API_URL: `http://127.0.0.1:${MOJ.port}/mojelektro/v1`, POWERFOX_SECRET: "e2e-sealing-key-0123456789",
+  // Not for reading the photo (no provider in the order): the phone does that here.
+  ANTHROPIC_API_KEY: "e2e", ANTHROPIC_BASE_URL: `http://127.0.0.1:${AI_PORT}`, OCR_PROVIDER_ORDER: "custom",
 };
 // `let`: the last step restarts it in the mainnet access mode.
 let server = proc(process.execPath, ["index.js"], SERVER_ENV, join(ROOT, "server"));
@@ -891,6 +906,47 @@ await step("Dutch: the app, and the server's messages", async () => {
   assert.match(await text(), /stand is al ingestuurd/, "and the app shows it");
 });
 
+await step("the helpdesk: \"Explain this\" under a refused photo, a question of one's own, and the mail", async () => {
+  // The photo check can't judge this one: refused, and the message offers an explanation.
+  ai.photo = "inconclusive";
+  ai.help = { answer: "Er zit een weerspiegeling op het display.\n1. Kantel je telefoon iets.\nMeer hulp: https://greenutilitylog.github.io/GreenUtilityLog/guide.html. Niet hier: https://example.com/x", needs_team: false, team_summary: "Photo refused, glare." };
+  // The last step's photo is still in the form.
+  await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+  try {
+    const r = await submitPhoto("1008.0", "10b-nl", "01008.0");
+    assert.equal(r?.status, 400, r?.body);
+    const refusal = JSON.parse(r.body).error;
+    assert.match(refusal, /^foto geweigerd: de foto kon niet gecontroleerd worden/, "Dutch all the way, the reason too");
+    await page.locator("[data-explain]").click();
+    const box = page.locator("[data-ask]");
+    await box.locator("[data-answer]").first().waitFor({ timeout: 15000 });
+    await shot("10c-nl-helpdesk");
+    assert.equal(ai.asked.at(-1).images, 1, "the refused photo went along");
+    assert.match(ai.asked.at(-1).text, /^Answer in: Dutch/);
+    assert.ok(ai.asked.at(-1).text.includes(refusal), "so did what the app said");
+    assert.ok(!ai.asked.at(-1).text.toLowerCase().includes(ADDR.toLowerCase()), "the address did not");
+    // Only the app's own links are links; another stays text.
+    assert.deepEqual(await box.locator("[data-answer] a").evaluateAll((l) => l.map((a) => a.getAttribute("href"))), ["https://greenutilitylog.github.io/GreenUtilityLog/guide.html"]);
+    assert.equal(await box.locator("[data-ask-team]").count(), 0);
+    // A question of one's own: the earlier exchange goes along, not the photo again.
+    ai.help = { answer: "Dat kan alleen het team nakijken.", needs_team: true, team_summary: "Payout missing since Monday." };
+    assert.equal(await box.locator("[data-ask-send]").isDisabled(), true, "nothing typed, nothing to ask");
+    await box.locator("[data-ask-input]").fill("Waar is mijn uitbetaling van maandag?");
+    await box.locator("[data-ask-send]").click();
+    await box.locator("[data-ask-team]").waitFor({ timeout: 15000 });
+    await shot("10d-nl-helpdesk-team");
+    assert.equal(ai.asked.at(-1).images, 0);
+    assert.match(ai.asked.at(-1).text, /EARLIER\nUser: Waarom is dit geweigerd[\s\S]*QUESTION\nWaar is mijn uitbetaling van maandag\?/);
+    // The mail to the team is ready: the summary, the question, the wallet.
+    const mail = decodeURIComponent(await box.locator("[data-ask-mail]").getAttribute("href"));
+    assert.match(mail, /^mailto:greenutilitylog@gmail\.com\?subject=/);
+    for (const want of ["Summary: Payout missing since Monday.", "Waar is mijn uitbetaling van maandag?", ADDR.toLowerCase()]) assert.ok(mail.toLowerCase().includes(want.toLowerCase()), `in the mail: ${want}`);
+  } finally {
+    ai.photo = "clean";
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+  }
+});
+
 await step("Progress with three weeks of readings: outlook and calendar", async () => {
   // Three weeks of earlier readings, one a day, each saving 3 kWh and paying 1 B3TR,
   // as the app keeps them on the phone.
@@ -1582,6 +1638,13 @@ await step("mainnet rule: VeBetterDAO's member check and the Passport", async ()
     // One next step on top, with one button (audit, 20 December): the NFT first.
     assert.equal(await gate.locator("[data-gate-next]").getAttribute("data-gate-next"), "has");
     assert.match(await gate.locator("[data-gate-next]").innerText(), /Je volgende stap[\s\S]*Haal een Galaxy Member \(GM\) NFT op VeBetterDAO\.[\s\S]*Open VeBetterDAO ↗/i);
+    // The helpdesk from the gate: it hears from the server what is missing.
+    ai.help = { answer: "Je wallet heeft nog geen GM NFT.", needs_team: false, team_summary: "No GM NFT." };
+    await gate.locator("[data-gate-ask]").click();
+    await page.locator("[data-answer]").first().waitFor({ timeout: 15000 });
+    await shot("12a-nl-gm-gate-helpdesk");
+    assert.match(ai.asked.at(-1).text, /access: NO\.[\s\S]*GM NFT NO[\s\S]*QUESTION\nWaarom kan ik nog niet meedoen/);
+    await page.getByRole("button", { name: "Sluiten" }).first().click(); await wait(400);
     // The server says no to a payout too, not only the app.
     const r = await fetch(`http://127.0.0.1:${API_PORT}/wallet/seen`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: ADDR }) });
     assert.equal((await r.json()).hasPass, false, "the server refuses this wallet");

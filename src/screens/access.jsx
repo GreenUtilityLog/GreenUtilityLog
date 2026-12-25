@@ -164,7 +164,7 @@ export function NoAccessScreen({ wallet, T, onSwitch, onToast }) {
 // a Galaxy Member NFT and a VeBetterDAO Passport that counts it as a person. Shows
 // which of the two is missing, where to get them, and a way to check again (the
 // server remembers "no GM NFT" for 30 seconds, so a fresh mint shows up soon).
-export function GmAccessScreen({ gm, T, onSwitch, onRetry }) {
+export function GmAccessScreen({ gm, T, onSwitch, onRetry, onAsk }) {
   const [busy, setBusy] = useState(false);
   const mark = (v) => (v === true ? "✅" : v === false ? "❌" : "❔");
   const row = (v, label, id) => (
@@ -215,6 +215,7 @@ export function GmAccessScreen({ gm, T, onSwitch, onRetry }) {
       {gm?.gm === false && Number(gm?.level) > 0 && <p data-gm-level style={{fontSize:FONT.xs,color:T.textSoft,margin:"0 0 10px"}}>{t("noacc.gm.levelIs", { level: gm.level })}</p>}
       {gm && ["has", "main", "clean", "voted", "gm"].some((k) => gm[k] === null) && <p style={{fontSize:FONT.xs,color:T.textSoft,margin:"0 0 10px"}}>{t("noacc.gm.unread")}</p>}
       <a href={GM_PAGE} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",fontSize:FONT.xs,fontWeight:700,color:T.green3,marginBottom:14}}>{t("noacc.gm.get")}</a>
+      {onAsk && <button type="button" data-gate-ask onClick={onAsk} style={{width:"100%",minHeight:44,marginBottom:8,padding:"10px",fontSize:FONT.xs,fontWeight:800,color:T.green3,background:"transparent",border:`1px solid ${T.green3}`,borderRadius:6,cursor:"pointer"}}>{t("ask.gate")}</button>}
       <div style={{display:"flex",gap:8}}>
         <button type="button" onClick={retry} disabled={busy} style={{flex:1,padding:"11px",fontSize:FONT.xs,fontWeight:800,color:T === DARK ? T.bg : COLOR.white,background:T.green2,border:"none",borderRadius:6,cursor:busy?"default":"pointer",opacity:busy?0.7:1}}>{busy ? "…" : t("noacc.gm.retry")}</button>
         <button type="button" onClick={onSwitch} style={{flex:1,padding:"11px",fontSize:FONT.xs,fontWeight:700,color:T.textMid,background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,cursor:"pointer"}}>{t("noacc.switch")}</button>

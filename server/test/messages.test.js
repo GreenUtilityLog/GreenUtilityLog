@@ -139,6 +139,16 @@ test("templates fill in their parts", () => {
   assert.equal(translateMessage("invalid wallet address", "en"), "invalid wallet address");
 });
 
+test("a message inside another one is translated too; a reason without a row stays as it is", () => {
+  const why = "the photo couldn't be checked — take it again, sharp and well lit, with the display filling most of the picture";
+  for (const lang of LANGS) {
+    const out = translateMessage(`photo rejected: ${why}`, lang);
+    assert.ok(out.includes(translateMessage(why, lang)), `${lang}: ${out}`);
+    assert.ok(!out.includes("take it again"), `${lang}: ${out}`);
+  }
+  assert.equal(translateMessage("payout would revert: execution reverted", "nl"), "de uitbetaling zou mislukken: execution reverted");
+});
+
 test("the server answers in the app's language, with the English alongside", async () => {
   const srv = await startServer({ state: stateWithBaseline() });
   try {

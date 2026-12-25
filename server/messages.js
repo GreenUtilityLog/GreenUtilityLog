@@ -26,6 +26,11 @@ for (const f of readdirSync(new URL("./lang/", import.meta.url)).sort()) {
 export const LANGS = [...CORE_LANGS, ...Object.keys(EXTRA)];
 
 export const MESSAGES = [
+  // ── the helpdesk (routes/help.js) ──
+  ["type your question first", "typ eerst je vraag", "tipp zuerst deine Frage ein", "écrivez d'abord votre question", "escribe primero tu pregunta"],
+  ["that was the last question for today — try again tomorrow, or mail us", "dat was de laatste vraag voor vandaag — probeer het morgen weer, of mail ons", "das war die letzte Frage für heute — versuch es morgen wieder oder schreib uns eine E-Mail", "c'était la dernière question pour aujourd'hui — réessayez demain ou écrivez-nous", "esa fue la última pregunta de hoy — inténtalo mañana o escríbenos"],
+  ["the helpdesk has reached this month's limit — please mail us", "de helpdesk heeft het maximum van deze maand bereikt — mail ons", "der Helpdesk hat das Limit für diesen Monat erreicht — bitte schreib uns eine E-Mail", "l'assistance a atteint la limite de ce mois — écrivez-nous", "la ayuda ha alcanzado el límite de este mes — escríbenos"],
+  ["the helpdesk can't answer right now — please try again later, or mail us", "de helpdesk kan nu geen antwoord geven — probeer het later opnieuw, of mail ons", "der Helpdesk kann gerade nicht antworten — versuch es später noch einmal oder schreib uns eine E-Mail", "l'assistance ne peut pas répondre pour le moment — réessayez plus tard ou écrivez-nous", "la ayuda no puede responder ahora — inténtalo más tarde o escríbenos"],
   // ── general ──
   ["invalid wallet address", "ongeldig wallet-adres", "ungültige Wallet-Adresse", "adresse de wallet invalide", "dirección de wallet no válida"],
   ["service is warming up — please try again in a moment", "de dienst start nog op — probeer het zo opnieuw", "der Dienst startet noch — versuch es gleich noch einmal", "le service démarre — réessayez dans un instant", "el servicio está arrancando — inténtalo de nuevo en un momento"],
@@ -238,7 +243,8 @@ export function translateMessage(text, lang) {
     if (!m) continue;
     const out = inLang(c.row, lang);
     if (out == null) return text;
-    const vals = Object.fromEntries(c.names.map((n, k) => [n, m[k + 1]]));
+    // A {reason} is a message of its own ("photo rejected: the photo couldn't be checked…").
+    const vals = Object.fromEntries(c.names.map((n, k) => [n, n === "reason" ? translateMessage(m[k + 1], lang) : m[k + 1]]));
     return out.replace(/\{(\w+)\}/g, (_, n) => (n in vals ? vals[n] : `{${n}}`));
   }
   return text;

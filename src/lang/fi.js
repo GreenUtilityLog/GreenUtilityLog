@@ -409,6 +409,18 @@ export default {
     "noacc.open": "Avaa Green Utility Log",
     "m.above": "yli {n}",
     "help.title": "❓ Ohjeet ja UKK",
+    "ask.title": "Kysy",
+    "ask.sub": "Tekoäly (Anthropicin Claude) vastaa sovelluksen sääntöjen ja lompakkosi tilan perusteella. Se voi erehtyä. Älä koskaan kirjoita palautuslausettasi.",
+    "ask.ph": "Esimerkiksi: miksi en saanut yhtään B3TR:ää?",
+    "ask.btn": "Kysy",
+    "ask.busy": "Selvitän asiaa…",
+    "ask.you": "Sinä",
+    "ask.team": "Tiimin täytyy katsoa tätä. Lähetä meille sähköpostia: yhteenveto on valmiina.",
+    "ask.mail": "✉️ Lähetä sähköposti yhteenvedon kera",
+    "ask.explain": "💬 Selitä tämä",
+    "ask.explainQ": "Miksi tämä hylättiin, ja mitä voin tehdä?",
+    "ask.gate": "💬 Kysy miksi ja mitä tehdä",
+    "ask.gateQ": "Miksi en voi vielä osallistua, ja mitä minun pitää tehdä?",
     "help.guide": "📖 Automaattinen mittarinluenta — koko opas",
     "help.guideSub": "P1-lukija, Home Assistant ja muut lukijat · vaihe vaiheelta",
     "reg.optional": "valinnainen",
@@ -802,7 +814,7 @@ export default {
       },
       {
         "q": "Mitä tietoja minusta tallennetaan?",
-        "a": "Lohkoketjuun (julkinen ja pysyvä): lompakkosi osoite, mittarisi numero, jokainen lukema ja mitä sillä ansaittiin. Se on VeBetterDAOn vaatima todiste säästämisestä.\nPalvelimellemme: mittarisi lukemat ja odotusaika, jokaisen kuvan sormenjälki (jotta kuvaa ei voi käyttää uudelleen) ja tarkistusta varten pieni kopio kuvasta enintään 30 päivän ajan. Tekoälypalvelu (Anthropicin Claude) voi lukea ja tarkistaa kuvat väärennösten havaitsemiseksi.\nPuhelimestasi: satunnainen sovellustunnus ja sekoitettu koodi (tiiviste), joka muodostetaan siitä, mitä selain kertoo laitteesta: näyttö, kieli, aikavyöhyke, grafiikka. Vain nämä kaksi koodia lähtevät puhelimesta. Niistä ei voi päätellä, kuka olet; ne estävät yhtä puhelinta ansaitsemasta monella lompakolla.\nPowerfox-kirjautumistiedot tai Tibber-token tallennetaan salattuina ja niitä käytetään vain mittarisi lukemiseen; yhteyden katkaisu poistaa ne. Nimesi ja avatarisi pysyvät tässä puhelimessa."
+        "a": "Lohkoketjuun (julkinen ja pysyvä): lompakkosi osoite, mittarisi numero, jokainen lukema ja mitä sillä ansaittiin. Se on VeBetterDAOn vaatima todiste säästämisestä.\nPalvelimellemme: mittarisi lukemat ja odotusaika, jokaisen kuvan sormenjälki (jotta kuvaa ei voi käyttää uudelleen) ja tarkistusta varten pieni kopio kuvasta enintään 30 päivän ajan. Tekoälypalvelu (Anthropicin Claude) voi lukea ja tarkistaa kuvat väärennösten havaitsemiseksi. Tuen kysymyksiin vastaa sama palvelu: se saa kysymyksesi, lompakkosi tilan (ei sen osoitetta) ja, jos kysyt hylätystä kuvasta, kyseisen kuvan. Emme säilytä kysymyksiäsi.\nPuhelimestasi: satunnainen sovellustunnus ja sekoitettu koodi (tiiviste), joka muodostetaan siitä, mitä selain kertoo laitteesta: näyttö, kieli, aikavyöhyke, grafiikka. Vain nämä kaksi koodia lähtevät puhelimesta. Niistä ei voi päätellä, kuka olet; ne estävät yhtä puhelinta ansaitsemasta monella lompakolla.\nPowerfox-kirjautumistiedot tai Tibber-token tallennetaan salattuina ja niitä käytetään vain mittarisi lukemiseen; yhteyden katkaisu poistaa ne. Nimesi ja avatarisi pysyvät tässä puhelimessa."
       },
       {
         "q": "Löysitkö virheen tai onko sinulla idea?",
