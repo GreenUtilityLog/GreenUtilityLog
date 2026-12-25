@@ -166,6 +166,7 @@ export function NoAccessScreen({ wallet, T, onSwitch, onToast }) {
 // server remembers "no GM NFT" for 30 seconds, so a fresh mint shows up soon).
 export function GmAccessScreen({ gm, T, onSwitch, onRetry, onAsk }) {
   const [busy, setBusy] = useState(false);
+  const [why, setWhy] = useState(false);
   const mark = (v) => (v === true ? "✅" : v === false ? "❌" : "❔");
   const row = (v, label, id) => (
     <li data-check={id} data-ok={v === true ? "yes" : v === false ? "no" : "unknown"} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderTop:`1px solid ${T.border}`,fontSize:FONT.sm,color:T.text,textAlign:"left"}}>
@@ -197,6 +198,9 @@ export function GmAccessScreen({ gm, T, onSwitch, onRetry, onAsk }) {
         <div data-gate-next={next} style={{margin:"10px 0 14px",padding:"12px 14px",background:T.green5,border:`1px solid ${T.green4}`,borderRadius:8,textAlign:"left"}}>
           <div style={{fontSize:FONT.xs,fontWeight:800,letterSpacing:0.3,textTransform:"uppercase",color:T.green3,marginBottom:4}}>{t("noacc.next.label")}</div>
           <div style={{fontSize:FONT.sm,fontWeight:700,color:T.text,lineHeight:1.45,marginBottom:10}}>{t(`noacc.next.${next}`)}</div>
+          {/* What it is and how to get there, in fixed words (the topics of lib/explain.js). */}
+          {why ? <div data-why={next} style={{fontSize:FONT.sm,color:T.text,lineHeight:1.55,whiteSpace:"pre-line",marginBottom:12}}>{t(`why.${next}`)}</div>
+            : !onAsk && <button type="button" data-gate-why onClick={() => setWhy(true)} style={{width:"100%",minHeight:44,marginBottom:8,padding:"10px",fontSize:FONT.xs,fontWeight:800,color:T.green3,background:"transparent",border:`1px solid ${T.green3}`,borderRadius:6,cursor:"pointer"}}>{t("ask.explain")}</button>}
           {next === "main"
             ? <button type="button" onClick={onSwitch} style={{width:"100%",padding:"11px",fontSize:FONT.sm,fontWeight:800,color:T === DARK ? T.bg : COLOR.white,background:T.green2,border:"none",borderRadius:6,cursor:"pointer"}}>{t("noacc.switch")}</button>
             : <a href={GM_PAGE} target="_blank" rel="noopener noreferrer" style={{display:"block",textAlign:"center",padding:"11px",fontSize:FONT.sm,fontWeight:800,color:T === DARK ? T.bg : COLOR.white,background:T.green2,borderRadius:6,textDecoration:"none"}}>{t("noacc.next.open")}</a>}
