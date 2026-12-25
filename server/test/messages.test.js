@@ -35,12 +35,11 @@ const ENGLISH_ONLY = new Set([
 // each ${…} turned into a sample value so templates are checked too.
 function userMessages() {
   const out = new Set();
-  for (const f of readdirSync(DIR).filter((n) => n.endsWith(".js"))) {
-    let src = readFileSync(join(DIR, f), "utf8");
-    if (f === "index.js") {
-      // Drop the admin route handlers: from each app.<verb>("/admin/… to the next route.
-      src = src.split(/(?=\napp\.(?:get|post)\(")/).filter((part) => !/^\napp\.(?:get|post)\("\/admin\//.test(part)).join("");
-    }
+  // The admin routes are left out: their texts are the owner's, not a user's.
+  const files = [...readdirSync(DIR), ...readdirSync(join(DIR, "routes")).map((n) => join("routes", n))]
+    .filter((n) => n.endsWith(".js") && n !== join("routes", "admin.js"));
+  for (const f of files) {
+    const src = readFileSync(join(DIR, f), "utf8");
     // `error: "…"`, `error: cond ? "…"` and `error: x || "…"`.
     for (const m of src.matchAll(/(?:error|reason|noReward)\s*[:=]\s*(?:[^"`\n;]*?(?:\?|\|\|)\s*)?"((?:[^"\\\n]|\\.){8,})"/g)) out.add(JSON.parse(`"${m[1]}"`));
     // Texts handed to users through helpers: publicError("…") and fail("code", "…").

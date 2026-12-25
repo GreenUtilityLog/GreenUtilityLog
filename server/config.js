@@ -309,6 +309,13 @@ export const REQUIRE_PASS = !/^(0|false|no|off)$/i.test(String(process.env.REQUI
 // "gm" = wallets with a VeBetterDAO Galaxy Member NFT AND a VeBetterDAO Passport that
 // counts them as a person (the owner's rule for mainnet); "roles" = wallets with a
 // role; "everyone". Mainnet starts on "gm", testnet as REQUIRE_PASS says.
+// An automatic reading is the reader's word. After the first photo a script could
+// push "baseline + a little" every day and be paid the maximum for ever. So a photo
+// is needed every so often to keep automatic payouts going: a photo can't be lower
+// than what was paid, so pushed numbers that ran ahead of the real meter are caught
+// the moment the photo is taken. 0 switches it off.
+export const AUTO_PHOTO_EVERY_MS = Number(process.env.AUTO_PHOTO_EVERY_DAYS || 30) * 86400000; // 30 days since 11 December (grant review: self-built readers are software the user controls); was 90
+
 export const ACCESS_MODES = ["gm", "roles", "everyone"];
 export function defaultAccess(network = NETWORK, requirePass = REQUIRE_PASS) {
   if (network === "mainnet") return "gm";
