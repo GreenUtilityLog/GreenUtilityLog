@@ -319,6 +319,7 @@ Een gebruiker (wallet 0x9ac7…f9e2) zag "❌ Submission failed: Failed to fetch
 - [x] Gezien bij het bouwen: "foto geweigerd: the photo couldn't be checked…": de reden in een melding bleef in elke andere taal Engels, terwijl de vertaling er was. Nu vertaald, met test (#318)
 - [x] Eerste echte antwoorden gelezen (zes vragen in vier talen, `helpdesk-check.yml`): juiste taal, geen omweg langs de fotocontrole. Aangescherpt: hij citeerde een Engelse knop, sloeg de reden van de weigering over, wees voor het meternummer naar het verkeerde scherm en deed alsof het team vanzelf meeleest (#319)
 - [x] Vaste toestemming voor het samenvoegen van een pull request in deze repository (keuze eigenaar, 25-12): één regel in `.claude/settings.json`, alleen squash en alleen met een commit-code (#319)
+- [x] De bouw van de app viel om bij één korte storing van GitHub (503 op het leesbestand voor cijfers, 25-12) en dat mailt de eigenaar; nu vier pogingen in ruim een minuut, de controle op de inhoud is gelijk gebleven (#319)
 - [ ] De eerste weken de gestelde vragen volgen via de mails: wat vaak terugkomt, hoort in de regels (`server/helpdesk.js`) of in de FAQ. De vragen zelf bewaren we niet
 - [ ] Gezien bij het bouwen: wie voor het eerst verbindt, moet eerst een meternummer invullen en krijgt daarna pas te zien dat de wallet nog geen toegang heeft. Dat verklaart mogelijk een deel van de 29 meters zonder eerste foto. Voorstel: eerst de toegang tonen, dan pas de meter (keuze eigenaar)
 

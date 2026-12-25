@@ -42,9 +42,20 @@ async function ssdTrainedData() {
     const b = readFileSync(cache)
     if (sha(b) === SSD_SHA256) return b
   }
-  const res = await fetch(SSD_URL)
-  if (!res.ok) throw new Error(`ssd.traineddata: ${SSD_URL} answered ${res.status}`)
-  const b = Buffer.from(await res.arrayBuffer())
+  // GitHub has a short outage now and then (a 503): four tries over about a minute.
+  let b = null
+  for (const wait of [5, 15, 40, 0]) {
+    try {
+      const res = await fetch(SSD_URL)
+      if (!res.ok) throw new Error(`ssd.traineddata: ${SSD_URL} answered ${res.status}`)
+      b = Buffer.from(await res.arrayBuffer())
+      break
+    } catch (e) {
+      if (!wait) throw e
+      console.warn(`${e.message}; trying again in ${wait} s`)
+      await new Promise((r) => setTimeout(r, wait * 1000))
+    }
+  }
   if (sha(b) !== SSD_SHA256) throw new Error('ssd.traineddata: SHA-256 does not match the pinned file')
   mkdirSync(join('node_modules', '.cache', 'gul-tessdata'), { recursive: true })
   writeFileSync(cache, b)
