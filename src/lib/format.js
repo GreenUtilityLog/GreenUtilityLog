@@ -64,6 +64,25 @@ export function fmtWhen(ts) {
   return `${fmtDay(ts)} ${time}`;
 }
 
+// "now", "1 min. ago", "3 hr. ago", "yesterday": the browser's own words, in the
+// app's language. A phone whose clock runs behind says "now", never "in 2 min.".
+export function fmtAgo(ts, now = Date.now()) {
+  const min = Math.max(0, Math.floor((now - ts) / 60000));
+  const [n, unit] = min < 1 ? [0, "second"] : min < 60 ? [min, "minute"] : min < 1440 ? [Math.floor(min / 60), "hour"] : [Math.floor(min / 1440), "day"];
+  try { return new Intl.RelativeTimeFormat(getLang(), { numeric: "auto", style: "short" }).format(-n, unit); }
+  catch { return fmtWhen(ts); }
+}
+
+// The latest payout on Home: shown up to two days, "just paid" within the hour.
+// An older one says nothing good about the app, so the line goes away.
+const PAYOUT_SHOWN_MS = 48 * 3600000, PAYOUT_FRESH_MS = 3600000;
+export function payoutLine(latest, now = Date.now()) {
+  if (!latest || !(latest.b3tr > 0) || !(latest.at > 0)) return null;
+  const age = now - latest.at;
+  if (age >= PAYOUT_SHOWN_MS) return null;
+  return { fresh: age < PAYOUT_FRESH_MS, amount: nf(latest.b3tr), ago: fmtAgo(latest.at, now) };
+}
+
 export const subTs = (s) => s.submittedAt || localDayTs(s.date) || 0;
 
 export const fmtB3tr = (x) => { try { return new Intl.NumberFormat(getLang(), { maximumFractionDigits: x >= 100 ? 0 : 2 }).format(x); } catch { return String(x); } };

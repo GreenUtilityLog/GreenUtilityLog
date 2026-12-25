@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-24.
+Laatst bijgewerkt: 2026-12-25.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -29,7 +29,7 @@ Laatst bijgewerkt: 2026-12-24.
 - [x] Knoppen minimaal 44 px (wallet-knop, help, dubbeltarief-vinkje, Sluiten, Retake); taalkeuze 36 px (#150)
 - [x] Invoervelden 16 px (iPhone zoomt nu in) en zichtbare focusrand (`:focus-visible`) (#148, #150)
 - [x] Formuliercontrast: randen, placeholders, foutkleur, "pending"-label (#150)
-- [ ] Vaste lettergroottes (12/14/16/20/28/40) en kleuren als tokens — kleinste tekst (9–9,5 px) al naar 10,5 px (#153)
+- [x] Vaste lettergroottes (12/14/16/20/28/40; er waren er 38, tot 8 px klein) en alle kleuren als tokens in `src/theme.js`; een test weigert losse waarden. Nagemeten in 9 talen op 320 en 390 px: 92 afgekapte teksten werden er 0 (#317)
 - [x] Datums overal hetzelfde (`Intl.DateTimeFormat`, `fmtDay`) (#150)
 - [x] Geschiedenis: beloning als hoofdgetal, verbruik in de titel, meternummer kort (#153)
 - [x] Offline-melding als balk met uitleg in plaats van een rood stipje (#150)
@@ -47,7 +47,7 @@ Laatst bijgewerkt: 2026-12-24.
   - [x] Foutmeldingen van de server (#168)
   - Bewust Engels: de Home Assistant-stappen (volgen HA's eigen menu's) en het beheerscherm (alleen eigenaar)
 - [x] Toegankelijkheid: dialogen met `role="dialog"`, focus erin, Tab blijft binnen, Escape sluit (#153)
-- [ ] Bijsnijden met het toetsenbord (pijltjestoetsen)
+- [x] Meterfoto bijsnijden met het toetsenbord (telefoon of tablet met toetsenbord): pijltjes verplaatsen het kader, Shift + pijltjes maken het groter of kleiner, Enter scant; de uitleg verschijnt pas bij toetsgebruik (#317)
 - [x] Echte meervouden in 20 talen ("1 dag" / "6 dagen", Kroatisch/Roemeens met eigen vormen) via `{n:one=…|other=…}` en `Intl.PluralRules`; `check-langs` keurt "dag(en)"-teksten af. Home "Vandaag" toont 0.00 B3TR in plaats van een streepje (#233)
 - [x] Menubalk onderin: lijn-iconen in plaats van emoji, elke tab een eigen kleur (keuze eigenaar 4-12, optie C); de kleur blijft (eigenaar, 23-12)
 - [x] Bovenbalk: donkere modus en help blijven bovenin, met hun gekleurde iconen (keuze eigenaar, 23-12: niet naar Profiel)
@@ -72,7 +72,9 @@ Laatst bijgewerkt: 2026-12-24.
 - [x] `decode-uri-component` via WalletConnect: WalletConnect 2.23.10 via `overrides` gebruikt `query-string` niet meer; `npm audit` voor de app 8 hoog → 0 (#218, verving #133)
 - [x] WalletConnect-QR na #218 getest door de eigenaar (29-11): verbinden en ondertekenen werken; #218 blijft
 - [ ] De WalletConnect-`overrides` in `package.json` weghalen zodra dapp-kit zelf een nieuwere WalletConnect meebrengt (2.3.3 zit nog op 2.19.2)
-- [ ] `elliptic` in de Node-polyfills (6× laag, alleen tijdens het bouwen, niet in de app)
+- [ ] Incident bij WalletConnect/Reown (21 en 22 december, bericht aan de eigenaar 25-12): nagekeken, de app gebruikt alleen het openbare project-ID en geen geheime sleutel, en alle WalletConnect-pakketten zijn van vóór het incident (nieuwste: juni 2026). Nog door de eigenaar: opnieuw inloggen op het Reown-dashboard zodra de site terug is, en de QR-code één keer testen (#317)
+- [x] `elliptic` is weg: `vite-plugin-node-polyfills` (250 pakketten) vervangen door `buffer` + `process` en Vite's eigen `inject`; `npm audit` geeft nu 0 meldingen (#317)
+- [x] Overbodige code weg: 34 stijlregels en animaties, 13 teksten (×22 talen) en 3 serverfuncties die nergens gebruikt werden (#317)
 
 ## Server en koppelingen
 - [x] Transactie zonder ontvangstbewijs: elke minuut opnieuw gecontroleerd; na 15 min weg → melding voor de beheerder (#159)
@@ -188,7 +190,7 @@ VeChain reageerde op 11-12 met vragen en wijzigingen; het antwoord is dezelfde d
 
 ## Later, als de app loopt (ideeën uit HangnDry, november)
 - [x] Klassement met "Deze week / Altijd" (standaard deze week, vanaf maandag 00:00) en per wallet de reeks (🔥 dagen op rij met een uitbetaling), uit de chain; in 20 talen
-- [ ] Live teller "Net uitbetaald +x B3TR · 1 min geleden" uit de chain
+- [x] Live regel op Home: "Net uitbetaald aan een huishouden +x B3TR · 1 min geleden", elke minuut uit de chain; na een uur "Laatste uitbetaling", na twee dagen weg. Zonder adres (#317)
 - [ ] Eenmalige B3TR-bonus per niveau (Vonk, Vlam, Zonnestraal, Groene centrale), met plafond, via de bestaande uitbetaling; bedragen nog kiezen
 - [ ] Reeksbonus per week (bijv. +5–10%), binnen het weekbudget; anti-farming (één wallet per telefoon, meter, foto) moet overeind blijven
 - [x] Teller "x van y inzendingen deze week" / wachttijd zichtbaar op Home: staat er sinds de lancering (28-11) in het Vandaag-paneel. "Deze week" met "x van 7 dagen", "Volgende beloning mogelijk" en een staaf per dag. Telt dagen met een uitbetaling, niet ingestuurde standen (afgevinkt 24-12, #313)

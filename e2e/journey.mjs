@@ -212,6 +212,11 @@ let seenVote = null;
 const seenVoteLog = [];
 // When set, /wallet/seen says the meter's own average is this low (one register of two).
 let seenLowAvg = 0;
+// The server allows 30 requests a minute from one address. The run used to wait those
+// minutes out, over four in all. Now every page load and every step comes from an
+// address of its own, as every visitor does; the limit itself has its own server tests.
+let visitor = 0;
+const visitorAddress = () => `10.77.${visitor >> 8}.${visitor & 255}`;
 // Outside requests: the API goes to the local server, the VeChain node to the
 // stand-in, the rest is dropped (fonts, WalletConnect, …) so the run needs no network.
 const GENESIS = { id: "0x000000000b2bce3c70bc649a02749e8687721b09ed2e15997f466536b20bb127", number: 0, timestamp: 1530014400, gasLimit: 10000000, parentID: "0xffffffff00000000000000000000000000000000000000000000000000000000", size: 170, beneficiary: "0x0000000000000000000000000000000000000000", gasUsed: 0, totalScore: 0, txsRoot: "0x" + "0".repeat(64), txsFeatures: 0, stateRoot: "0x" + "0".repeat(64), receiptsRoot: "0x" + "0".repeat(64), signer: "0x0000000000000000000000000000000000000000", isTrunk: true, transactions: [] };
@@ -230,7 +235,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
     if (u.pathname === "/wallet/seen" && seenDelayMs) await wait(seenDelayMs);
     const local = route.request().url().replace(API, `http://127.0.0.1:${API_PORT}`);
     try {
-      const res = await route.fetch({ url: local });
+      const res = await route.fetch({ url: local, headers: { ...route.request().headers(), "cf-connecting-ip": visitorAddress() } });
       if (photoOverdue && u.pathname === "/meter/latest") {
         const j = await res.json();
         return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, photoDueAt: Date.now() - 86400000 }) });
@@ -308,6 +313,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
 });
 
 const page = await ctx.newPage();
+page.on("request", (r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) visitor++; });
 // A failed request is expected (outside hosts are dropped, the app goes offline on
 // purpose); anything else in the console as an error is a problem.
 page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|net::ERR_|ERR_INTERNET_DISCONNECTED|Error getting account domain/.test(m.text())) problems.push("console: " + m.text().slice(0, 300)); });
@@ -328,17 +334,36 @@ const idbCount = () => page.evaluate(() => new Promise((res) => {
 
 let failed = 0;
 async function step(name, fn) {
+  visitor++;
   try { await fn(); log("ok  ", name); }
   catch (e) { failed++; log("FAIL", name, "—", e.message.split("\n").slice(0, 6).join(" / ")); await shot("FAIL-" + name.replace(/\W+/g, "_")); }
 }
 
 // Photograph the meter, enter the reading, submit. `shown` is what the photo shows.
-async function submitPhoto(reading, label, shown = reading) {
+async function submitPhoto(reading, label, shown = reading, { keys = false } = {}) {
   await page.locator(".bnav button").nth(1).click(); await wait(800);
   await page.locator("#gul-meter-photo").setInputFiles({ name: "meter.jpg", mimeType: "image/jpeg", buffer: await meterPhoto(shown) });
   await wait(1200);
   const scan = page.getByRole("button", { name: /Scan this area|Scan dit deel/i }).first();
-  if (await scan.count()) await scan.click();
+  if (keys) {
+    // The frame around the digits by keyboard: arrows move it, with Shift they resize
+    // it, Enter scans (server/test/crop-keys.test.js has the edges).
+    const frame = page.locator(".crop-frame");
+    assert.equal(await frame.evaluate((el) => el === document.activeElement), true, "the frame has the focus");
+    // What the keys do is said once a key is used, not to someone who only touches.
+    await page.keyboard.press("Tab"); await page.keyboard.press("Shift+Tab");
+    assert.equal(await page.locator("#crop-keys").isVisible(), true, "the keys are explained");
+    const a = await frame.boundingBox();
+    for (const k of ["ArrowRight", "ArrowRight", "ArrowUp"]) await page.keyboard.press(k);
+    const b = await frame.boundingBox();
+    assert.deepEqual([b.x - a.x, b.y - a.y, b.width - a.width, b.height - a.height].map(Math.round), [8, -4, 0, 0], "the arrows moved the frame");
+    for (const k of ["Shift+ArrowLeft", "Shift+ArrowDown"]) await page.keyboard.press(k);
+    const c = await frame.boundingBox();
+    assert.deepEqual([c.x - b.x, c.y - b.y, c.width - b.width, c.height - b.height].map(Math.round), [0, 0, -4, 4], "Shift + arrows resized it");
+    await shot(`${label}-crop-keys`);
+    await page.keyboard.press("Enter"); await wait(300);
+    assert.equal(await frame.count(), 0, "Enter scans");
+  } else if (await scan.count()) await scan.click();
   await page.getByText(/✓ Verified|Verification failed|✓ Gecontroleerd|Controle mislukt/i).first().waitFor({ timeout: 90000 });
   await page.locator("input[inputmode=decimal]:visible").last().fill(String(reading));
   await wait(300);
@@ -472,7 +497,6 @@ await step("Meter: while the last payout's wait runs, the photo button says how 
     // for a check photo (the owner, 18 December: the reader sends the moment the
     // wait ends, so a photo never fitted in).
     seenCheckPhoto = true;
-    await wait(20000);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     await page.locator(".bnav button").nth(1).click(); await wait(800);
     await page.locator("[data-check-photo]").waitFor({ timeout: 10000 });
@@ -480,7 +504,6 @@ await step("Meter: while the last payout's wait runs, the photo button says how 
     assert.equal(await page.locator("button[data-wait]").count(), 0, "no locked button");
   } finally {
     seenNextAt = 0; seenCheckPhoto = false;
-    await wait(20000);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
   }
 });
@@ -537,15 +560,12 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   assert.ok(await page.getByText(/^Total reading/).count() >= 1, "labelled Total reading");
   await dual.uncheck(); await wait(300);
   assert.match(await page.locator("[data-current-reading]:visible").first().getAttribute("placeholder"), /^above /, "one register: above the last reading, as before");
-  // Not sent. Back to Home without a reload, and a pause: the server allows 30
-  // requests a minute from one address, and the reader steps after this one need theirs.
-  await page.locator(".bnav button").nth(0).click(); await wait(30000);
+  // Not sent. Back to Home without a reload.
+  await page.locator(".bnav button").nth(0).click(); await wait(600);
 });
 
 await step("Home: a new voting round, not voted yet: a reminder, put off per round", async () => {
-  // Each reload asks the server several things; the server allows 30 requests a minute
-  // from one address, so the reloads are spread out (a 429 here dropped the answer).
-  const home = async () => { await wait(20000); await page.reload({ waitUntil: "networkidle" }); await wait(1500); await page.locator(".bnav button").nth(0).click(); await wait(600); };
+  const home = async () => { await page.reload({ waitUntil: "networkidle" }); await wait(1500); await page.locator(".bnav button").nth(0).click(); await wait(600); };
   try {
     seenVote = { round: "51", voted: false };
     await home();
@@ -566,7 +586,6 @@ await step("Home: a new voting round, not voted yet: a reminder, put off per rou
     await home();
     assert.equal(await page.locator("[data-vote-reminder]").count(), 0, "gone once voted");
   } finally { seenVote = null; }
-  await wait(30000); // the server allows 30 requests a minute from one address
 });
 
 await step("a meter measured far too low for a home: asked about a second register", async () => {
@@ -593,7 +612,6 @@ await step("a meter measured far too low for a home: asked about a second regist
   await page.reload({ waitUntil: "networkidle" }); await wait(1500);
   await page.locator(".bnav button").nth(0).click(); await wait(800);
   assert.equal(await page.locator("[data-one-register]").count(), 0, "not for an ordinary home");
-  await wait(30000); // the server allows 30 requests a minute from one address
 });
 
 await step("Home, History and Progress show it", async () => {
@@ -603,6 +621,8 @@ await step("Home, History and Progress show it", async () => {
   assert.doesNotMatch(await text(), /\btier\b/i, "no app tier on Home");
   // The app's level, by readings sent in: one reading so far is the first level.
   assert.match(await text(), /Drop \| level/i, "the level on Home");
+  // Nobody was paid on this chain yet: no line about a latest payout.
+  assert.equal(await page.locator("[data-latest-payout]").count(), 0, "no payout, no line");
   // No reader yet: Home invites one without promising "no photos" — a reader's
   // payouts still need one photo every 30 days (audit, 20 December).
   assert.match(await text(), /one photo a month is enough/, "the reader card says a photo a month");
@@ -784,7 +804,7 @@ await step("no answer from the server: a clear message, not the browser's \"Fail
   if (await photoTab.count()) { await photoTab.click(); await wait(500); }
   dropReward = true;
   try {
-    await submitPhoto("1007.0", "07d-no-answer");
+    await submitPhoto("1007.0", "07d-no-answer", "1007.0", { keys: true });
     const t = (await page.locator("body").innerText()).replace(/\n+/g, " | ");
     assert.match(t, /no answer from the server \(the connection dropped or the server is restarting\)/, t.slice(0, 600));
     assert.match(t, /check your history before trying again/);
@@ -833,9 +853,12 @@ await step("Dutch: the app, and the server's messages", async () => {
   const picker = page.locator("select[aria-label]").first();
   assert.equal(await picker.locator("option").count(), 22, "22 languages in the dropdown");
   assert.equal(await page.getByRole("radio").count(), 0, "no wall of language buttons");
-  // The owner, 3 December: it was too big. It shows at the row's size (13px); the
-  // real select over it keeps 16px, so an iPhone doesn't zoom in on a tap.
-  assert.equal(await page.locator("[data-lang-picker]").evaluate((el) => getComputedStyle(el).fontSize), "13px", "the picker at the row's size");
+  // The owner, 3 December: it was too big. It shows at the row's size (its
+  // label, next to it); the real select over it keeps 16px, so an iPhone doesn't zoom
+  // in on a tap.
+  const [rowSize, pickerSize] = await page.locator("[data-lang-picker]").evaluate((el) => [el.previousElementSibling, el].map((x) => getComputedStyle(x).fontSize));
+  assert.equal(pickerSize, rowSize, "the picker at the row's size");
+  assert.equal(rowSize, "14px", "the row's size");
   assert.equal(await picker.evaluate((el) => getComputedStyle(el).fontSize), "16px", "the select itself stays 16px");
   await shot("09b-settings-language");
   await page.locator('select[aria-label]').first().selectOption("nl"); await wait(1000);
@@ -975,12 +998,8 @@ await step("Italian: a language in its own file, fetched when picked and after a
     assert.ok(langHeaders.includes("it"), `the app sent X-GUL-Lang: it (${[...new Set(langHeaders)].join(",")})`);
     const dup = "this reading was already submitted — send it again once the meter has moved on";
     assert.ok(IT_SERVER[dup] && IT_SERVER[dup] !== dup, "the server file has it");
-    // One address for the whole run, 30 calls a minute: a 429 is asked again.
-    let pb = null;
-    for (let i = 0; i < 15 && !pb; i++) {
-      const pair = await fetch(`http://127.0.0.1:${API_PORT}/meter/pair`, { method: "POST", headers: { "Content-Type": "application/json", "X-GUL-Lang": "it" }, body: JSON.stringify({ address: "nope" }) });
-      if (pair.status === 429) await wait(5000); else pb = await pair.json();
-    }
+    const pair = await fetch(`http://127.0.0.1:${API_PORT}/meter/pair`, { method: "POST", headers: { "Content-Type": "application/json", "X-GUL-Lang": "it" }, body: JSON.stringify({ address: "nope" }) });
+    const pb = await pair.json();
     assert.equal(pb.error, IT_SERVER["invalid wallet address"], "a server message in Italian");
     assert.equal(pb.errorEn, "invalid wallet address");
     // Back to Dutch for the rest of the journey: a built-in language again, at once.
@@ -1099,8 +1118,6 @@ await step("a phone that lost its setup gets it back with one signature", async 
     }, a);
     await p3.reload({ waitUntil: "networkidle" }); await wait(2500);
     const card = p3.locator("[data-restore]");
-    // Two pages of this run poll the same server from one address, so its 30-a-minute
-    // limit can answer 429 here; the app asks again after 20 s (up to three times).
     for (let i = 0; i < 70 && !(await card.count()); i++) await wait(1000);
     assert.equal(await card.count(), 1, "the registration screen offers to restore");
     await card.scrollIntoViewIfNeeded(); await p3.screenshot({ path: join(OUT, "12-restore-offer.png") }).catch(() => {});
@@ -1152,6 +1169,13 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     // first look at the board already reads this clock.
     await page.clock.setFixedTime(now);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+    // Home's line about the app's newest payout, read from the same chain: the
+    // newcomer's 1.5 B3TR, this very moment. No address on it.
+    const live = page.locator("[data-latest-payout]");
+    await live.waitFor({ timeout: 10000 });
+    await shot("13b-latest-payout");
+    assert.equal(await live.getAttribute("data-latest-payout"), "fresh");
+    assert.equal((await live.innerText()).trim(), "Net uitbetaald aan een huishouden +1,50 B3TR · nu");
     await page.locator(".bnav button").nth(2).click(); await wait(2500);
     const top = page.locator('[data-board="top"]');
     await top.waitFor({ timeout: 10000 });
@@ -1205,29 +1229,14 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
 
 await step("invite links: Profile shares this wallet's link; a link's code goes to the server, then off the phone", async () => {
   await page.locator(".bnav button").nth(3).click(); await wait(600);
-  // The invite code comes with /wallet/seen; when the steps before used up this
-  // address's 30 calls a minute, that answer was a 429 and the button waits for the
-  // next one. A reload after the minute asks again.
   const invite = page.getByRole("button", { name: /Nodig iemand uit/ });
-  for (let i = 0; i < 3 && !(await invite.count()); i++) {
-    await wait(25000);
-    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
-    await page.locator(".bnav button").nth(3).click(); await wait(600);
-  }
   // The share sheet, caught: what Profile would share.
   await page.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
   await invite.click(); await wait(300);
   const shared = await page.evaluate(() => window.__shared);
   const code = String(shared?.url || "").match(/\?ref=([0-9a-f]{10})$/)?.[1];
   assert.ok(code, `an invite link: ${JSON.stringify(shared)}`);
-  // The server takes 30 calls a minute from one address, and this run is one
-  // address (the page's calls too): when the steps before used them up, it answers
-  // 429. Asked again until it answers; the page below copes the same way.
-  let own = null;
-  for (let i = 0; i < 15 && !own; i++) {
-    const r = await fetch(`http://127.0.0.1:${API_PORT}/wallet/seen`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: ADDR }) });
-    if (r.status === 429) await wait(5000); else own = await r.json();
-  }
+  const own = await (await fetch(`http://127.0.0.1:${API_PORT}/wallet/seen`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: ADDR }) })).json();
   assert.equal(code, own?.refCode, "this wallet's own code");
   // Opening a link: the code goes with /wallet/seen, then leaves the address bar and the phone.
   const sent = [], answers = [];
@@ -1240,13 +1249,6 @@ await step("invite links: Profile shares this wallet's link; a link's code goes 
     await page.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/?ref=0123456789`, { waitUntil: "networkidle" }); await wait(1500);
     assert.ok(sent.some((b) => JSON.parse(b).ref === "0123456789"), `the code went to the server: ${sent.join(" ")}`);
     assert.equal(await page.evaluate(() => location.search), "", "taken out of the address bar");
-    // A 429 here (see above) keeps the code on the phone, to go with the next
-    // /wallet/seen (here: the next load). A run whose leaderboard step stopped early
-    // once failed here that way.
-    for (let i = 0; i < 6 && !answers.includes(200); i++) {
-      if (answers.length) assert.equal(await stored(), "0123456789", `kept on the phone while the server refuses: ${answers.join(", ")}`);
-      await wait(15000); await page.reload({ waitUntil: "networkidle" }); await wait(1500);
-    }
     assert.ok(answers.includes(200), `the server took the code: ${answers.join(", ")}`);
     for (let i = 0; i < 20 && (await stored()) !== null; i++) await wait(250);
     assert.equal(await stored(), null, "and off the phone once sent");
@@ -1290,6 +1292,13 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.match(await btn.innerText(), /Eén keer tekenen/, "one button to sign in once");
     await btn.click(); await wait(2500);
     await shot("13e-admin-wallets");
+    // Every step's label stays inside its own cell ("geweigerd" ran into "alleen geopend").
+    const spill = await page.$$eval("button[data-funnel]", (cells) => cells.filter((c) => {
+      const r = document.createRange(); r.selectNodeContents(c);
+      const box = c.getBoundingClientRect();
+      return [...r.getClientRects()].some((t) => t.left < box.left - 0.5 || t.right > box.right + 0.5);
+    }).map((c) => c.innerText));
+    assert.deepEqual(spill, [], "a step's label runs outside its cell");
     assert.equal(calls("/admin/session").length, 1, "signed once");
     assert.equal(calls("/admin/session")[0].status, 200);
     assert.equal(calls("/admin/wallets").pop()?.status, 200);

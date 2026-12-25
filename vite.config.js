@@ -1,10 +1,18 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { nodePolyfills } from 'vite-plugin-node-polyfills'
 import { copyFileSync, mkdirSync, readdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
+
+// The VeChain and WalletConnect libraries use three Node globals a browser doesn't
+// have; without them the page stays blank ("Buffer is not defined"). Each module that
+// uses one gets it imported. This replaced vite-plugin-node-polyfills, which brought
+// 250 packages along for it, among them `elliptic`, with an advisory and no fix.
+const nodeGlobals = {
+  define: { global: 'globalThis' },
+  inject: { Buffer: ['buffer/', 'Buffer'], process: 'process/browser' },
+}
 
 // The page's description and link preview mention testnet only on a testnet build
 // (VITE_NETWORK, set per build by the deploy; a local build is testnet).
@@ -131,14 +139,9 @@ export default defineConfig({
     networkMeta(),
     selfHostTesseract(),
     contentSecurityPolicy(),
-    // VeChain libraries (vechain-kit, dapp-kit, sdk-core, WalletConnect)
-    // expect Node globals/builtins that don't exist in the browser.
-    // Without these the site shows a blank page or "Buffer is not defined".
-    nodePolyfills({
-      globals: { Buffer: true, global: true, process: true },
-      protocolImports: true,
-    }),
   ],
+  // The dev server prepares the libraries separately, so it needs them too.
+  optimizeDeps: { rolldownOptions: { transform: nodeGlobals } },
   build: {
     outDir: 'dist',
     // Some VeChain/WalletConnect dependencies (e.g. mersenne-twister, used for
@@ -149,7 +152,8 @@ export default defineConfig({
     commonjsOptions: {
       transformMixedEsModules: true,
     },
-    rollupOptions: {
+    rolldownOptions: {
+      transform: nodeGlobals,
       output: {
         // The libraries the first screen needs (React, the VeChain SDK) change only
         // when package.json does. In their own file a deploy of the app's code no

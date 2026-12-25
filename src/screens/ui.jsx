@@ -1,7 +1,8 @@
-import { DARK, ICONS, PI_ICON, TINTS, TINTS_DARK } from "../App.jsx";
+import { ICONS, PI_ICON } from "../App.jsx";
+import { COLOR, DARK, FONT, TINTS, TINTS_DARK } from "../theme.js";
 
 // ── Brand sprout mark (matches the app logo + VeBetterDAO listing assets) ──
-export function SproutIcon({ size = 20, color = "#fff" }) {
+export function SproutIcon({ size = 20, color = COLOR.white }) {
   return (
     <svg viewBox="0 0 512 512" width={size} height={size} aria-hidden="true" style={{ display:"block" }}>
       <path d="M256 380 C 247 330 250 300 256 256" fill="none" stroke={color} strokeWidth="20" strokeLinecap="round"/>
@@ -17,7 +18,7 @@ export function LogoTile({ size = 30, shadow = true }) {
   return (
     <div style={{
       width:size, height:size, borderRadius:Math.round(size*0.23),
-      background:"linear-gradient(135deg,#142c1e,#214834 55%,#3c6a50)",
+      background:`linear-gradient(135deg,${COLOR.logoFrom},${COLOR.logoMid} 55%,${COLOR.logoTo})`,
       display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0,
       boxShadow: shadow ? "0 6px 18px rgba(0,0,0,0.28)" : "none",
     }}>
@@ -57,13 +58,13 @@ export function IconTile({ name, tint = "green", T, size = 32, round = false }) 
 export function RowButton({ icon, tint = "green", label, sub, right, danger, onClick, T, last }) {
   return (
     <button type="button" onClick={onClick}
-      style={{display:"flex",alignItems:"center",gap:12,width:"100%",minHeight:56,padding:"0 14px",border:"none",borderBottom:last?"none":`1px solid ${T.border}`,background:"transparent",textAlign:"left",cursor:"pointer",color:T.text,font:"inherit"}}>
-      {ICONS[icon] ? <IconTile name={icon} tint={danger ? "orange" : tint} T={T} /> : <span aria-hidden="true" style={{width:32,height:32,flexShrink:0,borderRadius:6,background:T.bgAlt,display:"flex",alignItems:"center",justifyContent:"center",fontSize:15}}>{icon}</span>}
+      style={{display:"flex",alignItems:"center",gap:12,width:"100%",minHeight:56,padding:"8px 14px",border:"none",borderBottom:last?"none":`1px solid ${T.border}`,background:"transparent",textAlign:"left",cursor:"pointer",color:T.text,font:"inherit"}}>
+      {ICONS[icon] ? <IconTile name={icon} tint={danger ? "orange" : tint} T={T} /> : <span aria-hidden="true" style={{width:32,height:32,flexShrink:0,borderRadius:6,background:T.bgAlt,display:"flex",alignItems:"center",justifyContent:"center",fontSize:FONT.md}}>{icon}</span>}
       <span style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:1}}>
-        <span style={{fontSize:13,fontWeight:700,color:danger?T.gas:T.text}}>{label}</span>
-        {sub && <span style={{fontSize:11,color:T.textSoft,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sub}</span>}
+        <span style={{fontSize:FONT.sm,fontWeight:700,color:danger?T.gas:T.text}}>{label}</span>
+        {sub && <span style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.35}}>{sub}</span>}
       </span>
-      {right ?? <span aria-hidden="true" style={{color:T.textSoft,fontSize:18}}>›</span>}
+      {right ?? <span aria-hidden="true" style={{color:T.textSoft,fontSize:FONT.lg}}>›</span>}
     </button>
   );
 }

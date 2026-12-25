@@ -19,8 +19,6 @@ const HOLDER_TTL = 10 * 60 * 1000;
 const NON_HOLDER_TTL = 30 * 1000;
 const cache = new Map();
 
-export const galaxyMemberConfigured = () => Boolean(CONTRACTS.GalaxyMember);
-
 // true / false, or null when the chain couldn't be read.
 export async function holdsGalaxyMember(address) {
   const a = String(address || "").toLowerCase();
