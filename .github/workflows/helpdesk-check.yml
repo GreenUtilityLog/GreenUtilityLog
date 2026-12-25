@@ -1,5 +1,6 @@
 # Asks the live helpdesk (server/helpdesk.js) a few questions and prints the answers,
-# to read after a change to its rules, its model or its key. By hand only: each
+# to read after a change to its rules, its model or its key. Only while the server has
+# HELPDESK=on (it is off since 25 December); otherwise this fails. By hand only: each
 # question is a paid call (a fraction of a cent) and counts for the month's maximum.
 # Fails when a question gets no answer. No wallet goes along, so what it prints here,
 # in a public log, says nothing about anyone.

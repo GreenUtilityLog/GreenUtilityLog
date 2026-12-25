@@ -9,9 +9,13 @@
 // owner's choice: it would cost more). None of it is stored here. How to get around a
 // check is never in the prompt, so it can't be talked out of it either.
 //
-// Env: ANTHROPIC_API_KEY (the same key as the photo check; no key = no helpdesk),
-// HELPDESK=off switches it off, HELPDESK_MODEL picks another model, and the limits
-// are HELP_PER_WALLET_DAY, HELP_PER_IP_DAY and HELP_PER_MONTH.
+// Off unless HELPDESK=on: every question is billed to the owner's account, the one the
+// photo check runs on, and the owner doesn't want that (25 December). While it is off
+// the app shows no question box. Before switching it on, "What do you store about me?"
+// (src/help.js and src/lang/) must say again that questions go to the AI service.
+//
+// Env: ANTHROPIC_API_KEY (the same key as the photo check), HELPDESK=on, HELPDESK_MODEL
+// for another model, and the limits HELP_PER_WALLET_DAY, HELP_PER_IP_DAY, HELP_PER_MONTH.
 
 import Anthropic from "@anthropic-ai/sdk";
 import { PHOTO_MODEL } from "./authenticity.js";
@@ -21,11 +25,11 @@ import {
 } from "./config.js";
 
 const API_KEY = (process.env.ANTHROPIC_API_KEY || "").trim();
-const OFF = /^(off|0|false|no)$/i.test(String(process.env.HELPDESK || "").trim());
+const ON = /^(on|1|true|yes)$/i.test(String(process.env.HELPDESK || "").trim());
 // The photo check's model, about a tenth of a cent per question, unless set apart.
 const MODEL = (process.env.HELPDESK_MODEL || PHOTO_MODEL).trim();
 // Someone is waiting: two tries of 25 s, inside the app's own 60 s.
-const client = API_KEY && !OFF ? new Anthropic({ apiKey: API_KEY, timeout: 25000, maxRetries: 1 }) : null;
+const client = API_KEY && ON ? new Anthropic({ apiKey: API_KEY, timeout: 25000, maxRetries: 1 }) : null;
 export const helpdeskEnabled = () => !!client;
 
 export const QUESTION_MAX = 500;

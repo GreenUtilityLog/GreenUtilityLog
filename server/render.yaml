@@ -50,8 +50,8 @@ services:
         sync: false
       - key: AI_PHOTO_MIN_CONFIDENCE
         sync: false
-      # The helpdesk in the app's Help uses the same key; "off" switches it off, and
-      # this many questions a month is the most it answers (default 3000).
+      # The helpdesk in the app's Help is off unless this is "on": it uses the same key,
+      # and each question is billed. HELP_PER_MONTH is the most it answers (default 3000).
       - key: HELPDESK
         sync: false
       - key: HELP_PER_MONTH
