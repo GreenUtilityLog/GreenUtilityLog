@@ -20,7 +20,7 @@ function AnswerText({ text, T }) {
 // The helpdesk at the top of Help: a question, an answer in the app's language, and a
 // ready-made mail to the team when the answer isn't enough. `start` is a question the
 // app asks for the user ("Explain this" under an error, the button on the access
-// screen): { q, refusal?, photo? }.
+// screen): { q, refusal? }. Text only: a photo would make a question cost more.
 export function AskBox({ wallet, tab, start, onToast, T }) {
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,12 +35,11 @@ export function AskBox({ wallet, tab, start, onToast, T }) {
     const add = (row) => { if (alive.current) setLog((l) => [...l, { q: text, refusal: extra.refusal, ...row }]); };
     try {
       const device = await deviceInfo().catch(() => null);
-      const photo = extra.photo || null;
-      const res = await fetchT(`${REWARD_API.replace(/\/$/, "")}/help/${photo ? "photo" : "ask"}`, {
+      const res = await fetchT(`${REWARD_API.replace(/\/$/, "")}/help/ask`, {
         method: "POST", headers: { "Content-Type": "application/json", "X-GUL-Lang": getLang() },
         body: JSON.stringify({
           question: text, ...(wallet ? { address: wallet } : {}), ...(device ? { device } : {}),
-          ...(extra.refusal ? { refusal: extra.refusal } : {}), ...(photo ? { photo } : {}),
+          ...(extra.refusal ? { refusal: extra.refusal } : {}),
           history: log.filter((r) => r.a).slice(-3).map((r) => ({ q: r.q, a: r.a })),
         }),
       }, ASK_MS);

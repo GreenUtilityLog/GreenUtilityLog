@@ -33,7 +33,7 @@ async function setup({ reply = () => ({ stop_reason: "end_turn", text: JSON.stri
   const post = srv.post;
   return { srv, sent, post, ask: (body, headers) => post("/help/ask", { question: "Why did I get no B3TR?", address: WALLET, ...body }, headers), stop: async () => { await srv.stop(); api.close(); } };
 }
-const text = (body) => body.messages[0].content.find((c) => c.type === "text").text;
+const text = (body) => body.messages[0].content;
 const health = async (h) => (await h.srv.get("/health")).body.helpdesk;
 
 describe("the helpdesk", () => {
@@ -83,12 +83,14 @@ describe("the helpdesk", () => {
     assert.equal(h.sent.length, n, "nothing was asked");
   });
 
-  test("the refused photo goes along on /help/photo only, and long input is cut", async () => {
-    await h.post("/help/photo", { question: "Why was this refused?", address: WALLET, photo: photo("help"), refusal: "the photo couldn't be checked" });
-    assert.equal(h.sent.at(-1).messages[0].content[0].type, "image");
+  test("a refusal goes along as text, a photo never, and long input is cut", async () => {
+    const pic = photo("help"), n = h.sent.length;
+    assert.equal((await h.post("/help/photo", { question: "Why was this refused?", address: WALLET, photo: pic })).status, 404);
+    assert.equal(h.sent.length, n, "nothing asked");
+    await h.ask({ photo: pic, question: "q".repeat(5000), refusal: "the photo couldn't be checked" });
+    const body = JSON.stringify(h.sent.at(-1));
+    assert.ok(!body.includes('"image"') && !body.includes(pic.slice(-40)), "no photo to the AI");
     assert.match(text(h.sent.at(-1)), /REFUSAL .*\nthe photo couldn't be checked/);
-    await h.ask({ photo: photo("help2"), question: "q".repeat(5000) });
-    assert.equal(h.sent.at(-1).messages[0].content.length, 1);
     assert.ok(!text(h.sent.at(-1)).includes("q".repeat(501)));
   });
 

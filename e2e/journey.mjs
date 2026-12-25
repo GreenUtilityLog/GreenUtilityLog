@@ -88,7 +88,7 @@ const ai = { photo: "clean", help: null, asked: [] };
 createServer((req, res) => {
   let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => {
     const body = JSON.parse(b || "{}"), isHelp = b.includes("needs_team");
-    if (isHelp) ai.asked.push({ text: body.messages[0].content.find((c) => c.type === "text").text, images: body.messages[0].content.filter((c) => c.type === "image").length });
+    if (isHelp) ai.asked.push({ text: body.messages[0].content, image: b.includes('"image"') });
     const out = isHelp ? ai.help : { evaluation_feasible: true, final_label: ai.photo, final_confidence: 0.9 };
     res.setHeader("content-type", "application/json");
     res.end(JSON.stringify({ id: "msg_e2e", type: "message", role: "assistant", model: body.model, content: [{ type: "text", text: JSON.stringify(out) }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } }));
@@ -917,30 +917,34 @@ await step("the helpdesk: \"Explain this\" under a refused photo, a question of 
     assert.equal(r?.status, 400, r?.body);
     const refusal = JSON.parse(r.body).error;
     assert.match(refusal, /^foto geweigerd: de foto kon niet gecontroleerd worden/, "Dutch all the way, the reason too");
+    let sentPhoto = 0;
+    const onHelp = (q) => { if (/\/help\//.test(q.url()) && /"photo"/.test(q.postData() || "")) sentPhoto++; };
+    page.on("request", onHelp);
     await page.locator("[data-explain]").click();
     const box = page.locator("[data-ask]");
     await box.locator("[data-answer]").first().waitFor({ timeout: 15000 });
     await shot("10c-nl-helpdesk");
-    assert.equal(ai.asked.at(-1).images, 1, "the refused photo went along");
+    assert.equal(ai.asked.at(-1).image, false, "the photo stays out of it: text only");
+    assert.equal(sentPhoto, 0, "and doesn't leave the phone for this");
     assert.match(ai.asked.at(-1).text, /^Answer in: Dutch/);
-    assert.ok(ai.asked.at(-1).text.includes(refusal), "so did what the app said");
+    assert.ok(ai.asked.at(-1).text.includes(refusal), "what the app said went along");
     assert.ok(!ai.asked.at(-1).text.toLowerCase().includes(ADDR.toLowerCase()), "the address did not");
     // Only the app's own links are links; another stays text.
     assert.deepEqual(await box.locator("[data-answer] a").evaluateAll((l) => l.map((a) => a.getAttribute("href"))), ["https://greenutilitylog.github.io/GreenUtilityLog/guide.html"]);
     assert.equal(await box.locator("[data-ask-team]").count(), 0);
-    // A question of one's own: the earlier exchange goes along, not the photo again.
+    // A question of one's own: the earlier exchange goes along.
     ai.help = { answer: "Dat kan alleen het team nakijken.", needs_team: true, team_summary: "Payout missing since Monday." };
     assert.equal(await box.locator("[data-ask-send]").isDisabled(), true, "nothing typed, nothing to ask");
     await box.locator("[data-ask-input]").fill("Waar is mijn uitbetaling van maandag?");
     await box.locator("[data-ask-send]").click();
     await box.locator("[data-ask-team]").waitFor({ timeout: 15000 });
     await shot("10d-nl-helpdesk-team");
-    assert.equal(ai.asked.at(-1).images, 0);
     assert.match(ai.asked.at(-1).text, /EARLIER\nUser: Waarom is dit geweigerd[\s\S]*QUESTION\nWaar is mijn uitbetaling van maandag\?/);
     // The mail to the team is ready: the summary, the question, the wallet.
     const mail = decodeURIComponent(await box.locator("[data-ask-mail]").getAttribute("href"));
     assert.match(mail, /^mailto:greenutilitylog@gmail\.com\?subject=/);
     for (const want of ["Summary: Payout missing since Monday.", "Waar is mijn uitbetaling van maandag?", ADDR.toLowerCase()]) assert.ok(mail.toLowerCase().includes(want.toLowerCase()), `in the mail: ${want}`);
+    page.off("request", onHelp);
   } finally {
     ai.photo = "clean";
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);

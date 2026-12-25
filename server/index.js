@@ -152,7 +152,7 @@ const PHOTO_BODIES_MAX = Number(process.env.PHOTO_BODIES_MAX || 6);
 const PHOTO_BODIES_PER_IP = 2;
 const PHOTO_UPLOAD_MS = Number(process.env.PHOTO_UPLOAD_MS || 30000);
 const photoBodiesByIp = new Map();
-const PHOTO_ROUTES = ["/reward", "/ocr", "/meter/fix-basis", "/help/photo"];
+const PHOTO_ROUTES = ["/reward", "/ocr", "/meter/fix-basis"];
 for (const path of PHOTO_ROUTES) {
   app.use(path, (req, res, next) => {
     if (req.method !== "POST") return next();
