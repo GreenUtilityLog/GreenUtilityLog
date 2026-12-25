@@ -57,6 +57,7 @@ export default {
     "nowallet.d": "接続は VeWorld アプリ内で行えます。リンクをコピーし、VeWorld で「Discover」を開いて貼り付けてください。または、先に ⋯ をタップして「ブラウザで開く」を選んでください。",
     "nowallet.copy": "リンクをコピー",
     "nowallet.done": "リンクをコピーしました ✓",
+    "reg.access": "✅ このウォレットは利用できます。次にメーターを登録してください。",
     "reg.title.new": "メーターを登録",
     "reg.title.edit": "メーターを編集",
     "reg.title.locked": "あなたのメーター",

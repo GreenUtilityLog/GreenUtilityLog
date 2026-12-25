@@ -57,6 +57,7 @@ export default {
     "nowallet.d": "Připojení funguje uvnitř aplikace VeWorld. Zkopíruj odkaz, ve VeWorld otevři Discover a vlož ho tam. Nebo nejdřív klepni na ⋯ a zvol „Otevřít v prohlížeči“.",
     "nowallet.copy": "Kopírovat odkaz",
     "nowallet.done": "Odkaz zkopírován ✓",
+    "reg.access": "✅ Tato peněženka má přístup. Teď přidej svůj elektroměr.",
     "reg.title.new": "Zaregistruj své elektroměry",
     "reg.title.edit": "Upravit elektroměry",
     "reg.title.locked": "Tvoje elektroměry",

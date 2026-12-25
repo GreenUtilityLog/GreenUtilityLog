@@ -57,6 +57,7 @@ export default {
     "nowallet.d": "Bağlanma VeWorld uygulamasının içinde çalışır. Bağlantıyı kopyala, ardından VeWorld'de Keşfet'i (Discover) açıp yapıştır. Ya da önce ⋯ simgesine dokunup \"Tarayıcıda aç\"ı seç.",
     "nowallet.copy": "Bağlantıyı kopyala",
     "nowallet.done": "Bağlantı kopyalandı ✓",
+    "reg.access": "✅ Bu cüzdanın erişimi var. Şimdi sayacını ekle.",
     "reg.title.new": "Sayaçlarını Kaydet",
     "reg.title.edit": "Sayaçlarını Düzenle",
     "reg.title.locked": "Sayaçların",

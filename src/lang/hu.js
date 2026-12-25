@@ -57,6 +57,7 @@ export default {
     "nowallet.d": "A csatlakozás a VeWorld appon belül működik. Másold ki a linket, majd a VeWorldben nyisd meg a Discover részt, és illeszd be. Vagy előbb koppints a ⋯ gombra, és válaszd a „Megnyitás böngészőben” lehetőséget.",
     "nowallet.copy": "Link másolása",
     "nowallet.done": "Link kimásolva ✓",
+    "reg.access": "✅ Ennek a tárcának van hozzáférése. Most add hozzá a mérődet.",
     "reg.title.new": "Regisztráld a mérőidet",
     "reg.title.edit": "Mérők szerkesztése",
     "reg.title.locked": "A mérőid",

@@ -156,6 +156,7 @@ const ROWS = [
   ["nowallet.done", "Link copied ✓", "Link gekopieerd ✓", "Link kopiert ✓", "Lien copié ✓", "Enlace copiado ✓"],
 
   // ── meter registration ────────────────────────────────────────────────────
+  ["reg.access", "✅ This wallet has access. Now add your meter.", "✅ Deze wallet heeft toegang. Voeg nu je meter toe.", "✅ Diese Wallet hat Zugang. Füge jetzt deinen Zähler hinzu.", "✅ Ce wallet a accès. Ajoutez maintenant votre compteur.", "✅ Esta wallet tiene acceso. Añade ahora tu contador."],
   ["reg.title.new", "Register Your Meters", "Registreer je meter", "Zähler registrieren", "Enregistrez votre compteur", "Registra tu contador"],
   ["reg.title.edit", "Edit Your Meters", "Je meters bewerken", "Zähler bearbeiten", "Modifier vos compteurs", "Editar tus contadores"],
   ["reg.title.locked", "Your Meters", "Je meters", "Deine Zähler", "Vos compteurs", "Tus contadores"],

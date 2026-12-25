@@ -57,6 +57,7 @@ export default {
     "nowallet.d": "Połączenie działa w aplikacji VeWorld. Skopiuj link, a potem w VeWorld otwórz Discover i wklej go. Możesz też najpierw dotknąć ⋯ i wybrać „Otwórz w przeglądarce”.",
     "nowallet.copy": "Kopiuj link",
     "nowallet.done": "Link skopiowany ✓",
+    "reg.access": "✅ Ten portfel ma dostęp. Teraz dodaj swój licznik.",
     "reg.title.new": "Zarejestruj liczniki",
     "reg.title.edit": "Edytuj liczniki",
     "reg.title.locked": "Twoje liczniki",

@@ -57,6 +57,7 @@ export default {
     "nowallet.d": "연결은 VeWorld 앱 안에서 돼요. 링크를 복사한 다음 VeWorld에서 Discover를 열고 붙여 넣으세요. 또는 먼저 ⋯을 누르고 \"브라우저에서 열기\"를 선택하세요.",
     "nowallet.copy": "링크 복사",
     "nowallet.done": "링크 복사됨 ✓",
+    "reg.access": "✅ 이 지갑은 이용할 수 있어요. 이제 계량기를 추가하세요.",
     "reg.title.new": "계량기 등록",
     "reg.title.edit": "계량기 수정",
     "reg.title.locked": "내 계량기",
