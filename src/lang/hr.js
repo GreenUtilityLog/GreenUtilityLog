@@ -57,6 +57,7 @@ export default {
     "nowallet.d": "Povezivanje radi unutar aplikacije VeWorld. Kopiraj poveznicu, zatim u VeWorldu otvori Discover i zalijepi je. Ili prvo dodirni ⋯ i odaberi \"Otvori u pregledniku\".",
     "nowallet.copy": "Kopiraj poveznicu",
     "nowallet.done": "Poveznica kopirana ✓",
+    "reg.access": "✅ Ovaj novčanik ima pristup. Sada dodaj svoje brojilo.",
     "reg.title.new": "Registriraj svoja brojila",
     "reg.title.edit": "Uredi svoja brojila",
     "reg.title.locked": "Tvoja brojila",

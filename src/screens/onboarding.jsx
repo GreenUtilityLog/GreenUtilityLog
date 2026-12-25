@@ -116,7 +116,7 @@ export function IntroScreen({ onStart }) {
   );
 }
 
-export function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, editMode, canRestore, onRestore, restoring, onAdmin, T }) {
+export function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, editMode, canRestore, onRestore, restoring, onAdmin, hasAccess, T }) {
   const dlg = useDialog(null, t("reg.title.new"));
   // Which utilities this screen registers. Defaults to the required ones
   // (electric/gas/water); solar is added separately as an optional extra.
@@ -187,6 +187,7 @@ export function BaselineOnboarding({ onDone, utils, existingBaselines, existingM
 
   return (
     <div {...dlg} className="onboard">
+      {hasAccess && <div data-has-access role="status" style={{width:"100%",maxWidth:320,boxSizing:"border-box",marginBottom:16,padding:"10px 14px",borderRadius:8,background:T.green5,border:`1px solid ${T.green4}`,fontSize:FONT.sm,fontWeight:700,lineHeight:1.45,color:T.text,textAlign:"center"}}>{t("reg.access")}</div>}
       <div className="ob-icon">{isSolarOnly ? "☀️" : "⚙️"}</div>
       <div className="ob-title" style={{color:T.text}}>{title}</div>
       <div className="ob-sub" style={{color:T.textMid}}>{sub}</div>

@@ -1636,6 +1636,11 @@ export default function App() {
   // chain in "gm" mode) before showing the app. Not offline: the app works offline.
   const checkingAccess = !!wallet && !noAccess && passInfo.loaded === false && !passInfo.cached
     && !(typeof navigator !== "undefined" && navigator.onLine === false);
+  // Access first, the meter after (the owner, 25 December): someone who can't take part
+  // yet used to hear so only after typing in a meter number and reading. So a first
+  // registration waits for the server's yes; without any answer it offers to ask again.
+  const accessUnknown = !!wallet && !!passInfo.failed && needsBaselines && !regEdit;
+  const showRegistration = needsBaselines && !!wallet && !noAccess && !checkingAccess && !accessUnknown;
 
   // Which tariff register the server wants on the next photo, per utility (it
   // checks that the registers take turns — see /reward), refreshed after a payout.
@@ -1733,11 +1738,11 @@ export default function App() {
         if (cancelled) return;
         // No answer: keep what was known (the last answer, or open), stop "checking".
         // The server refuses payouts to a wallet without access either way.
-        if (!d) { setPassInfo(p => ({ ...p, loaded: true })); return; }
+        if (!d) { setPassInfo(p => ({ ...p, loaded: true, failed: !p.cached && p.failed !== false })); return; }
         // "gm" (GM NFT + Passport) and "roles" both lock the app for a wallet without
         // access; requirePass alone only knows about roles.
         const info = { required: d.access ? d.access !== "everyone" : !!d.requirePass, has: d.hasPass !== false, pass: d.pass || null, isAdmin: !!d.isAdmin, access: d.access || "", gmAccess: d.gmAccess || null };
-        setPassInfo({ ...info, loaded: true });
+        setPassInfo({ ...info, loaded: true, failed: false });
         saveAccess(wallet, info);
         // When this wallet may submit again, from the server — so the photo zone says
         // "next submission in 6h" BEFORE the photo, the crop and the signature.
@@ -1760,7 +1765,7 @@ export default function App() {
         setRefCode(/^[0-9a-f]{10}$/.test(d.refCode || "") ? { wallet, code: d.refCode } : null);
         setVoteInfo(d.vote && typeof d.vote === "object" && d.vote.round != null ? { wallet, round: String(d.vote.round), voted: d.vote.voted === true ? true : d.vote.voted === false ? false : null } : null);
       })
-      .catch(() => { if (!cancelled) setPassInfo(p => ({ ...p, loaded: true })); });
+      .catch(() => { if (!cancelled) setPassInfo(p => ({ ...p, loaded: true, failed: !p.cached && p.failed !== false })); });
     return () => { cancelled = true; };
   }, [wallet, meters, seenTick]);
   const { open: openWalletModal } = useWalletModal();
@@ -2881,7 +2886,7 @@ export default function App() {
       {/* Not under the intro, nor under the wallet screen: its dialog took the
           keyboard focus and trapped Tab in fields nobody could see, so Next/Skip on
           the intro — and "Connect wallet" — were unreachable by keyboard. */}
-      {needsBaselines && !showIntro && wallet && <BaselineOnboarding onDone={(bl, mtrs) => {
+      {showRegistration && !showIntro && <BaselineOnboarding hasAccess={!regEdit && passInfo.required && passInfo.has} onDone={(bl, mtrs) => {
         // The owner, 2 December: many wallets registered a meter and stopped there,
         // as if typing the number and reading were all. Nothing counts until the
         // first photo, so a first registration goes straight to the photo.
@@ -2972,7 +2977,16 @@ export default function App() {
             </div>
           )}
 
-          {!noAccess && !checkingAccess && <>
+          {accessUnknown && !checkingAccess && !noAccess && (
+            <div role="status" data-gate="unknown" style={{margin:"24px 16px",padding:"22px 18px",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,textAlign:"center",fontSize:FONT.sm,lineHeight:1.5,color:T.text}}>
+              <div aria-hidden="true" style={{fontSize:FONT.xl,marginBottom:8}}>🔐</div>
+              {t("net.unreachable").replace(/^./u, (c) => c.toUpperCase())}
+              <button type="button" onClick={() => { setPassInfo(p => ({ ...p, loaded: false, failed: undefined })); setSeenTick(n => n + 1); }}
+                style={{display:"block",width:"100%",minHeight:44,marginTop:14,fontSize:FONT.sm,fontWeight:800,color:T === DARK ? T.bg : COLOR.white,background:T.green2,border:"none",borderRadius:6,cursor:"pointer"}}>{t("noacc.gm.retry")}</button>
+            </div>
+          )}
+
+          {!noAccess && !checkingAccess && !accessUnknown && <>
           {tab==="home"      && <HomeScreen b3tr={b3tr} walletB3tr={walletB3tr} streak={streak} subs={subs} setTab={setTab} wallet={wallet} onOpenReader={() => { setStartOnReader(true); setTab("submit"); }} vote={voteInfo} target={serverLastFor("electric")?.target || null} T={T}/>}
           {tab==="submit"    && <SubmitScreen isFirst={firstForUtil()} startOnReader={startOnReader} onStartedReader={() => setStartOnReader(false)} rewardFactor={rewardFactor} u={u} selUtil={selUtil} setSelUtil={handleSelUtil} aiOk={aiOk} setAiOk={setAiOk} setPhoto={setPhoto} reading={reading} setReading={setReading} prevRead={prevRead} setPrevRead={setPrevReadByUser} dualTariff={dualTariff} fixBasis={fixBasis} fixBusy={fixBusy} runFixBasis={runFixBasis} dismissFixBasis={() => setFixBasis(null)} setDualTariff={setDualTariff} regLow={regLow} setRegLow={setRegLow} regNormal={regNormal} setRegNormal={setRegNormal} photoRegister={regHint[selUtil] || null} busy={busy} usage={usage} reward={reward} days={daysSinceLast()} handleSubmit={handleSubmit} verifyKey={verifyKey} wallet={wallet} setShowWallet={openConnectModal} subs={subs} meters={meters} T={T} setTab={setTab} onMeterAutoSubmit={handleMeterAutoSubmit} meterAutoBusy={meterAutoBusy} onRegisterMeter={(utils) => openRegistration(utils, true)}/>}
           {tab==="progress"  && <ProgressScreen b3tr={b3tr} streak={streak} subs={subs} wallet={wallet} T={T}/>}

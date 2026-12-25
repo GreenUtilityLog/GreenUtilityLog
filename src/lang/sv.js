@@ -57,6 +57,7 @@ export default {
     "nowallet.d": "Anslutningen fungerar inne i VeWorld-appen. Kopiera länken, öppna Discover i VeWorld och klistra in den. Eller tryck på ⋯ och välj \"Öppna i webbläsare\" först.",
     "nowallet.copy": "Kopiera länk",
     "nowallet.done": "Länken kopierad ✓",
+    "reg.access": "✅ Den här plånboken har tillgång. Lägg nu till din mätare.",
     "reg.title.new": "Registrera dina mätare",
     "reg.title.edit": "Redigera dina mätare",
     "reg.title.locked": "Dina mätare",

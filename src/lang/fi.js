@@ -57,6 +57,7 @@ export default {
     "nowallet.d": "Yhdistäminen toimii VeWorld-sovelluksessa. Kopioi linkki, avaa VeWorldissa Discover ja liitä se sinne. Tai napauta ensin ⋯ ja valitse \"Avaa selaimessa\".",
     "nowallet.copy": "Kopioi linkki",
     "nowallet.done": "Linkki kopioitu ✓",
+    "reg.access": "✅ Tällä lompakolla on pääsy. Lisää nyt mittarisi.",
     "reg.title.new": "Rekisteröi mittarisi",
     "reg.title.edit": "Muokkaa mittareitasi",
     "reg.title.locked": "Mittarisi",

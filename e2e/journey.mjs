@@ -209,6 +209,8 @@ const METADATA_TOPIC = new ABIEvent({ name: "RewardMetadata", type: "event", inp
 let boardLogs = null, metaLogs = null;
 // The access answer can be held back (the GM step), to see the app wait for it.
 let seenDelayMs = 0;
+// When set, /wallet/seen gets no answer at all.
+let seenDown = false;
 // When set, /meter/latest says automatic payouts wait for a photo (the 30-day rule).
 let photoOverdue = false;
 // When set, /meter/latest says a photo showed the meter ahead of the reader: payouts held.
@@ -247,6 +249,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
   }
   if (u.origin === API) {
     if (dropReward && u.pathname === "/reward") return route.abort("failed");
+    if (seenDown && u.pathname === "/wallet/seen") return route.abort("failed");
     if (u.pathname === "/wallet/seen" && seenDelayMs) await wait(seenDelayMs);
     const local = route.request().url().replace(API, `http://127.0.0.1:${API_PORT}`);
     try {
@@ -1658,6 +1661,7 @@ await step("mainnet rule: VeBetterDAO's member check and the Passport", async ()
     });
   });
   await new Promise((r) => node.listen(0, "127.0.0.1", r));
+  let kept = null;
   try {
     // Restart the server with access "gm" (mainnet's default) and that chain.
     const old = server; const exited = new Promise((r) => old.on("exit", r));
@@ -1673,9 +1677,30 @@ await step("mainnet rule: VeBetterDAO's member check and the Passport", async ()
     await page.reload({ waitUntil: "domcontentloaded" }); await wait(1200);
     assert.equal(await page.locator('[data-gate="checking"]').count(), 1, "checking access while the server answers");
     assert.equal(await page.locator(".hero-amount").count(), 0, "the app isn't open meanwhile");
-    seenDelayMs = 0;
-    // No GM NFT: the gate, in Dutch, says what's missing, and the app stays shut.
     await wait(3500);
+    seenDelayMs = 0;
+    // From here on as someone who connects for the first time, without a meter: whether
+    // they can take part comes first, the meter only after a yes (the owner, 25 December).
+    const onboard = page.locator(".onboard");
+    kept = await page.evaluate((k) => {
+      const all = Object.fromEntries(Object.entries({ ...localStorage }).filter(([n]) => /greenlog_(meters|baselines)/.test(n)));
+      for (const n of [...Object.keys(all), k]) localStorage.removeItem(n);
+      return all;
+    }, `gul_access_${ADDR.toLowerCase()}`);
+    assert.ok(Object.keys(kept).length >= 2, "this phone had a meter");
+    // No answer from the server: nothing to type in yet, and a way to ask again.
+    seenDown = true;
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const unknown = page.locator('[data-gate="unknown"]');
+    await unknown.waitFor({ timeout: 15000 });
+    assert.equal(await onboard.count(), 0, "no meter asked for while the access is unknown");
+    assert.match(await unknown.innerText(), /Geen antwoord van de server/);
+    await shot("12-nl-access-unknown");
+    seenDown = false;
+    await unknown.getByRole("button", { name: "Opnieuw controleren" }).click();
+    await page.locator('[data-gate="gm"]').waitFor({ timeout: 15000 }); await wait(500);
+    // No GM NFT: the gate, in Dutch, says what's missing, and the app stays shut.
+    assert.equal(await onboard.count(), 0, "no access: that comes first, not the meter");
     await shot("12-nl-gm-gate");
     const gate = page.locator('[data-gate="gm"]');
     assert.equal(await gate.count(), 1, "the GM gate shows");
@@ -1716,8 +1741,15 @@ await step("mainnet rule: VeBetterDAO's member check and the Passport", async ()
     assert.equal(await page.locator('[data-gate="gm"]').count(), 0, "the gate is gone");
     // Home's own content, not the bottom bar (which also shows next to the gate).
     await shot("13-nl-gm-open");
+    // Now the meter, and it says why it is asked now.
+    assert.equal(await onboard.count(), 1, "with access, the meter is next");
+    assert.match(await onboard.locator("[data-has-access]").innerText(), /Deze wallet heeft toegang\. Voeg nu je meter toe\./);
+    // The phone's own meter back: straight into the app.
+    await page.evaluate((all) => { for (const [k, v] of Object.entries(all)) localStorage.setItem(k, v); }, kept);
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+    assert.equal(await onboard.count(), 0, "a registered meter isn't asked for again");
     assert.equal(await page.locator(".hero-amount").count(), 1, "the app is open: Home shows the B3TR total");
-  } finally { node.close(); }
+  } finally { node.close(); seenDown = false; seenDelayMs = 0; }
 });
 
 await step("go-live: the same phone on the mainnet app, everything carried over", async () => {

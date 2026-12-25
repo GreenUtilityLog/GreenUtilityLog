@@ -57,6 +57,7 @@ export default {
     "nowallet.d": "A ligação funciona dentro da app VeWorld. Copia o link e, na VeWorld, abre Discover e cola-o. Ou toca em ⋯ e escolhe primeiro \"Abrir no browser\".",
     "nowallet.copy": "Copiar link",
     "nowallet.done": "Link copiado ✓",
+    "reg.access": "✅ Esta carteira tem acesso. Adiciona agora o teu contador.",
     "reg.title.new": "Regista os teus contadores",
     "reg.title.edit": "Editar os teus contadores",
     "reg.title.locked": "Os teus contadores",

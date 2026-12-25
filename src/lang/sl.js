@@ -57,6 +57,7 @@ export default {
     "nowallet.d": "Povezovanje deluje v aplikaciji VeWorld. Kopiraj povezavo, nato v VeWorld odpri Discover in jo prilepi. Lahko pa najprej tapneš ⋯ in izbereš »Open in browser« (Odpri v brskalniku).",
     "nowallet.copy": "Kopiraj povezavo",
     "nowallet.done": "Povezava kopirana ✓",
+    "reg.access": "✅ Ta denarnica ima dostop. Zdaj dodaj svoj števec.",
     "reg.title.new": "Registriraj svoje števce",
     "reg.title.edit": "Uredi svoje števce",
     "reg.title.locked": "Tvoji števci",

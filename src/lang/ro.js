@@ -57,6 +57,7 @@ export default {
     "nowallet.d": "Conectarea funcționează în aplicația VeWorld. Copiază linkul, apoi în VeWorld deschide Discover și lipește-l acolo. Sau apasă întâi pe ⋯ și alege „Deschide în browser”.",
     "nowallet.copy": "Copiază linkul",
     "nowallet.done": "Link copiat ✓",
+    "reg.access": "✅ Acest portofel are acces. Adaugă acum contorul tău.",
     "reg.title.new": "Înregistrează-ți contoarele",
     "reg.title.edit": "Editează contoarele",
     "reg.title.locked": "Contoarele tale",
