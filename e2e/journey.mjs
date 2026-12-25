@@ -101,7 +101,7 @@ const SERVER_ENV = {
   // MojElektro is off unless switched on; here it is, against the stand-in above.
   MOJELEKTRO: "on", MOJELEKTRO_API_URL: `http://127.0.0.1:${MOJ.port}/mojelektro/v1`, POWERFOX_SECRET: "e2e-sealing-key-0123456789",
   // Not for reading the photo (no provider in the order): the phone does that here.
-  ANTHROPIC_API_KEY: "e2e", ANTHROPIC_BASE_URL: `http://127.0.0.1:${AI_PORT}`, OCR_PROVIDER_ORDER: "custom",
+  ANTHROPIC_API_KEY: "e2e", HELPDESK: "on", ANTHROPIC_BASE_URL: `http://127.0.0.1:${AI_PORT}`, OCR_PROVIDER_ORDER: "custom",
 };
 // `let`: the last step restarts it in the mainnet access mode.
 let server = proc(process.execPath, ["index.js"], SERVER_ENV, join(ROOT, "server"));
@@ -1697,7 +1697,7 @@ await step("go-live: the same phone on the mainnet app, everything carried over"
     // carrying the testnet over at its first start.
     const MAIN_STATE = join(mkdtempSync(join(tmpdir(), "gul-e2e-main-")), "state.json");
     writeFileSync(MAIN_STATE, JSON.stringify({ settings: { access: "everyone" } }));
-    mainServer = proc(process.execPath, ["index.js"], { ...SERVER_ENV, PORT: String(MAIN_API_PORT), STATE_FILE: MAIN_STATE, MOJELEKTRO: "off",
+    mainServer = proc(process.execPath, ["index.js"], { ...SERVER_ENV, PORT: String(MAIN_API_PORT), STATE_FILE: MAIN_STATE, MOJELEKTRO: "off", HELPDESK: "",
       CARRY_OVER_KEY: "greenutilitylog:state", CARRY_OVER_URL: `http://127.0.0.1:${UPSTASH_PORT}`, CARRY_OVER_TOKEN: "e2e" }, join(ROOT, "server"));
     await up(`http://127.0.0.1:${MAIN_API_PORT}/health`);
     for (let i = 0; i < 40 && !JSON.parse(readFileSync(MAIN_STATE, "utf8")).settings?.carriedOver; i++) await wait(250);
@@ -1737,6 +1737,13 @@ await step("go-live: the same phone on the mainnet app, everything carried over"
     await page.getByRole("button", { name: /⚡/ }).first().click(); await wait(17000);
     await shot("15-mainnet-reader");
     assert.match(await text(), /1011[.,]25/, "the reader's new reading shows in the mainnet app");
+    // This server has the AI key but not HELPDESK=on, like the live one: Help is the
+    // FAQ alone, so nobody can ask a question that costs the owner money.
+    await page.reload({ waitUntil: "networkidle" }); await wait(2000);
+    await page.getByRole("button", { name: /^(Help|Hulp)/ }).first().click(); await wait(1000);
+    assert.match(await text(), /Hulp & veelgestelde vragen/);
+    assert.equal(await page.locator("[data-ask], [data-explain], [data-gate-ask]").count(), 0, "no question box");
+    await shot("16-mainnet-help");
   } finally { upstash.close(); }
 });
 

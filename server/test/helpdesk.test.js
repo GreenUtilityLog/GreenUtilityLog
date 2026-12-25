@@ -29,7 +29,7 @@ async function setup({ reply = () => ({ stop_reason: "end_turn", text: JSON.stri
     });
   });
   await new Promise((r) => api.listen(0, "127.0.0.1", r));
-  const srv = await startServer({ state, env: { ANTHROPIC_API_KEY: "test-key", ANTHROPIC_BASE_URL: `http://127.0.0.1:${api.address().port}`, ...env } });
+  const srv = await startServer({ state, env: { ANTHROPIC_API_KEY: "test-key", HELPDESK: "on", ANTHROPIC_BASE_URL: `http://127.0.0.1:${api.address().port}`, ...env } });
   const post = srv.post;
   return { srv, sent, post, ask: (body, headers) => post("/help/ask", { question: "Why did I get no B3TR?", address: WALLET, ...body }, headers), stop: async () => { await srv.stop(); api.close(); } };
 }
@@ -176,8 +176,8 @@ for (const [name, reply] of Object.entries({
   } finally { await h.stop(); }
 });
 
-test("off without a key, and with HELPDESK=off", async () => {
-  for (const env of [{ ANTHROPIC_API_KEY: "" }, { HELPDESK: "off" }]) {
+test("off without a key, and unless HELPDESK=on: a question costs the owner money", async () => {
+  for (const env of [{ ANTHROPIC_API_KEY: "" }, { HELPDESK: "" }, { HELPDESK: "off" }]) {
     const h = await setup({ env });
     try {
       assert.equal((await health(h)).on, false);
