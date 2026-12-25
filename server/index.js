@@ -32,6 +32,7 @@ import { clientOf } from "./helper-version.js";
 import { checkRegisters } from "./registers.js";
 import { accountRoutes } from "./routes/account.js";
 import { adminRoutes } from "./routes/admin.js";
+import { helpRoutes, helpdeskState } from "./routes/help.js";
 import { CLOUD_SOURCES, linkRoutes, mojElektroEnabled } from "./routes/links.js";
 
 const app = express();
@@ -135,7 +136,7 @@ setInterval(() => {
 }, 5 * 60_000).unref?.();
 
 // Body parsing: a small default for every route, with the 20 MB photo allowance
-// applied ONLY to the two image-carrying endpoints (and /ocr). This keeps every
+// applied ONLY to the image-carrying endpoints (PHOTO_ROUTES). This keeps every
 // admin/meter/health route from buffering multi-MB bodies.
 // 8 MB, not 20: the app sends a compressed photo of a few hundred kB to ~2 MB, and
 // every body is held in memory whole before any check — on a 512 MB instance a
@@ -151,7 +152,7 @@ const PHOTO_BODIES_MAX = Number(process.env.PHOTO_BODIES_MAX || 6);
 const PHOTO_BODIES_PER_IP = 2;
 const PHOTO_UPLOAD_MS = Number(process.env.PHOTO_UPLOAD_MS || 30000);
 const photoBodiesByIp = new Map();
-const PHOTO_ROUTES = ["/reward", "/ocr", "/meter/fix-basis"];
+const PHOTO_ROUTES = ["/reward", "/ocr", "/meter/fix-basis", "/help/photo"];
 for (const path of PHOTO_ROUTES) {
   app.use(path, (req, res, next) => {
     if (req.method !== "POST") return next();
@@ -309,6 +310,8 @@ app.get("/health", async (req, res) => {
     certDomains: certDomainsSeen(),
     requireCert: REQUIRE_CERT,
     aiPhotoCheck: aiPhotoCheckEnabled(),
+    // The helpdesk in the app's Help (helpdesk.js): on, and the month's questions so far.
+    helpdesk: helpdeskState(),
     photoArchive: photoStoreEnabled(),
     captcha: captchaEnabled(),
     // One phone, many wallets (device.js): refused past maxWallets per phone, 0 = off.
@@ -1476,6 +1479,19 @@ function checkPhotoMeter(address, utility) {
   return photoRuleApplies(store.getLinkReading(address)?.source || link.source) ? String(link.meterNo).toLowerCase() : null;
 }
 
+// When this wallet's automatic payouts pause until the next photo (null: no limit, or
+// no photo-proven reading yet).
+function photoDueAt(address) {
+  const link = store.getLinkByAddress(address);
+  if (!link?.meterNo) return null;
+  const utility = pickUtility(link.utility), key = String(link.meterNo).toLowerCase();
+  const owed = store.photoOwed(utility, key);
+  if (owed != null) return owed;
+  if (!photoRuleApplies(store.getLinkReading(address)?.source || link.source)) return null;
+  const shot = store.photoAt(utility, key);
+  return shot == null ? null : shot + AUTO_PHOTO_EVERY_MS;
+}
+
 // A repeat photo catches a reader that reported too MUCH (the photo can't be lower
 // than what was paid), but not one that reported too little: a script pushing
 // "a little less than the real meter" every day is paid a saving that never
@@ -2198,7 +2214,10 @@ linkRoutes(app, {
 });
 accountRoutes(app, {
   requireBoundCert, checkBoundCert, accessMode, accessOk, rolesRequired, passBlock, gmStatus, isAdminWallet,
-  knownDevice, withTimeout, autoNextAt, tooSoonAfterLast, checkPhotoMeter, photoRuleApplies, AUTO_CLAIM_ON_PUSH,
+  knownDevice, withTimeout, autoNextAt, tooSoonAfterLast, checkPhotoMeter, photoDueAt, AUTO_CLAIM_ON_PUSH,
+});
+helpRoutes(app, {
+  dailyCounter, accessMode, passBlock, gmStatus, isAdminWallet, knownDevice, banned, withTimeout, photoDueAt,
 });
 
 // Last in line: turns a thrown/rejected handler into a plain 500, without the

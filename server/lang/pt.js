@@ -166,5 +166,9 @@ export default {
   "paste the personal access token from developer.tibber.com": "cola o token de acesso pessoal de developer.tibber.com",
   "this Tibber home is already connected to another wallet": "esta casa Tibber já está ligada a outra carteira",
   "this Tibber home is being connected right now, or was just connected to another wallet — try again in a few minutes": "esta casa Tibber está a ser ligada neste momento, ou acabou de ser ligada a outra carteira — tenta de novo daqui a uns minutos",
-  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "o bónus eco terminou — as recompensas vêm agora da eletricidade que poupas, medida no teu contador"
+  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "o bónus eco terminou — as recompensas vêm agora da eletricidade que poupas, medida no teu contador",
+  "type your question first": "escreve primeiro a tua pergunta",
+  "that was the last question for today — try again tomorrow, or mail us": "foi a última pergunta de hoje — tenta novamente amanhã ou escreve-nos",
+  "the helpdesk has reached this month's limit — please mail us": "a ajuda atingiu o limite deste mês — escreve-nos",
+  "the helpdesk can't answer right now — please try again later, or mail us": "a ajuda não consegue responder agora — tenta mais tarde ou escreve-nos"
 };

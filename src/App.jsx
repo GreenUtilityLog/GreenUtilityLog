@@ -207,7 +207,19 @@ const ROBOFLOW_API_KEY = "";
 // the tester's own mail app pre-filled (no server needed). Change this to the
 // address you want bug reports and testing feedback to land in.
 export const FEEDBACK_EMAIL = "greenutilitylog@gmail.com";
-
+// What a mail to the team carries along, so a problem can be reproduced (Feedback, the helpdesk).
+export function diagnostics({ wallet, tab }) {
+  const scr = (typeof window !== "undefined") ? `${window.innerWidth}×${window.innerHeight}` : "?";
+  const ua = (typeof navigator !== "undefined") ? navigator.userAgent : "?";
+  return [
+    `App: ${APP_NAME} v${APP_VERSION}`,
+    `Network: ${NETWORK_LABEL}`,
+    `Wallet: ${wallet || "not connected"}`,
+    `Screen: ${tab || "?"}`,
+    `Viewport: ${scr}`,
+    `Device: ${ua}`,
+  ].join("\n");
+}
 
 // Long-form setup documentation (P1 readers, Home Assistant, the bridge) lives
 // outside the app: those are read on a laptop while wiring up hardware, not on a
@@ -727,7 +739,7 @@ export async function uploadablePhoto(file) {
 // the hardware. Only these two values leave the phone; neither says who you are.
 let devicePromise = null;
 const toHex = (bytes) => [...bytes].map((x) => x.toString(16).padStart(2, "0")).join("");
-function deviceInfo() {
+export function deviceInfo() {
   if (!devicePromise) devicePromise = (async () => {
     let id = "";
     try { id = localStorage.getItem("gul_device_id") || ""; } catch { /* no storage */ }
@@ -1797,6 +1809,7 @@ export default function App() {
         const f = Number(h?.rewardBudget?.factor);
         if (Number.isFinite(f) && f >= 0 && f <= 1) setRewardFactor(f);
         if (applyRules(h.rules)) setRulesVer(v => v + 1);
+        setHelpdeskOn(h.helpdesk?.on === true);
         // A build pointed at the other network's server would pay (or not) on a
         // chain the user isn't looking at. Say so, and refuse to submit.
         setServerNetwork(typeof h.network === "string" ? h.network : null);
@@ -1820,6 +1833,11 @@ export default function App() {
   const turnstileId = useRef(null);
   const [showAdmin, setShowAdmin]   = useState(false);
   const [showHelp, setShowHelp]       = useState(false);
+  // The helpdesk in Help: on when the server can answer (/health), and a question the
+  // app asks for the user ("Explain this" under an error): { q, refusal?, photo? }.
+  const [helpdeskOn, setHelpdeskOn]   = useState(false);
+  const [askStart, setAskStart]       = useState(null);
+  const openAsk = (start) => { setAskStart(start); setShowHelp(true); };
   const [showFeedback, setShowFeedback] = useState(false);
   const [onChainAdmin, setOnChainAdmin] = useState(false); // app admin/moderator per the X2EarnApps contract
   const [photo, setPhoto]           = useState(null); // verified meter photo for backend submission
@@ -2039,11 +2057,12 @@ export default function App() {
   // Success/info toasts auto-hide; ERROR toasts stick until dismissed and can be
   // copied — a revert reason you can't read or screenshot is useless.
   const toastTimer = useRef(null);
-  const showToast = (msg) => {
+  // `photo`: the one a refusal is about, so "Explain this" can show it to the helpdesk.
+  const showToast = (msg, { photo: about = null } = {}) => {
     const text = String(msg ?? "");
     const isError = /^[❌⚠️✋🤖📸]|revert|failed|error/iu.test(text);
     clearTimeout(toastTimer.current);
-    setToast({ msg: text, sticky: isError });
+    setToast({ msg: text, sticky: isError, photo: isError ? about : null });
     if (!isError) toastTimer.current = setTimeout(() => setToast(null), 2400);
   };
 
@@ -2845,7 +2864,8 @@ export default function App() {
         showToast(t("s.oneTariff"));
         return;
       }
-      showToast(t("s.failed", { reason: e?.message || t("s.cancelled") }));
+      // The photo goes along only when the server turned it down over the photo.
+      showToast(t("s.failed", { reason: e?.message || t("s.cancelled") }), { photo: sent && isRefusal(e) && /photo/i.test(String(e.en || e.message)) ? photo?.base64 : null });
     }
   };
 
@@ -2868,11 +2888,15 @@ export default function App() {
       }} utils={regUtils} editMode={regEdit} existingBaselines={baselines} existingMeters={meters} canRestore={serverHasMeter && !regEdit} onRestore={restoreSetup} restoring={restoring}
         onAdmin={isAdmin && !regEdit ? () => { closeRegistration(); setShowAdmin(true); } : null} T={T} />}
       {showAdmin && isAdmin && <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.4)",color:COLOR.white,zIndex:400}}>Laden…</div>}><AdminScreen onClose={() => setShowAdmin(false)} T={T} wallet={wallet} onFundPool={handleFundPool} onMoveToRewardsPool={handleMoveToRewardsPool} onDisableRewardsPool={handleDisableRewardsPool} onSetDistributionPaused={handleSetDistributionPaused} onSetTeamShare={handleSetTeamShare} onSetTeamWallet={handleSetTeamWallet} onAssignSignaler={handleAssignSignaler} onClaimB3TR={FAUCET_ENABLED ? handleClaimB3TR : null} onAdminApi={adminApi} onAdminRead={adminRead} onAdminSignOut={adminSignOut} onToast={showToast} /></Suspense></ChunkBoundary>}
-      {showHelp && <HelpScreen onLang={changeLang} onClose={() => setShowHelp(false)} onFeedback={() => { setShowHelp(false); setShowFeedback(true); }} T={T} />}
+      {showHelp && <HelpScreen helpdesk={helpdeskOn} start={askStart} wallet={wallet} tab={tab} onToast={showToast} onLang={changeLang} onClose={() => { setShowHelp(false); setAskStart(null); }} onFeedback={() => { setShowHelp(false); setAskStart(null); setShowFeedback(true); }} T={T} />}
       {showFeedback && <FeedbackScreen onClose={() => setShowFeedback(false)} onToast={showToast} wallet={wallet} tab={tab} T={T} />}
       {toast && (toast.sticky ? (
         <div className="toast" role="status" aria-live="polite" style={{whiteSpace:"pre-wrap",maxWidth:"88vw",textAlign:"left",lineHeight:1.5,background:T.gasBg,color:T.gas,border:`1px solid ${T.gasBorder}`,padding:"12px 14px"}}>
           <div style={{wordBreak:"break-word"}}>{toast.msg}</div>
+          {helpdeskOn && !showHelp && !showAdmin && (
+            <button data-explain onClick={() => { const about = toast; setToast(null); openAsk({ q: t("ask.explainQ"), refusal: about.msg.replace(/^\P{L}+/u, "").slice(0, 300), photo: about.photo }); }}
+              style={{width:"100%",minHeight:44,marginTop:10,background:"transparent",color:T.gas,border:`1px solid ${T.gas}`,borderRadius:6,padding:"8px 10px",fontSize:FONT.xs,fontWeight:800,cursor:"pointer"}}>{t("ask.explain")}</button>
+          )}
           <div style={{display:"flex",gap:8,marginTop:10}}>
             <button onClick={() => { navigator.clipboard?.writeText(toast.msg).catch(() => {}); }}
               style={{flex:1,background:T.gas,color:T.bg,border:0,borderRadius:6,padding:"8px 10px",fontSize:FONT.xs,fontWeight:800,cursor:"pointer"}}>{t("toast.copyError")}</button>
@@ -2947,7 +2971,7 @@ export default function App() {
               The server decides (admins always pass), and refuses payouts as well, so
               this is the honest front of a rule that holds either way. */}
           {noAccess && (passInfo.access === "gm"
-            ? <GmAccessScreen gm={passInfo.gmAccess} T={T} onSwitch={openConnectModal} onRetry={() => setSeenTick(n => n + 1)} />
+            ? <GmAccessScreen gm={passInfo.gmAccess} T={T} onSwitch={openConnectModal} onRetry={() => setSeenTick(n => n + 1)} onAsk={helpdeskOn ? () => openAsk({ q: t("ask.gateQ") }) : null} />
             : <NoAccessScreen wallet={wallet} T={T} onSwitch={openConnectModal} onToast={showToast} />)}
 
           {checkingAccess && (

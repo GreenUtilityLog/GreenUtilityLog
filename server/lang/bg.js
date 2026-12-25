@@ -166,5 +166,9 @@ export default {
   "paste the personal access token from developer.tibber.com": "постави личния си токен за достъп от developer.tibber.com",
   "this Tibber home is already connected to another wallet": "този дом в Tibber вече е свързан с друг портфейл",
   "this Tibber home is being connected right now, or was just connected to another wallet — try again in a few minutes": "този дом в Tibber се свързва в момента или току-що е свързан с друг портфейл — опитай пак след няколко минути",
-  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "еко бонусът приключи — наградите вече идват от тока, който спестяваш, измерен на електромера ти"
+  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "еко бонусът приключи — наградите вече идват от тока, който спестяваш, измерен на електромера ти",
+  "type your question first": "първо напиши въпроса си",
+  "that was the last question for today — try again tomorrow, or mail us": "това беше последният въпрос за днес — опитай пак утре или ни пиши",
+  "the helpdesk has reached this month's limit — please mail us": "помощта достигна лимита за този месец — пиши ни",
+  "the helpdesk can't answer right now — please try again later, or mail us": "помощта не може да отговори в момента — опитай по-късно или ни пиши"
 };

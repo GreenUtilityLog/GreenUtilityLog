@@ -409,6 +409,18 @@ export default {
     "noacc.open": "Åpne Green Utility Log",
     "m.above": "over {n}",
     "help.title": "❓ Hjelp og vanlige spørsmål",
+    "ask.title": "Still et spørsmål",
+    "ask.sub": "En AI (Claude fra Anthropic) svarer ut fra appens regler og statusen til lommeboken din. Den kan ta feil. Skriv aldri inn gjenopprettingsfrasen din.",
+    "ask.ph": "For eksempel: hvorfor fikk jeg ingen B3TR?",
+    "ask.btn": "Spør",
+    "ask.busy": "Sjekker…",
+    "ask.you": "Du",
+    "ask.team": "Dette må teamet se på. Skriv til oss: sammendraget er klart.",
+    "ask.mail": "✉️ Skriv til oss med et sammendrag",
+    "ask.explain": "💬 Forklar dette",
+    "ask.explainQ": "Hvorfor ble dette avvist, og hva kan jeg gjøre?",
+    "ask.gate": "💬 Spør hvorfor, og hva du kan gjøre",
+    "ask.gateQ": "Hvorfor kan jeg ikke være med ennå, og hva må jeg gjøre?",
     "help.guide": "📖 Automatisk måleravlesning – full veiledning",
     "help.guideSub": "P1-avleser, Home Assistant og andre avlesere · steg for steg",
     "reg.optional": "valgfritt",
@@ -802,7 +814,7 @@ export default {
       },
       {
         "q": "Hva lagrer dere om meg?",
-        "a": "På blokkjeden (offentlig og permanent): lommebokadressen din, målernummeret, hver målerstand og hva den ga. Det er beviset på sparing som VeBetterDAO ber om.\nPå serveren vår: målerstandene og ventetiden for måleren din, et fingeravtrykk av hvert bilde (så det ikke kan brukes på nytt) og, for kontroll, en liten kopi av bildet i opptil 30 dager. Bilder kan leses og sjekkes av en AI-tjeneste (Claude fra Anthropic) for å avsløre forfalskninger.\nFra telefonen din: en tilfeldig app-ID og en enveiskode (hash) laget av det nettleseren oppgir om enheten: skjerm, språk, tidssone, grafikk. Bare disse to kodene forlater telefonen. De kan ikke spores tilbake til hvem du er; de hindrer at én telefon tjener med mange lommebøker.\nEn Powerfox-innlogging eller et Tibber-token lagres kryptert og brukes bare til å lese måleren din; frakobling sletter det. Navnet og avataren din blir på denne telefonen."
+        "a": "På blokkjeden (offentlig og permanent): lommebokadressen din, målernummeret, hver målerstand og hva den ga. Det er beviset på sparing som VeBetterDAO ber om.\nPå serveren vår: målerstandene og ventetiden for måleren din, et fingeravtrykk av hvert bilde (så det ikke kan brukes på nytt) og, for kontroll, en liten kopi av bildet i opptil 30 dager. Bilder kan leses og sjekkes av en AI-tjeneste (Claude fra Anthropic) for å avsløre forfalskninger. Spørsmål til hjelpen besvares av den samme tjenesten: den får spørsmålet ditt, statusen til lommeboken din (ikke adressen) og, hvis du spør om et avvist bilde, det bildet. Vi lagrer ikke spørsmålene dine.\nFra telefonen din: en tilfeldig app-ID og en enveiskode (hash) laget av det nettleseren oppgir om enheten: skjerm, språk, tidssone, grafikk. Bare disse to kodene forlater telefonen. De kan ikke spores tilbake til hvem du er; de hindrer at én telefon tjener med mange lommebøker.\nEn Powerfox-innlogging eller et Tibber-token lagres kryptert og brukes bare til å lese måleren din; frakobling sletter det. Navnet og avataren din blir på denne telefonen."
       },
       {
         "q": "Fant du en feil eller har du en idé?",

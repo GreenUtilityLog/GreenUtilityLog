@@ -409,6 +409,18 @@ export default {
     "noacc.open": "Otvori Green Utility Log",
     "m.above": "iznad {n}",
     "help.title": "❓ Pomoć i česta pitanja",
+    "ask.title": "Postavi pitanje",
+    "ask.sub": "Odgovara AI (Anthropicov Claude) prema pravilima aplikacije i stanju tvog novčanika. Može pogriješiti. Nikad ne upisuj svoju frazu za oporavak.",
+    "ask.ph": "Na primjer: zašto mi nisu stigli B3TR?",
+    "ask.btn": "Pitaj",
+    "ask.busy": "Provjeravam…",
+    "ask.you": "Ti",
+    "ask.team": "Ovo mora pogledati tim. Piši nam: sažetak je spreman.",
+    "ask.mail": "✉️ Piši nam sa sažetkom",
+    "ask.explain": "💬 Objasni mi ovo",
+    "ask.explainQ": "Zašto je ovo odbijeno i što mogu učiniti?",
+    "ask.gate": "💬 Pitaj zašto i što učiniti",
+    "ask.gateQ": "Zašto još ne mogu sudjelovati i što trebam učiniti?",
     "help.guide": "📖 Automatsko očitavanje brojila — cijeli vodič",
     "help.guideSub": "P1 čitač, Home Assistant i drugi čitači · korak po korak",
     "reg.optional": "neobavezno",
@@ -802,7 +814,7 @@ export default {
       },
       {
         "q": "Što pohranjujete o meni?",
-        "a": "Na blockchainu (javno i trajno): adresa tvog novčanika, broj tvog brojila, svako očitanje i koliko je zaradilo. To je dokaz uštede koji traži VeBetterDAO.\nNa našem poslužitelju: očitanja tvog brojila i vrijeme čekanja, otisak svake fotografije (da se ne može ponovno koristiti) te, radi provjere, mala kopija fotografije do 30 dana. Fotografije može pročitati i provjeriti AI servis (Anthropicov Claude) kako bi otkrio krivotvorine.\nS tvog mobitela: nasumični ID aplikacije i šifrirani kod (hash) izrađen od onoga što preglednik javlja o uređaju: zaslon, jezik, vremenska zona, grafika. Samo ta dva koda napuštaju mobitel. Iz njih se ne može saznati tko si; služe tome da jedan mobitel ne može zarađivati s mnogo novčanika.\nPowerfox podaci za prijavu ili Tibber token pohranjuju se šifrirani i koriste se samo za očitavanje tvog brojila; odspajanjem se brišu. Tvoje ime i avatar ostaju na ovom mobitelu."
+        "a": "Na blockchainu (javno i trajno): adresa tvog novčanika, broj tvog brojila, svako očitanje i koliko je zaradilo. To je dokaz uštede koji traži VeBetterDAO.\nNa našem poslužitelju: očitanja tvog brojila i vrijeme čekanja, otisak svake fotografije (da se ne može ponovno koristiti) te, radi provjere, mala kopija fotografije do 30 dana. Fotografije može pročitati i provjeriti AI servis (Anthropicov Claude) kako bi otkrio krivotvorine. Na pitanja podršci odgovara isti servis: dobiva tvoje pitanje, stanje tvog novčanika (ne njegovu adresu) i, ako pitaš o odbijenoj fotografiji, tu fotografiju. Tvoja pitanja ne čuvamo.\nS tvog mobitela: nasumični ID aplikacije i šifrirani kod (hash) izrađen od onoga što preglednik javlja o uređaju: zaslon, jezik, vremenska zona, grafika. Samo ta dva koda napuštaju mobitel. Iz njih se ne može saznati tko si; služe tome da jedan mobitel ne može zarađivati s mnogo novčanika.\nPowerfox podaci za prijavu ili Tibber token pohranjuju se šifrirani i koriste se samo za očitavanje tvog brojila; odspajanjem se brišu. Tvoje ime i avatar ostaju na ovom mobitelu."
       },
       {
         "q": "Primijetiš grešku ili imaš ideju?",

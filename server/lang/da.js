@@ -166,5 +166,9 @@ export default {
   "paste the personal access token from developer.tibber.com": "indsæt det personlige adgangstoken fra developer.tibber.com",
   "this Tibber home is already connected to another wallet": "dette Tibber-hjem er allerede forbundet til en anden wallet",
   "this Tibber home is being connected right now, or was just connected to another wallet — try again in a few minutes": "dette Tibber-hjem er ved at blive forbundet lige nu, eller er lige blevet forbundet til en anden wallet — prøv igen om et par minutter",
-  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "øko-bonussen er slut — belønningerne kommer nu fra den strøm, du sparer, målt på din måler"
+  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "øko-bonussen er slut — belønningerne kommer nu fra den strøm, du sparer, målt på din måler",
+  "type your question first": "skriv dit spørgsmål først",
+  "that was the last question for today — try again tomorrow, or mail us": "det var dagens sidste spørgsmål — prøv igen i morgen, eller skriv til os",
+  "the helpdesk has reached this month's limit — please mail us": "hjælpen har nået denne måneds grænse — skriv til os",
+  "the helpdesk can't answer right now — please try again later, or mail us": "hjælpen kan ikke svare lige nu — prøv igen senere, eller skriv til os"
 };

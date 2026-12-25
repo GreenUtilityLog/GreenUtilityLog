@@ -409,6 +409,18 @@ export default {
     "noacc.open": "Öppna Green Utility Log",
     "m.above": "över {n}",
     "help.title": "❓ Hjälp & vanliga frågor",
+    "ask.title": "Ställ en fråga",
+    "ask.sub": "En AI (Anthropics Claude) svarar utifrån appens regler och din plånboks status. Den kan ha fel. Skriv aldrig din återställningsfras.",
+    "ask.ph": "Till exempel: varför fick jag inga B3TR?",
+    "ask.btn": "Fråga",
+    "ask.busy": "Kollar…",
+    "ask.you": "Du",
+    "ask.team": "Det här behöver teamet titta på. Mejla oss: sammanfattningen är klar.",
+    "ask.mail": "✉️ Mejla oss med en sammanfattning",
+    "ask.explain": "💬 Förklara det här",
+    "ask.explainQ": "Varför nekades det här, och vad kan jag göra?",
+    "ask.gate": "💬 Fråga varför, och vad du kan göra",
+    "ask.gateQ": "Varför kan jag inte vara med än, och vad ska jag göra?",
     "help.guide": "📖 Automatisk mätaravläsning — hela guiden",
     "help.guideSub": "P1/HAN-avläsare, Home Assistant & andra avläsare · steg för steg",
     "reg.optional": "valfritt",
@@ -802,7 +814,7 @@ export default {
       },
       {
         "q": "Vad sparar ni om mig?",
-        "a": "På blockkedjan (offentligt och permanent): din plånboksadress, ditt mätarnummer, varje avläsning och vad den gav. Det är beviset på besparing som VeBetterDAO kräver.\nPå vår server: mätarens avläsningar och väntetid, ett fingeravtryck av varje foto (så att det inte kan återanvändas) och, för granskning, en liten kopia av fotot i upp till 30 dagar. Foton kan läsas och kontrolleras av en AI-tjänst (Anthropics Claude) för att upptäcka förfalskningar.\nFrån din telefon: ett slumpmässigt app-id och en förvrängd kod (hash) gjord av det webbläsaren rapporterar om enheten: skärm, språk, tidszon, grafik. Bara de här två koderna lämnar telefonen. De kan inte spåras tillbaka till vem du är; de hindrar att en telefon tjänar med många plånböcker.\nEn Powerfox-inloggning eller Tibber-token sparas krypterad och används bara för att läsa av din mätare; kopplar du från raderas den. Ditt namn och din avatar stannar på den här telefonen."
+        "a": "På blockkedjan (offentligt och permanent): din plånboksadress, ditt mätarnummer, varje avläsning och vad den gav. Det är beviset på besparing som VeBetterDAO kräver.\nPå vår server: mätarens avläsningar och väntetid, ett fingeravtryck av varje foto (så att det inte kan återanvändas) och, för granskning, en liten kopia av fotot i upp till 30 dagar. Foton kan läsas och kontrolleras av en AI-tjänst (Anthropics Claude) för att upptäcka förfalskningar. Frågor till hjälpen besvaras av samma tjänst: den får din fråga, din plånboks status (inte adressen) och, om du frågar om ett nekat foto, det fotot. Vi sparar inte dina frågor.\nFrån din telefon: ett slumpmässigt app-id och en förvrängd kod (hash) gjord av det webbläsaren rapporterar om enheten: skärm, språk, tidszon, grafik. Bara de här två koderna lämnar telefonen. De kan inte spåras tillbaka till vem du är; de hindrar att en telefon tjänar med många plånböcker.\nEn Powerfox-inloggning eller Tibber-token sparas krypterad och används bara för att läsa av din mätare; kopplar du från raderas den. Ditt namn och din avatar stannar på den här telefonen."
       },
       {
         "q": "Hittat en bugg eller har du en idé?",

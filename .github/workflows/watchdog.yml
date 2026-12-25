@@ -120,6 +120,8 @@ jobs:
             "powerfoxLinked": (h.get("powerfox") or {}).get("linked"),
             "tibberLinked": (h.get("tibber") or {}).get("linked"),
             "aiPhotoCheck": h.get("aiPhotoCheck"),
+            # The helpdesk: on, and the questions asked this month against the maximum.
+            "helpdesk": h.get("helpdesk"),
             # WALLET_CHECK in Render: base holds a suspicious wallet to the base amount, flag only reports.
             "walletCheck": h.get("walletCheck"),
             "keepAwake": h.get("keepAwake"),

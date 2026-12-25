@@ -1,10 +1,13 @@
-import { APP_NAME, APP_VERSION, FEEDBACK_EMAIL, GUIDE_URL, NETWORK_LABEL, OVERLAY_INSET, helpFor, useDialog } from "../App.jsx";
+import { APP_VERSION, FEEDBACK_EMAIL, GUIDE_URL, NETWORK_LABEL, OVERLAY_INSET, diagnostics, helpFor, useDialog } from "../App.jsx";
 import { LANGS, getLang, t } from "../i18n.js";
 import { NETWORK } from "../network.js";
+import { AskBox } from "./ask.jsx";
 import { useState } from "react";
 import { COLOR, DARK, FONT } from "../theme.js";
 
-export function HelpScreen({ onClose, onFeedback, onLang, T }) {
+// `helpdesk`: the server answers questions (its /health says so); without it Help is
+// the steps and answers alone.
+export function HelpScreen({ onClose, onFeedback, onLang, helpdesk = false, start = null, wallet, tab, onToast, T }) {
   const dlg = useDialog(onClose, t("hdr.help"));
   const [lang, setHelpLang] = useState(getLang);
   // Picking a language here sets it for the whole app (i18n.js); a language in its
@@ -35,6 +38,7 @@ export function HelpScreen({ onClose, onFeedback, onLang, T }) {
       </div>
 
       <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"16px 14px calc(64px + var(--gul-safe-bottom, 0px))"}}>
+        {helpdesk && <AskBox wallet={wallet} tab={tab} start={start} onToast={onToast} T={T} />}
         <div style={{fontSize:FONT.xs,fontWeight:800,letterSpacing:0,color:T.textSoft,margin:"4px 2px 10px"}}>{L.quick}</div>
         {steps.map(s => (
           <div key={s.n} style={{...row, display:"flex", gap:12, alignItems:"flex-start"}}>
@@ -88,19 +92,7 @@ export function FeedbackScreen({ onClose, onToast, wallet, tab, T }) {
     { id:"idea",  label:t("f.idea") },
     { id:"other", label:t("f.other") },
   ];
-  const diagnostics = () => {
-    const scr = (typeof window !== "undefined") ? `${window.innerWidth}×${window.innerHeight}` : "?";
-    const ua = (typeof navigator !== "undefined") ? navigator.userAgent : "?";
-    return [
-      `App: ${APP_NAME} v${APP_VERSION}`,
-      `Network: ${NETWORK_LABEL}`,
-      `Wallet: ${wallet || "not connected"}`,
-      `Screen: ${tab || "?"}`,
-      `Viewport: ${scr}`,
-      `Device: ${ua}`,
-    ].join("\n");
-  };
-  const composeBody = () => `${msg.trim() || "(describe what happened or what you'd like)"}\n\n— — —\nDiagnostics (helps us reproduce):\n${diagnostics()}`;
+  const composeBody = () => `${msg.trim() || "(describe what happened or what you'd like)"}\n\n— — —\nDiagnostics (helps us reproduce):\n${diagnostics({ wallet, tab })}`;
   const sendEmail = () => {
     if (!msg.trim()) { onToast?.(t("f.writeFirst")); return; }
     const subject = `Green Utility Log — ${kind} feedback (v${APP_VERSION})`;

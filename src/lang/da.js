@@ -409,6 +409,18 @@ export default {
     "noacc.open": "Åbn Green Utility Log",
     "m.above": "over {n}",
     "help.title": "❓ Hjælp og FAQ",
+    "ask.title": "Stil et spørgsmål",
+    "ask.sub": "En AI (Anthropics Claude) svarer ud fra appens regler og din wallets status. Den kan tage fejl. Skriv aldrig din gendannelsesfrase.",
+    "ask.ph": "For eksempel: hvorfor fik jeg ingen B3TR?",
+    "ask.btn": "Spørg",
+    "ask.busy": "Kigger på det…",
+    "ask.you": "Dig",
+    "ask.team": "Det her skal teamet se på. Skriv til os: opsummeringen er klar.",
+    "ask.mail": "✉️ Skriv til os med en opsummering",
+    "ask.explain": "💬 Forklar det her",
+    "ask.explainQ": "Hvorfor blev det afvist, og hvad kan jeg gøre?",
+    "ask.gate": "💬 Spørg hvorfor, og hvad du kan gøre",
+    "ask.gateQ": "Hvorfor kan jeg ikke være med endnu, og hvad skal jeg gøre?",
     "help.guide": "📖 Automatisk måleraflæsning — komplet guide",
     "help.guideSub": "P1-aflæser, Home Assistant og andre aflæsere · trin for trin",
     "reg.optional": "valgfrit",
@@ -802,7 +814,7 @@ export default {
       },
       {
         "q": "Hvad gemmer I om mig?",
-        "a": "På blockchainen (offentligt og permanent): din wallet-adresse, dit målernummer, hver aflæsning og hvad den gav. Det er det bevis for besparelse, som VeBetterDAO kræver.\nPå vores server: din målers aflæsninger og ventetid, et fingeraftryk af hvert billede (så det ikke kan genbruges) og, til kontrol, en lille kopi af billedet i op til 30 dage. Billeder kan blive læst og tjekket af en AI-tjeneste (Anthropics Claude) for at opdage forfalskninger.\nFra din telefon: et tilfældigt app-id og en forvansket kode (hash), lavet ud fra det, browseren oplyser om enheden: skærm, sprog, tidszone, grafik. Kun disse to koder forlader telefonen. De kan ikke føres tilbage til, hvem du er; de forhindrer, at én telefon tjener med mange wallets.\nEt Powerfox-login eller Tibber-token gemmes krypteret og bruges kun til at aflæse din måler; afbryder du forbindelsen, slettes det. Dit navn og din avatar bliver på denne telefon."
+        "a": "På blockchainen (offentligt og permanent): din wallet-adresse, dit målernummer, hver aflæsning og hvad den gav. Det er det bevis for besparelse, som VeBetterDAO kræver.\nPå vores server: din målers aflæsninger og ventetid, et fingeraftryk af hvert billede (så det ikke kan genbruges) og, til kontrol, en lille kopi af billedet i op til 30 dage. Billeder kan blive læst og tjekket af en AI-tjeneste (Anthropics Claude) for at opdage forfalskninger. Spørgsmål til hjælpen besvares af den samme tjeneste: den får dit spørgsmål, din wallets status (ikke adressen) og, hvis du spørger om et afvist billede, det billede. Vi gemmer ikke dine spørgsmål.\nFra din telefon: et tilfældigt app-id og en forvansket kode (hash), lavet ud fra det, browseren oplyser om enheden: skærm, sprog, tidszone, grafik. Kun disse to koder forlader telefonen. De kan ikke føres tilbage til, hvem du er; de forhindrer, at én telefon tjener med mange wallets.\nEt Powerfox-login eller Tibber-token gemmes krypteret og bruges kun til at aflæse din måler; afbryder du forbindelsen, slettes det. Dit navn og din avatar bliver på denne telefon."
       },
       {
         "q": "Har du fundet en fejl eller fået en idé?",

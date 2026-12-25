@@ -409,6 +409,18 @@ export default {
     "noacc.open": "Deschide Green Utility Log",
     "m.above": "peste {n}",
     "help.title": "❓ Ajutor și întrebări frecvente",
+    "ask.title": "Pune o întrebare",
+    "ask.sub": "Răspunde un AI (Claude, de la Anthropic), pe baza regulilor aplicației și a stării portofelului tău. Poate greși. Nu scrie niciodată fraza ta de recuperare.",
+    "ask.ph": "De exemplu: de ce nu am primit B3TR?",
+    "ask.btn": "Întreabă",
+    "ask.busy": "Verific…",
+    "ask.you": "Tu",
+    "ask.team": "Aici trebuie să se uite echipa. Scrie-ne: rezumatul e gata.",
+    "ask.mail": "✉️ Scrie-ne cu un rezumat",
+    "ask.explain": "💬 Explică-mi",
+    "ask.explainQ": "De ce a fost refuzat și ce pot face?",
+    "ask.gate": "💬 Întreabă de ce și ce poți face",
+    "ask.gateQ": "De ce nu pot participa încă și ce trebuie să fac?",
     "help.guide": "📖 Citirea automată a contorului — ghid complet",
     "help.guideSub": "Cititor P1, Home Assistant și alți cititori · pas cu pas",
     "reg.optional": "opțional",
@@ -802,7 +814,7 @@ export default {
       },
       {
         "q": "Ce date păstrați despre mine?",
-        "a": "Pe blockchain (public și permanent): adresa portofelului, numărul contorului, fiecare citire și cât a adus. Asta e dovada de economisire pe care o cere VeBetterDAO.\nPe serverul nostru: citirile contorului și timpul de așteptare, o amprentă a fiecărei poze (ca să nu poată fi refolosită) și, pentru verificare, o copie mică a pozei timp de cel mult 30 de zile. Pozele pot fi citite și verificate de un serviciu AI (Claude, de la Anthropic) ca să depisteze falsurile.\nDe pe telefonul tău: un id aleatoriu al aplicației și un cod amestecat (hash) obținut din ce raportează browserul despre dispozitiv: ecran, limbă, fus orar, grafică. Doar aceste două coduri pleacă de pe telefon. Din ele nu se poate afla cine ești; ele împiedică un telefon să câștige cu mai multe portofele.\nDatele de autentificare Powerfox sau tokenul Tibber se păstrează criptat și se folosesc doar pentru a-ți citi contorul; deconectarea le șterge. Numele și avatarul tău rămân pe acest telefon."
+        "a": "Pe blockchain (public și permanent): adresa portofelului, numărul contorului, fiecare citire și cât a adus. Asta e dovada de economisire pe care o cere VeBetterDAO.\nPe serverul nostru: citirile contorului și timpul de așteptare, o amprentă a fiecărei poze (ca să nu poată fi refolosită) și, pentru verificare, o copie mică a pozei timp de cel mult 30 de zile. Pozele pot fi citite și verificate de un serviciu AI (Claude, de la Anthropic) ca să depisteze falsurile. La întrebările către asistență răspunde același serviciu: primește întrebarea ta, starea portofelului tău (nu și adresa) și, dacă întrebi despre o poză refuzată, acea poză. Nu păstrăm întrebările tale.\nDe pe telefonul tău: un id aleatoriu al aplicației și un cod amestecat (hash) obținut din ce raportează browserul despre dispozitiv: ecran, limbă, fus orar, grafică. Doar aceste două coduri pleacă de pe telefon. Din ele nu se poate afla cine ești; ele împiedică un telefon să câștige cu mai multe portofele.\nDatele de autentificare Powerfox sau tokenul Tibber se păstrează criptat și se folosesc doar pentru a-ți citi contorul; deconectarea le șterge. Numele și avatarul tău rămân pe acest telefon."
       },
       {
         "q": "Ai găsit o eroare sau ai o idee?",

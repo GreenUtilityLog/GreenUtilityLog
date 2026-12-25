@@ -166,5 +166,9 @@ export default {
   "paste the personal access token from developer.tibber.com": "developer.tibber.com'dan aldığın kişisel erişim token'ını yapıştır",
   "this Tibber home is already connected to another wallet": "bu Tibber evi zaten başka bir cüzdana bağlı",
   "this Tibber home is being connected right now, or was just connected to another wallet — try again in a few minutes": "bu Tibber evi şu anda bağlanıyor ya da az önce başka bir cüzdana bağlandı — birkaç dakika sonra tekrar dene",
-  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "eko bonus sona erdi — ödüller artık sayacında ölçülen, tasarruf ettiğin elektrikten geliyor"
+  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "eko bonus sona erdi — ödüller artık sayacında ölçülen, tasarruf ettiğin elektrikten geliyor",
+  "type your question first": "önce sorunu yaz",
+  "that was the last question for today — try again tomorrow, or mail us": "bugünlük son soruydu — yarın tekrar dene ya da bize e-posta gönder",
+  "the helpdesk has reached this month's limit — please mail us": "yardım masası bu ayki sınıra ulaştı — lütfen bize e-posta gönder",
+  "the helpdesk can't answer right now — please try again later, or mail us": "yardım masası şu anda yanıt veremiyor — daha sonra tekrar dene ya da bize e-posta gönder"
 };

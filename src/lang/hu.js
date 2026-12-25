@@ -409,6 +409,18 @@ export default {
     "noacc.open": "Green Utility Log megnyitása",
     "m.above": "több mint {n}",
     "help.title": "❓ Súgó és GYIK",
+    "ask.title": "Kérdezz",
+    "ask.sub": "Egy MI (az Anthropic Claude-ja) válaszol az app szabályai és a tárcád állapota alapján. Tévedhet. Soha ne írd be a helyreállítási kifejezésedet.",
+    "ask.ph": "Például: miért nem kaptam B3TR-t?",
+    "ask.btn": "Kérdezek",
+    "ask.busy": "Utánanézek…",
+    "ask.you": "Te",
+    "ask.team": "Ezt a csapatnak kell megnéznie. Írj nekünk: az összefoglaló készen áll.",
+    "ask.mail": "✉️ E-mail nekünk összefoglalóval",
+    "ask.explain": "💬 Magyarázd el",
+    "ask.explainQ": "Miért utasították el, és mit tehetek?",
+    "ask.gate": "💬 Kérdezd meg, miért, és mit tehetsz",
+    "ask.gateQ": "Miért nem vehetek még részt, és mit kell tennem?",
     "help.guide": "📖 Automatikus mérőleolvasás — teljes útmutató",
     "help.guideSub": "P1-olvasó, Home Assistant és más leolvasók · lépésről lépésre",
     "reg.optional": "nem kötelező",
@@ -802,7 +814,7 @@ export default {
       },
       {
         "q": "Mit tároltok rólam?",
-        "a": "A blokkláncon (nyilvánosan és véglegesen): a tárcád címét, a mérőszámodat, minden mérőállást és azt, hogy mennyit hozott. Ez a megtakarítás bizonyítéka, amelyet a VeBetterDAO kér.\nA szerverünkön: a mérőd mérőállásait és várakozási idejét, minden fotó ujjlenyomatát (hogy ne lehessen újra felhasználni), valamint ellenőrzés céljából a fotó egy kis másolatát legfeljebb 30 napig. A fotókat egy MI-szolgáltatás (az Anthropic Claude-ja) is kiolvashatja és ellenőrizheti, hogy kiszűrje a hamisítványokat.\nA telefonodról: egy véletlenszerű app-azonosítót és egy kódolt kódot (hash), amely abból készül, amit a böngésző az eszközről jelent: képernyő, nyelv, időzóna, grafika. Csak ez a két kód hagyja el a telefont. Ezekből nem lehet visszafejteni, ki vagy; azt akadályozzák meg, hogy egy telefonról sok tárcával lehessen jutalmat szerezni.\nA Powerfox-belépési adatokat vagy a Tibber-tokent titkosítva tároljuk, és csak a mérőd leolvasására használjuk; a leválasztás törli őket. A neved és az avatarod ezen a telefonon marad."
+        "a": "A blokkláncon (nyilvánosan és véglegesen): a tárcád címét, a mérőszámodat, minden mérőállást és azt, hogy mennyit hozott. Ez a megtakarítás bizonyítéka, amelyet a VeBetterDAO kér.\nA szerverünkön: a mérőd mérőállásait és várakozási idejét, minden fotó ujjlenyomatát (hogy ne lehessen újra felhasználni), valamint ellenőrzés céljából a fotó egy kis másolatát legfeljebb 30 napig. A fotókat egy MI-szolgáltatás (az Anthropic Claude-ja) is kiolvashatja és ellenőrizheti, hogy kiszűrje a hamisítványokat. Az ügyfélszolgálatnak feltett kérdésekre ugyanez a szolgáltatás válaszol: megkapja a kérdésedet, a tárcád állapotát (a címét nem), és ha egy elutasított fotóról kérdezel, azt a fotót. A kérdéseidet nem őrizzük meg.\nA telefonodról: egy véletlenszerű app-azonosítót és egy kódolt kódot (hash), amely abból készül, amit a böngésző az eszközről jelent: képernyő, nyelv, időzóna, grafika. Csak ez a két kód hagyja el a telefont. Ezekből nem lehet visszafejteni, ki vagy; azt akadályozzák meg, hogy egy telefonról sok tárcával lehessen jutalmat szerezni.\nA Powerfox-belépési adatokat vagy a Tibber-tokent titkosítva tároljuk, és csak a mérőd leolvasására használjuk; a leválasztás törli őket. A neved és az avatarod ezen a telefonon marad."
       },
       {
         "q": "Hibát találtál, vagy van egy ötleted?",

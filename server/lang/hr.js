@@ -166,5 +166,9 @@ export default {
   "paste the personal access token from developer.tibber.com": "zalijepi osobni pristupni token s developer.tibber.com",
   "this Tibber home is already connected to another wallet": "ovaj Tibber dom već je povezan s drugim novčanikom",
   "this Tibber home is being connected right now, or was just connected to another wallet — try again in a few minutes": "ovaj Tibber dom upravo se povezuje ili je upravo povezan s drugim novčanikom — pokušaj ponovno za nekoliko minuta",
-  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "eko bonus je završio — nagrade sada dolaze od struje koju uštediš, izmjerene na tvom brojilu"
+  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "eko bonus je završio — nagrade sada dolaze od struje koju uštediš, izmjerene na tvom brojilu",
+  "type your question first": "najprije napiši svoje pitanje",
+  "that was the last question for today — try again tomorrow, or mail us": "to je bilo zadnje pitanje za danas — pokušaj ponovno sutra ili nam piši",
+  "the helpdesk has reached this month's limit — please mail us": "podrška je dosegla ograničenje za ovaj mjesec — piši nam",
+  "the helpdesk can't answer right now — please try again later, or mail us": "podrška trenutačno ne može odgovoriti — pokušaj kasnije ili nam piši"
 };

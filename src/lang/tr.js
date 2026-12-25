@@ -409,6 +409,18 @@ export default {
     "noacc.open": "Green Utility Log'u aç",
     "m.above": "{n} üzeri",
     "help.title": "❓ Yardım ve SSS",
+    "ask.title": "Soru sor",
+    "ask.sub": "Uygulamanın kurallarına ve cüzdanının durumuna göre bir yapay zekâ (Anthropic'in Claude'u) yanıt verir. Yanılabilir. Kurtarma ifadeni asla yazma.",
+    "ask.ph": "Örneğin: neden hiç B3TR almadım?",
+    "ask.btn": "Sor",
+    "ask.busy": "Bakıyorum…",
+    "ask.you": "Sen",
+    "ask.team": "Buna ekibin bakması gerekiyor. Bize e-posta gönder: özet hazır.",
+    "ask.mail": "✉️ Özetle birlikte e-posta gönder",
+    "ask.explain": "💬 Bunu açıkla",
+    "ask.explainQ": "Bu neden reddedildi ve ne yapabilirim?",
+    "ask.gate": "💬 Nedenini ve ne yapacağını sor",
+    "ask.gateQ": "Neden henüz katılamıyorum ve ne yapmalıyım?",
     "help.guide": "📖 Otomatik sayaç okuma — tam kılavuz",
     "help.guideSub": "P1 okuyucu, Home Assistant ve diğer okuyucular · adım adım",
     "reg.optional": "isteğe bağlı",
@@ -802,7 +814,7 @@ export default {
       },
       {
         "q": "Benimle ilgili ne saklıyorsunuz?",
-        "a": "Blokzincirde (herkese açık ve kalıcı): cüzdan adresin, sayaç numaran, her okuma ve ne kazandırdığı. Bu, VeBetterDAO'nun istediği tasarruf kanıtıdır.\nSunucumuzda: sayacının okumaları ve bekleme süresi, her fotoğrafın bir parmak izi (tekrar kullanılamasın diye) ve inceleme için fotoğrafın küçük bir kopyası, en fazla 30 gün. Fotoğraflar sahteleri yakalamak için bir yapay zekâ hizmeti (Anthropic'in Claude'u) tarafından okunup kontrol edilebilir.\nTelefonundan: rastgele bir uygulama kimliği ve tarayıcının cihaz hakkında bildirdiklerinden (ekran, dil, saat dilimi, grafik) üretilen karıştırılmış bir kod (hash). Telefondan yalnızca bu iki kod çıkar. Bunlardan kim olduğun geri çıkarılamaz; bir telefonun birçok cüzdanla kazanmasını engellerler.\nPowerfox giriş bilgileri veya Tibber token'ı şifreli olarak saklanır ve yalnızca sayacını okumak için kullanılır; bağlantıyı kaldırınca silinir. Adın ve avatarın bu telefonda kalır."
+        "a": "Blokzincirde (herkese açık ve kalıcı): cüzdan adresin, sayaç numaran, her okuma ve ne kazandırdığı. Bu, VeBetterDAO'nun istediği tasarruf kanıtıdır.\nSunucumuzda: sayacının okumaları ve bekleme süresi, her fotoğrafın bir parmak izi (tekrar kullanılamasın diye) ve inceleme için fotoğrafın küçük bir kopyası, en fazla 30 gün. Fotoğraflar sahteleri yakalamak için bir yapay zekâ hizmeti (Anthropic'in Claude'u) tarafından okunup kontrol edilebilir. Yardım masasına sorduğun soruları aynı hizmet yanıtlar: sorunu, cüzdanının durumunu (adresini değil) ve reddedilen bir fotoğrafı sorarsan o fotoğrafı alır. Sorularını saklamayız.\nTelefonundan: rastgele bir uygulama kimliği ve tarayıcının cihaz hakkında bildirdiklerinden (ekran, dil, saat dilimi, grafik) üretilen karıştırılmış bir kod (hash). Telefondan yalnızca bu iki kod çıkar. Bunlardan kim olduğun geri çıkarılamaz; bir telefonun birçok cüzdanla kazanmasını engellerler.\nPowerfox giriş bilgileri veya Tibber token'ı şifreli olarak saklanır ve yalnızca sayacını okumak için kullanılır; bağlantıyı kaldırınca silinir. Adın ve avatarın bu telefonda kalır."
       },
       {
         "q": "Bir hata mı buldun ya da bir fikrin mi var?",

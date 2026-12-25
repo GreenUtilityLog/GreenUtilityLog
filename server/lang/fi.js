@@ -166,5 +166,9 @@ export default {
   "paste the personal access token from developer.tibber.com": "liitä henkilökohtainen access token osoitteesta developer.tibber.com",
   "this Tibber home is already connected to another wallet": "tämä Tibber-koti on jo yhdistetty toiseen lompakkoon",
   "this Tibber home is being connected right now, or was just connected to another wallet — try again in a few minutes": "tätä Tibber-kotia yhdistetään parhaillaan, tai se yhdistettiin juuri toiseen lompakkoon — yritä muutaman minuutin päästä uudelleen",
-  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "ekobonus on päättynyt — palkkiot tulevat nyt säästämästäsi sähköstä, mitattuna mittaristasi"
+  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "ekobonus on päättynyt — palkkiot tulevat nyt säästämästäsi sähköstä, mitattuna mittaristasi",
+  "type your question first": "kirjoita ensin kysymyksesi",
+  "that was the last question for today — try again tomorrow, or mail us": "se oli päivän viimeinen kysymys — yritä huomenna uudelleen tai lähetä meille sähköpostia",
+  "the helpdesk has reached this month's limit — please mail us": "tuen tämän kuun raja on täynnä — lähetä meille sähköpostia",
+  "the helpdesk can't answer right now — please try again later, or mail us": "tuki ei voi vastata juuri nyt — yritä myöhemmin uudelleen tai lähetä meille sähköpostia"
 };

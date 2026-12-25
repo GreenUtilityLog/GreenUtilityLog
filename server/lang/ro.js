@@ -166,5 +166,9 @@ export default {
   "paste the personal access token from developer.tibber.com": "lipește tokenul personal de acces de pe developer.tibber.com",
   "this Tibber home is already connected to another wallet": "această locuință Tibber e deja conectată la alt portofel",
   "this Tibber home is being connected right now, or was just connected to another wallet — try again in a few minutes": "această locuință Tibber se conectează chiar acum sau tocmai a fost conectată la alt portofel — încearcă din nou peste câteva minute",
-  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "bonusul eco s-a încheiat — recompensele vin acum din curentul pe care îl economisești, măsurat pe contorul tău"
+  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "bonusul eco s-a încheiat — recompensele vin acum din curentul pe care îl economisești, măsurat pe contorul tău",
+  "type your question first": "scrie mai întâi întrebarea ta",
+  "that was the last question for today — try again tomorrow, or mail us": "a fost ultima întrebare pe ziua de azi — încearcă din nou mâine sau scrie-ne",
+  "the helpdesk has reached this month's limit — please mail us": "asistența a atins limita pentru luna aceasta — scrie-ne",
+  "the helpdesk can't answer right now — please try again later, or mail us": "asistența nu poate răspunde acum — încearcă mai târziu sau scrie-ne"
 };

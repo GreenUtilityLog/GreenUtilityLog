@@ -166,5 +166,9 @@ export default {
   "paste the personal access token from developer.tibber.com": "illeszd be a személyes hozzáférési tokent a developer.tibber.com oldalról",
   "this Tibber home is already connected to another wallet": "ez a Tibber-otthon már egy másik tárcához csatlakozik",
   "this Tibber home is being connected right now, or was just connected to another wallet — try again in a few minutes": "ez a Tibber-otthon éppen csatlakozik, vagy most csatlakoztatták egy másik tárcához — próbáld újra néhány perc múlva",
-  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "az ökobónusz véget ért — a jutalmak most a megspórolt áramból származnak, a mérődön mérve"
+  "the eco bonus has ended — rewards now come from the electricity you save, measured on your meter": "az ökobónusz véget ért — a jutalmak most a megspórolt áramból származnak, a mérődön mérve",
+  "type your question first": "előbb írd be a kérdésed",
+  "that was the last question for today — try again tomorrow, or mail us": "ez volt a mai utolsó kérdés — próbáld újra holnap, vagy írj nekünk e-mailt",
+  "the helpdesk has reached this month's limit — please mail us": "az ügyfélszolgálat elérte a havi korlátot — írj nekünk e-mailt",
+  "the helpdesk can't answer right now — please try again later, or mail us": "az ügyfélszolgálat most nem tud válaszolni — próbáld később, vagy írj nekünk e-mailt"
 };
