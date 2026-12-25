@@ -1,4 +1,9 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(gh api -X PUT repos/GreenUtilityLog/GreenUtilityLog/pulls/*/merge -f merge_method=squash -f sha=*)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {

@@ -16,7 +16,10 @@ of the previous one has been read.
    Windows/macOS bridge tests run only on PRs that touch the bridge
    (`bridge-desktop.yml`); Server tests is the check Render's deploy waits for.
 4. Squash merge with the **full 40-character** head SHA as `expectedHeadSha`.
-   Read the result. Go on only if it says `merged: true`.
+   Read the result. Go on only if it says `merged: true`. The owner allowed this one
+   command (`.claude/settings.json`), so write it exactly like this, and only after step 3:
+   `gh api -X PUT repos/GreenUtilityLog/GreenUtilityLog/pulls/N/merge -f merge_method=squash -f sha=SHA`.
+   Put small fixes together in one pull request instead of several.
 5. Only then: `scripts/sync-after-merge.sh`. It refuses while the branch holds
    work that main doesn't have. A hook (`scripts/guard-git.sh`) blocks any other
    force-push or reset to main.
