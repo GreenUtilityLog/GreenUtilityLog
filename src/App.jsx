@@ -1834,7 +1834,7 @@ export default function App() {
   const [showAdmin, setShowAdmin]   = useState(false);
   const [showHelp, setShowHelp]       = useState(false);
   // The helpdesk in Help: on when the server can answer (/health), and a question the
-  // app asks for the user ("Explain this" under an error): { q, refusal?, photo? }.
+  // app asks for the user ("Explain this" under an error): { q, refusal? }.
   const [helpdeskOn, setHelpdeskOn]   = useState(false);
   const [askStart, setAskStart]       = useState(null);
   const openAsk = (start) => { setAskStart(start); setShowHelp(true); };
@@ -2057,12 +2057,11 @@ export default function App() {
   // Success/info toasts auto-hide; ERROR toasts stick until dismissed and can be
   // copied — a revert reason you can't read or screenshot is useless.
   const toastTimer = useRef(null);
-  // `photo`: the one a refusal is about, so "Explain this" can show it to the helpdesk.
-  const showToast = (msg, { photo: about = null } = {}) => {
+  const showToast = (msg) => {
     const text = String(msg ?? "");
     const isError = /^[❌⚠️✋🤖📸]|revert|failed|error/iu.test(text);
     clearTimeout(toastTimer.current);
-    setToast({ msg: text, sticky: isError, photo: isError ? about : null });
+    setToast({ msg: text, sticky: isError });
     if (!isError) toastTimer.current = setTimeout(() => setToast(null), 2400);
   };
 
@@ -2864,8 +2863,7 @@ export default function App() {
         showToast(t("s.oneTariff"));
         return;
       }
-      // The photo goes along only when the server turned it down over the photo.
-      showToast(t("s.failed", { reason: e?.message || t("s.cancelled") }), { photo: sent && isRefusal(e) && /photo/i.test(String(e.en || e.message)) ? photo?.base64 : null });
+      showToast(t("s.failed", { reason: e?.message || t("s.cancelled") }));
     }
   };
 
@@ -2894,7 +2892,7 @@ export default function App() {
         <div className="toast" role="status" aria-live="polite" style={{whiteSpace:"pre-wrap",maxWidth:"88vw",textAlign:"left",lineHeight:1.5,background:T.gasBg,color:T.gas,border:`1px solid ${T.gasBorder}`,padding:"12px 14px"}}>
           <div style={{wordBreak:"break-word"}}>{toast.msg}</div>
           {helpdeskOn && !showHelp && !showAdmin && (
-            <button data-explain onClick={() => { const about = toast; setToast(null); openAsk({ q: t("ask.explainQ"), refusal: about.msg.replace(/^\P{L}+/u, "").slice(0, 300), photo: about.photo }); }}
+            <button data-explain onClick={() => { const about = toast; setToast(null); openAsk({ q: t("ask.explainQ"), refusal: about.msg.replace(/^\P{L}+/u, "").slice(0, 300) }); }}
               style={{width:"100%",minHeight:44,marginTop:10,background:"transparent",color:T.gas,border:`1px solid ${T.gas}`,borderRadius:6,padding:"8px 10px",fontSize:FONT.xs,fontWeight:800,cursor:"pointer"}}>{t("ask.explain")}</button>
           )}
           <div style={{display:"flex",gap:8,marginTop:10}}>

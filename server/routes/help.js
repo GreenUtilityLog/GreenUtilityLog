@@ -1,7 +1,6 @@
 // ── The helpdesk's route ─────────────────────────────────────────────────────
-// POST /help/ask, and /help/photo for the same with the refused photo (a larger body,
-// see PHOTO_ROUTES in index.js). Takes no signature, like /wallet/seen, and tells no
-// more: a wallet's access and waiting time to anyone, its readings and refusals only
+// POST /help/ask: text only, no photo. Takes no signature, like /wallet/seen, and tells
+// no more: a wallet's access and waiting time to anyone, its readings and refusals only
 // to a phone the wallet was paid on. It reads; it never writes anything but its count.
 
 import { DAY_TZ, ENABLED_UTILITIES, UNITS, nextReadingAt, pickUtility, targetFor } from "../config.js";
@@ -63,14 +62,12 @@ export function helpRoutes(app, { dailyCounter, accessMode, passBlock, gmStatus,
     return out;
   }
 
-  app.post(["/help/ask", "/help/photo"], async (req, res) => {
+  app.post("/help/ask", async (req, res) => {
     if (!helpdeskEnabled()) return res.status(503).json({ error: "the helpdesk can't answer right now — please try again later, or mail us" });
     const question = String(req.body.question ?? "").trim().slice(0, QUESTION_MAX);
     if (question.length < 3) return res.status(400).json({ error: "type your question first" });
     const address = String(req.body.address || "").toLowerCase();
     if (address && !/^0x[0-9a-f]{40}$/.test(address)) return res.status(400).json({ error: "invalid wallet address" });
-    const photo = req.path === "/help/photo" && typeof req.body.photo === "string" ? req.body.photo : null;
-    if (photo && photo.length > 6_000_000) return res.status(413).json({ error: "image too large" });
 
     // Every question costs a little, and takes no signature: per wallet and per
     // address a day, and in total a month. Counted before the call, so a burst can't
@@ -86,7 +83,7 @@ export function helpRoutes(app, { dailyCounter, accessMode, passBlock, gmStatus,
 
     const lang = String(req.get("x-gul-lang") || "").toLowerCase();
     const out = await askHelpdesk({
-      question, photo,
+      question,
       history: req.body.history,
       refusal: String(req.body.refusal ?? "").slice(0, 300),
       lang: /^[a-z]{2}$/.test(lang) ? lang : "en",
