@@ -7,6 +7,7 @@ import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { deviceKeys } from "../device.js";
+import { RULES } from "../helpdesk.js";
 import { startServer, photo, stateWithBaseline, WALLET } from "./helpers.mjs";
 
 const GOOD = { answer: "Je eerste foto ontbreekt nog.", needs_team: false, team_summary: "Asks why nothing was paid." };
@@ -182,4 +183,10 @@ test("off without a key, and with HELPDESK=off", async () => {
       assert.equal(h.sent.length, 0);
     } finally { await h.stop(); }
   }
+});
+
+// Quoted in the rules, a button came back in English in a Dutch answer.
+test("the rules quote no button: the app's buttons are in the user's language", () => {
+  assert.deepEqual(RULES.match(/"[^"]+"/g) || [], []);
+  assert.match(RULES, /meter number is changed in Profile/);
 });
