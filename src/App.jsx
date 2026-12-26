@@ -1,17 +1,17 @@
-import { useState, useRef, useEffect, lazy, Suspense, Component } from "react";
+import { useState, useRef, useEffect, useLayoutEffect, lazy, Suspense, Component } from "react";
 import { COLOR, DARK, FONT, LIGHT, TINTS, TINTS_DARK } from "./theme.js";
 import { t, getLang, setLang, LANGS, langPack, onLangChange } from "./i18n.js";
 import { HELP_I18N, HELP_MAINNET } from "./help.js";
 import { NETWORK, REWARD_API, TESTNET_BANNER, MAIN_APP_URL, ownStorageKeys, IDB_NAME } from "./network.js";
 import { useWallet, useWalletModal } from "./wallet.jsx";
 import { Clause, Address, ABIFunction } from "@vechain/sdk-core";
-import { fetchWalletHistory, fetchIsAppAdmin, fetchTokenBalance, fetchGalaxyMember } from "./leaderboard.js";
+import { fetchWalletHistory, fetchIsAppAdmin, fetchGalaxyMember } from "./leaderboard.js";
 import { GmAccessScreen, ImpactScreen, NoAccessScreen, WalletGate, CheckAccessScreen } from "./screens/access.jsx";
 import { FeedbackScreen, HelpScreen } from "./screens/help.jsx";
 import { HomeScreen } from "./screens/home.jsx";
 import { BaselineOnboarding, IntroScreen } from "./screens/onboarding.jsx";
 import { ProfileScreen, SettingsScreen } from "./screens/profile.jsx";
-import { HistoryScreen, ProgressScreen } from "./screens/progress.jsx";
+import { BadgesScreen, BoardScreen, HistoryScreen, UsageScreen } from "./screens/progress.jsx";
 import { SubmitScreen } from "./screens/submit.jsx";
 import { Icon, SproutIcon } from "./screens/ui.jsx";
 import { StickyToast } from "./screens/why.jsx";
@@ -1069,16 +1069,6 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
    AFTER the rules it overrides — placed before them, it lost and did nothing. */
 .hdr{padding:10px 12px;gap:8px;}.logo{gap:8px;}.logo-name{white-space:normal;font-size:${FONT.sm}px;letter-spacing:-0.4px;line-height:1.25;}.hdr-actions{gap:6px;}.dark-toggle{width:44px;height:44px;}.hdr-online.is-online{display:none!important;}.wallet-pill{padding:5px 8px;}
 
-.hero{margin:16px 14px 0;border-radius:10px;border:1px solid ${T.border};background:${T.card};padding:22px;position:relative;overflow:hidden;}
-.hero-label{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.textSoft};margin-bottom:12px;}
-.hero-amount{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.xxl}px;font-weight:800;color:${T.text};line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums;}
-.hero-amount span{font-size:${FONT.sm}px;font-weight:700;color:${T.textSoft};margin-left:8px;letter-spacing:0;}
-.hero-usd{font-size:${FONT.xs}px;color:${T.textSoft};margin-top:8px;}
-.hero-chips{display:flex;gap:0;margin-top:20px;padding-top:18px;border-top:1px solid ${T.border};}
-.hchip{flex:1;padding-right:18px;margin-right:18px;border-right:1px solid ${T.border};}
-.hchip:last-child{border-right:none;margin-right:0;padding-right:0;}
-.hchip-val{font-size:${FONT.lg}px;font-weight:800;color:${T.text};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1;font-variant-numeric:tabular-nums;}
-.hchip-key{white-space:nowrap;font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.textSoft};margin-top:5px;}
 
 .sec{display:flex;align-items:center;gap:12px;margin:24px 14px 14px;padding:0;}
 .sec-line{flex:1;height:1px;background:${T.border};}
@@ -1092,18 +1082,6 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .ucard-reads{font-size:${FONT.xs}px;color:${T.textSoft};margin-top:4px;font-weight:500;}
 .ucard-b3tr{font-size:${FONT.md}px;font-weight:800;margin-top:9px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;}
 
-.calendar{margin:0 14px 14px;background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:16px;}
-.cal-hdr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:13px;}
-.cal-month{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.sm}px;font-weight:800;letter-spacing:0;color:${T.text};}
-.cal-streak{font-size:${FONT.xs}px;font-weight:600;color:${T.green3};display:flex;align-items:center;gap:5px;}
-.cal-streak svg{width:15px;height:15px;}
-.cal-days-hdr{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px;}
-.cal-day-name{text-align:center;font-size:${FONT.xs}px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:${T.textSoft};}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
-.cal-cell{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:${FONT.xs}px;font-weight:500;color:${T.textSoft};background:${T.bgAlt};}
-.cal-cell.has-sub{background:${T.green1};color:${T === DARK ? T.bg : COLOR.white};font-weight:600;}
-.cal-cell.today{outline:1.5px solid ${T.green3};outline-offset:-1px;}
-.cal-cell.empty{opacity:0;}
 
 .hitem{margin:0 14px 6px;background:${T.card};border:1px solid ${T.border};border-radius:10px;padding:13px 14px;display:flex;align-items:center;gap:12px;transition:all .2s;}
 .hitem:hover{border-color:${T.green3};}
@@ -1663,6 +1641,10 @@ export default function App() {
   }, []);
 
   const [tab, setTab]               = useState("home");
+  // Another screen starts at its top: Settings, tapped at the bottom of Profile, opened
+  // with its title behind the header.
+  const toProfile = () => setTab("profile");
+  useLayoutEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [tab]);
   // Home's Reader tile opens the Submit screen on the reader view.
   const [startOnReader, setStartOnReader] = useState(false);
   // Wallet connection is handled by VeChain dapp-kit (VeWorld / WalletConnect
@@ -1846,7 +1828,6 @@ export default function App() {
   const [b3tr, setB3tr]             = useState(0);     // real balance loads from chain/local on connect
   // What the wallet actually holds (B3TR.balanceOf) — shown beside "earned here",
   // which only counts this app's payouts. null = not read (yet).
-  const [walletB3tr, setWalletB3tr] = useState(null);
   // This week's reward scale from the backend (/health → rewardBudget.factor): 1 =
   // full rates; lower when the weekly B3TR has to stretch over more claims.
   const [rewardFactor, setRewardFactor] = useState(1);
@@ -1965,7 +1946,7 @@ export default function App() {
     // "reconcile" card (which would sign for its meter with this wallet), what the
     // server said about its meters, and its token balance.
     setDualTariff(false); setRegLow(""); setRegNormal(""); setFixBasis(null);
-    setServerLast(null); setRegHint({}); setServerHasMeter(false); setWalletB3tr(null); setVoteInfo(null);
+    setServerLast(null); setRegHint({}); setServerHasMeter(false); setVoteInfo(null);
     for (const k of Object.keys(OWN_TARGETS)) delete OWN_TARGETS[k];
     setVerifyKey(k => k + 1);
     setTab("home");
@@ -2068,19 +2049,6 @@ export default function App() {
     pull();
     setTimeout(pull, 30000);
   };
-
-  // Read the wallet's real B3TR balance on connect and whenever a payout lands.
-  // The payout is reported as soon as it is sent, before the block includes it,
-  // so read once now and once more after a block or two.
-  useEffect(() => {
-    if (!account) { setWalletB3tr(null); return; }
-    const ctrl = new AbortController();
-    const read = () => fetchTokenBalance({ node: ACTIVE_NODE, token: CONTRACTS.B3TR, address: account, signal: ctrl.signal })
-      .then(v => { if (!ctrl.signal.aborted && v != null) setWalletB3tr(v); });
-    read();
-    const t = setTimeout(read, 25000);
-    return () => { ctrl.abort(); clearTimeout(t); };
-  }, [account, b3tr]);
 
   // Persist this wallet's submissions on every change, so recorded (not-yet-paid)
   // submissions survive a reload instead of resetting to an empty/seed state.
@@ -2957,7 +2925,7 @@ export default function App() {
       }} utils={regUtils} editMode={regEdit} existingBaselines={baselines} existingMeters={meters} canRestore={serverHasMeter && !regEdit} onRestore={restoreSetup} restoring={restoring}
         onAdmin={isAdmin && !regEdit ? () => { closeRegistration(); setShowAdmin(true); } : null} />}
       {showAdmin && isAdmin && <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.4)",color:COLOR.white,zIndex:400}}>Laden…</div>}><AdminScreen onClose={() => setShowAdmin(false)} T={T} wallet={wallet} onFundPool={handleFundPool} onMoveToRewardsPool={handleMoveToRewardsPool} onDisableRewardsPool={handleDisableRewardsPool} onSetDistributionPaused={handleSetDistributionPaused} onSetTeamShare={handleSetTeamShare} onSetTeamWallet={handleSetTeamWallet} onAssignSignaler={handleAssignSignaler} onClaimB3TR={FAUCET_ENABLED ? handleClaimB3TR : null} onAdminApi={adminApi} onAdminRead={adminRead} onAdminSignOut={adminSignOut} onToast={showToast} /></Suspense></ChunkBoundary>}
-      {showHelp && <HelpScreen helpdesk={helpdeskOn} start={askStart} wallet={wallet} tab={tab} onToast={showToast} onLang={changeLang} onClose={() => { setShowHelp(false); setAskStart(null); }} onFeedback={() => { setShowHelp(false); setAskStart(null); setShowFeedback(true); }} T={T} />}
+      {showHelp && <HelpScreen helpdesk={helpdeskOn} start={askStart} wallet={wallet} tab={tab} onToast={showToast} onLang={changeLang} onClose={() => { setShowHelp(false); setAskStart(null); }} onFeedback={() => { setShowHelp(false); setAskStart(null); setShowFeedback(true); }} onTutorial={wallet && !noAccess ? () => { setShowHelp(false); setAskStart(null); setShowIntro(true); } : null} T={T} />}
       {showFeedback && <FeedbackScreen onClose={() => setShowFeedback(false)} onToast={showToast} wallet={wallet} tab={tab} T={T} />}
       {toast && (toast.sticky ? (
         <StickyToast key={toast.id} toast={toast} wallet={wallet} tab={tab} T={T} onClose={() => setToast(null)}
@@ -3026,24 +2994,22 @@ export default function App() {
           )}
 
           {!noAccess && !checkingAccess && !accessUnknown && <>
-          {tab==="home"      && <HomeScreen b3tr={b3tr} walletB3tr={walletB3tr} streak={streak} subs={subs} setTab={setTab} wallet={wallet} onOpenReader={() => { setStartOnReader(true); setTab("submit"); }} vote={voteInfo} target={serverLastFor("electric")?.target || null} T={T}/>}
+          {tab==="home"      && <HomeScreen b3tr={b3tr} subs={subs} setTab={setTab} wallet={wallet} onOpenReader={() => { setStartOnReader(true); setTab("submit"); }} vote={voteInfo} target={serverLastFor("electric")?.target || null} T={T}/>}
           {tab==="submit"    && <SubmitScreen isFirst={firstForUtil()} startOnReader={startOnReader} onStartedReader={() => setStartOnReader(false)} rewardFactor={rewardFactor} u={u} selUtil={selUtil} setSelUtil={handleSelUtil} aiOk={aiOk} setAiOk={setAiOk} setPhoto={setPhoto} reading={reading} setReading={setReading} prevRead={prevRead} setPrevRead={setPrevReadByUser} dualTariff={dualTariff} fixBasis={fixBasis} fixBusy={fixBusy} runFixBasis={runFixBasis} dismissFixBasis={() => setFixBasis(null)} setDualTariff={setDualTariff} regLow={regLow} setRegLow={setRegLow} regNormal={regNormal} setRegNormal={setRegNormal} photoRegister={regHint[selUtil] || null} busy={busy} usage={usage} reward={reward} days={daysSinceLast()} handleSubmit={handleSubmit} verifyKey={verifyKey} wallet={wallet} setShowWallet={openConnectModal} subs={subs} meters={meters} T={T} setTab={setTab} onMeterAutoSubmit={handleMeterAutoSubmit} meterAutoBusy={meterAutoBusy} onRegisterMeter={(utils) => openRegistration(utils, true)}/>}
-          {tab==="progress"  && <ProgressScreen b3tr={b3tr} streak={streak} subs={subs} wallet={wallet} T={T}/>}
-          {tab==="history"   && <HistoryScreen subs={subs} T={T}/>}
-          {tab==="profile"   && <ProfileScreen b3tr={b3tr} subs={subs} wallet={wallet} walletDomain={accountDomain || null} setTab={setTab} onOpenSettings={()=>setTab("settings")} onOpenHelp={()=>setShowHelp(true)} onOpenFeedback={()=>setShowFeedback(true)} onOpenImpact={()=>setShowImpact(true)} refCode={refCode?.wallet === wallet ? refCode.code : null} onToast={showToast} T={T}/>}
-          {tab==="settings"  && <SettingsScreen lang={lang} onLang={changeLang} b3tr={b3tr} subs={subs} wallet={wallet} setShowWallet={openConnectModal} dark={dark} setDark={toggleDark} onTutorial={() => setShowIntro(true)} onEditMeters={()=>openRegistration(REQUIRED_UTILS, true)} onEditSolar={()=>openRegistration(SOLAR_UTILS, true)} meters={meters} isAdmin={isAdmin} onOpenAdmin={()=>setShowAdmin(true)} onOpenReader={() => { setStartOnReader(true); setTab("submit"); }} onToast={showToast} onReset={resetApp} onBack={()=>setTab("profile")} T={T}/>}
+          {tab==="usage"     && <UsageScreen subs={subs} onBack={toProfile} T={T}/>}
+          {tab==="board"     && <BoardScreen b3tr={b3tr} streak={streak} subs={subs} wallet={wallet} onOpenImpact={()=>setShowImpact(true)} onBack={toProfile} T={T}/>}
+          {tab==="badges"    && <BadgesScreen b3tr={b3tr} streak={streak} subs={subs} wallet={wallet} onBack={toProfile} T={T}/>}
+          {tab==="history"   && <HistoryScreen b3tr={b3tr} subs={subs} onToast={showToast} onBack={toProfile} T={T}/>}
+          {tab==="profile"   && <ProfileScreen b3tr={b3tr} streak={streak} subs={subs} wallet={wallet} walletDomain={accountDomain || null} setTab={setTab} refCode={refCode?.wallet === wallet ? refCode.code : null} onToast={showToast} T={T}/>}
+          {tab==="settings"  && <SettingsScreen lang={lang} onLang={changeLang} wallet={wallet} setShowWallet={openConnectModal} dark={dark} setDark={toggleDark} onEditMeters={()=>openRegistration(REQUIRED_UTILS, true)} onEditSolar={()=>openRegistration(SOLAR_UTILS, true)} meters={meters} isAdmin={isAdmin} onOpenAdmin={()=>setShowAdmin(true)} onOpenReader={() => { setStartOnReader(true); setTab("submit"); }} onOpenHelp={()=>setShowHelp(true)} onReset={resetApp} T={T}/>}
           </>}
           </main>
         </div>
 
         <div className="bnav">
-          {/* Charts is hidden until there are two readings to draw a line between —
-              a new tester's first impression was otherwise a tab holding an empty
-              graph. It reappears the moment there's something to plot, and stays
-              visible while you're standing on it so the nav never loses its place. */}
           {/* A fixed colour per tab (the owner, 4 December: option C), like the tiles and rows. */}
-          {[{id:"home",icon:"home",tint:"green",label:t("nav.home")},{id:"submit",icon:"camera",tint:"blue",label:t("nav.meter")},{id:"progress",icon:"chart",tint:"amber",label:t("nav.progress")},{id:"profile",icon:"user",tint:"purple",label:t("nav.profile")}].filter(n=>n.show!==false).map(n=>{
-            const active = tab===n.id || (n.id==="profile" && (tab==="settings" || tab==="history"));
+          {[{id:"home",icon:"home",tint:"green",label:t("nav.home")},{id:"submit",icon:"camera",tint:"blue",label:t("nav.meter")},{id:"profile",icon:"user",tint:"purple",label:t("nav.profile")},{id:"settings",icon:"sliders",tint:"teal",label:t("pr.settings")}].map(n=>{
+            const active = tab===n.id || (n.id==="profile" && ["usage", "board", "badges", "history"].includes(tab));
             return (
             <button key={n.id} className={`nitem ${active ?"active":""}`} aria-current={active ? "page" : undefined} onClick={()=>setTab(n.id)}>
               <div className="nicon" data-tint={n.tint}><Icon name={n.icon} size={21} color={(T === DARK ? TINTS_DARK : TINTS)[n.tint][0]} /></div>

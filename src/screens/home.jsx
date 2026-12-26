@@ -1,19 +1,18 @@
-import { ACTIVE_NODE, CONTRACTS, GM_PAGE, UTIL_ICONS, VEBETTER_APP_ID, VOTE_LATER_KEY, fetchT, getColorBg, utilName, validDeviceToken } from "../App.jsx";
+import { ACTIVE_NODE, CONTRACTS, GM_PAGE, UTIL_ICONS, VEBETTER_APP_ID, VOTE_LATER_KEY, fetchT, getColorBg, listCard, utilName, validDeviceToken } from "../App.jsx";
 import { SERVER_NEXT_AT } from "../lib/cooldown.js";
 import { fetchLatestPayout } from "../leaderboard.js";
 import { fmtWhen, nf, payoutLine, subTs } from "../lib/format.js";
-import { RULES, UTILS, countReadingDays, levelFor, levelName, nextReadingAt, nfTarget, oneRegisterSuspect } from "../lib/rules.js";
+import { RULES, UTILS, nextReadingAt, nfTarget, oneRegisterSuspect } from "../lib/rules.js";
 import { getLang, t, weekdayInitials } from "../i18n.js";
 import { NETWORK, REWARD_API } from "../network.js";
-import { HistItem, StreakCalendar } from "./progress.jsx";
-import { Icon, IconTile } from "./ui.jsx";
+import { Icon, IconTile, RowButton } from "./ui.jsx";
 import { useEffect, useState } from "react";
 import { COLOR, DARK, FONT } from "../theme.js";
 
-// Today at a glance: what was paid, when the next reward can come, whether the
-// reader is alive, and the week — the questions behind "my reading wasn't sent".
-export function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
-  const [reader, setReader] = useState(null); // null = not asked; { paired, fresh, at }
+// The wallet's meter reader, for Home and Settings: null = not asked yet, else
+// { paired, needsToken, fresh, at }.
+export function useReader(wallet) {
+  const [reader, setReader] = useState(null);
   useEffect(() => {
     // Cleared first: a failed lookup for a new wallet left the previous one's reader
     // on screen.
@@ -33,6 +32,18 @@ export function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
       .catch(() => {});
     return () => { stop = true; };
   }, [wallet]);
+  return reader;
+}
+
+// Paired on another phone: this one sees only the last payout, so "connected"
+// only when that is recent — it said "Connected" for a reader dead a week.
+export const readerText = (r) => t(!r?.paired ? "today.reader.none" : r.fresh ? "today.reader.ok" : r.needsToken && !r.at ? "today.reader.other" : "today.reader.stale");
+
+// Today at a glance: what was paid, when the next reward can come, whether the
+// reader is alive, and the week — the questions behind "my reading wasn't sent".
+// `b3tr` is everything earned so far: a small line under this week's amount.
+export function TodayPanel({ b3tr, subs, wallet, onOpenReader, T }) {
+  const reader = useReader(wallet);
 
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -86,24 +97,22 @@ export function TodayPanel({ subs, wallet, setTab, onOpenReader, T }) {
             {t("today.reader")}
           </div>
           <div style={{ fontSize: FONT.sm, fontWeight: 800, marginTop: 6 }}>
-            {/* Paired on another phone: this one sees only the last payout, so "connected"
-                only when that is recent — it said "Connected" for a reader dead a week. */}
-            {!reader ? "…" : !reader.paired ? t("today.reader.none") : reader.fresh ? t("today.reader.ok") : reader.needsToken && !reader.at ? t("today.reader.other") : t("today.reader.stale")}
+            {!reader ? "…" : readerText(reader)}
           </div>
           <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 2 }}>
             {!reader?.paired ? t("today.reader.setup") : reader.at ? t("today.reader.last", { when: fmtWhen(reader.at) }) : t("today.reader.other")}
           </div>
         </button>
-        <div style={card}>
+        <div data-week style={card}>
           <div style={label}>{t("today.week")}</div>
           <div style={{ fontSize: FONT.sm, fontWeight: 800, marginTop: 6, color: T.text }}>{nf(weekB3tr)} B3TR</div>
-          <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 2 }}>{t("today.weekDays", { n: weekDays })}</div>
+          <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 2 }}>{t("today.total", { amount: nf(b3tr) })}</div>
         </div>
       </div>
 
       <div style={card}>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <span style={label}>{t("today.daily")}</span><span style={{ ...label, letterSpacing: ".4px" }}>{initials[0]} – {initials[6]}</span>
+          <span style={label}>{t("today.daily")}</span><span style={{ fontSize: FONT.xs, color: T.textSoft }}>{t("today.weekDays", { n: weekDays })}</span>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 6, alignItems: "end", height: 72, marginTop: 10 }}>
           {days.map((d, i) => (
@@ -218,7 +227,10 @@ export function LatestPayout({ T }) {
   );
 }
 
-export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onOpenReader, vote, target, T }) {
+// Today and this week. The calendar, the streak and the level are on Profile and
+// every reading is in History: they stood here as well, and Home was too busy (the
+// owner, 26 December).
+export function HomeScreen({ b3tr, subs, setTab, wallet, onOpenReader, vote, target, T }) {
   return (
     <>
       <div className="sub-header">
@@ -241,26 +253,11 @@ export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onO
         </div>
       )}
 
-      <TodayPanel subs={subs} wallet={wallet} setTab={setTab} onOpenReader={onOpenReader} T={T} />
+      <TodayPanel b3tr={b3tr} subs={subs} wallet={wallet} onOpenReader={onOpenReader} T={T} />
       {wallet && <TargetCard target={target} T={T} />}
       <LatestPayout T={T} />
-      
-      <div className="hero">
-        <div className="hero-label">{t("home.total")}</div>
-        <div className="hero-amount">{nf(b3tr)}<span>B3TR</span></div>
-        <div className="hero-usd">{walletB3tr != null ? t("home.inWallet", { amount: nf(walletB3tr) }) : ""}{NETWORK === "mainnet" ? t("home.powered") : t("home.testBeta")}</div>
-        <div className="hero-chips">
-          <div className="hchip"><div className="hchip-val">{streak}</div><div className="hchip-key">{t("home.streak")}</div></div>
-          <div className="hchip"><div className="hchip-val">{subs.length}</div><div className="hchip-key">{t("home.subs")}</div></div>
-          {/* A name, not a number: smaller, and it wraps rather than being cut off. */}
-          <div className="hchip"><div className="hchip-val" style={{fontSize:FONT.md,lineHeight:1.2,overflowWrap:"anywhere"}}>{levelName(levelFor(countReadingDays(subs)).level)}</div><div className="hchip-key">{t("home.level")}</div></div>
-        </div>
-      </div>
-
-      {/* With a single utility this whole block restates the tiles above — one card
-          reading "1 readings logged / +0.00 B3TR" next to "Submissions: 1" and
-          "Total B3TR: 0.00". A heading over one permanent item isn't navigation.
-          It comes back on its own as soon as a second meter is enabled in UTILS. */}
+      {/* With a single utility this whole block restates what is above it, and a
+          heading over one permanent item isn't navigation. It comes back on its own as soon as a second meter is enabled in UTILS. */}
       {UTILS.length > 1 && (<>
       <div className="sec"><div className="sec-line"/><div className="sec-txt">{t("home.utilities")}</div><div className="sec-line"/></div>
       <div className="util-grid">
@@ -268,7 +265,7 @@ export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onO
           const myS = subs.filter(s => s.type === u.id);
           const tot = myS.reduce((a,s) => a+(parseFloat(s.b3tr)||0), 0);
           return (
-            <div role="button" tabIndex={0} key={u.id} className="ucard" onClick={() => setTab("progress")}>
+            <div role="button" tabIndex={0} key={u.id} className="ucard" onClick={() => setTab("usage")}>
               <div className="ucard-icon" style={{background:getColorBg(u.id, T),border:`1px solid ${T[u.id+"Border"]||T.green4}`,color:T[u.id]||T.green2}}>{UTIL_ICONS[u.id]}</div>
               <div className="ucard-name">{utilName(u.id)}</div>
               <div className="ucard-reads">{t("home.readingsLogged", { n: myS.length })}</div>
@@ -279,17 +276,12 @@ export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onO
       </div>
       </>)}
 
-      <div className="sec"><div className="sec-line"/><div className="sec-txt">{t("home.activity")}</div><div className="sec-line"/></div>
-      <StreakCalendar subs={subs} T={T} />
-
-      <div className="sec"><div className="sec-line"/><div className="sec-txt">{t("home.recent")}</div><div className="sec-line"/></div>
-      {subs.slice(0,3).map(s => <HistItem key={s.id} s={s} T={T} />)}
-      {/* The full history had no way in: no nav item or link opened it. */}
-      {subs.length > 3 && (
-        <button onClick={() => setTab("history")} style={{display:"block",margin:"4px auto 12px",background:"transparent",border:"none",color:T.green3,fontSize:FONT.xs,fontWeight:700,cursor:"pointer",padding:"10px 16px"}}>
-          {t("home.seeAll", { n: subs.length })}
-        </button>
+      {subs.length > 0 && (
+        <div data-all-readings style={listCard(T)}>
+          <RowButton T={T} icon="receipt" tint="teal" label={t("pr.history")} sub={t("pr.history.sub", { n: subs.length })} onClick={() => setTab("history")} last />
+        </div>
       )}
+      {NETWORK !== "mainnet" && <div style={{ fontSize: FONT.xs, color: T.textSoft, textAlign: "center", margin: "0 14px 14px" }}>{t("home.testBeta")}</div>}
     </>
   );
 }

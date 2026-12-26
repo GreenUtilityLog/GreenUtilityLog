@@ -190,5 +190,5 @@ test("off without a key, and unless HELPDESK=on: a question costs the owner mone
 // Quoted in the rules, a button came back in English in a Dutch answer.
 test("the rules quote no button: the app's buttons are in the user's language", () => {
   assert.deepEqual(RULES.match(/"[^"]+"/g) || [], []);
-  assert.match(RULES, /meter number is changed in Profile/);
+  assert.match(RULES, /meter number is changed in Settings/);
 });

@@ -382,8 +382,9 @@ async function submitPhoto(reading, label, shown = reading, { keys = false } = {
     const c = await frame.boundingBox();
     assert.deepEqual([c.x - b.x, c.y - b.y, c.width - b.width, c.height - b.height].map(Math.round), [0, 0, -4, 4], "Shift + arrows resized it");
     await shot(`${label}-crop-keys`);
-    await page.keyboard.press("Enter"); await wait(300);
-    assert.equal(await frame.count(), 0, "Enter scans");
+    await page.keyboard.press("Enter");
+    // Until it is gone, not a fixed 300 ms: on a busy machine that was too short.
+    assert.equal(await frame.waitFor({ state: "detached", timeout: 10000 }).then(() => "gone", () => "still there"), "gone", "Enter scans");
   } else if (await scan.count()) await scan.click();
   await page.getByText(/✓ Verified|Verification failed|✓ Gecontroleerd|Controle mislukt/i).first().waitFor({ timeout: 90000 });
   await page.locator("input[inputmode=decimal]:visible").last().fill(String(reading));
@@ -400,6 +401,13 @@ async function submitPhoto(reading, label, shown = reading, { keys = false } = {
 // ── the journey ──────────────────────────────────────────────────────────────
 await page.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/`, { waitUntil: "networkidle" });
 await wait(1500);
+
+// Profile, and the pages one tap from it (the owner, 26 December: "the calmer and the
+// easier to use, the better").
+const profilePage = async (name) => {
+  await page.locator(".bnav button").nth(2).click(); await wait(600);
+  await page.locator("[data-profile-rows]").getByRole("button", { name }).click(); await wait(800);
+};
 
 await step("intro, and registering the meter", async () => {
   assert.equal(await page.evaluate(() => navigator.language), "nl-NL", "the phone is Dutch");
@@ -453,6 +461,7 @@ await step("intro, and registering the meter", async () => {
   assert.equal(await reg.count(), 0, "registration closes");
   // Straight to the photo, not to Home.
   assert.equal(await page.locator("#gul-meter-photo").count(), 1, "the meter photo is the next screen");
+  assert.equal(await page.locator("[data-dual-hint]").count(), 1, "before the first reading: what two readings on a meter mean");
 });
 
 await step("a photo reading a day after the last one pays", async () => {
@@ -572,6 +581,10 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   assert.ok(await own.isVisible(), "opened, the line about the target shows");
   assert.equal(await own.count(), 1, "the line about the target is shown");
   assert.match(await own.innerText(), /^8 kWh a day for now — your own target \(90% of your 30-day average\) starts after [67] more measured days\.$/);
+  // The meter's number is under the title, not in a card of its own; the explanation of
+  // two readings is only for a meter without a first reading (the owner, 26 December).
+  assert.match(await page.locator("[data-meter-no]").innerText(), /^Registered meter: E1000$/);
+  assert.equal(await page.locator("[data-dual-hint]").count(), 0, "a meter with a reading: no explanation of two readings");
   // Two tariff registers: the field below is their sum, worked out by the app, so it
   // says "Total reading", not "above <last reading>" (the owner, 13 December).
   const dual = page.getByRole("checkbox", { name: /My meter shows two readings/ });
@@ -639,13 +652,19 @@ await step("a meter measured far too low for a home: asked about a second regist
   assert.equal(await page.locator("[data-one-register]").count(), 0, "not for an ordinary home");
 });
 
-await step("Home, History and Progress show it", async () => {
+await step("Home, History, Profile and its pages show it", async () => {
   await page.locator(".bnav button").nth(0).click(); await wait(1200); await shot("03-home");
   assert.match(await text(), /\+\d+\.\d\d B3TR/, "today's reward on Home");
   // The app's own tiers are gone: the level that counts is the GM NFT (Profile).
   assert.doesNotMatch(await text(), /\btier\b/i, "no app tier on Home");
-  // The app's level, by readings sent in: one reading so far is the first level.
-  assert.match(await text(), /Drop \| level/i, "the level on Home");
+  // A calm Home (the owner, 26 December): everything earned is a small line under this
+  // week's amount; the calendar, the level and the loose readings are elsewhere.
+  assert.match(await page.locator("[data-week]").innerText(), /^This week\n([\d.]+) B3TR\ntotal \1$/, "this week, with the total under it");
+  assert.equal(await page.locator(".hitem, .calendar, .hero").count(), 0, "no calendar, no readings, no second total on Home");
+  await page.locator("[data-all-readings] button").click(); await wait(600);
+  assert.match(await text(), /1 total/, "every reading is one tap away");
+  assert.ok(await page.getByRole("button", { name: /^Monthly report/ }).isVisible(), "the monthly report is in History");
+  await page.locator(".bnav button").nth(0).click(); await wait(600);
   // Nobody was paid on this chain yet: no line about a latest payout.
   assert.equal(await page.locator("[data-latest-payout]").count(), 0, "no payout, no line");
   // No reader yet: Home invites one without promising "no photos" — a reader's
@@ -661,31 +680,34 @@ await step("Home, History and Progress show it", async () => {
   // heading (audit, 20 December).
   assert.equal(await page.locator("main").count(), 1, "one main landmark");
   assert.equal(await page.locator("main h1").count(), 1, "the screen's title is its h1");
-  await page.locator(".bnav button").nth(3).click(); await wait(600);
-  await page.getByRole("button", { name: /history/i }).first().click(); await wait(1200); await shot("04-history");
+  await profilePage(/^History/); await wait(400); await shot("04-history");
   assert.match(await text(), /1 total/, "one row in History");
   // The paid row is a plain link to the explorer (VeWorld ignores window.open).
   const href = await page.locator("a.hitem").first().getAttribute("href");
   assert.match(String(href), /^https:\/\/explore-testnet\.vechain\.org\/transactions\/0x\w+$/, `the row links to its transaction: ${href}`);
   assert.equal(await page.locator("a.hitem").first().getAttribute("target"), "_blank");
-  await page.locator(".bnav button").nth(2).click(); await wait(1200); await shot("05-progress");
-  assert.match(await text(), /kWh/, "Progress renders");
-  assert.match(await text(), /\d+\.\d\d B3TR earned in total/, "the total on Progress");
+  // The way back, and Profile: four buttons in the menu, where you stand on Profile.
+  await page.locator("[data-back]").click(); await wait(1200); await shot("05-profile");
+  assert.equal(await page.locator(".bnav button").count(), 4, "four buttons in the menu");
+  assert.equal(await page.locator(".bnav button.active").innerText(), "Profile", "back on Profile");
+  assert.match(await text(), /\d+\.\d\d B3TR earned/, "the total on Profile");
   // The paid reading saved energy; the app doesn't know its previous reading (only
   // the server does), so this is the saving the server paid on.
   const saved = Number((/([\d.]+) kWh \| saved/i.exec(await text()) || [])[1]);
-  assert.ok(saved > 0, `kWh saved on Progress is ${saved}, not more than 0`);
-  assert.doesNotMatch(await text(), /\btier\b/i, "no app tier on Progress");
-  assert.match(await text(), /Level Drop/, "the level on Progress");
+  assert.ok(saved > 0, `kWh saved on Profile is ${saved}, not more than 0`);
+  assert.doesNotMatch(await text(), /\btier\b/i, "no app tier on Profile");
+  assert.match(await text(), /Level Drop/, "the level on Profile");
   const toGo = /(\d+) more days with a reading to Spark · (\d+)%/.exec(await text());
   assert.ok(toGo && Number(toGo[1]) >= 1 && Number(toGo[1]) === 49, `one day so far, 49 to the next level: ${toGo?.[0]}`);
   assert.equal(await page.getByRole("progressbar", { name: "Progress to Spark" }).getAttribute("aria-valuenow"), toGo[2], "the bar matches");
-  // The GM NFT's next level and what it still costs (from the contract).
+  // The GM NFT's next level and what it still costs (from the contract), with the badges.
+  await profilePage(/^Badges/); await wait(1200);
   const gmNext = await page.locator('[data-chart="gm-next"]').innerText();
   assert.match(gmNext, /Moon → Mercury/, "the next GM level");
   assert.match(gmNext, /25,000 B3TR still needed to upgrade/, "what it still costs");
   assert.match(gmNext, /Upgrade on VeBetterDAO/, "where to upgrade");
   // Energy saved this week (the paid reading), and per month with the toggle.
+  await profilePage(/^Usage/); await shot("05a-usage");
   const per = page.locator('[data-chart="saved-per-period"]');
   const week = /This week: ([\d.]+) kWh saved · ([\d.]+) kWh a day on average \(target 8\)/.exec(await per.innerText());
   assert.ok(week && Number(week[1]) > 0, `saved this week: ${week?.[0]}`);
@@ -696,12 +718,19 @@ await step("Home, History and Progress show it", async () => {
   const cal = page.locator('[data-chart="calendar"]');
   assert.ok(await cal.locator('[data-state="paid"]').count() >= 1, "a paid day in the calendar");
   assert.match(await cal.innerText(), /1 of the last \d+ days/, "one day with a reading");
+  // The other figures are behind one row.
+  assert.equal(await page.locator('[data-chart="outlook"]').count(), 0, "the other figures are folded away");
+  const more = page.locator("[data-more] button");
+  assert.equal(await more.getAttribute("aria-expanded"), "false");
+  await more.click(); await wait(300);
+  assert.equal(await more.getAttribute("aria-expanded"), "true");
+  assert.match(await text(), /B3TR earned per week/, "B3TR per week, once opened");
   // A first day of readings: the outlook says it needs a week first.
   assert.match(await page.locator('[data-chart="outlook"]').innerText(), /After a week of readings/, "the outlook waits for a week");
 });
 
 await step("Profile shows the wallet's GM NFT", async () => {
-  await page.locator(".bnav button").nth(3).click(); await wait(2500);
+  await page.locator(".bnav button").nth(2).click(); await wait(2500);
   await shot("05b-profile-gm");
   // A badge at the bottom of the account card, upper-cased in CSS (innerText
   // returns it as shown): level name and level, with the token in its title.
@@ -872,8 +901,7 @@ await step("a photo the server took is refused as a duplicate the next time; one
 });
 
 await step("Dutch: the app, and the server's messages", async () => {
-  await page.locator(".bnav button").nth(3).click(); await wait(600);
-  await page.getByRole("button", { name: /settings/i }).first().click(); await wait(800);
+  await page.locator(".bnav button").nth(3).click(); await wait(800);
   // One dropdown with every language, like the other settings rows.
   const picker = page.locator("select[aria-label]").first();
   assert.equal(await picker.locator("option").count(), 22, "22 languages in the dropdown");
@@ -887,19 +915,42 @@ await step("Dutch: the app, and the server's messages", async () => {
   assert.equal(await picker.evaluate((el) => getComputedStyle(el).fontSize), "16px", "the select itself stays 16px");
   await shot("09b-settings-language");
   await page.locator('select[aria-label]').first().selectOption("nl"); await wait(1000);
+  // Three groups in Settings (the owner, 26 December: "a bit busy").
+  for (const gone of [/Maandrapport/, /Uitleg/]) assert.equal(await page.getByRole("button", { name: gone }).count(), 0, `${gone} isn't in Settings`);
+  assert.ok(await page.getByRole("button", { name: /^Mijn meter/ }).isVisible() && await page.getByRole("button", { name: /^Uitlezer/ }).isVisible(), "the meter and the reader");
+  assert.equal(await page.locator("main").getByRole("button", { name: /^Hulp/ }).count(), 1, "Help is in Settings");
+  // Profile: where you stand, and five rows for the longer pages.
+  await page.locator(".bnav button").nth(2).click(); await wait(800);
+  for (const row of [/^Verbruik/, /^Klassement/, /^Badges\s*\d+ van 12 verdiend/, /^Geschiedenis/, /^Nodig iemand uit/]) assert.equal(await page.locator("main").getByRole("button", { name: row }).count(), 1, `${row} on Profile`);
+  for (const gone of [/Onze impact/, /Feedback sturen/, /^Hulp/, /^Instellingen/]) assert.equal(await page.locator("main").getByRole("button", { name: gone }).count(), 0, `${gone} isn't on Profile`);
+  // A page, tapped at the bottom of Profile on a small phone, opens at its top: its
+  // title was behind the header.
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 400 }); await wait(200);
+  await page.evaluate(() => window.scrollTo(0, 9999)); await wait(200);
+  assert.ok(await page.evaluate(() => window.scrollY) > 0, "Profile is scrolled down");
+  await page.locator("main").getByRole("button", { name: /^Geschiedenis/ }).click(); await wait(400);
+  assert.equal(await page.evaluate(() => window.scrollY), 0, "the page opens at its top");
+  // The longest menu labels fit a small phone, each within its own button.
+  const cut = await page.locator(".bnav .nlabel").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.parentElement.clientWidth || e.getBoundingClientRect().height > 20).map((e) => e.textContent));
+  assert.deepEqual(cut, [], "every menu label on one line");
+  await page.setViewportSize(size);
+  await page.locator(".bnav button").nth(3).click(); await wait(600);
+  await page.locator("main").getByRole("button", { name: /^Hulp/ }).click(); await wait(800);
+  assert.ok(await page.getByRole("button", { name: /feedback/i }).count() >= 1, "feedback, in Help");
   // "Uitleg" shows the new intro again (the owner, 3 December), and Skip closes it.
-  await page.getByRole("button", { name: /Uitleg/ }).first().click(); await wait(800);
-  assert.equal(await page.locator("[data-slide]").count(), 2, "the intro, from Settings");
+  await page.getByRole("button", { name: /^Uitleg/ }).click(); await wait(800);
+  assert.equal(await page.locator("[data-slide]").count(), 2, "the intro, from Help");
   await page.getByRole("button", { name: /Overslaan/ }).first().click(); await wait(600);
   assert.equal(await page.locator("[data-slide]").count(), 0, "closed again");
   await page.locator(".bnav button").nth(0).click(); await wait(800);
-  assert.match(await text(), /VOORTGANG|Voortgang/, "the menu is Dutch");
+  assert.match(await page.locator(".bnav").innerText(), /instellingen/i, "the menu is Dutch");
   // The GM badge on Profile, in Dutch too: the level's name and the level line.
-  await page.locator(".bnav button").nth(3).click(); await wait(1500);
+  await page.locator(".bnav button").nth(2).click(); await wait(1500);
   await shot("10-nl-profile");
   const prof = await text();
   assert.match(prof, /GM Maan · Niveau 2 van 10/i, "the GM badge is Dutch");
-  assert.match(prof, /niveau druppel/i, "the app's level badge, in Dutch");
+  assert.match(prof, /niveau druppel/i, "the app's level, in Dutch");
   // No app tier badge ("Niveau Maan") next to the GM level, and no English left over.
   assert.doesNotMatch(prof, /niveau maan/i, "no app tier badge on Profile");
   assert.doesNotMatch(prof, /\bmoon\b/i, "no English level name on Profile");
@@ -1004,7 +1055,7 @@ await step("the AI helpdesk, only with HELPDESK=on: \"Explain this\", a question
   }
 });
 
-await step("Progress with three weeks of readings: outlook and calendar", async () => {
+await step("Profile with three weeks of readings: outlook and calendar", async () => {
   // Three weeks of earlier readings, one a day, each saving 3 kWh and paying 1 B3TR,
   // as the app keeps them on the phone.
   const DAY = 86400000, now = Date.now();
@@ -1016,9 +1067,25 @@ await step("Progress with three weeks of readings: outlook and calendar", async 
   await page.evaluate(([key, add]) => { const cur = JSON.parse(localStorage.getItem(key) || "[]"); localStorage.setItem(key, JSON.stringify([...cur, ...add])); }, [`greenlog_subs_${ADDR.toLowerCase()}`, rows]);
   await page.reload({ waitUntil: "networkidle" }); await wait(1500);
   await page.locator(".bnav button").nth(2).click(); await wait(1500);
-  await shot("11-nl-progress-history");
+  await shot("11-nl-profile-history");
+  // Next goals are what is still ahead: 22 days in a row is past the 20-day goal, so
+  // the closest badge takes its place.
+  const goals = await page.locator("[data-goals]").innerText();
+  assert.doesNotMatch(goals, /dagen op rij|✓/, `no goal already reached: ${goals}`);
+  assert.match(goals, /Top 3[\s\S]*Honderdclub[\s\S]*100 kg CO₂ vermeden\n\d+ \/ 100$/, "three goals, the last one the closest badge");
+  // The Top 3 goal says something when there is no ranking, not a bare dash.
+  assert.doesNotMatch(await text(), /Top 3 \| —/, "no bare dash at Top 3");
+  // 22 days with a reading now (21 earlier ones and today, which has several
+  // readings but counts once): still the first level, 28 days short of Spark (50).
+  assert.match(await text(), /Niveau Druppel/, "the level follows the days");
+  assert.match(await text(), /nog 28 dagen met een stand tot Vonk/, "days, not readings, count");
+  // Dutch writes decimals with a comma (27,0 kg).
+  const co2Tile = Number(((/([\d.,]+) kg\s*\|?\s*CO₂ vermeden/i.exec(await text()) || [])[1] || "").replace(",", "."));
+
+  await profilePage(/^Verbruik/);
   await page.locator('[data-chart="saved-per-period"]').scrollIntoViewIfNeeded(); await wait(300);
   await shot("11b-nl-saved-calendar");
+  await page.locator("[data-more] button").click(); await wait(300);
   await page.locator('[data-chart="outlook"]').scrollIntoViewIfNeeded(); await wait(300);
   await shot("11c-nl-outlook");
   // 21 days × 3 kWh (+ today's) over ~21 days: about 3 kWh a day, ±1,100 a year;
@@ -1035,18 +1102,20 @@ await step("Progress with three weeks of readings: outlook and calendar", async 
   const barLabels = await usage.locator(":scope > div").nth(2).locator(":scope > div").allInnerTexts();
   assert.ok(barLabels.length >= 3, `bars: ${barLabels.join(", ")}`);
   assert.equal(new Set(barLabels).size, barLabels.length, `each bar its own label: ${barLabels.join(", ")}`);
-  // The Top 3 goal says something when there is no ranking, not a bare dash.
-  assert.doesNotMatch(await text(), /Top 3 \| —/, "no bare dash at Top 3");
-  // 22 days with a reading now (21 earlier ones and today, which has several
-  // readings but counts once): still the first level, 28 days short of Spark (50).
-  assert.match(await text(), /Niveau Druppel/, "the level follows the days");
-  assert.match(await text(), /nog 28 dagen met een stand tot Vonk/, "days, not readings, count");
+  // The target line is on the bars' own scale: it stood too high, and a day over the
+  // target ended below it (26 December).
+  const scale = await usage.locator("[data-target-line]").evaluate((l) => {
+    const box = l.parentElement.getBoundingClientRect(), bars = [...l.parentElement.querySelectorAll("[data-bar-label]")];
+    const v = (b) => Number(/: ([\d.,]+) /.exec(b.title)[1].replace(",", "."));
+    const b = bars.sort((x, y) => v(y) - v(x))[0];
+    return { line: box.bottom - l.getBoundingClientRect().bottom, want: (8 * b.getBoundingClientRect().height) / v(b), v: v(b) };
+  });
+  assert.ok(scale.v > 0 && Math.abs(scale.line - scale.want) < 1.5, `the target line at 8 kWh: ${JSON.stringify(scale)}`);
+
+  await profilePage(/^Badges/); await wait(1200);
   assert.match(await page.locator('[data-chart="gm-next"]').innerText(), /nog 25\.000 B3TR nodig om te upgraden/, "the GM cost, in Dutch");
 
   // Badges: twelve, the earned ones counted, and how far each locked one is.
-  // Dutch writes decimals with a comma (27,0 kg).
-  const co2Tile = Number(((/([\d.,]+) kg\s*\|?\s*CO₂ vermeden/i.exec(await text()) || [])[1] || "").replace(",", "."));
-  await page.getByRole("tab", { name: "Badges" }).click(); await wait(500);
   await page.locator('[data-badges="count"]').scrollIntoViewIfNeeded(); await shot("11d-nl-badges");
   const badge = (id) => page.locator(`[data-badge="${id}"]`);
   assert.equal(await page.locator("[data-badge]").count(), 12, "twelve badges");
@@ -1061,7 +1130,7 @@ await step("Progress with three weeks of readings: outlook and calendar", async 
   assert.match(await badge("kinds").innerText(), /Alleskunner[\s\S]*1 \/ 3/, "one kind of meter so far");
   const n100 = Number((/(\d+) \/ 100/.exec(await badge("100sub").innerText()) || [])[1]);
   assert.ok(n100 >= 22 && n100 < 100, `readings towards a hundred: ${n100}`);
-  // The climate badge counts the same CO₂ as the tile above it.
+  // The climate badge counts the same CO₂ as the tile on Profile.
   const kg = Number((/(\d+) \/ 100/.exec(await badge("co2").innerText()) || [])[1]);
   assert.ok(co2Tile >= 25, `CO₂ tile: ${co2Tile} kg`);
   assert.equal(kg, Math.floor(co2Tile), `the badge (${kg} kg) is the tile's number (${co2Tile} kg)`);
@@ -1070,8 +1139,7 @@ await step("Progress with three weeks of readings: outlook and calendar", async 
   // History: each payout with the period it covers and the use per day over it.
   // Without the period a smaller number that paid less looked wrong (the owner,
   // 28 November: 2.56 kWh paid less than 2.68 kWh, over 24 h against 28 h).
-  await page.locator(".bnav button").nth(3).click(); await wait(600);
-  await page.getByRole("button", { name: /geschiedenis/i }).first().click(); await wait(1200);
+  await profilePage(/^Geschiedenis/); await wait(400);
   await shot("11e-nl-history-span");
   const hist = await text();
   assert.match(hist, /5,00 kWh · 24 u/, "the period next to the usage (a day: in hours)");
@@ -1087,16 +1155,15 @@ await step("Italian: a language in its own file, fetched when picked and after a
   const onRequest = (r) => { if (r.url().startsWith(API)) langHeaders.push(r.headers()["x-gul-lang"]); };
   page.on("response", onResponse); page.on("request", onRequest);
   try {
-    await page.locator(".bnav button").nth(3).click(); await wait(600);
-    await page.getByRole("button", { name: /Instellingen/ }).first().click(); await wait(800);
+    await page.locator(".bnav button").nth(3).click(); await wait(800);
     assert.equal(files.length, 0, "not fetched before it is picked");
     await page.locator('select[aria-label]').first().selectOption("it"); await wait(1500);
     assert.equal(files.length, 1, "the Italian file was fetched once");
     assert.equal(await page.evaluate(() => document.documentElement.lang), "it");
-    assert.match(await page.locator(".bnav").innerText(), re(IT.texts["nav.progress"]), "the menu is Italian");
+    assert.match(await page.locator(".bnav").innerText(), re(IT.texts["pr.settings"]), "the menu is Italian");
     // After a reload the app opens in Italian straight away (main.jsx waits for the file).
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
-    assert.match(await page.locator(".bnav").innerText(), re(IT.texts["nav.progress"]), "still Italian after a reload");
+    assert.match(await page.locator(".bnav").innerText(), re(IT.texts["pr.settings"]), "still Italian after a reload");
     assert.equal(await page.evaluate(() => document.documentElement.lang), "it");
     await shot("12-it-home");
     // Help and FAQ in Italian.
@@ -1116,10 +1183,9 @@ await step("Italian: a language in its own file, fetched when picked and after a
     assert.equal(pb.error, IT_SERVER["invalid wallet address"], "a server message in Italian");
     assert.equal(pb.errorEn, "invalid wallet address");
     // Back to Dutch for the rest of the journey: a built-in language again, at once.
-    await page.locator(".bnav button").nth(3).click(); await wait(600);
-    await page.getByRole("button", { name: re(IT.texts["pr.settings"]) }).first().click(); await wait(800);
+    await page.locator(".bnav button").nth(3).click(); await wait(800);
     await page.locator('select[aria-label]').first().selectOption("nl"); await wait(800);
-    assert.match(await page.locator(".bnav").innerText(), /VOORTGANG|Voortgang/, "Dutch again");
+    assert.match(await page.locator(".bnav").innerText(), /instellingen/i, "Dutch again");
     await page.locator(".bnav button").nth(0).click(); await wait(500);
   } finally { page.off("response", onResponse); page.off("request", onRequest); }
 });
@@ -1305,9 +1371,12 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     await shot("13b-latest-payout");
     assert.equal(await live.getAttribute("data-latest-payout"), "fresh");
     assert.equal((await live.innerText()).trim(), "Net uitbetaald aan een huishouden +1,50 B3TR · nu");
+    // Profile's row says the place; the page behind it has the list.
     await page.locator(".bnav button").nth(2).click(); await wait(2500);
-    const top = page.locator('[data-board="top"]');
-    await top.waitFor({ timeout: 10000 });
+    assert.match(await page.locator("[data-profile-rows]").getByRole("button", { name: /^Klassement/ }).innerText(), /Plek \d van \d/, "your place, on Profile");
+    await profilePage(/^Klassement/);
+    const top = page.locator("main");
+    await top.getByRole("button", { name: "Deze week" }).waitFor({ timeout: 10000 });
     await shot("13c-board-week");
     // This week (the default): the newcomer first, the long-timer not in it, this wallet at 0.
     assert.equal(await top.getByRole("button", { name: "Deze week" }).getAttribute("aria-pressed"), "true", "this week by default");
@@ -1317,25 +1386,13 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     const thisWeek = yesterday >= weekStartOf(now) ? "3,00" : "1,50";
     assert.match(rows, new RegExp(`0xbbbb.*${thisWeek}`), `the newcomer leads this week with ${thisWeek}: ${rows}`);
     assert.doesNotMatch(rows, /0xaaaa/, "no payout this week: not on this week's board");
-    assert.match(rows, / 2 /, "the newcomer's 2-day streak");
+    assert.match(rows, /2 dagen op rij/, "the newcomer's 2-day streak");
     // All time: the long-timer first.
     await top.getByRole("button", { name: "Altijd" }).click(); await wait(400);
     await shot("13d-board-all");
     rows = (await top.innerText()).split("\n").join(" | ");
     assert.match(rows, /\b1[\s|]*0xaaaa[^B]*40,00/, `all time: the long-timer first: ${rows}`);
-    // "Full leaderboard" opens the list AND brings it into view: it used to switch
-    // a tab far below the screen, so on a phone nothing seemed to happen.
-    await page.evaluate(() => window.scrollTo(0, 0)); await wait(200);
-    await top.getByRole("button", { name: /Volledig klassement/ }).click(); await wait(1200);
-    const boardTab = page.getByRole("tab", { name: "Klassement" });
-    assert.equal(await boardTab.getAttribute("aria-selected"), "true", "the full list is open");
-    const box = await boardTab.boundingBox(), vh = page.viewportSize().height;
-    assert.ok(box && box.y >= 0 && box.y + box.height <= vh, `the full list is on screen: ${JSON.stringify(box)} of ${vh}`);
-    // The full list follows the same switch, and names the streak.
-    await boardTab.click(); await wait(400);
-    assert.match(await text(), /2 dagen op rij/, "the streak in the full list");
-    // The impact page (4 December), from Profile: the same payouts, added up.
-    await page.locator(".bnav button").nth(3).click(); await wait(600);
+    // The impact page (4 December), under the leaderboard: the same payouts, added up.
     await page.getByRole("button", { name: /Onze impact/ }).click();
     const imp = page.locator("[data-impact-page]");
     await imp.locator('[data-impact="households"]').waitFor({ timeout: 10000 });
@@ -1357,7 +1414,7 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
 });
 
 await step("invite links: Profile shares this wallet's link; a link's code goes to the server, then off the phone", async () => {
-  await page.locator(".bnav button").nth(3).click(); await wait(600);
+  await page.locator(".bnav button").nth(2).click(); await wait(600);
   const invite = page.getByRole("button", { name: /Nodig iemand uit/ });
   // The link is in view, whatever the browser does with its share window, and copied.
   await page.evaluate(() => {
@@ -1404,8 +1461,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     await up(`http://127.0.0.1:${API_PORT}/health`);
   };
   const openAdmin = async () => {
-    await page.locator(".bnav button").nth(3).click(); await wait(600);
-    await page.getByRole("button", { name: /settings|instellingen/i }).first().click(); await wait(800);
+    await page.locator(".bnav button").nth(3).click(); await wait(800);
     await page.getByRole("button", { name: /Adminpaneel/i }).first().click(); await wait(2500);
   };
   const calls = (path) => api.filter((c) => c.path === path);
@@ -1705,7 +1761,7 @@ await step("mainnet rule: VeBetterDAO's member check and the Passport", async ()
     seenDelayMs = 2500;
     await page.reload({ waitUntil: "domcontentloaded" }); await wait(1200);
     assert.equal(await page.locator('[data-gate="checking"]').count(), 1, "checking access while the server answers");
-    assert.equal(await page.locator(".hero-amount").count(), 0, "the app isn't open meanwhile");
+    assert.equal(await page.locator("[data-week]").count(), 0, "the app isn't open meanwhile");
     await wait(3500);
     seenDelayMs = 0;
     // From here on as someone who connects for the first time, without a meter: whether
@@ -1786,7 +1842,7 @@ await step("mainnet rule: VeBetterDAO's member check and the Passport", async ()
     await page.evaluate((all) => { for (const [k, v] of Object.entries(all)) localStorage.setItem(k, v); }, kept);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     assert.equal(await onboard.count(), 0, "a registered meter isn't asked for again");
-    assert.equal(await page.locator(".hero-amount").count(), 1, "the app is open: Home shows the B3TR total");
+    assert.equal(await page.locator("[data-week]").count(), 1, "the app is open: Home shows this week and the total");
   } finally { node.close(); seenDown = false; seenDelayMs = 0; noMeterKnown = false; }
 });
 
@@ -1837,7 +1893,7 @@ await step("go-live: the same phone on the mainnet app, everything carried over"
     const t = await text();
     // No intro, no registration, still in Dutch: the app opens on Home.
     assert.equal(await page.locator("[data-register]").count(), 0, "no new registration");
-    assert.equal(await page.locator(".hero-amount").count(), 1, "Home is open");
+    assert.equal(await page.locator("[data-week]").count(), 1, "Home is open");
     assert.equal(await page.evaluate(() => document.documentElement.lang), "nl", "the language came along");
     assert.doesNotMatch(t, /TESTNET/, "the mainnet build");
     // The reader: the token installed on testnet sends to mainnet as it is, and the app

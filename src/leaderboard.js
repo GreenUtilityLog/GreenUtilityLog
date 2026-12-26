@@ -81,7 +81,7 @@ async function bestBlockNumber(node, signal) {
   return n;
 }
 
-// The leaderboard is read on Home, on Progress and in admin, and each read is up to
+// The leaderboard is read on Home, on Profile and in admin, and each read is up to
 // 40 requests to the node. One read serves them all for LEADERBOARD_TTL_MS.
 const LEADERBOARD_TTL_MS = 2 * 60 * 1000;
 const leaderboardCache = new Map(); // key -> { at, promise }
@@ -364,23 +364,6 @@ export async function fetchPoolBalance({ node, contract, appId, signal } = {}) {
     return { ok: true, b3tr: Number(wei / 10n ** 14n) / 1e4 }; // wei -> B3TR, 4-decimal safe
   } catch {
     return { ok: false, b3tr: 0 };
-  }
-}
-
-// ── A wallet's actual B3TR balance ───────────────────────────────────────────
-// What the wallet holds right now (all apps, minus anything spent) — distinct from
-// "earned here", which is summed from this app's payout history.
-const BALANCE_OF_FN = { name: "balanceOf", type: "function", stateMutability: "view", inputs: [{ name: "account", type: "address" }], outputs: [{ name: "", type: "uint256" }] };
-
-export async function fetchTokenBalance({ node, token, address, signal } = {}) {
-  if (!node || !token || !/^0x[0-9a-fA-F]{40}$/.test(address || "")) return null;
-  try {
-    const out = await callView(node, token, BALANCE_OF_FN, [address], signal);
-    if (out == null) return null;
-    const v = Array.isArray(out) ? out[0] : (typeof out === "object" ? Object.values(out)[0] : out);
-    return Number(BigInt(v) / 10n ** 14n) / 1e4;
-  } catch {
-    return null;
   }
 }
 
