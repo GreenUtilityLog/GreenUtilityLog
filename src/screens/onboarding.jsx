@@ -1,4 +1,4 @@
-import { GM_PAGE, SOLAR_UTILS, UTIL_ICONS, saveBaselines, saveMeters, useDialog, utilName } from "../App.jsx";
+import { GM_PAGE, SOLAR_UTILS, UTIL_ICONS, saveBaselines, saveMeters, useDialog, utilName, IS_MOBILE } from "../App.jsx";
 import { normDecimal } from "../lib/format.js";
 import { UTILS } from "../lib/rules.js";
 import { getLang, t } from "../i18n.js";
@@ -7,7 +7,10 @@ import { LogoTile, PiItem } from "./ui.jsx";
 import { useEffect, useRef, useState } from "react";
 import { COLOR, DARK, FONT } from "../theme.js";
 
-export function IntroScreen({ onStart }) {
+// `onConnect`: opens the wallet dialog; given when no wallet is connected yet. The last
+// slide's button then connects right away (the owner, 26 December) instead of leading to
+// a second screen with the same button; that screen is what is left when the dialog is closed.
+export function IntroScreen({ onStart, onConnect }) {
   const main = NETWORK === "mainnet";
   // What it takes before the steps, whose first one is the wallet (the owner, 26 December).
   const slides = ["about", ...(main ? ["members"] : []), "how"];
@@ -109,9 +112,10 @@ export function IntroScreen({ onStart }) {
             />
           ))}
         </div>
-        <button className="intro-btn" onClick={() => (isLast ? onStart() : go(slide + 1))} style={{ marginTop: 0, maxWidth: "none", width: "100%" }}>
-          {isLast ? t("intro.go") : t("intro.cont")}
+        <button className="intro-btn" onClick={() => { if (!isLast) { go(slide + 1); return; } onStart(); onConnect?.(); }} style={{ marginTop: 0, maxWidth: "none", width: "100%" }}>
+          {!isLast ? t("intro.cont") : onConnect ? t("gate.button") : t("intro.go")}
         </button>
+        {isLast && onConnect && <p data-pick className="pi-note" style={{textAlign:"center",margin:"12px 0 0"}}>{IS_MOBILE ? t("gate.pick.mobile") : t("gate.pick.desktop")}</p>}
       </div>
     </div>
   );
