@@ -653,6 +653,14 @@ await step("a meter measured far too low for a home: asked about a second regist
 });
 
 await step("Home, History, Profile and its pages show it", async () => {
+  // Opening the app asks the server about this wallet once, with its meter: it used to
+  // ask twice, the first time without one.
+  const asked = [];
+  const onAsk = (r) => { if (r.method() === "POST" && r.url().endsWith("/wallet/seen")) asked.push(JSON.parse(r.postData() || "{}").meters); };
+  page.on("request", onAsk);
+  await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+  page.off("request", onAsk);
+  assert.deepEqual(asked, [["electric:E1000"]], "one question at the start, with the meter");
   await page.locator(".bnav button").nth(0).click(); await wait(1200); await shot("03-home");
   assert.match(await text(), /\+\d+\.\d\d B3TR/, "today's reward on Home");
   // The app's own tiers are gone: the level that counts is the GM NFT (Profile).
@@ -1546,7 +1554,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.match(await page.locator('[data-funnel="total"]').innerText(), new RegExp(`${rows} wallets in totaal`), "the total is every wallet in the list");
     assert.match(await page.locator('[data-funnel="blocked"]').innerText(), /1/, "one wallet turned away");
     // The grant milestones: active wallets, retention, and the net saving (11 December).
-    assert.match(await page.locator("[data-activity]").innerText(), /📈 \d+ actief \(30 dagen\) · behouden 30 d: – · 90 d: – · netto bespaard -?[\d.]+ kWh over \d+ standen/, "active wallets and the net saving");
+    assert.match(await page.locator("[data-activity]").innerText(), /^\s*\d+ actief \(30 dagen\) · behouden 30 d: – · 90 d: – · netto bespaard -?[\d.]+ kWh over \d+ standen/, "active wallets and the net saving");
     assert.equal(await page.locator(`[data-wallet-row="${BLOCKED}"] [data-stage="blocked"]`).count(), 1);
     // A tap opens its dropdown, with the reason; another tap closes it.
     await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
@@ -1583,12 +1591,22 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.equal(calls("/admin/session").length, sessionsBefore, "no new signature for photos");
     await page.locator(`[data-dropdown="${TYPED}"] [data-open-wallet]`).click(); await wait(1200);
     assert.match(await text(), /Walletdetails/, "the full wallet screen");
+    // What the admin can do is folded, one open at a time (the owner, 26 December); with
+    // the session, opening Rol or Meldingen loads it without a signature.
+    const tool = (id) => page.locator(`[data-wallet-tool="${id}"]`);
+    assert.equal(await page.locator('[data-wallet-tool][aria-expanded="true"]').count(), 0, "all folded at first");
+    await tool("role").click(); await page.getByRole("radiogroup", { name: "Rol" }).waitFor({ timeout: 5000 });
+    await tool("flags").click(); await page.getByText(/foto zonder EXIF-opnamedatum/).first().waitFor({ timeout: 5000 });
+    assert.equal(await page.locator('[data-wallet-tool][aria-expanded="true"]').count(), 1, "one open at a time");
+    await tool("actions").click(); await page.getByRole("button", { name: "Wallet blokkeren" }).waitFor({ timeout: 5000 });
+    assert.equal(calls("/admin/session").length, sessionsBefore, "no new signature for opening them");
+    await shot("13j-admin-wallet");
     await page.getByRole("button", { name: "←" }).first().click(); await wait(600);
     // Every flag in one list on top (the owner, 2 December: "which three admin
-    // flags?"); a tap on one opens that wallet's line, which carries ⚑ too.
+    // flags?"); a tap on one opens that wallet's line, which carries the flag too.
     const summary = page.locator("[data-flags-summary]");
-    assert.match(await summary.innerText(), /⚑ \d+ melding(en)? om te bekijken/, "the flags on top");
-    assert.ok(await page.locator(`[data-wallet-row="${TYPED}"] [data-flag-badge]`).count() === 1, "⚑ on the flagged wallet's line");
+    assert.match(await summary.innerText(), /^\s*\d+ melding(en)? om te bekijken/, "the flags on top");
+    assert.ok(await page.locator(`[data-wallet-row="${TYPED}"] [data-flag-badge]`).count() === 1, "a flag on the flagged wallet's line");
     await page.locator("[data-flags-toggle]").click(); await wait(300);
     await shot("13g-admin-flags");
     const item = page.locator(`[data-flag-item="${TYPED}"]`);

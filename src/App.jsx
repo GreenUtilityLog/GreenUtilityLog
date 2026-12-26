@@ -1409,6 +1409,12 @@ export const ICONS = {
   copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4V4h11v1" /></>,
   phone: <><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></>,
   planet: <><circle cx="12" cy="12" r="5" /><path d="M16.5 8.5c3-1 5-1 5.5 0 .8 1.7-3.5 4.7-9 6.7s-10.2 2.3-10.9.7c-.4-1 1-2.6 3.5-4.2" /></>,
+  flag: <><path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" /></>,
+  refresh: <><path d="M20 11a8 8 0 1 0-2 6" /><path d="M20 4v7h-7" /></>,
+  users: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c1.2-4 11.8-4 13 0" /><path d="M16 5a3.5 3.5 0 0 1 0 6.6M18 15c1.8.5 3 2 3.5 4" /></>,
+  ban: <><circle cx="12" cy="12" r="9" /><path d="M5.7 5.7l12.6 12.6" /></>,
+  search: <><circle cx="11" cy="11" r="7" /><path d="M16 16l5 5" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
   sliders: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
   vote: <><path d="M4 13v7h16v-7" /><path d="M8 13l2-9h7l-1.5 9M7 13h10M11 8l1.5 1.5L15 7" /></>,
   bulb: <><path d="M9 17c0-2-3-3.5-3-7a6 6 0 0 1 12 0c0 3.5-3 5-3 7z" /><path d="M10 21h4" /></>,
@@ -1755,7 +1761,9 @@ export default function App() {
     const list = Object.entries(meters || {}).filter(([, v]) => String(v || "").trim()).map(([k, v]) => `${k}:${v}`);
     // The phone's install id: the server gives this wallet's last recorded readings
     // only to a phone it was paid on before (they take no signature to ask for).
-    deviceInfo().catch(() => null).then((device) => fetchT(`${REWARD_API.replace(/\/$/, "")}/wallet/seen`, {
+    // After a moment: at the start the meters are read from the phone just after the
+    // wallet is known, so this ran twice and the first call went out without a meter.
+    const send = setTimeout(() => deviceInfo().catch(() => null).then((device) => fetchT(`${REWARD_API.replace(/\/$/, "")}/wallet/seen`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ address: wallet, meters: list, ...(device ? { device } : {}), ...(pendingRef() ? { ref: pendingRef() } : {}) }),
     }))
@@ -1794,8 +1802,8 @@ export default function App() {
         setRefCode(/^[0-9a-f]{10}$/.test(d.refCode || "") ? { wallet, code: d.refCode } : null);
         setVoteInfo(d.vote && typeof d.vote === "object" && d.vote.round != null ? { wallet, round: String(d.vote.round), voted: d.vote.voted === true ? true : d.vote.voted === false ? false : null } : null);
       })
-      .catch(() => { if (!cancelled) setPassInfo(p => ({ ...p, loaded: true, failed: !p.cached && p.failed !== false })); });
-    return () => { cancelled = true; };
+      .catch(() => { if (!cancelled) setPassInfo(p => ({ ...p, loaded: true, failed: !p.cached && p.failed !== false })); }), 50);
+    return () => { cancelled = true; clearTimeout(send); };
   }, [wallet, meters, seenTick]);
   const { open: openWalletModal } = useWalletModal();
   const openConnectModal = () => openWalletModal();
@@ -1826,8 +1834,6 @@ export default function App() {
   const [busy, setBusy]             = useState(false);
   const [toast, setToast]           = useState(null);
   const [b3tr, setB3tr]             = useState(0);     // real balance loads from chain/local on connect
-  // What the wallet actually holds (B3TR.balanceOf) — shown beside "earned here",
-  // which only counts this app's payouts. null = not read (yet).
   // This week's reward scale from the backend (/health → rewardBudget.factor): 1 =
   // full rates; lower when the weekly B3TR has to stretch over more claims.
   const [rewardFactor, setRewardFactor] = useState(1);

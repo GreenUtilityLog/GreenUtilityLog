@@ -1,8 +1,8 @@
 // The app draws its own icons (ICONS in src/App.jsx); a loose emoji looks different on
 // every phone and off next to them. Only two places keep one: a message that pops up
 // starts with a sign that says what kind it is (showToast draws the icon for it), and the
-// picture someone picks for their profile. The admin panel (Dutch, the team only) isn't
-// part of this.
+// picture someone picks for their profile. The admin panel follows the same rule (26
+// December); its actions return their pop-up message (run(…, () => "✅ …")).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -32,12 +32,15 @@ test("no emoji in the app's texts, in any language", async () => {
   assert.deepEqual(bad, []);
 });
 
+// The start of a message an admin action returns: that one may keep its sign.
+const popUp = (l) => l.replace(new RegExp(`(=> |return )(["\`])${EMOJI.source}`, "gu"), "$1$2");
+
 test("no emoji in the screens themselves", () => {
   const SRC = new URL("../../src/", import.meta.url);
-  const files = readdirSync(SRC, { recursive: true }).map(String).filter((f) => f.endsWith(".jsx") && f !== "admin.jsx");
+  const files = readdirSync(SRC, { recursive: true }).map(String).filter((f) => f.endsWith(".jsx"));
   const bad = files.flatMap((f) => readFileSync(new URL(f, SRC), "utf8").replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, "")).split("\n")
     .map((l, i) => [i + 1, l.replace(/(^|\s)\/\/.*/, "")])
-    .filter(([, l]) => EMOJI.test(l) && !/showToast\(|\.test\(raw\)|AVATARS =/.test(l))
+    .filter(([, l]) => EMOJI.test(popUp(l)) && !/showToast\(|onToast\?\.\(|\.test\(raw\)|AVATARS =/.test(l))
     .map(([n, l]) => `${f}:${n} ${l.trim().slice(0, 100)}`));
   assert.deepEqual(bad, []);
 });

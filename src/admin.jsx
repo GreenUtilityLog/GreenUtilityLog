@@ -7,11 +7,16 @@ import { fetchOnChainLeaderboard, fetchWalletHistory, fetchPoolBalance, fetchDia
 import { ACTIVE_NODE, CONTRACTS, VEBETTER_APP_ID, NETWORK_LABEL, EXPLORER, OVERLAY_INSET, UTIL_ICONS, getColorBg, fetchT, useDialog } from "./App.jsx";
 import { fmtDay, normDecimal, shortAddr } from "./lib/format.js";
 import { UTILS } from "./lib/rules.js";
-import { COLOR, FONT } from "./theme.js";
+import { Icon } from "./screens/ui.jsx";
+import { COLOR, DARK, FONT } from "./theme.js";
 
 // A reading typed in: an empty field is not 0 (Number("") is 0, and "Set" with an
 // emptied field used to set a meter's starting point to 0).
 // Utility names in Dutch: UTILS (App.jsx) labels them in English, and rows carry the id.
+// The app's own line icon in a line of text (ICONS in App.jsx), in the text's colour.
+const Em = ({ n, size = 14, color }) => <span style={{ display: "inline-block", verticalAlign: "-0.18em" }}><Icon name={n} size={size} color={color} /></span>;
+// The warning colour: the light screen's brown was hard to read on the dark one.
+const warnOf = (T) => (T === DARK ? T.electric : COLOR.warn);
 const UTIL_NL = { electric: "Elektriciteit", gas: "Gas", water: "Water", solar: "Zonne-energie" };
 const utilName = (id, fallback = id) => UTIL_NL[id] || fallback;
 
@@ -27,53 +32,47 @@ const isReading = (v) => String(v ?? "").trim() !== "" && Number.isFinite(Number
 // those checks false-positive on real phone photos, so they never hold a reward.
 // This is the list that makes the word "noted" mean something: without it the app
 // was telling users their submission was flagged while nothing was recorded.
-function FlaggedPanel({ T, address, onAdminApi }) {
+function FlaggedPanel({ T, address, readApi, auto }) {
   const [state, setState] = useState({ status: "idle" });
 
-  const load = async () => {
+  const load = async (opts) => {
     setState({ status: "loading" });
     try {
-      const d = await onAdminApi("/admin/flags", { targetWallet: address });
+      const d = await readApi("/admin/flags", { targetWallet: address }, opts);
       setState({ status: "live", flags: d.flags || [] });
     } catch (e) {
-      setState({ status: "error", error: e?.message || "verzoek mislukt" });
+      setState(e?.needsSession ? { status: "idle" } : { status: "error", error: e?.message || "verzoek mislukt" });
     }
   };
 
+  useEffect(() => { if (auto) load({ sign: false }); }, []);
+
   const mono = "'SF Mono',Menlo,'Courier New',monospace";
-  const box = { marginTop: 16, padding: 12, background: T.bgAlt, border: `1px solid ${T.border}`, borderRadius: 10 };
-  const head = { fontSize: FONT.xs, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".8px", color: T.textSoft, marginBottom: 10 };
   const btn = { background: "transparent", border: `1px solid ${T.border}`, borderRadius: 6, padding: "9px 12px", fontWeight: 700, fontSize: FONT.xs, color: T.textMid, cursor: "pointer" };
 
   if (state.status === "idle") {
     return (
-      <div style={box}>
-        <div style={head}>⚑ Meldingen</div>
+      <div>
         <div style={{ fontSize:FONT.xs, color: T.textSoft, lineHeight: 1.6, marginBottom: 10 }}>
           Dingen om naar te kijken: een foto die de controles niet konden bevestigen, een walletcontrole, een uitbetaling die niet is vastgelegd, een verplaatst startpunt. Niets hiervan is tegengehouden.
         </div>
-        <button onClick={load} style={btn}>⚠️ Toon voor deze wallet</button>
+        <button onClick={() => load()} style={btn}>Bekijken</button>
       </div>
     );
   }
-  if (state.status === "loading") return <div style={box}><div style={head}>⚑ Meldingen</div><div style={{ fontSize: FONT.xs, color: T.textSoft }}>Laden…</div></div>;
+  if (state.status === "loading") return <div><div style={{ fontSize: FONT.xs, color: T.textSoft }}>Laden…</div></div>;
   if (state.status === "error") {
     return (
-      <div style={box}>
-        <div style={head}>⚑ Meldingen</div>
-        <div style={{ fontSize: FONT.xs, color: T.text, marginBottom: 10 }}>⚠️ {state.error}</div>
-        <button onClick={load} style={btn}>Opnieuw proberen</button>
+      <div>
+        <div style={{ fontSize: FONT.xs, color: T.text, marginBottom: 10 }}><Em n="alert" /> {state.error}</div>
+        <button onClick={() => load()} style={btn}>Opnieuw proberen</button>
       </div>
     );
   }
 
   const flags = state.flags || [];
   return (
-    <div style={box}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={head}>⚑ Meldingen ({flags.length})</div>
-        <button onClick={load} style={{ background: "transparent", border: "none", fontSize: FONT.xs, color: T.textSoft, cursor: "pointer" }}>↻</button>
-      </div>
+    <div>
       {flags.length === 0 ? (
         <div style={{ fontSize: FONT.xs, color: T.textSoft, lineHeight: 1.6 }}>Geen voor deze wallet.</div>
       ) : flags.map((f) => (
@@ -117,8 +116,8 @@ function AccessModePanel({ T, onAdminApi, onToast }) {
     try {
       const d = await onAdminApi("/admin/access", { mode: m });
       setMode(d.access);
-      onToast?.(d.access === "gm" ? "🪐 Alleen wallets met een GM NFT en een Passport kunnen deze versie nu gebruiken"
-        : d.access === "roles" ? "🔒 Alleen wallets met een rol kunnen deze versie nu gebruiken" : "🔓 Iedereen kan deze versie nu gebruiken");
+      onToast?.(d.access === "gm" ? "Alleen wallets met een GM NFT en een Passport kunnen deze versie nu gebruiken"
+        : d.access === "roles" ? "Alleen wallets met een rol kunnen deze versie nu gebruiken" : "Iedereen kan deze versie nu gebruiken");
     } catch (e) {
       onToast?.(`❌ ${e?.message || "toegang kon niet worden gewijzigd"}`);
     } finally { setBusy(""); }
@@ -136,7 +135,7 @@ function AccessModePanel({ T, onAdminApi, onToast }) {
   return (
     <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"11px 12px",marginBottom:12}}>
       <div style={{fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px",color:T.textSoft,marginBottom:8}}>
-        🔐 Wie kan deze versie gebruiken · {NETWORK_LABEL}
+        <Em n="lock" /> Wie kan deze versie gebruiken · {NETWORK_LABEL}
       </div>
       <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
         {opt("gm", "GM NFT + Passport", "VeBetterDAO-leden: een Galaxy Member NFT en een Passport die ze als persoon telt. Rollen tellen niet mee.")}
@@ -144,7 +143,7 @@ function AccessModePanel({ T, onAdminApi, onToast }) {
         {opt("everyone", "Iedereen", "Elke wallet kan de app gebruiken en verdienen.")}
       </div>
       <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:8,lineHeight:1.5}}>
-        {mode ? "Admins komen er altijd in. Iemand een rol geven: zoek de wallet hieronder → Rol." : "Kon de huidige instelling niet lezen — kiezen werkt nog steeds."}
+        {mode ? "Admins komen er altijd in. Iemand een rol geven: tik op de wallet in de lijst → Walletdetails openen → Rol." : "Kon de huidige instelling niet lezen — kiezen werkt nog steeds."}
       </div>
     </div>
   );
@@ -155,20 +154,20 @@ const ROLE_OPTIONS = [
   { id: "user",   label: "Gebruiker" },
 ];
 
-function AccessPassPanel({ T, address, onAdminApi, onAdminRead = onAdminApi, onToast }) {
+function AccessPassPanel({ T, address, onAdminApi, onAdminRead = onAdminApi, auto, onToast }) {
   const [state, setState] = useState({ status: "idle" });
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState("");
   const [role, setRole] = useState("tester");
 
-  const load = async () => {
+  const load = async (opts) => {
     setState({ status: "loading" });
     try {
-      const d = await onAdminRead("/admin/lookup", { targetWallet: address });
+      const d = await onAdminRead("/admin/lookup", { targetWallet: address }, opts);
       setState({ status: "live", pass: d.pass || null, requirePass: !!d.requirePass, access: d.access || "", kycReset: d.kycReset ?? null });
       if (ROLE_OPTIONS.some(r => r.id === d.pass?.tier)) setRole(d.pass.tier);
     } catch (e) {
-      setState({ status: "error", error: e?.message || "verzoek mislukt" });
+      setState(e?.needsSession ? { status: "idle" } : { status: "error", error: e?.message || "verzoek mislukt" });
     }
   };
 
@@ -184,35 +183,32 @@ function AccessPassPanel({ T, address, onAdminApi, onAdminRead = onAdminApi, onT
     } finally { setBusy(""); }
   };
 
+  useEffect(() => { if (auto) load({ sign: false }); }, []);
+
   const mono = "'SF Mono',Menlo,'Courier New',monospace";
-  const box = { marginTop: 16, padding: 12, background: T.bgAlt, border: `1px solid ${T.border}`, borderRadius: 10 };
-  const head = { fontSize: FONT.xs, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".8px", color: T.textSoft, marginBottom: 10 };
   const btn = (bg, fg, dis) => ({ background: bg, color: fg, border: bg === "transparent" ? `1px solid ${T.border}` : "none", borderRadius: 6, padding: "9px 12px", fontWeight: 700, fontSize: FONT.xs, cursor: dis ? "default" : "pointer", opacity: dis ? 0.6 : 1, whiteSpace: "nowrap" });
 
   if (state.status === "idle") {
     return (
-      <div style={box}>
-        <div style={head}>🎟️ Rol</div>
+      <div>
         <div style={{ fontSize:FONT.xs, color: T.textSoft, lineHeight: 1.6, marginBottom: 10 }}>Tester of gebruiker. Met "Alleen met een rol" aan kunnen alleen wallets met een rol deze versie gebruiken en verdienen.</div>
-        <button onClick={load} style={btn("transparent", T.textMid, false)}>🎟️ Rol bekijken</button>
+        <button onClick={() => load()} style={btn("transparent", T.textMid, false)}>Bekijken</button>
       </div>
     );
   }
-  if (state.status === "loading") return <div style={box}><div style={head}>🎟️ Rol</div><div style={{ fontSize: FONT.xs, color: T.textSoft }}>Laden…</div></div>;
+  if (state.status === "loading") return <div><div style={{ fontSize: FONT.xs, color: T.textSoft }}>Laden…</div></div>;
   if (state.status === "error") {
     return (
-      <div style={box}>
-        <div style={head}>🎟️ Rol</div>
-        <div style={{ fontSize: FONT.xs, color: T.text, marginBottom: 10 }}>⚠️ {state.error}</div>
-        <button onClick={load} style={btn("transparent", T.textMid, false)}>Opnieuw proberen</button>
+      <div>
+        <div style={{ fontSize: FONT.xs, color: T.text, marginBottom: 10 }}><Em n="alert" /> {state.error}</div>
+        <button onClick={() => load()} style={btn("transparent", T.textMid, false)}>Opnieuw proberen</button>
       </div>
     );
   }
 
   const p = state.pass;
   return (
-    <div style={box}>
-      <div style={head}>🎟️ Rol</div>
+    <div>
       {p ? (
         <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: "10px 12px", marginBottom: 10 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
@@ -226,16 +222,14 @@ function AccessPassPanel({ T, address, onAdminApi, onAdminRead = onAdminApi, onT
         </div>
       ) : (
         <div style={{ fontSize: FONT.xs, color: T.textMid, marginBottom: 10, lineHeight: 1.6 }}>
-          Geen rol. {state.requirePass ? <b>Deze wallet kan deze versie niet gebruiken.</b>
-            : state.access === "gm" ? "Deze versie staat op \"GM NFT + Passport\": een rol bepaalt hier niet wie erin komt."
-            : "Deze versie is open voor iedereen, dus deze wallet kan hem nog steeds gebruiken."}
+          Geen rol. {state.requirePass && <b>Deze wallet kan deze versie niet gebruiken.</b>}
         </div>
       )}
 
       {/* Signals reset by the VeBetterDAO Foundation after KYC: allowed in, shown here. */}
       {state.kycReset?.reset && (
         <div data-kyc-reset style={{ fontSize: FONT.xs, color: T.textMid, background: T.gasBg, borderRadius: 6, padding: "7px 9px", marginBottom: 10, lineHeight: 1.5 }}>
-          ⚠️ Signalen gereset door de VeBetterDAO Foundation na KYC{state.kycReset.at ? ` op ${new Date(state.kycReset.at).toISOString().slice(0, 10)}` : ""}. Deze wallet is eerder gesignaleerd; hij mag erin. Blokkeer hem hier als dat nodig is.
+          <Em n="alert" /> Signalen gereset door de VeBetterDAO Foundation na KYC{state.kycReset.at ? ` op ${new Date(state.kycReset.at).toISOString().slice(0, 10)}` : ""}. Deze wallet is eerder gesignaleerd; hij mag erin. Blokkeer hem hier als dat nodig is.
         </div>
       )}
       <div role="radiogroup" aria-label="Rol" style={{ display: "flex", gap: 6, marginBottom: 8 }}>
@@ -245,7 +239,7 @@ function AccessPassPanel({ T, address, onAdminApi, onAdminRead = onAdminApi, onT
             <button key={r.id} type="button" role="radio" aria-checked={on}
               onClick={() => { setRole(r.id); if (p && p.tier !== r.id) act(true, r.id); }}
               disabled={!!busy}
-              style={{ ...btn(on ? T.green3 : "transparent", on ? COLOR.white : T.textMid, !!busy), flex: 1 }}>
+              style={{ ...btn(on ? T.green3 : "transparent", on ? T.bg : T.textMid, !!busy), flex: 1 }}>
               {r.label}
             </button>
           );
@@ -259,14 +253,14 @@ function AccessPassPanel({ T, address, onAdminApi, onAdminRead = onAdminApi, onT
         )}
         {p
           ? <button disabled={busy === "revoke"} onClick={() => act(false)} style={btn("transparent", T.textMid, busy === "revoke")}>{busy === "revoke" ? "…" : "Rol intrekken"}</button>
-          : <button disabled={busy === "grant"} onClick={() => act(true)} style={btn(T.green3, COLOR.white, busy === "grant")}>{busy === "grant" ? "…" : `🎟️ Rol ${role === "user" ? "gebruiker" : "tester"} geven`}</button>}
+          : <button disabled={busy === "grant"} onClick={() => act(true)} style={btn(T.green3, T.bg, busy === "grant")}>{busy === "grant" ? "…" : `Rol ${role === "user" ? "gebruiker" : "tester"} geven`}</button>}
       </div>
 
       {!state.requirePass && (
         <div style={{ fontSize:FONT.xs, color: T.textSoft, marginTop: 8, lineHeight: 1.6 }}>
           {state.access === "gm"
-            ? "Deze versie staat op \"GM NFT + Passport\": alleen wallets met een GM NFT en een Passport die ze meetelt komen erin, met of zonder rol. Zet onder ⚙️ Instellingen & controles \"Alleen met een rol\" aan om rollen mee te laten tellen."
-            : "Deze versie is nu open voor iedereen. Zet onder ⚙️ Instellingen & controles \"Alleen met een rol\" aan om rollen mee te laten tellen."}
+            ? "Deze versie staat op \"GM NFT + Passport\": een rol bepaalt hier niet wie erin komt. Zet onder Instellingen & controles \"Alleen met een rol\" aan om rollen mee te laten tellen."
+            : "Deze versie is nu open voor iedereen. Zet onder Instellingen & controles \"Alleen met een rol\" aan om rollen mee te laten tellen."}
         </div>
       )}
     </div>
@@ -296,27 +290,23 @@ function PassportPanel({ T, address, onAdminApi, onAssignSignaler, onToast }) {
   };
 
   const mono = "'SF Mono',Menlo,'Courier New',monospace";
-  const box = { marginTop: 16, padding: 12, background: T.bgAlt, border: `1px solid ${T.border}`, borderRadius: 10 };
-  const head = { fontSize: FONT.xs, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".8px", color: T.textSoft, marginBottom: 10 };
   const btn = (bg, fg, dis) => ({ background: bg, color: fg, border: bg === "transparent" ? `1px solid ${T.border}` : "none", borderRadius: 6, padding: "9px 12px", fontWeight: 700, fontSize: FONT.xs, cursor: dis ? "default" : "pointer", opacity: dis ? 0.6 : 1, whiteSpace: "nowrap" });
 
   if (state.status === "idle") {
     return (
-      <div style={box}>
-        <div style={head}>🪪 VeBetterDAO Passport</div>
+      <div>
         <div style={{ fontSize:FONT.xs, color: T.textSoft, lineHeight: 1.6, marginBottom: 10 }}>
-          Of VeBetterDAO deze wallet nog als persoon telt, en hoe vaak hij als bot is gesignaleerd.
+          Of VeBetterDAO deze wallet nog als persoon telt, en hoe vaak hij als bot is gesignaleerd. Bekijken vraagt één handtekening.
         </div>
-        <button onClick={load} style={btn("transparent", T.textMid, false)}>🪪 Passport bekijken</button>
+        <button onClick={load} style={btn("transparent", T.textMid, false)}>Bekijken</button>
       </div>
     );
   }
-  if (state.status === "loading") return <div style={box}><div style={head}>🪪 VeBetterDAO Passport</div><div style={{ fontSize: FONT.xs, color: T.textSoft }}>Laden…</div></div>;
+  if (state.status === "loading") return <div><div style={{ fontSize: FONT.xs, color: T.textSoft }}>Laden…</div></div>;
   if (state.status === "error") {
     return (
-      <div style={box}>
-        <div style={head}>🪪 VeBetterDAO Passport</div>
-        <div style={{ fontSize: FONT.xs, color: T.text, lineHeight: 1.5, marginBottom: 10 }}>⚠️ Kon het Passport-contract niet lezen ({state.error}).</div>
+      <div>
+        <div style={{ fontSize: FONT.xs, color: T.text, lineHeight: 1.5, marginBottom: 10 }}><Em n="alert" /> Kon het Passport-contract niet lezen ({state.error}).</div>
         <button onClick={load} style={btn("transparent", T.textMid, false)}>Opnieuw proberen</button>
       </div>
     );
@@ -344,12 +334,7 @@ function PassportPanel({ T, address, onAdminApi, onAssignSignaler, onToast }) {
   };
 
   return (
-    <div style={box}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={head}>🪪 VeBetterDAO Passport</div>
-        <button onClick={load} style={{ background: "transparent", border: "none", fontSize: FONT.xs, color: T.textSoft, cursor: "pointer" }}>↻</button>
-      </div>
-
+    <div>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
         {person === true && pill(T.green1, T.green3, "✓ Telt als persoon")}
         {person === false && pill(COLOR.wine, COLOR.white, "✕ Telt niet als persoon")}
@@ -379,19 +364,19 @@ function PassportPanel({ T, address, onAdminApi, onAssignSignaler, onToast }) {
               maxLength={256}
               style={{ flex: 1, minWidth: 160, boxSizing: "border-box", background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: "8px 10px", fontSize: FONT.xs, color: T.text, outline: "none" }}
             />
-            <button disabled={busy} onClick={doSignal} style={btn(COLOR.danger, COLOR.white, busy)}>{busy ? "…" : "🚩 Signaleer als bot"}</button>
+            <button disabled={busy} onClick={doSignal} style={btn(COLOR.danger, COLOR.white, busy)}>{busy ? "…" : <><Em n="flag" /> Signaleer als bot</>}</button>
           </div>
           <div style={{ fontSize:FONT.xs, color: T.textSoft, marginTop: 8, lineHeight: 1.6 }}>
-            Geldt voor het hele ecosysteem en is van onze kant definitief — alleen VeBetterDAO kan de signalen van een wallet resetten. Wil je iemand alleen hier laten stoppen met claimen? Gebruik dan <b>Wallet blokkeren</b> hierboven.
+            Geldt voor het hele ecosysteem en is van onze kant definitief — alleen VeBetterDAO kan de signalen van een wallet resetten. Wil je iemand alleen hier laten stoppen met claimen? Gebruik dan <b>Wallet blokkeren</b> bij Admin-acties.
           </div>
         </>
       ) : (
         <div style={{ background: T.gasBg, border: `1px solid ${T.gasBorder}`, borderRadius: 6, padding: "10px 12px", fontSize:FONT.xs, color: T.textMid, lineHeight: 1.6 }}>
-          ℹ️ <b>Signaleren staat nog niet aan.</b> De app-admin kan het aanzetten: dan mag de distributor-wallet van de server{" "}
+          <Em n="info" /> <b>Signaleren staat nog niet aan.</b> De app-admin kan het aanzetten: dan mag de distributor-wallet van de server{" "}
           <span style={{ fontFamily: mono, wordBreak: "break-all" }}>{st.signaler || "(onbekend)"}</span> signalen indienen. Je tekent één transactie met de app-admin-wallet.
           {onAssignSignaler && st.contract && st.signaler && (
             <div style={{ marginTop: 8 }}>
-              <button disabled={busy} style={btn(T.green3, COLOR.white, busy)}
+              <button disabled={busy} style={btn(T.green3, T.bg, busy)}
                 onClick={async () => { setBusy(true); try { const tx = await onAssignSignaler({ passport: st.contract, signaler: st.signaler }); if (tx) await load(); } finally { setBusy(false); } }}>
                 {busy ? "…" : "Signaleren aanzetten"}
               </button>
@@ -399,6 +384,25 @@ function PassportPanel({ T, address, onAdminApi, onAssignSignaler, onToast }) {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+// What the admin can do with one wallet, folded: four long cards under each other were
+// hard to oversee (the owner, 26 December). One open at a time; opening loads it.
+function WalletTools({ T, tools }) {
+  const [open, setOpen] = useState(null);
+  return (
+    <div style={{ marginTop: 16, background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, overflow: "hidden" }}>
+      {tools.map(([id, icon, label, body], i) => (
+        <div key={id} style={i ? { borderTop: `1px solid ${T.border}` } : undefined}>
+          <button data-wallet-tool={id} aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}
+            style={{ width: "100%", minHeight: 48, display: "flex", alignItems: "center", gap: 10, background: "transparent", border: "none", padding: "10px 14px", font: "inherit", fontSize: FONT.sm, fontWeight: 700, color: T.text, textAlign: "left", cursor: "pointer" }}>
+            <Icon name={icon} size={18} /><span style={{ flex: 1 }}>{label}</span><span style={{ color: T.textSoft, fontSize: FONT.xs }}>{open === id ? "▲" : "▼"}</span>
+          </button>
+          {open === id && <div style={{ padding: "12px 14px 14px", background: T.bgAlt, borderTop: `1px solid ${T.border}` }}>{body}</div>}
+        </div>
+      ))}
     </div>
   );
 }
@@ -429,12 +433,11 @@ function WalletAdminActions({ T, address, meters, onAdminApi, onAdminRead = onAd
   const inp = { flex: 1, minWidth: 0, boxSizing: "border-box", background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: "8px 10px", fontSize: FONT.xs, color: T.text, fontFamily: mono, outline: "none" };
 
   return (
-    <div style={{ marginTop: 16, padding: 12, background: T.bgAlt, border: `1px solid ${T.border}`, borderRadius: 10 }}>
-      <div style={{ fontSize: FONT.xs, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".8px", color: T.textSoft, marginBottom: 10 }}>🛠️ Admin-acties</div>
+    <div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button disabled={busy === "ban"} onClick={() => run("ban", () => onAdminApi("/admin/ban", { targetWallet: address, ban: true }), () => "🚫 Wallet geblokkeerd — hij kan niet meer claimen")} style={btn(COLOR.danger, COLOR.white, busy === "ban")}>{busy === "ban" ? "…" : "🚫 Wallet blokkeren"}</button>
+        <button disabled={busy === "ban"} onClick={() => run("ban", () => onAdminApi("/admin/ban", { targetWallet: address, ban: true }), () => "🚫 Wallet geblokkeerd — hij kan niet meer claimen")} style={btn(COLOR.danger, COLOR.white, busy === "ban")}>{busy === "ban" ? "…" : <><Em n="ban" /> Wallet blokkeren</>}</button>
         <button disabled={busy === "unban"} onClick={() => run("unban", () => onAdminApi("/admin/ban", { targetWallet: address, ban: false }), () => "✅ Wallet gedeblokkeerd")} style={btn("transparent", T.textMid, busy === "unban")}>{busy === "unban" ? "…" : "Deblokkeren"}</button>
-        <button disabled={busy === "cd"} onClick={() => run("cd", () => onAdminApi("/admin/reset-cooldown", { targetWallet: address, utility: "electric" }), () => "✅ Wachttijd gereset")} style={btn("transparent", T.textMid, busy === "cd")}>{busy === "cd" ? "…" : "⏱️ Wachttijd resetten"}</button>
+        <button disabled={busy === "cd"} onClick={() => run("cd", () => onAdminApi("/admin/reset-cooldown", { targetWallet: address, utility: "electric" }), () => "✅ Wachttijd gereset")} style={btn("transparent", T.textMid, busy === "cd")}>{busy === "cd" ? "…" : <><Em n="clock" /> Wachttijd resetten</>}</button>
         {/* Reset wallet (the owner, 6 December): the server forgets its meters,
             starting points, reader links, cooldowns and progress; payouts on chain,
             flags, bans and passes stay. Asks first, then needs a signature. */}
@@ -442,11 +445,11 @@ function WalletAdminActions({ T, address, meters, onAdminApi, onAdminRead = onAd
           if (!window.confirm(`${address.slice(0, 6)}…${address.slice(-4)} resetten?\n\nDe server vergeet de meters, startpunten, uitlezerkoppelingen, wachttijden en voortgang, zodat de wallet opnieuw begint als nieuw. Uitbetalingen on-chain, meldingen, blokkades en passen blijven.`)) return;
           run("reset", () => onAdminApi("/admin/reset-wallet", { targetWallet: address }), (d) => { setBackendMeters([]); return `✅ Wallet gereset — ${(d.meters || []).length} meter(s), ${d.readerLinks || 0} uitlezerkoppeling(en) en ${d.cloudLinks || 0} cloudkoppeling(en) verwijderd`; });
         }} style={btn("transparent", COLOR.danger, busy === "reset")}>{busy === "reset" ? "…" : "↺ Wallet resetten"}</button>
-        <button disabled={busy === "load"} onClick={() => run("load", () => onAdminRead("/admin/lookup", { targetWallet: address }), (d) => { setBackendMeters(d.meters || []); return `✅ ${(d.meters || []).length} meter(s) geregistreerd op de backend`; })} style={btn("transparent", T.textMid, busy === "load")}>{busy === "load" ? "…" : "🔍 Meters laden"}</button>
+        <button disabled={busy === "load"} onClick={() => run("load", () => onAdminRead("/admin/lookup", { targetWallet: address }), (d) => { setBackendMeters(d.meters || []); return `✅ ${(d.meters || []).length} meter(s) geregistreerd op de backend`; })} style={btn("transparent", T.textMid, busy === "load")}>{busy === "load" ? "…" : <><Em n="search" /> Meters laden</>}</button>
       </div>
 
       {shown.length === 0 && (
-        <div style={{ fontSize:FONT.xs, color: T.textSoft, marginTop: 10, lineHeight: 1.5 }}>Nog geen meters uit on-chain inzendingen. Tik op <b>🔍 Meters laden</b> om de meters op de backend te tonen, of voeg er hieronder een toe.</div>
+        <div style={{ fontSize:FONT.xs, color: T.textSoft, marginTop: 10, lineHeight: 1.5 }}>Nog geen meters uit on-chain inzendingen. Tik op <b><Em n="search" /> Meters laden</b> om de meters op de backend te tonen, of voeg er hieronder een toe.</div>
       )}
 
       {shown.map((m, i) => (
@@ -454,7 +457,7 @@ function WalletAdminActions({ T, address, meters, onAdminApi, onAdminRead = onAd
           <div style={{ fontSize:FONT.xs, color: T.textSoft, marginBottom: 5 }}><span style={{ fontFamily: mono, color: T.text }}>{m.meterNo}</span> · {utilName(m.utility)}{m.last != null ? ` · laatste stand ${m.last}` : ""}</div>
           <div style={{ display: "flex", gap: 8 }}>
             <input value={vals[m.meterNo] ?? ""} onChange={e => setVals(v => ({ ...v, [m.meterNo]: normDecimal(e.target.value) }))} type="text" inputMode="decimal" autoComplete="off" placeholder={`Stand corrigeren${m.last != null ? ` (bijv. ${m.last})` : ""}`} style={inp} />
-            <button disabled={busy === "base" + i || !isReading(vals[m.meterNo])} onClick={() => run("base" + i, () => onAdminApi("/admin/set-baseline", { meterNo: m.meterNo, utility: m.utility, reading: Number(vals[m.meterNo]), targetWallet: address }), (d) => `✅ Startpunt gezet: ${d.meterNo} → ${d.baseline}`)} style={btn(T.green3, COLOR.white, busy === "base" + i || !isReading(vals[m.meterNo]))}>{busy === "base" + i ? "…" : "Zetten"}</button>
+            <button disabled={busy === "base" + i || !isReading(vals[m.meterNo])} onClick={() => run("base" + i, () => onAdminApi("/admin/set-baseline", { meterNo: m.meterNo, utility: m.utility, reading: Number(vals[m.meterNo]), targetWallet: address }), (d) => `✅ Startpunt gezet: ${d.meterNo} → ${d.baseline}`)} style={btn(T.green3, T.bg, busy === "base" + i || !isReading(vals[m.meterNo]))}>{busy === "base" + i ? "…" : "Zetten"}</button>
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
             <input value={renameVals[m.meterNo] ?? ""} onChange={e => setRenameVals(v => ({ ...v, [m.meterNo]: e.target.value }))} placeholder="Meternummer wijzigen →" spellCheck={false} style={inp} />
@@ -466,14 +469,14 @@ function WalletAdminActions({ T, address, meters, onAdminApi, onAdminRead = onAd
       {/* Register / add a meter to this wallet (e.g. before their first submission,
           or to add a second utility). Sets its server-side baseline + ownership. */}
       <div style={{ marginTop: 12, paddingTop: 10, borderTop: `1px solid ${T.border}` }}>
-        <div style={{ fontSize:FONT.xs, fontWeight: 700, color: T.textSoft, marginBottom: 5 }}>➕ Meter toevoegen aan deze wallet</div>
+        <div style={{ fontSize:FONT.xs, fontWeight: 700, color: T.textSoft, marginBottom: 5 }}><Em n="plus" /> Meter toevoegen aan deze wallet</div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input value={add.meterNo} onChange={e => setAdd(a => ({ ...a, meterNo: e.target.value }))} placeholder="Meternummer" spellCheck={false} style={{ ...inp, flex: "2 1 120px" }} />
           <select value={add.utility} onChange={e => setAdd(a => ({ ...a, utility: e.target.value }))} style={{ ...inp, flex: "1 1 90px", fontFamily: "inherit", cursor: "pointer" }}>
             {UTILS.map(u => <option key={u.id} value={u.id}>{utilName(u.id, u.label)}</option>)}
           </select>
           <input value={add.reading} onChange={e => setAdd(a => ({ ...a, reading: normDecimal(e.target.value) }))} type="text" inputMode="decimal" autoComplete="off" placeholder="Huidige stand" style={{ ...inp, flex: "1 1 100px" }} />
-          <button disabled={busy === "add" || !add.meterNo.trim() || !isReading(add.reading)} onClick={() => run("add", () => onAdminApi("/admin/set-baseline", { meterNo: add.meterNo.trim(), utility: add.utility, reading: Number(add.reading), targetWallet: address }), (d) => { const nm = { utility: add.utility, meterNo: add.meterNo.trim().toLowerCase(), last: Number(add.reading) }; setBackendMeters(prev => { const cur = prev || []; return cur.some(x => norm(x) === norm(nm)) ? cur : [...cur, nm]; }); setAdd({ meterNo: "", utility: "electric", reading: "" }); return `✅ Meter toegevoegd: ${d.meterNo} (${utilName(d.utility)})`; })} style={btn(T.green3, COLOR.white, busy === "add" || !add.meterNo.trim() || !isReading(add.reading))}>{busy === "add" ? "…" : "Toevoegen"}</button>
+          <button disabled={busy === "add" || !add.meterNo.trim() || !isReading(add.reading)} onClick={() => run("add", () => onAdminApi("/admin/set-baseline", { meterNo: add.meterNo.trim(), utility: add.utility, reading: Number(add.reading), targetWallet: address }), (d) => { const nm = { utility: add.utility, meterNo: add.meterNo.trim().toLowerCase(), last: Number(add.reading) }; setBackendMeters(prev => { const cur = prev || []; return cur.some(x => norm(x) === norm(nm)) ? cur : [...cur, nm]; }); setAdd({ meterNo: "", utility: "electric", reading: "" }); return `✅ Meter toegevoegd: ${d.meterNo} (${utilName(d.utility)})`; })} style={btn(T.green3, T.bg, busy === "add" || !add.meterNo.trim() || !isReading(add.reading))}>{busy === "add" ? "…" : "Toevoegen"}</button>
         </div>
       </div>
 
@@ -484,7 +487,7 @@ function WalletAdminActions({ T, address, meters, onAdminApi, onAdminRead = onAd
 
 // One row in a wallet's "Recent submissions" list. Renders the submission clearly
 // per type (meter reading vs eco bonus) and — when the server's photo archive is on
-// — lets an admin pull up the actual photo behind the payout (📷) or erase it (🗑️).
+// — lets an admin pull up the actual photo behind the payout or erase it.
 function SubmissionRow({ r, T, onAdminApi, onAdminRead = onAdminApi, onToast, archiveOn }) {
   const MONO = "'SF Mono',Menlo,'Courier New',monospace";
   const isEco = !!r.appliance || r.type === "eco";
@@ -511,14 +514,14 @@ function SubmissionRow({ r, T, onAdminApi, onAdminRead = onAdminApi, onToast, ar
       else {
         setPhoto({ status: "none", dataUrl: null });
         onToast?.(d.reason === "expired"
-          ? `📭 Deze foto is bewaard, maar de bewaartermijn van ${d.retentionDays} dagen is voorbij, dus de opslag heeft hem verwijderd`
+          ? `Deze foto is bewaard, maar de bewaartermijn van ${d.retentionDays} dagen is voorbij, dus de opslag heeft hem verwijderd`
           : d.enabled === false
-            ? "📭 Het fotoarchief staat uit op de backend"
+            ? "Het fotoarchief staat uit op de backend"
             // Two causes, and the backend cannot tell them apart: both paths write the
             // same on-chain metadata. Naming only one of them told an admin something
             // false — usually about an automatic submission, which never has a photo
             // because no camera was ever involved.
-            : "📭 Geen foto gevonden. Deze uitbetaling is van vóór het fotoarchief aanstond, of kwam van een uitlezer — latere uitbetalingen hebben hun bron erbij, dus nieuwere regels zeggen welke.");
+            : "Geen foto gevonden. Deze uitbetaling is van vóór het fotoarchief aanstond, of kwam van een uitlezer — latere uitbetalingen hebben hun bron erbij, dus nieuwere regels zeggen welke.");
       }
     } catch (err) { setPhoto({ status: "idle", dataUrl: null }); onToast?.(`⚠️ ${err.message}`); }
   };
@@ -541,7 +544,7 @@ function SubmissionRow({ r, T, onAdminApi, onAdminRead = onAdminApi, onToast, ar
   return (
     <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,marginBottom:6,overflow:"hidden"}}>
       <div style={{display:"flex",alignItems:"center",gap:10,padding:"10px 12px"}}>
-        <span style={{fontSize:FONT.md}}>{isEco ? "🌿" : (UTIL_ICONS[r.type] || "⚡")}</span>
+        <span style={{fontSize:FONT.md}}><Em n={isEco ? "leaf" : "bolt"} size={18} /></span>
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:FONT.xs,fontWeight:700,color:T.text}}>
             {isEco ? "Ecobonus" : "Meterstand"}
@@ -550,7 +553,7 @@ function SubmissionRow({ r, T, onAdminApi, onAdminRead = onAdminApi, onToast, ar
                 most needs to recognise at a glance. */}
             {fromReader && (
               <span style={{marginLeft:6,fontSize:FONT.xs,fontWeight:800,letterSpacing:".6px",textTransform:"uppercase",color:T.eco||T.electric,border:`1px solid ${T.ecoBorder||T.border}`,background:T.ecoBg||T.bgAlt,borderRadius:6,padding:"1px 5px"}}>
-                ⚡ Automatisch · geen foto
+                <Em n="bolt" /> Automatisch · geen foto
               </span>
             )}
             {!isEco && r.meterNo ? <span style={{fontWeight:400,color:T.textSoft,fontFamily:MONO,fontSize:FONT.xs}}> · #{r.meterNo}</span> : null}
@@ -564,8 +567,8 @@ function SubmissionRow({ r, T, onAdminApi, onAdminRead = onAdminApi, onToast, ar
         </div>
         {canPhoto && photo.status !== "deleted" && (
           <span onClick={(e) => e.stopPropagation()} style={{display:"flex",gap:4}}>
-            {iconBtn(photo.status === "loading" ? "…" : photo.status === "shown" ? "📷 ▲" : "📷", loadPhoto, photo.status === "loading" || photo.status === "busy")}
-            {photo.status === "shown" && iconBtn("🗑️", deletePhoto, false)}
+            {iconBtn(photo.status === "loading" ? "…" : photo.status === "shown" ? <><Em n="camera" /> ▲</> : <Em n="camera" />, loadPhoto, photo.status === "loading" || photo.status === "busy")}
+            {photo.status === "shown" && iconBtn(<Em n="trash" />, deletePhoto, false)}
           </span>
         )}
         <div style={{fontSize:FONT.sm,fontWeight:800,color:T.green3,fontFamily:MONO,whiteSpace:"nowrap"}}>+{parseFloat(r.b3tr).toFixed(2)}</div>
@@ -576,7 +579,7 @@ function SubmissionRow({ r, T, onAdminApi, onAdminRead = onAdminApi, onToast, ar
         </div>
       )}
       {photo.status === "deleted" && (
-        <div style={{padding:"0 12px 10px",fontSize:FONT.xs,color:T.textSoft}}>🗑️ Foto verwijderd.</div>
+        <div style={{padding:"0 12px 10px",fontSize:FONT.xs,color:T.textSoft}}><Em n="trash" /> Foto verwijderd.</div>
       )}
     </div>
   );
@@ -594,17 +597,17 @@ const WEEK = 7 * 86400000;
 export const recentRefusal = (r) => !!(r.progress?.refusal?.msg && Date.now() - (r.progress.refusal.at || 0) < WEEK);
 export function stageOf(r) {
   const p = r.progress || {};
-  if (!r.isNew) return { id: "paid", text: `💰 ${r.count} uitbetaling${r.count !== 1 ? "en" : ""} on-chain${r.lastReadingAt ? ` · laatste stand ${shortDate(r.lastReadingAt)}` : ""}` };
+  if (!r.isNew) return { id: "paid", icon: "coin", text: `${r.count} uitbetaling${r.count !== 1 ? "en" : ""} on-chain${r.lastReadingAt ? ` · laatste stand ${shortDate(r.lastReadingAt)}` : ""}` };
   // Paid according to the server while the chain list doesn't have it (yet): a
   // node that couldn't be read, or a payout still on its way.
-  if ((p.paid || 0) > 0) return { id: "paid", text: `💰 ${p.paid} betaalde stand${p.paid !== 1 ? "en" : ""} (server) · laatste ${shortDate(p.lastPaid || p.last)}` };
-  if ((p.n || 0) > 0) return { id: "reading", text: `🔁 ${p.n} stand${p.n !== 1 ? "en" : ""} na het startpunt, nog geen onder het dagdoel · laatste ${shortDate(p.last)}` };
-  if (r.hasMeter) return { id: "started", text: `📸 Startpunt gezet${r.lastReadingAt ? ` ${shortDate(r.lastReadingAt)}` : ""} · sindsdien geen stand${r.paired ? " · uitlezer gekoppeld" : ""}` };
+  if ((p.paid || 0) > 0) return { id: "paid", icon: "coin", text: `${p.paid} betaalde stand${p.paid !== 1 ? "en" : ""} (server) · laatste ${shortDate(p.lastPaid || p.last)}` };
+  if ((p.n || 0) > 0) return { id: "reading", icon: "receipt", text: `${p.n} stand${p.n !== 1 ? "en" : ""} na het startpunt, nog geen onder het dagdoel · laatste ${shortDate(p.last)}` };
+  if (r.hasMeter) return { id: "started", icon: "camera", text: `Startpunt gezet${r.lastReadingAt ? ` ${shortDate(r.lastReadingAt)}` : ""} · sindsdien geen stand${r.paired ? " · uitlezer gekoppeld" : ""}` };
   // Turned away by the access check (no GM NFT, no vote last round, …) the last
   // time it opened the app: why, in the server's words.
-  if (r.gate?.msg) return { id: "blocked", text: `🚫 Geweigerd door de toegangscontrole · ${shortDate(r.gate.at)}` };
-  if ((r.meters || []).length) return { id: "typed", text: `📝 Meter ingevoerd op de telefoon · eerste foto nog niet verstuurd${r.lastSeen ? ` · laatst gezien ${shortDate(r.lastSeen)}` : ""}` };
-  return { id: "opened", text: `👋 App geopend · nog geen meter${r.lastSeen ? ` · laatst gezien ${shortDate(r.lastSeen)}` : ""}` };
+  if (r.gate?.msg) return { id: "blocked", icon: "ban", text: `Geweigerd door de toegangscontrole · ${shortDate(r.gate.at)}` };
+  if ((r.meters || []).length) return { id: "typed", icon: "edit", text: `Meter ingevoerd op de telefoon · eerste foto nog niet verstuurd${r.lastSeen ? ` · laatst gezien ${shortDate(r.lastSeen)}` : ""}` };
+  return { id: "opened", icon: "phone", text: `App geopend · nog geen meter${r.lastSeen ? ` · laatst gezien ${shortDate(r.lastSeen)}` : ""}` };
 }
 // One archived photo, loaded with the admin session (no signature: viewing is
 // reading). A tap makes it full width. Says why when there is none.
@@ -624,8 +627,8 @@ function PhotoThumb({ T, id, readApi, flag = null, big = false }) {
       {st.status === "shown"
         ? <img src={st.dataUrl} alt={flag ? `Foto met melding: ${flag}` : "Meterfoto"} onClick={() => setWide(!wide)}
             style={{display:"block",width:"100%",aspectRatio:wide ? "auto" : "1 / 1",objectFit:wide ? "contain" : "cover",borderRadius:8,border:`2px solid ${ring}`,background:T.bgAlt,cursor:"zoom-in"}} />
-        : <div style={{display:"grid",placeItems:"center",aspectRatio:"1 / 1",borderRadius:8,border:`2px dashed ${ring}`,fontSize:FONT.xs,color:T.textSoft,textAlign:"center",padding:6}}>{st.status === "loading" ? "…" : `📭 ${st.why}`}</div>}
-      {flag && <figcaption style={{fontSize:FONT.xs,color:COLOR.warn,lineHeight:1.35,marginTop:3,overflowWrap:"anywhere"}}>⚑ {flag}</figcaption>}
+        : <div style={{display:"grid",placeItems:"center",aspectRatio:"1 / 1",borderRadius:8,border:`2px dashed ${ring}`,fontSize:FONT.xs,color:T.textSoft,textAlign:"center",padding:6}}>{st.status === "loading" ? "…" : st.why}</div>}
+      {flag && <figcaption style={{fontSize:FONT.xs,color:warnOf(T),lineHeight:1.35,marginTop:3,overflowWrap:"anywhere"}}><Em n="flag" /> {flag}</figcaption>}
     </figure>
   );
 }
@@ -641,14 +644,14 @@ function WalletPhotos({ T, addr, readApi }) {
       .catch((e) => setSt({ status: "error", error: e?.message || "kon niet laden" }));
   };
   const btn = { background: "transparent", border: `1px solid ${T.border}`, borderRadius: 6, padding: "8px 12px", fontSize: FONT.xs, fontWeight: 700, color: T.textMid, cursor: "pointer", width: "100%" };
-  if (st.status === "idle") return <button data-wallet-photos onClick={load} style={{...btn,marginTop:8}}>📷 Foto's tonen</button>;
+  if (st.status === "idle") return <button data-wallet-photos onClick={load} style={{...btn,marginTop:8}}><Em n="camera" /> Foto's tonen</button>;
   if (st.status === "loading") return <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:8}}>Foto's laden…</div>;
-  if (st.status === "error") return <div style={{fontSize:FONT.xs,color:T.gas,marginTop:8}}>⚠️ {st.error}</div>;
-  if (!st.enabled) return <div data-photos-off style={{fontSize:FONT.xs,color:T.textSoft,marginTop:8}}>📭 Het fotoarchief staat uit op de server.</div>;
-  if (!st.photos?.length) return <div data-photos-none style={{fontSize:FONT.xs,color:T.textSoft,marginTop:8}}>📭 Geen foto's bewaard voor deze wallet (ze worden {st.retentionDays} dagen bewaard).</div>;
+  if (st.status === "error") return <div style={{fontSize:FONT.xs,color:T.gas,marginTop:8}}><Em n="alert" /> {st.error}</div>;
+  if (!st.enabled) return <div data-photos-off style={{fontSize:FONT.xs,color:T.textSoft,marginTop:8}}><Em n="info" /> Het fotoarchief staat uit op de server.</div>;
+  if (!st.photos?.length) return <div data-photos-none style={{fontSize:FONT.xs,color:T.textSoft,marginTop:8}}><Em n="info" /> Geen foto's bewaard voor deze wallet (ze worden {st.retentionDays} dagen bewaard).</div>;
   return (
     <div style={{marginTop:8}}>
-      <div style={{fontSize:FONT.xs,color:T.textSoft,marginBottom:6}}>📷 {st.photos.length} foto{st.photos.length !== 1 ? "'s" : ""} van de laatste {st.retentionDays} dagen · tik op een foto om te vergroten</div>
+      <div style={{fontSize:FONT.xs,color:T.textSoft,marginBottom:6}}><Em n="camera" /> {st.photos.length} foto{st.photos.length !== 1 ? "'s" : ""} van de laatste {st.retentionDays} dagen · tik op een foto om te vergroten</div>
       <div data-photo-grid style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:8}}>
         {st.photos.map((p) => <PhotoThumb key={p.id} T={T} id={p.id} readApi={readApi} flag={p.flag} />)}
       </div>
@@ -664,7 +667,7 @@ function WalletDropdown({ T, r, flags = [], onOpen, onFunder, onKnownFunder, rea
   const line = (label, value, warn) => value ? (
     <div style={{display:"flex",gap:8,fontSize:FONT.xs,lineHeight:1.5,padding:"2px 0"}}>
       <span style={{flex:"0 0 92px",color:T.textSoft}}>{label}</span>
-      <span style={{flex:1,minWidth:0,color:warn ? COLOR.warn : T.text,wordBreak:"break-word"}}>{value}</span>
+      <span style={{flex:1,minWidth:0,color:warn ? warnOf(T) : T.text,wordBreak:"break-word"}}>{value}</span>
     </div>
   ) : null;
   const meters = [
@@ -675,7 +678,7 @@ function WalletDropdown({ T, r, flags = [], onOpen, onFunder, onKnownFunder, rea
     <div data-dropdown={r.addr.toLowerCase()} onClick={(e) => e.stopPropagation()}
       style={{margin:"0 0 8px",padding:"10px 12px",background:T.bgAlt,border:`1px solid ${T.border}`,borderTop:"none",borderRadius:"0 0 10px 10px"}}>
       {line("Wallet", <span style={{fontFamily:"'SF Mono',Menlo,'Courier New',monospace",fontSize:FONT.xs}}>{r.addr}</span>)}
-      {line("Stap", stageOf(r).text)}
+      {line("Stap", <><Em n={stageOf(r).icon} /> {stageOf(r).text}</>)}
       {line("Waarom", r.gate?.msg, true)}
       {line("Laatst geweigerd", r.progress?.refusal?.msg ? `${shortDate(r.progress.refusal.at)}: ${r.progress.refusal.msg}${(r.progress.refusals || 0) > 1 ? ` (${r.progress.refusals}× geweigerd)` : ""}` : null, true)}
       {line("Meter", meters.length ? meters.join(" · ") : "nog geen")}
@@ -707,7 +710,7 @@ function WalletDropdown({ T, r, flags = [], onOpen, onFunder, onKnownFunder, rea
           )}
         </span>
       ) : null)}
-      {flags.length > 0 && line(`⚑ Meldingen (${flags.length})`, (
+      {flags.length > 0 && line(<><Em n="flag" /> Meldingen ({flags.length})</>, (
         <span>{flags.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).map((f) => (
           <span key={f.txid} style={{display:"block",marginBottom:3}}>{shortDate(f.at)}: {flagNl(f.reason)}</span>
         ))}</span>
@@ -721,7 +724,7 @@ function WalletDropdown({ T, r, flags = [], onOpen, onFunder, onKnownFunder, rea
   );
 }
 
-const STAGE_LABEL = { blocked: "Geweigerd", opened: "Alleen geopend", typed: "Geen eerste foto", started: "Alleen startpunt", reading: "Standen, niet betaald", paid: "Betaald", flagged: "⚑ Met melding" };
+const STAGE_LABEL = { blocked: "Geweigerd", opened: "Alleen geopend", typed: "Geen eerste foto", started: "Alleen startpunt", reading: "Standen, niet betaald", paid: "Betaald", flagged: "Met melding" };
 
 // The system in one line, from the same checks as "Settings & checks": green when
 // payouts can go out, otherwise what is wrong, with a tap to the details.
@@ -749,10 +752,10 @@ function HealthLine({ T, diag, onOpen }) {
     <button data-health={problems === null ? "checking" : bad ? "problem" : "ok"} onClick={onOpen}
       style={{display:"block",width:"100%",textAlign:"left",background:bad ? (T.gasBg || T.card) : T.card,border:`1px solid ${bad ? (T.gasBorder || T.border) : T.border}`,borderRadius:10,padding:"10px 12px",marginBottom:10,cursor:"pointer",fontSize:FONT.xs,lineHeight:1.5,color:bad ? T.gas : T.text}}>
       {problems === null
-        ? "🩺 Systeem wordt gecontroleerd…"
+        ? <><Em n="shield" /> Systeem wordt gecontroleerd…</>
         : bad
-          ? <>⚠️ <b>{problems.join(" · ")}</b> — tik voor de details</>
-          : <>✅ Uitbetalingen kunnen de deur uit{pot != null ? <> · pot <b>{Number(pot).toFixed(0)}</b> B3TR</> : null}{vtho != null && !h?.delegation ? <> · gas <b>{Number(vtho).toFixed(0)}</b> VTHO</> : null}</>}
+          ? <><Em n="alert" /> <b>{problems.join(" · ")}</b> — tik voor de details</>
+          : <><Em n="check" /> Uitbetalingen kunnen de deur uit{pot != null ? <> · pot <b>{Number(pot).toFixed(0)}</b> B3TR</> : null}{vtho != null && !h?.delegation ? <> · gas <b>{Number(vtho).toFixed(0)}</b> VTHO</> : null}</>}
     </button>
   );
 }
@@ -768,8 +771,8 @@ function FlagsSummary({ T, flags, open, onToggle, onPick, onResolve, busy, readA
   return (
     <div data-flags-summary style={{background:T.card,border:`1px solid ${n ? COLOR.flagBorder : T.border}`,borderRadius:10,marginBottom:8}}>
       <button onClick={onToggle} aria-expanded={open} data-flags-toggle
-        style={{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",background:"transparent",border:"none",padding:"10px 12px",cursor:n ? "pointer" : "default",fontSize:FONT.xs,fontWeight:700,color:n ? COLOR.warn : T.textSoft}}>
-        <span>⚑ {n} melding{n !== 1 ? "en" : ""}{n ? " om te bekijken" : ""}</span>
+        style={{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",background:"transparent",border:"none",padding:"10px 12px",cursor:n ? "pointer" : "default",fontSize:FONT.xs,fontWeight:700,color:n ? warnOf(T) : T.textSoft}}>
+        <span><Em n="flag" /> {n} melding{n !== 1 ? "en" : ""}{n ? " om te bekijken" : ""}</span>
         {n > 0 && <span>{open ? "▲" : "▼"}</span>}
       </button>
       {open && onResolve && list.length > 1 && (
@@ -787,7 +790,7 @@ function FlagsSummary({ T, flags, open, onToggle, onPick, onResolve, busy, readA
             <div style={{fontSize:FONT.xs,color:T.text,lineHeight:1.45,marginTop:2,overflowWrap:"anywhere"}}>{flagNl(f.reason)}</div>
           </div>
           <div style={{display:"flex",flexDirection:"column",gap:6}}>
-            {f.hasPhoto && readApi && <button data-flag-photo onClick={() => setShown((m) => ({ ...m, [f.txid]: !m[f.txid] }))} style={small}>{shown[f.txid] ? "▲ Foto" : "📷 Foto"}</button>}
+            {f.hasPhoto && readApi && <button data-flag-photo onClick={() => setShown((m) => ({ ...m, [f.txid]: !m[f.txid] }))} style={small}>{shown[f.txid] ? "▲ Foto" : <><Em n="camera" /> Foto</>}</button>}
             {onResolve && <button data-flag-done disabled={!!busy} onClick={() => onResolve([f.txid], f.txid)} style={small}>{busy === f.txid ? "…" : "✓ Klaar"}</button>}
           </div>
           {shown[f.txid] && <div style={{flexBasis:"100%"}}><PhotoThumb T={T} id={f.txid} readApi={readApi} big /></div>}
@@ -806,23 +809,23 @@ function FunnelSummary({ T, rows, active = null, onPick = null, activity = null,
   const typed = rows.filter((r) => stageOf(r).id === "typed");
   const triedTyped = typed.filter((r) => (r.progress?.refusals || 0) > 0 || r.progress?.refusal).length;
   // Each step is a filter for the list below.
-  const cell = (emoji, count, label, id) => (
+  const cell = (icon, count, label, id) => (
     <button key={id} data-funnel={id} aria-pressed={active === id} onClick={() => onPick?.(id)} disabled={!onPick}
       style={{textAlign:"center",padding:"6px 2px",background:active === id ? (T.green5 || T.bgAlt) : "transparent",border:active === id ? `1px solid ${T.green4 || T.border}` : "1px solid transparent",borderRadius:8,cursor:onPick ? "pointer" : "default",color:"inherit",font:"inherit"}}>
-      <div style={{fontSize:FONT.md,fontWeight:700,color:T.text}}>{emoji} {count}</div>
+      <div style={{fontSize:FONT.md,fontWeight:700,color:T.text}}><Em n={icon} size={16} /> {count}</div>
       <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.3}}>{label}</div>
     </button>
   );
   return (
     <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"6px 4px",marginBottom:8}}>
-      <div data-funnel="total" style={{textAlign:"center",fontSize:FONT.xs,fontWeight:700,color:T.text,padding:"4px 0 2px"}}>👥 {rows.length} wallet{rows.length !== 1 ? "s" : ""} in totaal</div>
+      <div data-funnel="total" style={{textAlign:"center",fontSize:FONT.xs,fontWeight:700,color:T.text,padding:"4px 0 2px"}}><Em n="users" /> {rows.length} wallet{rows.length !== 1 ? "s" : ""} in totaal</div>
       <div style={{display:"grid",gridTemplateColumns:"repeat(3, minmax(0, 1fr))"}}>
-        {cell("🚫", n.blocked, "geweigerd", "blocked")}
-        {cell("👋", n.opened, "alleen geopend", "opened")}
-        {cell("📝", n.typed, "geen eerste foto", "typed")}
-        {cell("📸", n.started, "alleen startpunt", "started")}
-        {cell("🔁", n.reading, "standen, niet betaald", "reading")}
-        {cell("💰", n.paid, "betaald", "paid")}
+        {cell("ban", n.blocked, "geweigerd", "blocked")}
+        {cell("phone", n.opened, "alleen geopend", "opened")}
+        {cell("edit", n.typed, "geen eerste foto", "typed")}
+        {cell("camera", n.started, "alleen startpunt", "started")}
+        {cell("receipt", n.reading, "standen, niet betaald", "reading")}
+        {cell("coin", n.paid, "betaald", "paid")}
       </div>
       {onPick && <div style={{fontSize:FONT.xs,color:T.textSoft,textAlign:"center",paddingBottom:refused ? 2 : 4}}>Tik op een stap om alleen die wallets te zien</div>}
       {/* The grant milestones (11 December): active = a verified reading in the last
@@ -831,14 +834,14 @@ function FunnelSummary({ T, rows, active = null, onPick = null, activity = null,
           above the target against it. */}
       {activity && (
         <div data-activity style={{fontSize:FONT.xs,color:T.textMid,textAlign:"center",padding:"2px 6px 4px",lineHeight:1.5}}>
-          📈 {activity.active30} actief (30 dagen)
+          <Em n="chart" /> {activity.active30} actief (30 dagen)
           {" · "}behouden 30 d: {activity.retention30?.cohort ? `${activity.retention30.kept}/${activity.retention30.cohort}` : "–"}
           {" · "}90 d: {activity.retention90?.cohort ? `${activity.retention90.kept}/${activity.retention90.cohort}` : "–"}
           {netSaving?.electric && <>{" · "}netto bespaard {Number(netSaving.electric.net).toFixed(1)} kWh over {netSaving.electric.readings} standen</>}
         </div>
       )}
-      {typed.length > 0 && <div style={{fontSize:FONT.xs,color:T.textMid,textAlign:"center",paddingBottom:4}} data-funnel="typed-split">📝 Geen eerste foto: {triedTyped} geprobeerd en geweigerd · {typed.length - triedTyped} nooit verstuurd</div>}
-      {refused > 0 && <div style={{fontSize:FONT.xs,color:COLOR.warn,textAlign:"center",paddingBottom:4}} data-funnel="refused">⛔ Bij {refused} wallet{refused !== 1 ? "s" : ""} is de afgelopen 7 dagen een inzending geweigerd — tik op de regel voor de reden</div>}
+      {typed.length > 0 && <div style={{fontSize:FONT.xs,color:T.textMid,textAlign:"center",paddingBottom:4}} data-funnel="typed-split"><Em n="edit" /> Geen eerste foto: {triedTyped} geprobeerd en geweigerd · {typed.length - triedTyped} nooit verstuurd</div>}
+      {refused > 0 && <div style={{fontSize:FONT.xs,color:warnOf(T),textAlign:"center",paddingBottom:4}} data-funnel="refused"><Em n="ban" /> Bij {refused} wallet{refused !== 1 ? "s" : ""} is de afgelopen 7 dagen een inzending geweigerd — tik op de regel voor de reden</div>}
     </div>
   );
 }
@@ -883,6 +886,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
   // The wallet whose dropdown is open in the list (one at a time).
   const [expanded, setExpanded] = useState(null);
   const [detail, setDetail] = useState({ status: "idle", rows: [] });
+  const [allSubs, setAllSubs] = useState(null); // the wallet whose whole list is open (5 at first)
   const [detailReload, setDetailReload] = useState(0); // bump to retry the history fetch
   const [fundAmt, setFundAmt] = useState("100");
   const [funding, setFunding] = useState(false);
@@ -974,9 +978,9 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     } else if (!window.confirm(`${funder.slice(0, 6)}…${funder.slice(-4)} niet meer als bekende afzender zien? Nieuwe wallets uit deze bron geven dan weer meldingen.`)) return;
     try {
       const d = await onAdminApi("/admin/known-funder", { funder, known, ...(known ? { label } : {}) });
-      onToast?.(known
-        ? `✅ Bekende afzender${label ? ` (${label})` : ""}: geen meldingen meer uit deze bron${d.resolved ? ` · ${d.resolved} melding${d.resolved !== 1 ? "en" : ""} afgehandeld` : ""}`
-        : "✅ Geen bekende afzender meer: nieuwe wallets uit deze bron geven weer meldingen");
+      onToast?.(`✅ ${known
+        ? `Bekende afzender${label ? ` (${label})` : ""}: geen meldingen meer uit deze bron${d.resolved ? ` · ${d.resolved} melding${d.resolved !== 1 ? "en" : ""} afgehandeld` : ""}`
+        : "Geen bekende afzender meer: nieuwe wallets uit deze bron geven weer meldingen"}`);
       await loadWallets();
     } catch (e) { onToast?.(`❌ ${e?.message || "kon de afzender niet opslaan"}`); }
   };
@@ -1057,7 +1061,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     })();
     return (
       <div {...dlg} style={{position:"fixed",inset:OVERLAY_INSET,background:T.bg,zIndex:320,display:"flex",flexDirection:"column"}}>
-        {headerBar("🛡️ Walletdetails", `On-chain · ${NETWORK_LABEL}`, () => setSelected(null))}
+        {headerBar(<><Em n="shield" /> Walletdetails</>, `On-chain · ${NETWORK_LABEL}`, () => setSelected(null))}
         <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"14px 14px calc(64px + var(--gul-safe-bottom, 0px))"}}>
           <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",marginBottom:14}}>
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}>
@@ -1076,19 +1080,19 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
               if (!r || !knownWallets) return null;
               return (
                 <div style={{marginTop:10,fontSize:FONT.xs,lineHeight:1.5}}>
-                  <div style={{color:T.textMid}} data-detail-stage={stageOf(r).id}>{stageOf(r).text}</div>
-                  {r.gate?.msg && <div style={{color:COLOR.warn,marginTop:4}}>🚫 Waarom: {r.gate.msg}</div>}
+                  <div style={{color:T.textMid}} data-detail-stage={stageOf(r).id}><Em n={stageOf(r).icon} /> {stageOf(r).text}</div>
+                  {r.gate?.msg && <div style={{color:warnOf(T),marginTop:4}}><Em n="ban" /> Waarom: {r.gate.msg}</div>}
                   {/* Invite links (4 December): who brought this wallet, and whom it brought,
                       with how far they got — a referral bonus goes to paid ones only. */}
-                  {r.ref && <div style={{color:T.textMid,marginTop:4}} data-detail-ref>🤝 Uitgenodigd door <span style={{fontFamily:"monospace"}}>{r.ref.slice(0, 6)}…{r.ref.slice(-4)}</span></div>}
+                  {r.ref && <div style={{color:T.textMid,marginTop:4}} data-detail-ref><Em n="invite" /> Uitgenodigd door <span style={{fontFamily:"monospace"}}>{r.ref.slice(0, 6)}…{r.ref.slice(-4)}</span></div>}
                   {(() => {
                     const mine = allRows.filter((x) => x.ref && x.ref === r.addr.toLowerCase());
                     if (!mine.length) return null;
                     const paid = mine.filter((x) => stageOf(x).id === "paid").length;
-                    return <div style={{color:T.textMid,marginTop:4}} data-detail-invites>📨 Nodigde {mine.length} wallet{mine.length === 1 ? "" : "s"} uit · {paid} met een betaalde stand</div>;
+                    return <div style={{color:T.textMid,marginTop:4}} data-detail-invites><Em n="mail" /> Nodigde {mine.length} wallet{mine.length === 1 ? "" : "s"} uit · {paid} met een betaalde stand</div>;
                   })()}
                   {r.progress?.refusal?.msg && (
-                    <div style={{color:COLOR.warn,marginTop:4}} data-detail-refusal>⛔ Laatst geweigerd {shortDate(r.progress.refusal.at)}: {r.progress.refusal.msg}</div>
+                    <div style={{color:warnOf(T),marginTop:4}} data-detail-refusal><Em n="ban" /> Laatst geweigerd {shortDate(r.progress.refusal.at)}: {r.progress.refusal.msg}</div>
                   )}
                 </div>
               );
@@ -1101,14 +1105,14 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
           {detail.status === "error" && (
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,background:T.gasBg,border:`1px solid ${T.gasBorder}`,borderRadius:6,padding:"11px 12px",marginBottom:12}}>
               <div style={{fontSize:FONT.xs,color:T.text,lineHeight:1.5}}>
-                ⚠️ <b>Kon de on-chain geschiedenis van deze wallet niet laden.</b> De aantallen hieronder kloppen niet per se — de node reageerde niet{detail.error ? ` (${detail.error})` : ""}.
+                <Em n="alert" /> <b>Kon de on-chain geschiedenis van deze wallet niet laden.</b> De aantallen hieronder kloppen niet per se — de node reageerde niet{detail.error ? ` (${detail.error})` : ""}.
               </div>
               <button onClick={() => setDetailReload(n => n + 1)} style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"7px 11px",fontSize:FONT.xs,fontWeight:700,color:T.textMid,cursor:"pointer",whiteSpace:"nowrap"}}>Opnieuw proberen</button>
             </div>
           )}
           {detail.status === "empty" && detail.reason && (
             <div style={{background:T.gasBg,border:`1px solid ${T.gasBorder}`,borderRadius:6,padding:"11px 12px",marginBottom:12,fontSize:FONT.xs,color:T.text,lineHeight:1.5}}>
-              ⚠️ Geschiedenis niet beschikbaar ({detail.reason}) — controleer de VeBetterDAO App ID en het netwerk.
+              <Em n="alert" /> Geschiedenis niet beschikbaar ({detail.reason}) — controleer de VeBetterDAO App ID en het netwerk.
             </div>
           )}
 
@@ -1146,30 +1150,35 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
             return (
               <div>
                 <div style={{fontSize:FONT.xs,color:T.textSoft,marginBottom:8}}>Nog geen inzendingen — zo gaan ze eruitzien (voorbeeld):</div>
-                {ghost("⚡", "Meterstand", "3775 → 3781 · 6.0 kWh verbruikt", "+1.22")}
+                {ghost(<Em n="bolt" size={18} />, "Meterstand", "3775 → 3781 · 6.0 kWh verbruikt", "+1.22")}
               </div>
             );
           })()}
 
-          {detail.rows.slice(0, 30).map((r) => (
+          {detail.rows.slice(0, allSubs === selected ? 30 : 5).map((r) => (
             <SubmissionRow key={r.id} r={r} T={T} onAdminApi={onAdminApi} onAdminRead={readApi} onToast={onToast} archiveOn={!!(onAdminApi && diag.health?.photoArchive)} />
           ))}
+          {detail.rows.length > 5 && allSubs !== selected && (
+            <button data-all-subs onClick={() => setAllSubs(selected)} style={{width:"100%",background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"9px 12px",fontSize:FONT.xs,fontWeight:700,color:T.textMid,cursor:"pointer"}}>Meer inzendingen ({Math.min(30, detail.rows.length) - 5})</button>
+          )}
           {onAdminApi && diag.health && !diag.health.photoArchive && detail.rows.length > 0 && (
             <div style={{marginTop:2,fontSize:FONT.xs,color:T.textSoft,padding:"0 2px"}}>
-              📷 Fotocontrole staat uit. Zet de R2-sleutels op de backend om hier van elke inzending een miniatuur te bewaren.
+              <Em n="camera" /> Fotocontrole staat uit. Zet de R2-sleutels op de backend om hier van elke inzending een miniatuur te bewaren.
             </div>
           )}
 
           {onAdminApi
             ? <>
-                <WalletAdminActions T={T} address={selected} meters={meters} onAdminApi={onAdminApi} onAdminRead={readApi} onToast={onToast} />
-                <FlaggedPanel T={T} address={selected} onAdminApi={readApi} />
-                <AccessPassPanel T={T} address={selected} onAdminApi={onAdminApi} onAdminRead={readApi} onToast={onToast} />
-                <PassportPanel T={T} address={selected} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onToast={onToast} />
+                <WalletTools key={selected} T={T} tools={[
+                  ["actions", "sliders", "Admin-acties", <WalletAdminActions T={T} address={selected} meters={meters} onAdminApi={onAdminApi} onAdminRead={readApi} onToast={onToast} />],
+                  ["flags", "flag", `Meldingen${flagsOf(selected).length ? ` (${flagsOf(selected).length})` : ""}`, <FlaggedPanel T={T} address={selected} readApi={readApi} auto={!!onAdminRead} />],
+                  ["role", "user", "Rol", <AccessPassPanel T={T} address={selected} onAdminApi={onAdminApi} onAdminRead={readApi} auto={!!onAdminRead} onToast={onToast} />],
+                  ["passport", "shield", "VeBetterDAO Passport", <PassportPanel T={T} address={selected} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onToast={onToast} />],
+                ]} />
               </>
             : (
               <div style={{marginTop:16,padding:"10px 12px",background:T.gasBg,border:`1px solid ${T.gasBorder}`,borderRadius:6,fontSize:FONT.xs,color:T.textMid,lineHeight:1.6}}>
-                ℹ️ Deze weergave is alleen-lezen (de blockchain is de bron van waarheid). Voor het <strong>bewerken</strong> van de meters van een wallet is de reward-backend nodig (anders staan meters alleen op het eigen toestel van elke gebruiker).
+                <Em n="info" /> Deze weergave is alleen-lezen (de blockchain is de bron van waarheid). Voor het <strong>bewerken</strong> van de meters van een wallet is de reward-backend nodig (anders staan meters alleen op het eigen toestel van elke gebruiker).
               </div>
             )}
         </div>
@@ -1180,7 +1189,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
   // ── Participant list + search ──────────────────────────────────────────────
   return (
     <div {...dlg} style={{position:"fixed",inset:OVERLAY_INSET,background:T.bg,zIndex:320,display:"flex",flexDirection:"column"}}>
-      {headerBar("🛡️ Admin", NETWORK_LABEL, null)}
+      {headerBar(<><Em n="shield" /> Admin</>, NETWORK_LABEL, null)}
       <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"14px 14px calc(64px + var(--gul-safe-bottom, 0px))"}}>
         <HealthLine T={T} diag={diag} onOpen={() => { setSettingsOpen(true); setOpsOpen(true); setTimeout(() => document.querySelector("[data-admin-settings]")?.scrollIntoView({ block: "start", behavior: "smooth" }), 50); }} />
         {/* On top, so it is the first thing the admin sees (the owner, 2 December:
@@ -1207,7 +1216,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
                 disabled={loadingWallets}
                 onClick={() => loadWallets({ sign: true })}
                 style={{flex:1,background:needsSignIn?(T.green5||T.bgAlt):"transparent",border:`1px solid ${needsSignIn?(T.green4||T.border):T.border}`,borderRadius:6,padding:"10px 12px",fontSize:FONT.xs,fontWeight:700,color:needsSignIn?T.green3:T.textMid,cursor:loadingWallets?"default":"pointer",opacity:loadingWallets?0.6:1}}>
-                {loadingWallets ? "Laden…" : knownWallets ? "🔄 Alle wallets vernieuwen" : needsSignIn ? "🔐 Eén keer tekenen — daarna laden alle wallets vanzelf (30 dagen)" : "👥 Alle wallets tonen (ook zonder beloningen)"}
+                {loadingWallets ? "Laden…" : knownWallets ? <><Em n="refresh" /> Alle wallets vernieuwen</> : needsSignIn ? <><Em n="lock" /> Eén keer tekenen — daarna laden alle wallets vanzelf (30 dagen)</> : <><Em n="users" /> Alle wallets tonen (ook zonder beloningen)</>}
               </button>
               {onAdminSignOut && knownWallets && (
                 <button title="Stopt de admin-sessie op deze telefoon (de lijsten laden dan pas weer na één handtekening). Je wallet blijft verbonden." onClick={async () => { await onAdminSignOut(); setKnownWallets(null); setNeedsSignIn(true); onToast?.("Afgemeld bij de adminlijsten op deze telefoon"); }}
@@ -1220,13 +1229,13 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
         {/* What reached the chain, in one line (it was three tiles that read like
             totals for every wallet). */}
         <div data-onchain style={{fontSize:FONT.xs,color:T.textMid,background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"9px 12px",marginBottom:12,lineHeight:1.5}}>
-          💰 On-chain: <b style={{color:T.text}}>{chain.rows.length}</b> wallet{chain.rows.length !== 1 ? "s" : ""} betaald · <b style={{color:T.text}}>{totalB3tr.toFixed(2)}</b> B3TR · <b style={{color:T.text}}>{totalSubs}</b> uitbetaling{totalSubs !== 1 ? "en" : ""}
+          <Em n="coin" /> On-chain: <b style={{color:T.text}}>{chain.rows.length}</b> wallet{chain.rows.length !== 1 ? "s" : ""} betaald · <b style={{color:T.text}}>{totalB3tr.toFixed(2)}</b> B3TR · <b style={{color:T.text}}>{totalSubs}</b> uitbetaling{totalSubs !== 1 ? "en" : ""}
           {chain.status === "loading" && <span style={{color:T.textSoft}}> · laden…</span>}
           {chain.status === "error" && <span style={{color:T.gas}}> · node niet bereikbaar</span>}
         </div>
         {chain.truncated && (
           <div role="status" style={{fontSize:FONT.xs,color:T.gas,background:T.gasBg,borderRadius:6,padding:"7px 9px",marginBottom:12,lineHeight:1.5}}>
-            ⚠️ Er zijn meer uitbetalingen dan de chain-query in één keer leest: de totalen hierboven en de oudste wallets zijn onvolledig.
+            <Em n="alert" /> Er zijn meer uitbetalingen dan de chain-query in één keer leest: de totalen hierboven en de oudste wallets zijn onvolledig.
           </div>
         )}
 
@@ -1244,7 +1253,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="🔎 Zoek walletadres (0x…)"
+          placeholder="Zoek walletadres (0x…)"
           spellCheck={false}
           style={{width:"100%",boxSizing:"border-box",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"11px 12px",fontSize:FONT.xs,color:T.text,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",outline:"none",marginBottom:10}}
         />
@@ -1280,14 +1289,14 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
               <div className="lb-name" style={{fontFamily:"'SF Mono',monospace",fontSize:FONT.xs}}>
                 {shortAddr(r.addr)}
                 {r.banned && <span style={{marginLeft:6,fontSize:FONT.xs,fontWeight:800,color:COLOR.danger}}>GEBLOKKEERD</span>}
-                {flagsOf(r.addr).length > 0 && <span data-flag-badge style={{marginLeft:6,fontSize:FONT.xs,fontWeight:800,color:COLOR.warn}}>⚑ {flagsOf(r.addr).length}</span>}
+                {flagsOf(r.addr).length > 0 && <span data-flag-badge style={{marginLeft:6,fontSize:FONT.xs,fontWeight:800,color:warnOf(T)}}><Em n="flag" /> {flagsOf(r.addr).length}</span>}
               </div>
               <div style={{fontSize:FONT.xs,color:T.textSoft}} data-stage={stageOf(r).id}>
-                {stageOf(r).text}
+                <Em n={stageOf(r).icon} /> {stageOf(r).text}
               </div>
               {recentRefusal(r) && (
-                <div style={{fontSize:FONT.xs,color:COLOR.warn,marginTop:2,lineHeight:1.4}} data-refusal>
-                  ⛔ geweigerd {shortDate(r.progress.refusal.at)} · tik voor de reden
+                <div style={{fontSize:FONT.xs,color:warnOf(T),marginTop:2,lineHeight:1.4}} data-refusal>
+                  <Em n="ban" /> geweigerd {shortDate(r.progress.refusal.at)} · tik voor de reden
                 </div>
               )}
             </div>
@@ -1306,14 +1315,14 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
         <div data-admin-settings style={{marginTop:18}}>
           <button onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} data-settings-toggle
             style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",marginBottom:12,cursor:"pointer",color:T.text}}>
-            <span style={{fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}>⚙️ Instellingen &amp; controles</span>
+            <span style={{fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}><Em n="sliders" /> Instellingen &amp; controles</span>
             <span style={{color:T.textSoft,fontSize:FONT.sm}}>{settingsOpen ? "▲ verbergen" : "▼ tonen"}</span>
           </button>
           {settingsOpen && (<>
         <AccessModePanel T={T} onAdminApi={onAdminApi} onToast={onToast} />
 
         <button onClick={() => setOpsOpen(o => !o)} style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"11px 14px",marginBottom:12,cursor:"pointer",color:T.text}}>
-          <span style={{fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}>⚙️ Installatie &amp; diagnose</span>
+          <span style={{fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}><Em n="sliders" /> Installatie &amp; diagnose</span>
           <span style={{color:T.textSoft,fontSize:FONT.sm}}>{opsOpen ? "▲ verbergen" : "▼ tonen"}</span>
         </button>
         {opsOpen && (<>
@@ -1325,7 +1334,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
           const payouts = c?.payoutCount ?? null;
           const Row = ({ ok, label, fix }) => (
             <div style={{display:"flex",gap:8,alignItems:"flex-start",padding:"6px 0",borderBottom:`1px solid ${T.border}`}}>
-              <span style={{fontSize:FONT.sm,lineHeight:"16px"}}>{ok === null ? "◌" : ok ? "✅" : "❌"}</span>
+              <span style={{fontSize:FONT.sm,lineHeight:"16px"}}>{ok === null ? "◌" : <Em n={ok ? "check" : "alert"} size={16} color={ok ? T.green3 : T.gas} />}</span>
               <div style={{flex:1}}>
                 <div style={{fontSize:FONT.xs,fontWeight:700,color:ok === false ? T.gas : T.text}}>{label}</div>
                 {ok === false && fix && <div style={{fontSize:FONT.xs,color:T.textMid,lineHeight:1.45,marginTop:2}}>{fix}</div>}
@@ -1335,7 +1344,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
           return (
             <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",marginBottom:12}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
-                <div style={{fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px",color:T.green3}}>🩺 Systeemcontrole</div>
+                <div style={{fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px",color:T.green3}}><Em n="shield" /> Systeemcontrole</div>
                 <button onClick={() => { setDiag({ status: "loading" }); runDiagnostics().catch(() => {}); }}
                   style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"5px 10px",fontSize:FONT.xs,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
                   {diag.status === "loading" ? "…" : "↻ Opnieuw"}
@@ -1400,8 +1409,8 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
                     <div style={{paddingTop:10}}>
                       <button disabled={pausing}
                         onClick={async () => { setPausing(true); try { const tx = await onSetDistributionPaused(!c.distributionPaused); if (tx) { setDiag({ status: "loading" }); runDiagnostics().catch(() => {}); } } finally { setPausing(false); } }}
-                        style={{background: c.distributionPaused ? T.green3 : "transparent", color: c.distributionPaused ? COLOR.white : T.gas, border: c.distributionPaused ? "none" : `1px solid ${T.gasBorder}`, borderRadius:6, padding:"8px 12px", fontSize:FONT.xs, fontWeight:700, cursor: pausing ? "default" : "pointer", opacity: pausing ? 0.6 : 1}}>
-                        {pausing ? "…" : c.distributionPaused ? "▶ Uitbetalingen hervatten" : "⏸ Alle uitbetalingen pauzeren"}
+                        style={{background: c.distributionPaused ? T.green3 : "transparent", color: c.distributionPaused ? T.bg : T.gas, border: c.distributionPaused ? "none" : `1px solid ${T.gasBorder}`, borderRadius:6, padding:"8px 12px", fontSize:FONT.xs, fontWeight:700, cursor: pausing ? "default" : "pointer", opacity: pausing ? 0.6 : 1}}>
+                        {pausing ? "…" : c.distributionPaused ? "Uitbetalingen hervatten" : "Alle uitbetalingen pauzeren"}
                       </button>
                     </div>
                   )}
@@ -1415,7 +1424,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
                     const sameAsDist = !!(tw && dist && tw.toLowerCase() === dist);
                     const refresh = (tx) => { if (tx) { setDiag({ status: "loading" }); runDiagnostics().catch(() => {}); } };
                     const inp = {flex:1,minWidth:0,fontSize:FONT.xs,padding:"7px 9px",border:`1px solid ${T.border}`,borderRadius:6,background:T.bg,color:T.text,fontFamily:"inherit"};
-                    const btn = {background:T.green3,color:COLOR.white,border:"none",borderRadius:6,padding:"8px 12px",fontSize:FONT.xs,fontWeight:700,cursor:teamBusy ? "default" : "pointer",opacity:teamBusy ? 0.6 : 1,whiteSpace:"nowrap"};
+                    const btn = {background:T.green3,color:T.bg,border:"none",borderRadius:6,padding:"8px 12px",fontSize:FONT.xs,fontWeight:700,cursor:teamBusy ? "default" : "pointer",opacity:teamBusy ? 0.6 : 1,whiteSpace:"nowrap"};
                     return (
                       <div data-team-share style={{marginTop:12,paddingTop:10,borderTop:`1px solid ${T.border}`}}>
                         <div style={{fontSize:FONT.xs,fontWeight:700,color:T.text}}>
@@ -1424,14 +1433,14 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
                         <div style={{fontSize:FONT.xs,color:T.textMid,marginTop:3,wordBreak:"break-all"}}>
                           Teamwallet: {tw || "?"}{sameAsDist ? " — de distributor-wallet, waarvan de sleutel op de server staat" : ""}
                         </div>
-                        {sameAsDist && <div style={{fontSize:FONT.xs,color:COLOR.warn,marginTop:3}}>Tip: met een eigen teamwallet staat het teamaandeel niet onder de sleutel van de server.</div>}
+                        {sameAsDist && <div style={{fontSize:FONT.xs,color:warnOf(T),marginTop:3}}>Tip: met een eigen teamwallet staat het teamaandeel niet onder de sleutel van de server.</div>}
                         {/* Only the app admin may change these (X2EarnApps); a moderator gets into
                             this panel too, and the chain then refuses without a reason (the owner's
                             screenshot, 20 December). Say so before anyone types. */}
                         {(() => {
                           const adm = String(c?.appAdmin ?? h?.appAdmin ?? "");
                           if (!adm || !wallet || adm.toLowerCase() === String(wallet).toLowerCase()) return null;
-                          return <div data-team-not-admin style={{fontSize:FONT.xs,color:COLOR.warn,marginTop:6,lineHeight:1.45,wordBreak:"break-all"}}>
+                          return <div data-team-not-admin style={{fontSize:FONT.xs,color:warnOf(T),marginTop:6,lineHeight:1.45,wordBreak:"break-all"}}>
                             Alleen de app-admin {adm} kan dit wijzigen. Je verbonden wallet ({shortAddr(wallet)}) is dat niet: verbind VeWorld met de app-admin-wallet, of wijzig het in het VeBetterDAO-dashboard.
                           </div>;
                         })()}
@@ -1459,7 +1468,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
 
         {onFundPool && (
           <div style={{background:T.card,border:`1px solid ${T.green4||T.border}`,borderRadius:6,padding:"12px 14px",marginBottom:12}}>
-            <div style={{fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px",color:T.green3,marginBottom:6}}>🎁 Beloningspot vullen</div>
+            <div style={{fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px",color:T.green3,marginBottom:6}}><Em n="coin" /> Beloningspot vullen</div>
             {(() => {
               const empty = pool.status === "live" && pool.b3tr <= 0;
               const c = pool.status === "live" ? (empty ? T.gas : T.green3) : T.textSoft;
@@ -1476,15 +1485,15 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
             <div style={{fontSize:FONT.xs,color:T.textMid,lineHeight:1.5,marginBottom:10}}>Stort B3TR van je verbonden wallet in de beloningspot van deze app. Je tekent één transactie (goedkeuren + storten) in je wallet.</div>
             <div style={{display:"flex",gap:8}}>
               <input value={fundAmt} onChange={e=>setFundAmt(e.target.value)} type="number" min="0" step="1" placeholder="Aantal B3TR"
-                style={{flex:1,boxSizing:"border-box",background:T.bgAlt,border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:FONT.sm,color:T.text,outline:"none"}} />
+                style={{flex:1,minWidth:0,boxSizing:"border-box",background:T.bgAlt,border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:FONT.sm,color:T.text,outline:"none"}} />
               <button disabled={funding} onClick={async()=>{ setFunding(true); try { await onFundPool(fundAmt); setPool(p=>({...p,status:"loading"})); setTimeout(()=>refreshPool(), 8000); } finally { setFunding(false); } }}
                 style={{background:T.green2,color:T.bg,border:0,borderRadius:6,padding:"10px 16px",fontWeight:700,fontSize:FONT.sm,cursor:"pointer",opacity:funding?0.6:1,whiteSpace:"nowrap"}}>
                 {funding ? "Tekenen…" : "Pot vullen"}
               </button>
             </div>
             {onMoveToRewardsPool && (
-              <div style={{marginTop:8,display:"flex",alignItems:"center",gap:8}}>
-                <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.45,flex:1}}>Worden uitbetalingen teruggedraaid terwijl de pot gevuld is? Verplaats de storting naar de uitkeerbare bucket van de beloningspot (zelfde bedragveld hierboven).</div>
+              <div style={{marginTop:8,display:"flex",flexWrap:"wrap",alignItems:"center",gap:8}}>
+                <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.45,flex:"1 1 220px"}}>Worden uitbetalingen teruggedraaid terwijl de pot gevuld is? Verplaats de storting naar de uitkeerbare bucket van de beloningspot (zelfde bedragveld hierboven).</div>
                 <button disabled={funding} onClick={async()=>{ setFunding(true); try { await onMoveToRewardsPool(fundAmt); setDiag({ status: "loading" }); runDiagnostics().catch(() => {}); } finally { setFunding(false); } }}
                   style={{background:"transparent",color:T.green3,border:`1px solid ${T.green4||T.border}`,borderRadius:6,padding:"8px 12px",fontWeight:700,fontSize:FONT.xs,cursor:"pointer",whiteSpace:"nowrap",opacity:funding?0.6:1}}>
                   ⇄ Naar beloningspot verplaatsen
@@ -1492,20 +1501,20 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
               </div>
             )}
             {onDisableRewardsPool && (
-              <div style={{marginTop:8,display:"flex",alignItems:"center",gap:8}}>
-                <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.45,flex:1}}>Of zet de beloningspot-functie UIT, zodat uitbetalingen direct uit beschikbaar geld komen (geen verplaatsen tussen buckets nodig).</div>
+              <div style={{marginTop:8,display:"flex",flexWrap:"wrap",alignItems:"center",gap:8}}>
+                <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.45,flex:"1 1 220px"}}>Of zet de beloningspot-functie UIT, zodat uitbetalingen direct uit beschikbaar geld komen (geen verplaatsen tussen buckets nodig).</div>
                 <button disabled={funding} onClick={async()=>{ setFunding(true); try { await onDisableRewardsPool(); setDiag({ status: "loading" }); runDiagnostics().catch(() => {}); } finally { setFunding(false); } }}
                   style={{background:"transparent",color:T.textMid,border:`1px solid ${T.border}`,borderRadius:6,padding:"8px 12px",fontWeight:700,fontSize:FONT.xs,cursor:"pointer",whiteSpace:"nowrap",opacity:funding?0.6:1}}>
-                  🔧 Functie uitzetten
+                  <Em n="sliders" /> Functie uitzetten
                 </button>
               </div>
             )}
             {onClaimB3TR && (
-              <div style={{marginTop:10,paddingTop:10,borderTop:`1px solid ${T.border}`,display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}>
-                <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.45,flex:1}}>Nog geen test-B3TR? Claim eerst een gratis portie uit de testnet-faucet en vul daarna de pot.</div>
+              <div style={{marginTop:10,paddingTop:10,borderTop:`1px solid ${T.border}`,display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:8}}>
+                <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.45,flex:"1 1 220px"}}>Nog geen test-B3TR? Claim eerst een gratis portie uit de testnet-faucet en vul daarna de pot.</div>
                 <button disabled={claiming} onClick={async()=>{ setClaiming(true); try { await onClaimB3TR(); } finally { setClaiming(false); } }}
                   style={{background:"transparent",color:T.green3,border:`1px solid ${T.green4||T.border}`,borderRadius:6,padding:"8px 12px",fontWeight:700,fontSize:FONT.xs,cursor:"pointer",opacity:claiming?0.6:1,whiteSpace:"nowrap"}}>
-                  {claiming ? "Claimen…" : "💧 Test-B3TR claimen"}
+                  {claiming ? "Claimen…" : <><Em n="drop" /> Test-B3TR claimen</>}
                 </button>
               </div>
             )}
