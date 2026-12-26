@@ -31,7 +31,7 @@ checks it and pays out on-chain.
   reward.
 - You earn only for using *less* than your target: 8 kWh a day for a meter's first
   7 measured days, then 90% of the household's own daily average over the last 30
-  days (that average capped at 20 kWh a day). Every B3TR is kWh saved × 0.61. There is no fixed amount for submitting; a reading that saves
+  days (that average capped at 20 kWh a day). Every kWh saved earns 1 B3TR, at most 4 per reading. There is no fixed amount for submitting; a reading that saves
   nothing is recorded (it is the starting point for the next) but not paid.
 - Staying frugal counts too: a household that stays at or under 5 kWh a day
   (an average Dutch home uses about 7) gets 1 B3TR per day the reading covers on

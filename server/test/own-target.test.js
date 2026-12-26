@@ -42,12 +42,12 @@ describe("targetFor", () => {
   });
   test("the reward follows the target it is given", () => {
     // Plus 1 a day for staying at or under 5 kWh a day (frugalBonus, below).
-    assert.equal(computeReward("electric", 3, 1, 4.5), +((4.5 - 3) * 0.61 + 1).toFixed(2));
-    assert.equal(computeReward("electric", 4, 1, 4.5), +((0.5) * 0.61 + 1).toFixed(2));
+    assert.equal(computeReward("electric", 3, 1, 4.5), 2.5);
+    assert.equal(computeReward("electric", 4, 1, 4.5), 1.5);
     assert.equal(computeReward("electric", 5, 1, 4.5), 1);
     assert.equal(computeReward("electric", 5.5, 1, 4.5), 0);
-    assert.equal(computeReward("electric", 6, 1, 6.3), +((0.3) * 0.61).toFixed(2));
-    assert.equal(computeReward("electric", 3, 1), 4, "the flat 8 without a target: 3.05 + 1, capped at 4");
+    assert.equal(computeReward("electric", 6, 1, 6.3), 0.3);
+    assert.equal(computeReward("electric", 3, 1), 4, "the flat 8 without a target: 5 + 1, capped at 4");
   });
 });
 
@@ -97,7 +97,7 @@ describe("staying frugal counts too", () => {
     // Its own target: 90% of 3.3 = 2.97, nothing saved at 3.3 — the bonus alone.
     assert.equal(computeReward("electric", 3.3, 1, 2.97), 1);
     // A day under it: the saving and the bonus.
-    assert.equal(computeReward("electric", 2.5, 1, 2.97), +((2.97 - 2.5) * 0.61 + 1).toFixed(2));
+    assert.equal(computeReward("electric", 2.5, 1, 2.97), 1.47);
     // A week: 7 × 1 is over the ceiling of 4 per reading.
     assert.equal(computeReward("electric", 23, 7, 2.97), 4);
   });
@@ -118,7 +118,7 @@ describe("a household (6 kWh a day) that changes nothing earns nothing", () => {
   let srv;
   before(async () => { srv = await startServer({ state: stateWith(days(20, 6)), env: { COOLDOWN_MS: "0" } }); });
   after(async () => { await srv.stop(); });
-  test("6 kWh in a day: recorded, no reward (it was 2 × 0.61 with the flat 8)", async () => {
+  test("6 kWh in a day: recorded, no reward (it was paid 2 kWh with the flat 8)", async () => {
     const r = await submit(srv, 1006, "s1");
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(r.body.fullAmount ?? r.body.amount, 0);
@@ -160,7 +160,7 @@ describe("a household that uses clearly less than its own average", () => {
   test("3 kWh in a day against 4.5: paid for 1.5 kWh, and the chain says so", async () => {
     const r = await submit(srv, 1003, "s2");
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.fullAmount, +((4.5 - 3) * 0.61 + 1).toFixed(2));
+    assert.equal(r.body.fullAmount, 2.5);
     assert.equal(r.body.savedKwh, 1.5);
     assert.equal(r.body.frugalB3tr, 1);
     assert.equal(r.body.target, 4.5);
@@ -188,10 +188,10 @@ describe("a new household: the flat 8 kWh for its first 7 days, no waiting", () 
   let srv;
   before(async () => { srv = await startServer({ state: stateWith(days(5, 5)), env: { COOLDOWN_MS: "0" } }); });
   after(async () => { await srv.stop(); });
-  test("5 kWh in a day: paid against 8", async () => {
-    const r = await submit(srv, 1005, "s3");
+  test("6 kWh in a day: paid against 8", async () => {
+    const r = await submit(srv, 1006, "s3");
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.fullAmount, +((8 - 5) * 0.61 + 1).toFixed(2));
+    assert.equal(r.body.fullAmount, 2);
     assert.equal(r.body.target, 8);
   });
 });

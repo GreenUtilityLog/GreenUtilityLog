@@ -47,7 +47,9 @@ export const APP_VERSION = "1.3.0";
 // Reward rate per unit — MUST match the frontend UTILS rates.
 // For consumption meters this is the B3TR earned per unit SAVED below the
 // benchmark (see below); for solar it's per unit produced.
-export const RATES = { electric: 0.61, gas: 0.84, water: 0.12, solar: 0.72 };
+// Electricity: 1 kWh saved is 1 B3TR (the owner, 26 December; 0.61 before). The pot
+// takes in far more a week than is paid out, and budget.js scales down if it doesn't.
+export const RATES = { electric: 1, gas: 0.84, water: 0.12, solar: 0.72 };
 
 // A utility name straight from a request is looked up in plain objects, where
 // "constructor", "toString" and "__proto__" also "exist": RATES["constructor"] is

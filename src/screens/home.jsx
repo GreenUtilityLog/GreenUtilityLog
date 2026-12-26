@@ -157,7 +157,7 @@ export function TargetCard({ target, T }) {
       {oneRegisterSuspect(target) && (
         <div data-one-register style={{ fontSize: FONT.xs, color: T.text, marginTop: 6, padding: "7px 9px", lineHeight: 1.45, background: "rgba(224,168,0,0.12)", border: `1px solid ${COLOR.gold}`, borderRadius: 6 }}>{t("today.target.oneReg")}</div>
       )}
-      <div style={{ fontSize: FONT.xs, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{t("today.target.how", { unit: u.unit, rate: nf(u.rate, 2) })}</div>
+      <div style={{ fontSize: FONT.xs, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{t("today.target.how", { unit: u.unit, rate: nf(u.rate, Number.isInteger(u.rate) ? 0 : 2) })}</div>
       {/* Staying frugal counts too (the owner, 23 December; server config.js frugalBonus). */}
       {RULES.frugalPerDay > 0 && RULES.frugalKwhPerDay > 0 && (
         <div data-frugal style={{ fontSize: FONT.xs, color: T.textMid, marginTop: 4, lineHeight: 1.45 }}>{t("today.target.frugal", { limit: nfTarget(RULES.frugalKwhPerDay), unit: u.unit, bonus: nfTarget(RULES.frugalPerDay) })}</div>
