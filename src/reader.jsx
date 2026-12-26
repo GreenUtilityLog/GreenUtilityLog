@@ -1,5 +1,6 @@
 // Setting up an automatic reader: the HomeWizard/Home Assistant/Tasmota steps,
 // Tibber and Powerfox. Split out of App.jsx and loaded on demand (React.lazy).
+import { Chevron, IconTile } from "./screens/ui.jsx";
 import { useState, useEffect, Fragment } from "react";
 import { useWallet } from "./wallet.jsx";
 import { t, getLang } from "./i18n.js";
@@ -50,9 +51,9 @@ function TibberSetup({ T, API, wallet, meterNo, token, latest, health, onLinked,
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);   // { ok, text }
   const tb = latest?.tibber || null;
-  const card = { padding: 12, background: T.bg, border: `1px solid ${T.border || T.waterBorder}`, borderRadius: 10 };
-  const input = { width: "100%", boxSizing: "border-box", padding: "10px 12px", fontSize: FONT.sm, color: T.text, background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, outline: "none", fontFamily: "'SF Mono',Menlo,monospace" };
-  const label = { display: "block", fontSize: FONT.xs, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".8px", color: T.textSoft, margin: "10px 0 5px" };
+  const card = { padding: "4px 0 0" };
+  const input = { width: "100%", boxSizing: "border-box", padding: "10px 12px", fontSize: FONT.sm, color: T.text, background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, outline: "none" };
+  const label = { display: "block", fontSize: FONT.xs, fontWeight: 600, color: T.textMid, margin: "12px 0 6px" };
   const primary = { width: "100%", minHeight: 44, marginTop: 10, border: "none", borderRadius: 6, background: T.green2, color: T === DARK ? T.bg : COLOR.white, fontWeight: 800, fontSize: FONT.sm, cursor: "pointer" };
   const sign = async (content) => {
     const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
@@ -114,7 +115,7 @@ function TibberSetup({ T, API, wallet, meterNo, token, latest, health, onLinked,
             <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 4, lineHeight: 1.5 }}>
               {t("r.everyHour", { last: tb.lastPullAt ? t("r.lastTime", { when: fmtWhen(tb.lastPullAt) }) : "" })}
             </div>
-            {tb.lastError && <div style={{ fontSize: FONT.xs, color: T.gas, marginTop: 6, lineHeight: 1.5 }}>⚠️ {tb.lastError}</div>}
+            {tb.lastError && <div style={{ fontSize: FONT.xs, color: T.gas, marginTop: 6, lineHeight: 1.5 }}>{tb.lastError}</div>}
             <button type="button" disabled={busy} onClick={disconnect} style={{ marginTop: 10, minHeight: 40, padding: "0 12px", borderRadius: 6, border: `1px solid ${T.border}`, background: "transparent", color: T.textMid, fontWeight: 700, fontSize: FONT.xs, cursor: "pointer" }}>
               {busy ? "…" : t("tb.disconnect")}
             </button>
@@ -145,11 +146,11 @@ function TibberSetup({ T, API, wallet, meterNo, token, latest, health, onLinked,
             <IngestUrlStep API={API} />
             <li>{rich("r.ha.tb2")}</li>
           </ol>
-          <button type="button" onClick={() => copy(token, "tbtok")} style={{ marginTop: 8, padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, border: "none", background: copied === "tbtok" ? T.green3 : T.textSoft, color: COLOR.white, cursor: "pointer" }}>
+          <button type="button" onClick={() => copy(token, "tbtok")} style={{ marginTop: 8, padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, border: "none", background: copied === "tbtok" ? T.green3 : T.textSoft, color: T === DARK ? T.bg : COLOR.white, cursor: "pointer" }}>
             {copied === "tbtok" ? t("r.tokenCopied") : t("r.copyTokenShort")}
           </button>
           {INGEST_FLAG && (
-            <button type="button" onClick={() => copy(`${API}/meter-ingest`, "tburl")} style={{ marginTop: 8, marginLeft: 6, padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, border: "none", background: copied === "tburl" ? T.green3 : T.textSoft, color: COLOR.white, cursor: "pointer" }}>
+            <button type="button" onClick={() => copy(`${API}/meter-ingest`, "tburl")} style={{ marginTop: 8, marginLeft: 6, padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, border: "none", background: copied === "tburl" ? T.green3 : T.textSoft, color: T === DARK ? T.bg : COLOR.white, cursor: "pointer" }}>
               {copied === "tburl" ? t("r.addrCopied") : t("r.copyAddr")}
             </button>
           )}
@@ -176,9 +177,9 @@ function MojElektroSetup({ T, API, wallet, meterNo, latest, onLinked, requestCer
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);   // { ok, text }
   const me = latest?.mojelektro || null;
-  const card = { padding: 12, background: T.bg, border: `1px solid ${T.border || T.waterBorder}`, borderRadius: 10 };
-  const input = { width: "100%", boxSizing: "border-box", padding: "10px 12px", fontSize: FONT.sm, color: T.text, background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, outline: "none", fontFamily: "'SF Mono',Menlo,monospace" };
-  const label = { display: "block", fontSize: FONT.xs, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".8px", color: T.textSoft, margin: "10px 0 5px" };
+  const card = { padding: "4px 0 0" };
+  const input = { width: "100%", boxSizing: "border-box", padding: "10px 12px", fontSize: FONT.sm, color: T.text, background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, outline: "none" };
+  const label = { display: "block", fontSize: FONT.xs, fontWeight: 600, color: T.textMid, margin: "12px 0 6px" };
   const primary = { width: "100%", minHeight: 44, marginTop: 10, border: "none", borderRadius: 6, background: T.green2, color: T === DARK ? T.bg : COLOR.white, fontWeight: 800, fontSize: FONT.sm, cursor: "pointer" };
   const sign = async (content) => {
     const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
@@ -224,7 +225,7 @@ function MojElektroSetup({ T, API, wallet, meterNo, latest, onLinked, requestCer
           <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 4, lineHeight: 1.5 }}>
             {t("me.daily", { last: me.lastPullAt ? t("r.lastTime", { when: fmtWhen(me.lastPullAt) }) : "" })}
           </div>
-          {me.lastError && <div style={{ fontSize: FONT.xs, color: T.gas, marginTop: 6, lineHeight: 1.5 }}>⚠️ {me.lastError}</div>}
+          {me.lastError && <div style={{ fontSize: FONT.xs, color: T.gas, marginTop: 6, lineHeight: 1.5 }}>{me.lastError}</div>}
           <button type="button" disabled={busy} onClick={disconnect} style={{ marginTop: 10, minHeight: 40, padding: "0 12px", borderRadius: 6, border: `1px solid ${T.border}`, background: "transparent", color: T.textMid, fontWeight: 700, fontSize: FONT.xs, cursor: "pointer" }}>
             {busy ? "…" : t("me.disconnect")}
           </button>
@@ -260,9 +261,9 @@ function PowerfoxSetup({ T, API, wallet, meterNo, token, latest, health, onLinke
   const [msg, setMsg] = useState(null);   // { ok, text }
   const pf = latest?.powerfox || null;
   const serverOn = !!health?.powerfox?.enabled;
-  const card = { padding: 12, background: T.bg, border: `1px solid ${T.border || T.waterBorder}`, borderRadius: 10 };
-  const input = { width: "100%", boxSizing: "border-box", padding: "10px 12px", fontSize: FONT.sm, color: T.text, background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, outline: "none" };
-  const label = { display: "block", fontSize: FONT.xs, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".8px", color: T.textSoft, margin: "10px 0 5px" };
+  const card = { padding: "4px 0 0" };
+  const input = { width: "100%", boxSizing: "border-box", padding: "10px 12px", fontSize: FONT.sm, color: T.text, background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, outline: "none" };
+  const label = { display: "block", fontSize: FONT.xs, fontWeight: 600, color: T.textMid, margin: "12px 0 6px" };
   const primary = { width: "100%", minHeight: 44, marginTop: 10, border: "none", borderRadius: 6, background: T.green2, color: T === DARK ? T.bg : COLOR.white, fontWeight: 800, fontSize: FONT.sm, cursor: "pointer" };
   const sign = async (content) => {
     const cert = await signWithin(requestCertificate({ purpose: "identification", payload: { type: "text", content } }, { signer: wallet }));
@@ -335,7 +336,7 @@ ${fetchCmd(`--ask-token --powerfox=YOUR_POWERFOX_EMAIL --install${INGEST_FLAG}`)
             <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 4, lineHeight: 1.5 }}>
               {t("r.everyHour", { last: pf.lastPullAt ? t("r.lastTime", { when: fmtWhen(pf.lastPullAt) }) : "" })}
             </div>
-            {pf.lastError && <div style={{ fontSize: FONT.xs, color: T.gas, marginTop: 6, lineHeight: 1.5 }}>⚠️ {pf.lastError}</div>}
+            {pf.lastError && <div style={{ fontSize: FONT.xs, color: T.gas, marginTop: 6, lineHeight: 1.5 }}>{pf.lastError}</div>}
             <button type="button" disabled={busy} onClick={disconnect} style={{ marginTop: 10, minHeight: 40, padding: "0 12px", borderRadius: 6, border: `1px solid ${T.border}`, background: "transparent", color: T.textMid, fontWeight: 700, fontSize: FONT.xs, cursor: "pointer" }}>
               {busy ? "…" : t("pf.disconnect")}
             </button>
@@ -366,18 +367,18 @@ ${fetchCmd(`--ask-token --powerfox=YOUR_POWERFOX_EMAIL --install${INGEST_FLAG}`)
             <span style={{ fontSize: FONT.xs, color: T.textSoft, fontWeight: 700 }}>{t("r.runningOn")}</span>
             {[{ id: "win", label: "Windows" }, { id: "unix", label: "Mac · Linux · Pi" }].map((o) => (
               <button key={o.id} type="button" onClick={() => setOs(o.id)}
-                style={{ padding: "5px 9px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, cursor: "pointer", border: `1px solid ${os === o.id ? T.green3 : T.border}`, background: os === o.id ? T.green3 : "transparent", color: os === o.id ? COLOR.white : T.textMid }}>
+                style={{ padding: "5px 9px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, cursor: "pointer", border: `1px solid ${os === o.id ? T.green3 : T.border}`, background: os === o.id ? T.green3 : "transparent", color: os === o.id ? (T === DARK ? T.bg : COLOR.white) : T.textMid }}>
                 {o.label}
               </button>
             ))}
           </div>
-          <div style={{ position: "relative" }}>
-            <button type="button" onClick={() => copy(cmd, "pfcmd")} style={{ position: "absolute", top: 6, right: 6, padding: "4px 8px", fontSize: FONT.xs, fontWeight: 700, border: "none", borderRadius: 6, cursor: "pointer", background: copied === "pfcmd" ? T.green3 : T.textSoft, color: COLOR.white }}>
+          <div>
+            <button type="button" onClick={() => copy(cmd, "pfcmd")} style={{ display: "block", width: "100%", minHeight: 44, marginBottom: 8, padding: "8px 12px", fontSize: FONT.sm, fontWeight: 700, border: "none", borderRadius: 6, cursor: "pointer", background: copied === "pfcmd" ? T.green3 : T.green2, color: T === DARK ? T.bg : COLOR.white }}>
               {copied === "pfcmd" ? t("r.copied") : t("r.copy")}
             </button>
-            <pre tabIndex={0} style={{ fontFamily: "'SF Mono',Menlo,monospace", fontSize: FONT.xs, lineHeight: 1.5, color: T.text, background: T.card, border: `1px dashed ${T.border}`, padding: 10, borderRadius: 6, overflowX: "auto", margin: 0, whiteSpace: "pre" }}>{cmd}</pre>
+            <pre tabIndex={0} style={{ fontFamily: "'SF Mono',Menlo,monospace", fontSize: FONT.xs, lineHeight: 1.5, color: T.text, background: T.bg, border: `1px solid ${T.border}`, padding: 10, borderRadius: 6, overflowX: "auto", margin: 0, whiteSpace: "pre" }}>{cmd}</pre>
           </div>
-          <button type="button" onClick={() => copy(token, "pfcomptok")} style={{ marginTop: 8, padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, border: "none", background: copied === "pfcomptok" ? T.green3 : T.textSoft, color: COLOR.white, cursor: "pointer" }}>
+          <button type="button" onClick={() => copy(token, "pfcomptok")} style={{ marginTop: 8, padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, border: "none", background: copied === "pfcomptok" ? T.green3 : T.textSoft, color: T === DARK ? T.bg : COLOR.white, cursor: "pointer" }}>
             {copied === "pfcomptok" ? t("r.tokenCopied") : t("r.copyTokenShort")}
           </button>
         </div>
@@ -395,11 +396,11 @@ ${fetchCmd(`--ask-token --powerfox=YOUR_POWERFOX_EMAIL --install${INGEST_FLAG}`)
                 A sensor group of the two total_increasing registers stays one. */}
             <li>{rich("r.ha.pf2")}</li>
           </ol>
-          <button type="button" onClick={() => copy(token, "pftok")} style={{ marginTop: 8, padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, border: "none", background: copied === "pftok" ? T.green3 : T.textSoft, color: COLOR.white, cursor: "pointer" }}>
+          <button type="button" onClick={() => copy(token, "pftok")} style={{ marginTop: 8, padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, border: "none", background: copied === "pftok" ? T.green3 : T.textSoft, color: T === DARK ? T.bg : COLOR.white, cursor: "pointer" }}>
             {copied === "pftok" ? t("r.tokenCopied") : t("r.copyTokenShort")}
           </button>
           {INGEST_FLAG && (
-            <button type="button" onClick={() => copy(`${API}/meter-ingest`, "pfurl")} style={{ marginTop: 8, marginLeft: 6, padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, border: "none", background: copied === "pfurl" ? T.green3 : T.textSoft, color: COLOR.white, cursor: "pointer" }}>
+            <button type="button" onClick={() => copy(`${API}/meter-ingest`, "pfurl")} style={{ marginTop: 8, marginLeft: 6, padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, border: "none", background: copied === "pfurl" ? T.green3 : T.textSoft, color: T === DARK ? T.bg : COLOR.white, cursor: "pointer" }}>
               {copied === "pfurl" ? t("r.addrCopied") : t("r.copyAddr")}
             </button>
           )}
@@ -409,7 +410,7 @@ ${fetchCmd(`--ask-token --powerfox=YOUR_POWERFOX_EMAIL --install${INGEST_FLAG}`)
   );
 }
 
-export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, autoBusy, meterNo, embedded = false, onTakePhoto }) {
+export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, autoBusy, meterNo, onTakePhoto }) {
   const { requestCertificate } = useWallet();
   const API = REWARD_API.replace(/\/$/, "");
   const ingestUrl = `${API}/meter-ingest`;
@@ -421,7 +422,6 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
   const [busy, setBusy]       = useState("");     // which action is running
   const [err, setErr]         = useState("");
   const [copied, setCopied]   = useState("");
-  const [open, setOpen]       = useState(!!embedded); // embedded → always expanded (no toggle)
   const [advOpen, setAdvOpen] = useState(false);
   const [device, setDevice]   = useState("homewizard"); // which setup snippet to show
   const [relinked, setRelinked] = useState(""); // "" | "same" | "new" after a re-link
@@ -462,11 +462,11 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
     try { const t = localStorage.getItem(tkKey) || ""; setToken(validDeviceToken(t) ? t : ""); } catch { /* no storage */ }
   }, [tkKey]);
   useEffect(() => {
-    if (!open || !wallet) return;
+    if (!wallet) return;
     refreshLatest();
     const id = setInterval(refreshLatest, 15000);
     return () => clearInterval(id);
-  }, [open, wallet, API, token]);
+  }, [wallet, API, token]);
 
   // Pair once (one wallet signature ever) and remember the token so future sends
   // need no popup. Returns the token to use for /meter-ingest.
@@ -607,29 +607,24 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
       : { day: "", time: t("today.now"), title: t("r.nextReward"), sub: paidThis || !rd || !readerFresh || waitsForNewer ? t("r.paidNext") : t("r.canPay"), done: false });
     return steps;
   })();
-  const box = { margin: "0 14px 12px", padding: 12, background: T.ecoBg || T.waterBg, border: `1px solid ${T.ecoBorder || T.waterBorder}`, borderRadius: 10 };
-  const btn = (bg) => ({ padding: "9px 12px", fontSize: FONT.xs, fontWeight: 700, color: COLOR.white, background: bg, border: "none", borderRadius: 6, cursor: "pointer" });
+  // One card per subject, on the page itself: no box around boxes.
+  const box = { marginTop: 10, padding: 14, background: T.card, border: `1px solid ${T.border}`, borderRadius: 10 };
+  const btn = (bg) => ({ minHeight: 44, padding: "10px 14px", fontSize: FONT.sm, fontWeight: 800, color: T === DARK ? T.bg : COLOR.white, background: bg, border: "none", borderRadius: 6, cursor: "pointer" });
   const mono = { fontFamily: "'SF Mono',Menlo,'Courier New',monospace" };
 
   if (!API) return null;
 
   return (
-    <div style={box}>
-      <button onClick={embedded ? undefined : () => setOpen(o => !o)} style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", gap: 10, background: "none", border: "none", cursor: embedded ? "default" : "pointer", padding: 0 }}>
-        <span style={{ fontSize: FONT.xs, fontWeight: 800, color: T.eco || T.water }}>{t("r.title")} <span style={{ fontWeight: 600, color: T.textSoft }}>{t("r.title.sub")}</span></span>
-        {!embedded && <span style={{ color: T.textSoft, fontSize: FONT.sm }}>{open ? "▲" : "▼"}</span>}
-      </button>
-
-      {open && (
-        <div style={{ marginTop: 10 }}>
+    <div data-reader style={{ margin: "0 14px 12px" }}>
+          <h2 style={{ margin: "4px 4px 0", fontSize: FONT.sm, fontWeight: 800, color: T.text }}>{t("r.title")} <span style={{ fontSize: FONT.xs, fontWeight: 600, color: T.textSoft }}>{t("r.title.sub")}</span></h2>
           {rd == null && (
-            <div style={{ fontSize: FONT.xs, color: T.textSoft, lineHeight: 1.6, marginBottom: 10 }}>
+            <div style={{ margin: "8px 4px 0", fontSize: FONT.xs, color: T.textSoft, lineHeight: 1.6 }}>
               {t("r.intro")}
             </div>
           )}
 
           {!wallet ? (
-            <div style={{ fontSize: FONT.xs, color: T.textSoft }}>{t("r.connectWallet")}</div>
+            <div style={{ ...box, fontSize: FONT.sm, color: T.textMid }}>{t("r.connectWallet")}</div>
           ) : rd != null ? (
             /* A real reader (P1, Powerfox, Tibber) pushed a reading — claim it with one tap, no
                photo needed (the device token binds it to your wallet). */
@@ -637,13 +632,13 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
             {/* Status at a glance: is the reader alive, what arrived, what was paid,
                 and when the next reward can come — the questions people actually
                 asked when a day went missing. */}
-            <div style={{ padding: "12px", background: T.bg, border: `1px solid ${T.border || T.waterBorder}`, borderRadius: 10 }}>
+            <div data-reader-status style={box}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 7, fontSize: FONT.xs, fontWeight: 800, color: T.text }}>
-                  <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: readerFresh ? T.green3 : T.electric, flexShrink: 0 }} />
+                <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: FONT.sm, fontWeight: 800, color: T.text }}>
+                  <IconTile name="plug" tint={readerFresh ? "green" : "orange"} T={T} />
                   {rd.source === "powerfox" ? "Powerfox" : rd.source === "tibber" ? "Tibber" : rd.source === "mojelektro" ? "MojElektro" : t("r.p1")}
                 </div>
-                <span style={{ fontSize: FONT.xs, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".6px", padding: "3px 8px", borderRadius: 999, color: readerFresh ? T.green3 : T.electric, background: readerFresh ? (T.green5 || T.bgAlt) : (T.electricBg || T.bgAlt) }}>
+                <span style={{ fontSize: FONT.xs, fontWeight: 700, padding: "3px 10px", borderRadius: 999, color: readerFresh ? T.green3 : T.electric, background: readerFresh ? (T.green5 || T.bgAlt) : (T.electricBg || T.bgAlt) }}>
                   {readerFresh ? t("today.reader.ok") : t("today.reader.stale")}
                 </span>
               </div>
@@ -657,7 +652,7 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
                     : t("r.photoDue", { date: fmtDay(Number(latest.photoDueAt)) })}
                   {/* One tap to the photo, instead of finding the Photo tab above. */}
                   {onTakePhoto && (
-                    <button type="button" data-take-photo onClick={onTakePhoto} style={{ ...btn(Date.now() > Number(latest.photoDueAt) ? T.gas : (T.eco || T.electric)), display: "block", width: "100%", marginTop: 8 }}>
+                    <button type="button" data-take-photo onClick={onTakePhoto} style={{ ...btn(Date.now() > Number(latest.photoDueAt) ? T.gas : T.green2), display: "block", width: "100%", marginTop: 8 }}>
                       {t("r.takePhoto")}
                     </button>
                   )}
@@ -679,13 +674,13 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
                 const nix = `curl -fsSL ${BRIDGE_JS_URL} -o gul.js && node gul.js --install${INGEST_FLAG}`;
                 const lines = h.os === "win32" ? [["Windows — PowerShell", win]] : h.os ? [["Mac · Linux · Raspberry Pi", nix]] : [["Windows — PowerShell", win], ["Mac · Linux · Raspberry Pi", nix]];
                 return (
-                  <div role="status" data-helper="outdated" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: T.electricBg || T.bgAlt, border: `1px solid ${T.electric}` }}>
+                  <div role="status" data-helper="outdated" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: T.bgAlt }}>
                     <div style={{ fontSize: FONT.xs, fontWeight: 700, lineHeight: 1.5, color: T.text }}>{t("r.helperOld", { version: h.version ? ` ${h.version}` : "" })}</div>
                     {lines.map(([cap, cmd], i) => (
                       <div key={cap} style={{ marginTop: 8 }}>
                         <div style={{ fontSize: FONT.xs, fontWeight: 700, color: T.textSoft, marginBottom: 3 }}>{cap}</div>
                         <div style={{ ...mono, fontSize: FONT.xs, lineHeight: 1.45, padding: "6px 8px", background: T.bg, border: `1px solid ${T.border || T.waterBorder}`, borderRadius: 6, wordBreak: "break-all", color: T.text }}>{cmd}</div>
-                        <button type="button" onClick={() => copy(cmd, `helper${i}`)} style={{ marginTop: 5, padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, border: "none", background: copied === `helper${i}` ? T.green3 : T.textSoft, color: COLOR.white, cursor: "pointer" }}>
+                        <button type="button" onClick={() => copy(cmd, `helper${i}`)} style={{ marginTop: 5, padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, border: "none", background: copied === `helper${i}` ? T.green3 : T.textSoft, color: T === DARK ? T.bg : COLOR.white, cursor: "pointer" }}>
                           {copied === `helper${i}` ? t("r.copied") : t("r.copy")}
                         </button>
                       </div>
@@ -695,7 +690,7 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
                 );
               })()}
               <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 8 }}>
-                <span style={{ ...mono, fontSize: FONT.lg, fontWeight: 800, color: T.text }}>{rd.reading}</span>
+                <span style={{ fontSize: FONT.xl, fontWeight: 800, letterSpacing: "-.5px", fontVariantNumeric: "tabular-nums", color: T.text }}>{rd.reading}</span>
                 <span style={{ fontSize: FONT.xs, fontWeight: 700, color: T.textSoft }}>kWh</span>
               </div>
               <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 2 }}>
@@ -703,15 +698,15 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
               </div>
             </div>
 
-            <div style={{ marginTop: 8, padding: "12px", background: T.bg, border: `1px solid ${T.border || T.waterBorder}`, borderRadius: 10 }}>
-              <div style={{ fontSize: FONT.xs, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".6px", color: T.textSoft, marginBottom: 8 }}>{t("r.timeline")}</div>
+            <div style={box}>
+              <div style={{ fontSize: FONT.sm, fontWeight: 800, color: T.text, marginBottom: 10 }}>{t("r.timeline")}</div>
               {timeline.map((s, i) => (
                 <div key={i} style={{ display: "grid", gridTemplateColumns: "72px 14px 1fr", gap: 8, alignItems: "stretch", minHeight: i === timeline.length - 1 ? 0 : 40 }}>
                   <div style={{ paddingTop: 1 }}>
-                    {s.day && <div style={{ fontSize: FONT.xs, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".4px", color: T.textSoft }}>{s.day}</div>}
+                    {s.day && <div style={{ fontSize: FONT.xs, fontWeight: 700, color: T.textSoft }}>{s.day}</div>}
                     {/* A step without a clock time ("now") is set like the day above
                         it, not in the clock's typeface — it read as a stray word. */}
-                    <div style={s.day || /\d/.test(s.time) ? { ...mono, fontSize: FONT.xs, fontWeight: 700, color: T.textMid, whiteSpace: "nowrap" } : { fontSize: FONT.xs, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".4px", color: T.textSoft, whiteSpace: "nowrap" }}>{s.time}</div>
+                    <div style={s.day || /\d/.test(s.time) ? { fontVariantNumeric: "tabular-nums", fontSize: FONT.xs, fontWeight: 700, color: T.textMid, whiteSpace: "nowrap" } : { fontSize: FONT.xs, fontWeight: 700, color: T.textSoft, whiteSpace: "nowrap" }}>{s.time}</div>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                     <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "50%", boxSizing: "border-box", marginTop: 3, flexShrink: 0, background: s.done ? (T.green3 || T.eco) : T.bg, border: `2px solid ${T.green3 || T.eco}` }} />
@@ -726,7 +721,7 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
               {/* Only when the server can pay it now: not during the cooldown (the
                   timeline then says when), and not for a reading too old to pay. */}
               {!paidThis && !photoPaused && !(nextAt > Date.now()) && readerFresh && !waitsForNewer && (
-                <button disabled={busyAny} onClick={() => onAutoSubmit?.()} style={{ ...btn(T.eco || T.electric), width: "100%", marginTop: 10, opacity: busyAny ? .6 : 1 }}>
+                <button disabled={busyAny} onClick={() => onAutoSubmit?.()} style={{ ...btn(T.green2), width: "100%", marginTop: 10, opacity: busyAny ? .6 : 1 }}>
                   {busyAny ? t("r.submitting") : latest?.autoClaimOnPush ? t("r.claim") : t("r.submitNoPhoto")}
                 </button>
               )}
@@ -735,8 +730,8 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
             {/* A computer only matters for a reader that pushes; Powerfox, Tibber and
                 MojElektro are fetched by our server. */}
             {nextAt > Date.now() && !photoPaused && !["powerfox", "tibber", "mojelektro"].includes(rd?.source) && (
-              <div style={{ marginTop: 8, padding: "10px 12px", fontSize: FONT.xs, color: T.text, lineHeight: 1.55, background: T.green5 || T.bgAlt, border: `1px solid ${T.green4 || T.border}`, borderRadius: 10 }}>
-                {t("r.keepOn", { when: fmtWhen(nextAt) })}
+              <div style={{ ...box, display: "flex", gap: 12, alignItems: "flex-start", fontSize: FONT.xs, color: T.textMid, lineHeight: 1.55 }}>
+                <IconTile name="info" tint="blue" T={T} />{t("r.keepOn", { when: fmtWhen(nextAt) })}
               </div>
             )}
             {/* Shown only when the gap is larger than ANY span could ever pay, which
@@ -745,7 +740,7 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
                 register. Below that threshold this is just normal usage and the
                 button would be an invitation to throw away earnings. */}
             {scaleMismatch && (
-              <div style={{ marginTop: 10, padding: "10px 12px", background: T.bg, border: `1px dashed ${T.border || T.waterBorder}`, borderRadius: 10 }}>
+              <div style={box}>
                 <div style={{ fontSize: FONT.xs, fontWeight: 700, color: T.text, marginBottom: 4 }}>
                   {t("r.mismatch.t")}
                 </div>
@@ -753,7 +748,7 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
                   {t("r.mismatch.d", { start: latest.baseline, reading: rd.reading, gap: gapKwh })}
                 </div>
                 <button disabled={!!busy} onClick={doRebaseline}
-                  style={{ ...btn(T.electric), marginTop: 9, opacity: busy ? .6 : 1 }}>
+                  style={{ ...btn(T.green2), marginTop: 9, opacity: busy ? .6 : 1 }}>
                   {busy === "rebase" ? t("r.updating") : t("r.useAsStart")}
                 </button>
                 <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 6, lineHeight: 1.5 }}>
@@ -765,14 +760,14 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
           ) : latest?.needsToken && !token ? (
             /* Paired, but from another browser or device: this one has no token yet,
                and readings are only shown to whoever holds it. */
-            <div style={{ fontSize: FONT.xs, color: T.textSoft, lineHeight: 1.6 }}>
+            <div style={{ ...box, fontSize: FONT.sm, color: T.textMid, lineHeight: 1.6 }}>
               {t("r.connectedOther", { paid: latest?.lastPayout ? t("r.lastPaid", { amount: Number(latest.lastPayout.amount).toFixed(2) }) : "" })}
               <div style={{ marginTop: 8 }}>
-                <button onClick={showToken} style={btn(T.eco || T.electric)}>{t("r.showHere")}</button>
+                <button onClick={showToken} style={btn(T.green2)}>{t("r.showHere")}</button>
               </div>
             </div>
           ) : (
-            <div style={{ fontSize: FONT.xs, color: T.textSoft, lineHeight: 1.6 }}>
+            <div style={{ ...box, fontSize: FONT.sm, color: T.textMid, lineHeight: 1.6 }}>
               {t("r.none")}
             </div>
           )}
@@ -781,25 +776,24 @@ export default function SmartMeterCard({ wallet, setReading, T, onAutoSubmit, au
 
           {/* ── Advanced: automatic setup (collapsed) ─────────────────────────── */}
           {wallet && (
-            <div style={{ marginTop: 12, borderTop: `1px solid ${T.ecoBorder || T.waterBorder}`, paddingTop: 10 }}>
-              <button onClick={() => setAdvOpen(o => !o)} style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", background: "none", border: "none", cursor: "pointer", padding: 0, color: T.textSoft, fontSize: FONT.xs, fontWeight: 700 }}>
-                <span>{t("r.setup")}</span>
-                <span>{advOpen ? "▲" : "▼"}</span>
+            <div style={{ ...box, padding: "0 14px" }}>
+              <button type="button" aria-expanded={advOpen} onClick={() => setAdvOpen(o => !o)} style={{ display: "flex", width: "100%", minHeight: 56, alignItems: "center", gap: 12, background: "none", border: "none", cursor: "pointer", padding: 0, color: T.text, fontSize: FONT.sm, fontWeight: 700, textAlign: "left" }}>
+                <IconTile name="sliders" tint="teal" T={T} /><span style={{ flex: 1 }}>{t("r.setup")}</span><Chevron open={advOpen} color={T.textSoft} />
               </button>
 
               {advOpen && (
-                <div style={{ marginTop: 10 }}>
+                <div style={{ padding: "2px 0 14px" }}>
                   {/* Setup is long-form and read on a laptop, so it lives in the guide.
                       Here: just what you need to act — the snippet and where it goes. */}
                   <div style={{ fontSize:FONT.xs, color: T.textSoft, lineHeight: 1.6, marginBottom: 8 }}>
                     {t("r.pick")}{" "}
-                    <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer" style={{ color: T.eco || T.electric, fontWeight: 700 }}>
+                    <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer" style={{ color: T.green3, fontWeight: 700 }}>
                       {t("r.guide")}
                     </a>
                   </div>
 
                   {!token ? (
-                    <button onClick={showToken} style={btn(T.electric)}>{t("r.getToken")}</button>
+                    <button onClick={showToken} style={btn(T.green2)}>{t("r.getToken")}</button>
                   ) : (() => {
                     // Live connection status — the card already polls /meter/latest.
                     // Connected only with a fresh reading: a reader that stopped days
@@ -920,7 +914,7 @@ ${fetchCmd(`--ask-token --install --url=http://<reader-ip>/api/v1/data${INGEST_F
                         <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
                           {DEVS.map((d) => (
                             <button key={d.id} onClick={() => setDevice(d.id)}
-                              style={{ padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, cursor: "pointer", border: `1px solid ${device === d.id ? (T.eco || T.electric) : (T.border || T.waterBorder)}`, background: device === d.id ? (T.eco || T.electric) : "transparent", color: device === d.id ? COLOR.white : T.textMid }}>
+                              style={{ padding: "6px 10px", fontSize: FONT.xs, fontWeight: 700, borderRadius: 6, cursor: "pointer", border: `1px solid ${device === d.id ? T.green2 : (T.border || T.waterBorder)}`, background: device === d.id ? T.green2 : "transparent", color: device === d.id ? (T === DARK ? T.bg : COLOR.white) : T.textMid }}>
                               {d.label}
                             </button>
                           ))}
@@ -949,7 +943,7 @@ ${fetchCmd(`--ask-token --install --url=http://<reader-ip>/api/v1/data${INGEST_F
                             <span style={{ fontSize:FONT.xs, color: T.textSoft, fontWeight: 700 }}>{t("r.runningOn")}</span>
                             {[{ id: "win", label: "Windows" }, { id: "unix", label: "Mac · Linux · Pi" }].map((o) => (
                               <button key={o.id} onClick={() => setOs(o.id)}
-                                style={{ padding: "5px 9px", fontSize:FONT.xs, fontWeight: 700, borderRadius: 6, cursor: "pointer", border: `1px solid ${os === o.id ? (T.eco || T.electric) : (T.border || T.waterBorder)}`, background: os === o.id ? (T.eco || T.electric) : "transparent", color: os === o.id ? COLOR.white : T.textMid }}>
+                                style={{ padding: "5px 9px", fontSize:FONT.xs, fontWeight: 700, borderRadius: 6, cursor: "pointer", border: `1px solid ${os === o.id ? T.green2 : (T.border || T.waterBorder)}`, background: os === o.id ? T.green2 : "transparent", color: os === o.id ? (T === DARK ? T.bg : COLOR.white) : T.textMid }}>
                                 {o.label}
                               </button>
                             ))}
@@ -958,11 +952,11 @@ ${fetchCmd(`--ask-token --install --url=http://<reader-ip>/api/v1/data${INGEST_F
 
                         {/* Pre-filled, one-tap-copy setup */}
                         {!CLOUD_DEVICES.has(device) && <>
-                        <div style={{ position: "relative" }}>
-                          <button onClick={() => copy(snip, "snip")} style={{ position: "absolute", top: 6, right: 6, padding: "4px 8px", fontSize:FONT.xs, fontWeight: 700, border: "none", borderRadius: 6, cursor: "pointer", background: copied === "snip" ? (T.eco || T.green3 || T.electric) : T.textSoft, color: COLOR.white }}>
+                        <div>
+                          <button onClick={() => copy(snip, "snip")} style={{ display: "block", width: "100%", minHeight: 44, marginBottom: 8, padding: "8px 12px", fontSize: FONT.sm, fontWeight: 700, border: "none", borderRadius: 6, cursor: "pointer", background: copied === "snip" ? T.green3 : T.green2, color: T === DARK ? T.bg : COLOR.white }}>
                             {copied === "snip" ? t("r.copied") : t("r.copySetup")}
                           </button>
-                          <pre tabIndex={0} style={{ ...mono, fontSize:FONT.xs, lineHeight: 1.5, color: T.text, background: T.bg, border: `1px dashed ${T.border || T.waterBorder}`, padding: "10px 10px 10px", borderRadius: 6, overflowX: "auto", margin: 0, whiteSpace: "pre" }}>{snip}</pre>
+                          <pre tabIndex={0} style={{ ...mono, fontSize:FONT.xs, lineHeight: 1.5, color: T.text, background: T.bg, border: `1px solid ${T.border || T.waterBorder}`, padding: "10px 10px 10px", borderRadius: 6, overflowX: "auto", margin: 0, whiteSpace: "pre" }}>{snip}</pre>
                         </div>
                         <div style={{ fontSize:FONT.xs, color: T.textSoft, lineHeight: 1.5, margin: "6px 2px 0" }}>{hint}</div>
                         </>}
@@ -979,7 +973,7 @@ ${fetchCmd(`--ask-token --install --url=http://<reader-ip>/api/v1/data${INGEST_F
                             {busy === "relink" ? t("r.relinking") : t("r.relink")}
                           </button>
                           {relinked && (
-                            <div style={{ marginTop: 7, fontSize: FONT.xs, fontWeight: 700, color: relinked === "new" ? (T.eco || T.electric) : T.textSoft }}>
+                            <div style={{ marginTop: 7, fontSize: FONT.xs, fontWeight: 700, color: relinked === "new" ? T.green2 : T.textSoft }}>
                               {relinked === "new"
                                 ? t("r.relinked.new")
                                 : t("r.relinked.same")}
@@ -991,7 +985,7 @@ ${fetchCmd(`--ask-token --install --url=http://<reader-ip>/api/v1/data${INGEST_F
                         {device !== "ha" && !CLOUD_DEVICES.has(device) && (
                           <div style={{ fontSize:FONT.xs, color: T.textSoft, lineHeight: 1.6, marginTop: 8 }}>
                             {t("r.terminal")}{" "}
-                            <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer" style={{ color: T.eco || T.electric, fontWeight: 700 }}>{t("r.showMe")}</a>
+                            <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer" style={{ color: T.green3, fontWeight: 700 }}>{t("r.showMe")}</a>
                           </div>
                         )}
 
@@ -1008,8 +1002,6 @@ ${fetchCmd(`--ask-token --install --url=http://<reader-ip>/api/v1/data${INGEST_F
               )}
             </div>
           )}
-        </div>
-      )}
     </div>
   );
 }

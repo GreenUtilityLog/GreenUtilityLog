@@ -551,7 +551,7 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   const pick = page.locator("[data-photo-pick]");
   const [spare] = await Promise.all([page.waitForEvent("filechooser", { timeout: 5000 }), pick.tap()]);
   assert.equal(await spare.element().getAttribute("capture"), "environment", "the photo button asks for the back camera, not a file");
-  assert.equal((await pick.innerText()).trim(), "📸 Take the meter photo", "the photo button says what it does");
+  assert.equal((await pick.innerText()).trim(), "Take the meter photo", "the photo button says what it does");
   assert.ok((await pick.boundingBox()).height >= 44, "a full-size button, not a small link");
   assert.equal(await page.locator("button.sbtn", { hasText: /Take the meter photo/ }).count(), 0, "no second photo button that only scrolls");
   const [chooser] = await Promise.all([page.waitForEvent("filechooser", { timeout: 5000 }), zone.tap()]);
@@ -825,7 +825,7 @@ await step("a reading too soon after the last paid one: the timeline says from w
 
 await step("no answer from the server: a clear message, not the browser's \"Failed to fetch\"", async () => {
   await page.locator(".bnav button").nth(1).click(); await wait(800);
-  const photoTab = page.getByRole("button", { name: /📸 Photo/ }).first();
+  const photoTab = page.locator('[data-method="photo"]');
   if (await photoTab.count()) { await photoTab.click(); await wait(500); }
   dropReward = true;
   try {
@@ -843,7 +843,7 @@ await step("no answer from the server: a clear message, not the browser's \"Fail
 
 await step("offline: a reading is queued, and sent when back online", async () => {
   await page.locator(".bnav button").nth(1).click(); await wait(800);
-  const photoTab = page.getByRole("button", { name: /📸 Photo/ }).first();
+  const photoTab = page.locator('[data-method="photo"]');
   if (await photoTab.count()) { await photoTab.click(); await wait(500); }
   await ctx.setOffline(true); await wait(500);
   await submitPhoto("1007.0", "08-offline");
@@ -905,7 +905,7 @@ await step("Dutch: the app, and the server's messages", async () => {
   assert.doesNotMatch(prof, /\bmoon\b/i, "no English level name on Profile");
   await page.locator(".bnav button").nth(0).click(); await wait(500);
   // The same reading again, on a new photo: the server refuses it, in Dutch.
-  const photoTab = page.getByRole("button", { name: /📸 Foto/ }).first();
+  const photoTab = page.locator('[data-method="photo"]');
   await page.locator(".bnav button").nth(1).click(); await wait(800);
   if (await photoTab.count()) { await photoTab.click(); await wait(500); }
   const r = await submitPhoto("1007.0", "10-nl", "01007.0");
@@ -1130,7 +1130,7 @@ await step("MojElektro (Slovenia): connect in the app; a total older than the la
   const re = (s) => new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
   await page.locator(".bnav button").nth(1).click(); await wait(800);
   // Once a reader is paired, Meter has a "⚡ Automatisch" tab instead of the link.
-  const autoTab = page.getByRole("button", { name: /⚡ Automatisch/ }).first();
+  const autoTab = page.locator('[data-method="auto"]');
   if (await autoTab.count()) await autoTab.click();
   else await page.getByText(re(nl("m.readerLink").slice(0, 25))).first().click();
   await wait(1500);
@@ -1179,7 +1179,7 @@ await step("a part of the app that fails to load: a message in its place, the ap
   try {
     await p2.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/`, { waitUntil: "networkidle" }); await wait(1500);
     await p2.locator(".bnav button").nth(1).click(); await wait(800);
-    await p2.getByRole("button", { name: /⚡ Automatisch/ }).first().click(); await wait(4000);
+    await p2.locator('[data-method="auto"]').click(); await wait(4000);
     const body = await p2.locator("#root").innerText();
     assert.match(body, /Dit deel van de app kon niet laden/, "the in-place message");
     assert.equal(await p2.getByRole("button", { name: "Opnieuw laden" }).count(), 1, "a reload button");
@@ -1317,12 +1317,12 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
     const thisWeek = yesterday >= weekStartOf(now) ? "3,00" : "1,50";
     assert.match(rows, new RegExp(`0xbbbb.*${thisWeek}`), `the newcomer leads this week with ${thisWeek}: ${rows}`);
     assert.doesNotMatch(rows, /0xaaaa/, "no payout this week: not on this week's board");
-    assert.match(rows, /🔥2/, "the newcomer's 2-day streak");
+    assert.match(rows, / 2 /, "the newcomer's 2-day streak");
     // All time: the long-timer first.
     await top.getByRole("button", { name: "Altijd" }).click(); await wait(400);
     await shot("13d-board-all");
     rows = (await top.innerText()).split("\n").join(" | ");
-    assert.match(rows, /🥇[\s|]*0xaaaa[^B]*40,00/, `all time: the long-timer first: ${rows}`);
+    assert.match(rows, /\b1[\s|]*0xaaaa[^B]*40,00/, `all time: the long-timer first: ${rows}`);
     // "Full leaderboard" opens the list AND brings it into view: it used to switch
     // a tab far below the screen, so on a phone nothing seemed to happen.
     await page.evaluate(() => window.scrollTo(0, 0)); await wait(200);
@@ -1840,7 +1840,7 @@ await step("go-live: the same phone on the mainnet app, everything carried over"
     const r = await fetch(`http://127.0.0.1:${MAIN_API_PORT}/meter-ingest`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, reading: 1011.25 }) });
     assert.equal(r.status, 200, await r.text());
     await page.locator(".bnav button").nth(1).click(); await wait(800);
-    await page.getByRole("button", { name: /⚡/ }).first().click(); await wait(17000);
+    await page.locator('[data-method="auto"]').click(); await wait(17000);
     await shot("15-mainnet-reader");
     assert.match(await text(), /1011[.,]25/, "the reader's new reading shows in the mainnet app");
     // The server has the AI key but not HELPDESK=on, like the live one: Help is the
@@ -1850,6 +1850,17 @@ await step("go-live: the same phone on the mainnet app, everything carried over"
     assert.match(await text(), /Hulp & veelgestelde vragen/);
     assert.equal(await page.locator("[data-ask], [data-explain], [data-gate-ask]").count(), 0, "no question box");
     await shot("16-mainnet-help");
+    // A computer shows what a phone shows (the owner, 26 December): Help is as wide as
+    // the app, not from one edge to the other, and the header keeps the app's name whole.
+    const phone = page.viewportSize();
+    await page.setViewportSize({ width: 1280, height: 800 }); await wait(500);
+    const card = await page.locator('[role="dialog"] button[aria-expanded]').first().boundingBox();
+    assert.ok(card.width <= 420 && card.x > 400, `Help on a computer is a column in the middle: ${JSON.stringify(card)}`);
+    await shot("16-mainnet-help-computer");
+    await page.keyboard.press("Escape"); await wait(500);
+    const [name, first] = [await page.locator(".logo-name").boundingBox(), await page.locator(".hdr-actions > *:visible").first().boundingBox()];
+    assert.ok(name.x + name.width <= first.x, "nothing over the app's name");
+    await page.setViewportSize(phone);
   } finally { upstash.close(); }
 });
 
@@ -1923,6 +1934,14 @@ await step("mainnet, no wallet yet: what it takes before connecting, and the imp
     for (const want of [/To earn B3TR you need/, /GM NFT, level 2 or higher/, /Voted in the last round/, /Passport counts you as a person/]) assert.match(t, want);
     assert.equal(await need.locator('a[href="https://governance.vebetterdao.org"]').count(), 1, "where to get them");
     await p.screenshot({ path: join(OUT, "16-mainnet-gate.png") });
+    // The button to connect is in view on the smallest phone and on a computer, without scrolling.
+    const size = p.viewportSize();
+    for (const v of [{ width: 320, height: 568 }, { width: 1280, height: 800 }]) {
+      await p.setViewportSize(v); await wait(300);
+      const b = await p.locator("[data-wallet-gate] .intro-btn").boundingBox();
+      assert.ok(b.y >= 0 && b.y + b.height <= v.height && b.width <= 440, `${v.width}x${v.height}: ${JSON.stringify(b)}`);
+    }
+    await p.setViewportSize(size);
     await p.locator("[data-gate-impact]").click(); await wait(1500);
     assert.equal(await p.locator("[data-impact-page]").count(), 1, "the impact page opens without a wallet");
     assert.match(await p.locator("[data-impact-page]").innerText(), /VeChain can't be read right now/, "no node: says so");
@@ -1934,7 +1953,7 @@ await step("mainnet, no wallet yet: what it takes before connecting, and the imp
     // Connect at once on a fresh page, before the kit came in: the dialog opens once it has.
     kitAt = 0;
     await p.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/`, { waitUntil: "domcontentloaded" });
-    await p.locator(".intro-screen").getByRole("button", { name: "Connect Wallet" }).click();
+    await p.locator("[data-wallet-gate]").getByRole("button", { name: "Connect Wallet" }).click();
     await p.getByText("Wallet Connect", { exact: true }).waitFor({ timeout: 15000 });
     assert.ok(kitAt > 0, "the kit was fetched for it");
     await p.screenshot({ path: join(OUT, "16b-connect-dialog.png") });

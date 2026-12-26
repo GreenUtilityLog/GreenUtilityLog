@@ -54,7 +54,7 @@
  "token": [
   [
    "Kopioi laitetokenisi",
-   "Sovelluksessa: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → ”Get my device token”</span>. Kopioi se.",
+   "Sovelluksessa: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → ”Get my device token”</span>. Kopioi se.",
    "Mikä se on",
    "Pitkä koodi, joka kertoo: ”nämä lukemat kuuluvat minun lompakkooni”. Pidä se omana tietonasi — kuka tahansa, jolla se on, voi lähettää lukemia nimissäsi."
   ]
@@ -197,7 +197,7 @@
  "claim": [
   [
    "Lukemasi tulee näkyviin itsestään",
-   "Avaa sovelluksessa <strong>Mittari</strong>. <strong>⚡ Automaattinen luenta</strong> -paneelissa lukee <span class=\"k\">Yhdistetty — … kWh vastaanotettu</span>, ja siinä näkyy mittarisi kokonaislukema ja milloin se saapui.",
+   "Avaa sovelluksessa <strong>Mittari</strong>. <strong>Automaattinen luenta</strong> -paneelissa lukee <span class=\"k\">Yhdistetty — … kWh vastaanotettu</span>, ja siinä näkyy mittarisi kokonaislukema ja milloin se saapui.",
    null,
    null,
    null
@@ -354,7 +354,7 @@
   ],
   [
    "usage … is outside the plausible range",
-   "Lähes aina kyse on <strong>kaksiaikamittarista</strong>: näytössä on kaksi rekisteriä (<span class=\"k\">1.8.1</span> ja <span class=\"k\">1.8.2</span>) ja kuvasi tallensi niistä toisen, kun taas lukijasi ilmoittaa molempien summan — lähtölukemasi ja lukijasi ovat siis eri asteikolla. Paina sovelluksen <span class=\"k\">⚡ Automaattinen luenta</span> -paneelissa <strong>&rdquo;Käytä tätä lukemaa lähtölukemanani&rdquo;</strong>. Se ei maksa mitään, vaan asettaa vain, mistä laskenta alkaa. Mahdollista ensimmäiseen automaattiseen maksuusi asti."
+   "Lähes aina kyse on <strong>kaksiaikamittarista</strong>: näytössä on kaksi rekisteriä (<span class=\"k\">1.8.1</span> ja <span class=\"k\">1.8.2</span>) ja kuvasi tallensi niistä toisen, kun taas lukijasi ilmoittaa molempien summan — lähtölukemasi ja lukijasi ovat siis eri asteikolla. Paina sovelluksen <span class=\"k\">Automaattinen luenta</span> -paneelissa <strong>&rdquo;Käytä tätä lukemaa lähtölukemanani&rdquo;</strong>. Se ei maksa mitään, vaan asettaa vain, mistä laskenta alkaa. Mahdollista ensimmäiseen automaattiseen maksuusi asti."
   ],
   [
    "this time photograph tariff register 2",
@@ -369,7 +369,7 @@
    "Lukeman on oltava alle 48 tuntia vanha silloin, kun lunastat sen. Ajastus yrittää joka tunti — katso tiedostosta <span class=\"k\">.gul-bridge.log</span> tiedoston <span class=\"k\">gul.js</span> vierestä, miksi se epäonnistui, tai aja <span class=\"k\">node gul.js --install</span> uudelleen. Lukema maksetaan heti, kun lokissa lukee <span class=\"k\">pushed … ✓</span>."
   ],
   [
-   "Ei lukemaa kohdassa ”⚡ Automaattinen luenta”",
+   "Ei lukemaa kohdassa ”Automaattinen luenta”",
    "Skripti ei ole vielä onnistunut lähettämään mitään. Katso sen ikkunaa tai avaa <span class=\"k\">.gul-bridge.log</span> samasta kansiosta, jossa gul.js on: jokainen ajokerta kirjoittaa joko <span class=\"k\">pushed … ✓</span> tai syyn epäonnistumiseen."
   ],
   [
@@ -427,7 +427,7 @@
  "pf1": [
   [
    "Avaa Powerfox sovelluksessa",
-   "Sovelluksessa: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox</span> ja valitse <strong>”We fetch it for you”</strong>. Eikö sitä näy? Silloin tämä versio ei vielä tarjoa sitä — käytä vaihtoehtoa 2 tai 3.",
+   "Sovelluksessa: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Powerfox</span> ja valitse <strong>”We fetch it for you”</strong>. Eikö sitä näy? Silloin tämä versio ei vielä tarjoa sitä — käytä vaihtoehtoa 2 tai 3.",
    null,
    null,
    null
@@ -444,7 +444,7 @@
    "Palvelimemme hakee mittarisi kokonaislukeman Powerfoxilta noin tunnin välein ja maksaa sen kuten minkä tahansa lukeman. Haluatko lopettaa? <strong>Disconnect Powerfox</strong> poistaa kirjautumistietosi heti.",
    "see",
    "Tarkista, että se toimii",
-   "Ylhäällä oleva tila näyttää <span class=\"k\">✅ Yhdistetty — … kWh vastaanotettu</span>."
+   "Ylhäällä oleva tila näyttää <span class=\"k\">Yhdistetty — … kWh vastaanotettu</span>."
   ]
  ],
  "pf2_t": "Vaihtoehto 2 — Omalla tietokoneellasi",
@@ -514,7 +514,7 @@
   ],
   [
    "Liitä se sovellukseen",
-   "Sovelluksessa: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → ”We fetch it for you”</span>. Liitä token, valitse ruutu ja paina <strong>Connect Tibber</strong>. Tämä voi kestää jopa 30 sekuntia. Eikö sitä näy? Silloin tämä versio ei vielä tarjoa sitä — käytä vaihtoehtoa 2.",
+   "Sovelluksessa: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Tibber → ”We fetch it for you”</span>. Liitä token, valitse ruutu ja paina <strong>Connect Tibber</strong>. Tämä voi kestää jopa 30 sekuntia. Eikö sitä näy? Silloin tämä versio ei vielä tarjoa sitä — käytä vaihtoehtoa 2.",
    "see",
    "Tarkista, että se toimii",
    "Sovellus näyttää <span class=\"k\">Yhdistetty — Tibber ilmoittaa … kWh</span>. Tarkista, että tämä vastaa mittarisi kokonaislukemaa."

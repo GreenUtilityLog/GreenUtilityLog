@@ -3,7 +3,7 @@ import { normDecimal } from "../lib/format.js";
 import { UTILS } from "../lib/rules.js";
 import { getLang, t } from "../i18n.js";
 import { NETWORK } from "../network.js";
-import { LogoTile, PiItem } from "./ui.jsx";
+import { IconTile, LogoTile, PiItem } from "./ui.jsx";
 import { useEffect, useRef, useState } from "react";
 import { COLOR } from "../theme.js";
 
@@ -294,5 +294,5 @@ export function PhoneQr({ T }) {
   }, []);
   return src
     ? <img src={src} alt={t("v.qrAlt")} width={180} height={180} style={{ display: "block", margin: "0 auto 12px", borderRadius: 8, border: `1px solid ${T.border}` }} />
-    : <div className="vz-icon">📱</div>;
+    : <IconTile name="phone" tint="blue" T={T} size={48} />;
 }

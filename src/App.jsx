@@ -6,7 +6,7 @@ import { NETWORK, REWARD_API, TESTNET_BANNER, MAIN_APP_URL, ownStorageKeys, IDB_
 import { useWallet, useWalletModal } from "./wallet.jsx";
 import { Clause, Address, ABIFunction } from "@vechain/sdk-core";
 import { fetchWalletHistory, fetchIsAppAdmin, fetchTokenBalance, fetchGalaxyMember } from "./leaderboard.js";
-import { GmAccessScreen, ImpactScreen, NoAccessScreen, WalletGate } from "./screens/access.jsx";
+import { GmAccessScreen, ImpactScreen, NoAccessScreen, WalletGate, CheckAccessScreen } from "./screens/access.jsx";
 import { FeedbackScreen, HelpScreen } from "./screens/help.jsx";
 import { HomeScreen } from "./screens/home.jsx";
 import { BaselineOnboarding, IntroScreen } from "./screens/onboarding.jsx";
@@ -976,6 +976,7 @@ export async function ocrFullText(file) {
 function makeCSS(T) {
   return `
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+button,input,select,textarea{font-family:inherit;}
 html,body{background:${T.bg};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:${T.text};min-height:100vh;}
 .app{max-width:420px;margin:0 auto;min-height:100vh;background:${T.bg};position:relative;transition:background .25s;}
 /* dapp-kit's wallet modal defaults to z-index 100, which is BELOW our connect
@@ -1003,6 +1004,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .pi{justify-content:flex-start;padding:0;overflow:hidden;background:linear-gradient(180deg,${COLOR.introFrom} 0%,${COLOR.introTo} 100%)}
 .pi-top{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) 24px 0;color:${COLOR.white};font-size:${FONT.sm}px;font-weight:700;letter-spacing:-.1px;min-height:58px}
 .pi-skip{margin-left:auto;font-family:inherit;background:none;border:none;color:rgba(255,255,255,.72);font-size:${FONT.sm}px;font-weight:600;min-height:44px;padding:0 4px;cursor:pointer}
+.pi-help{display:flex;align-items:center;justify-content:flex-end;min-width:44px}
 .pi-skip:hover,.pi-skip:focus-visible{color:${COLOR.white}}
 .pi-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;justify-content:center;overflow-y:auto;padding:0 24px}
 .pi-body{width:100%;max-width:392px;margin:auto 0;padding:20px 0;text-align:left;opacity:0;transition:opacity .35s ease}
@@ -1013,7 +1015,8 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .pi-list{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.14)}
 .pi-li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.14)}
 .pi-li b{display:block;font-size:${FONT.sm}px;font-weight:700;color:${COLOR.white};line-height:1.4}
-.pi-li span:not(.pi-ic):not(.pi-num){display:block;font-size:${FONT.xs}px;color:rgba(255,255,255,.72);margin-top:2px;line-height:1.45}
+.pi-li>div{min-width:0}
+.pi-li>div>span{display:block;font-size:${FONT.xs}px;color:rgba(255,255,255,.72);margin-top:2px;line-height:1.45}
 .pi-ic{width:32px;height:32px;border-radius:8px;background:rgba(168,224,189,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pi-ic svg{width:17px;height:17px;stroke:${COLOR.mint};fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pi-num{width:24px;height:24px;border-radius:50%;border:1.5px solid ${COLOR.mint};color:${COLOR.mint};font-size:${FONT.xs}px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
@@ -1024,9 +1027,27 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .pi-r.tot b{color:${COLOR.mint}}
 .pi-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin:6px 0 4px;overflow:hidden}
 .pi-bar i{display:block;height:100%;width:75%;border-radius:3px;background:${COLOR.mint}}
+.pi-ic.no{background:rgba(240,140,120,.14)}
+.pi-ic.no svg{stroke:${COLOR.fieldErrorDark}}
+.pi-ic.unk{background:rgba(255,255,255,.08)}
+.pi-ic.unk svg{stroke:rgba(255,255,255,.72)}
+.pi-row{align-items:center}
+.pi-st{margin-left:auto;flex-shrink:0;font-size:${FONT.xs}px;color:rgba(255,255,255,.72)}
+.pi-h{margin:20px 0 -10px;font-size:${FONT.sm}px;font-weight:700;color:${COLOR.white}}
+.pi-card{margin-top:20px;padding:16px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.04)}
+.pi-card b{display:block;font-size:${FONT.md}px;font-weight:700;line-height:1.4;color:${COLOR.white};margin-bottom:14px}
+.pi-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.pi-tiles .pi-card{margin:0;padding:14px}
+.pi-v{font-size:${FONT.xl}px;font-weight:800;letter-spacing:-.6px;line-height:1.2;color:${COLOR.white};font-variant-numeric:tabular-nums}
+.pi-addr{margin-top:20px;padding:12px 14px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(255,255,255,.08);color:${COLOR.white};font-size:${FONT.sm}px;line-height:1.5;word-break:break-all;user-select:all;-webkit-user-select:all}
+.pi-btn2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:10px;padding:10px 14px;border:1px solid rgba(255,255,255,.4);border-radius:8px;background:transparent;color:${COLOR.white};font-family:inherit;font-size:${FONT.sm}px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.pi-btn2:hover:not(:disabled){background:rgba(255,255,255,.08)}
+.pi-btn2:disabled{opacity:.5;cursor:default}
 .pi-note{font-size:${FONT.xs}px;color:rgba(255,255,255,.75);margin:14px 0 0;line-height:1.5}
 .pi-note a{color:${COLOR.white};font-weight:700}
 .pi-foot{width:100%;max-width:440px;padding:8px 24px calc(env(safe-area-inset-bottom,0px) + 22px)}
+.pi-foot .intro-btn,.pi-card .intro-btn{display:flex;align-items:center;justify-content:center;margin-top:0;max-width:none;text-align:center;text-decoration:none}
+.pi-foot .intro-btn:disabled{opacity:.5;cursor:default}
 @media (prefers-reduced-motion: reduce){.pi-body{transition:none}}
 
 .hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:${T.white};border-bottom:1px solid ${T.border};position:sticky;top:${BANNER_H}px;z-index:20;transition:background .25s;gap:16px;}
@@ -1041,11 +1062,11 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .wdot{width:5px;height:5px;border-radius:50%;background:${T.green3};animation:wpulse 2.5s infinite;flex-shrink:0;}
 .wdot.off{background:${T.textSoft};animation:none;}
 @keyframes wpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.65)}}
-.waddr{font-family:'SF Mono',Menlo,'Courier New',monospace;font-size:${FONT.xs}px;color:${T.textMid};letter-spacing:0;}
-/* Phones: the name may take two lines rather than be cut to "Green Utility L",
-   the buttons shrink a little, and the online dot only shows when OFFLINE.
+.waddr{font-size:${FONT.xs}px;color:${T.textMid};letter-spacing:-.2px;}
+/* The name may take two lines rather than be cut to "Green Utility L", and the online
+   dot only shows when OFFLINE. On a computer too: the app is as wide as a phone there.
    AFTER the rules it overrides — placed before them, it lost and did nothing. */
-@media (max-width:430px){.hdr{padding:10px 12px;gap:8px;}.logo{gap:8px;}.logo-name{white-space:normal;font-size:${FONT.sm}px;letter-spacing:-0.4px;line-height:1.1;}.hdr-actions{gap:6px;}.dark-toggle{width:44px;height:44px;}.hdr-online.is-online{display:none!important;}.wallet-pill{padding:5px 8px;}}
+.hdr{padding:10px 12px;gap:8px;}.logo{gap:8px;}.logo-name{white-space:normal;font-size:${FONT.sm}px;letter-spacing:-0.4px;line-height:1.25;}.hdr-actions{gap:6px;}.dark-toggle{width:44px;height:44px;}.hdr-online.is-online{display:none!important;}.wallet-pill{padding:5px 8px;}
 
 .hero{margin:16px 14px 0;border-radius:10px;border:1px solid ${T.border};background:${T.card};padding:22px;position:relative;overflow:hidden;}
 .hero-label{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.textSoft};margin-bottom:12px;}
@@ -1111,10 +1132,10 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .verify-zone.verified{background:${T.green5};}
 .verify-zone.error{border-color:${T.gas};background:${T.gasBg};}
 .vz-idle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:26px;text-align:center;}
-.vz-icon{font-size:${FONT.xl}px;margin-bottom:2px;}
-.vz-title{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.text};}
+.vz-idle [data-icon]{margin-bottom:4px;}
+.vz-title{font-size:${FONT.sm}px;font-weight:700;letter-spacing:0;color:${T.text};}
 .vz-sub{font-size:${FONT.xs}px;color:${T.textSoft};}
-.vz-meter{font-size:${FONT.xs}px;font-weight:700;font-family:'SF Mono',Menlo,'Courier New',monospace;color:${T.green1};background:${T.bgAlt};border:1px solid ${T.border};border-radius:6px;padding:2px 8px;letter-spacing:.4px;}
+.vz-meter{font-size:${FONT.xs}px;font-weight:700;color:${T.textMid};background:${T.bgAlt};border-radius:6px;padding:3px 8px;}
 .vz-verifying{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px;}
 .ai-ring{width:36px;height:36px;border-radius:50%;border:2px solid ${T.border};border-top-color:${T.green3};animation:spin .8s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -1122,7 +1143,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .ai-step{display:flex;align-items:center;gap:8px;font-size:${FONT.xs}px;font-weight:500;color:${T.textSoft};padding:4px 10px;border-radius:6px;transition:color .2s;}
 .ai-step.done{color:${T.green3};}
 .ai-step.active{color:${T.text};font-weight:700;}
-.ai-step-icon{font-size:${FONT.xs}px;width:12px;text-align:center;}
+.ai-step-icon{font-size:${FONT.xs}px;width:12px;display:flex;justify-content:center;}
 .vz-result{padding:14px 16px;}
 .vr-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
 .vr-badge{display:flex;align-items:center;gap:4px;background:transparent;border:1px solid ${T.green3};border-radius:999px;padding:3px 7px;font-size:${FONT.xs}px;font-weight:700;color:${T.green3};letter-spacing:0;}
@@ -1135,12 +1156,10 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .irow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
 .igroup{display:flex;flex-direction:column;gap:4px;}
 .ilabel{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.textSoft};display:flex;align-items:center;gap:6px;}
-.utag{border-radius:4px;padding:1px 4px;font-size:${FONT.xs}px;font-weight:700;background:var(--ubg);color:var(--uc);border:1px solid var(--uborder);text-transform:uppercase;letter-spacing:.6px;}
-.ifield{width:100%;min-height:44px;box-sizing:border-box;background:${T.bg};border:1px solid ${T === DARK ? T.border : COLOR.fieldBorder};border-radius:6px;padding:10px;color:${T.text};font-family:'SF Mono',Menlo,'Courier New',monospace;font-size:${FONT.md}px;transition:border-color .15s;}
-.ifield:focus{border-color:var(--uc,${T.green3});}
-/* The registration fields type in a monospace font; their example text in that
-   font read as an already-filled value ("Huidige stand · bv. 3834"). */
-.ifield::placeholder{color:${T.textSoft};opacity:1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.sm}px;}
+.utag{border-radius:4px;padding:1px 4px;font-size:${FONT.xs}px;font-weight:700;background:${T.bgAlt};color:${T.textMid};}
+.ifield{width:100%;min-height:44px;box-sizing:border-box;background:${T.bg};border:1px solid ${T === DARK ? T.border : COLOR.fieldBorder};border-radius:8px;padding:10px;color:${T.text};font-family:inherit;font-variant-numeric:tabular-nums;font-size:${FONT.md}px;transition:border-color .15s;}
+.ifield:focus{border-color:${T.green3};}
+.ifield::placeholder{color:${T.textSoft};opacity:1;font-size:${FONT.sm}px;}
 .reward-preview{background:${T.bgAlt};border:1px solid ${T.border};border-left:1px solid ${T.border};border-radius:6px;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
 .rp-label{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.textSoft};}
 .rp-rate{font-size:${FONT.xs}px;color:${T.textSoft};margin-top:3px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
@@ -1189,7 +1208,8 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .modal{background:${T.card};border-radius:14px 14px 0 0;padding:24px 18px 36px;width:100%;max-width:420px;border-top:1px solid ${T.border};animation:slideup .22s ease;box-shadow:0 -4px 16px ${T.shadowMd};}
 @keyframes slideup{from{transform:translateY(22px);opacity:0}to{transform:translateY(0);opacity:1}}
 
-.onboard{position:fixed;inset:${OVERLAY_INSET || 0};z-index:300;display:flex;flex-direction:column;align-items:center;}
+.entry:focus-visible{outline:none!important}
+.onboard,.entry{position:fixed;inset:${OVERLAY_INSET || 0};z-index:300;display:flex;flex-direction:column;align-items:center;}
 .ob-scroll{flex:1;width:100%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center}
 .ob-scroll .pi-body{opacity:1;max-width:440px;padding:20px 24px}
 .ob-ok{display:flex;gap:8px;align-items:flex-start;font-size:${FONT.sm}px;font-weight:700;line-height:1.45;color:${COLOR.mint};margin:0 0 14px}
@@ -1255,6 +1275,8 @@ export const PI_ICON = {
   wallet: <><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M16 15h2" /></>,
   medal: <><circle cx="12" cy="9" r="5" /><path d="M8.5 13 7 21l5-3 5 3-1.5-8" /></>,
   check: <path d="M4 12l5 5L20 6" />,
+  cross: <path d="M6 6l12 12M18 6L6 18" />,
+  unknown: <path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 1.8v.9M12 18h.01" />,
   passport: <><rect x="4" y="3" width="16" height="18" rx="2" /><circle cx="12" cy="10" r="3" /><path d="M8 17c1-2 7-2 8 0" /></>,
 };
 
@@ -1271,7 +1293,9 @@ export function useDialog(onClose, label) {
     // wallet detail) renders a new root element under the same ref.
     const focusables = (el) => [...el.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')]
       .filter((n) => !n.disabled && n.getClientRects().length > 0);
-    if (ref.current) (focusables(ref.current)[0] || ref.current).focus({ preventScroll: true });
+    // A whole screen (Entry) takes the focus itself: a ring around its first link, before
+    // anyone pressed a key, looked like a mistake.
+    if (ref.current) ((!ref.current.classList.contains("entry") && focusables(ref.current)[0]) || ref.current).focus({ preventScroll: true });
     const onKey = (e) => {
       const el = ref.current;
       if (!el) return;
@@ -1283,7 +1307,7 @@ export function useDialog(onClose, label) {
       const f = focusables(el);
       if (!f.length) { e.preventDefault(); return; }
       const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && (active === first || !el.contains(active))) { e.preventDefault(); last.focus(); }
+      if (e.shiftKey && (active === first || active === el || !el.contains(active))) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && (active === last || !el.contains(active))) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener("keydown", onKey);
@@ -1397,6 +1421,18 @@ export const ICONS = {
   medal: <><circle cx="12" cy="14" r="6" /><path d="M8.5 9 6 3h4l2 4 2-4h4l-2.5 6" /></>,
   edit: <><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></>,
   lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
+  check: <path d="M4 12l5 5L20 6" />,
+  alert: <><path d="M12 4l9 16H3z" /><path d="M12 10v4M12 17h.01" /></>,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  crop: <path d="M7 2v15h15M2 7h15v15" />,
+  chev: <path d="M6 9l6 6 6-6" />,
+  copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4V4h11v1" /></>,
+  phone: <><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></>,
+  planet: <><circle cx="12" cy="12" r="5" /><path d="M16.5 8.5c3-1 5-1 5.5 0 .8 1.7-3.5 4.7-9 6.7s-10.2 2.3-10.9.7c-.4-1 1-2.6 3.5-4.2" /></>,
+  sliders: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
+  vote: <><path d="M4 13v7h16v-7" /><path d="M8 13l2-9h7l-1.5 9M7 13h10M11 8l1.5 1.5L15 7" /></>,
+  bulb: <><path d="M9 17c0-2-3-3.5-3-7a6 6 0 0 1 12 0c0 3.5-3 5-3 7z" /><path d="M10 21h4" /></>,
   coin: <><circle cx="12" cy="12" r="9" /><path d="M9 9h4.5a1.5 1.5 0 0 1 0 3H9h5a1.5 1.5 0 0 1 0 3H9zM11 7v2M11 15v2" /></>,
 };
 // A text from the language files that starts with an emoji, shown next to a line
@@ -2077,10 +2113,13 @@ export default function App() {
   // `why`: the topic of the explanation that goes with it (lib/explain.js), if any;
   // such a message stays too, or there would be no time to ask for it.
   const showToast = (msg, why = null) => {
-    const text = String(msg ?? "");
-    const isError = /^[❌⚠️✋🤖📸]|revert|failed|error/iu.test(text);
+    const raw = String(msg ?? "");
+    const isError = /^(❌|⚠️|✋|🤖|📸)|revert|failed|error/iu.test(raw);
+    // The sign a message starts with says what kind it is; on screen it is a drawn icon.
+    const icon = isError ? "alert" : /^✅/u.test(raw) ? "check" : /^⏳/u.test(raw) ? "clock" : /^⚡/u.test(raw) ? "bolt" : "info";
+    const text = noLeadEmoji(raw);
     clearTimeout(toastTimer.current);
-    setToast({ id: Date.now() + Math.random(), msg: text, sticky: isError || !!why, error: isError, why });
+    setToast({ id: Date.now() + Math.random(), msg: text, icon, sticky: isError || !!why, error: isError, why });
     if (!isError && !why) toastTimer.current = setTimeout(() => setToast(null), 2400);
   };
 
@@ -2893,6 +2932,17 @@ export default function App() {
       {showIntro && <IntroScreen onStart={() => { setShowIntro(false); try { localStorage.setItem('greenlog_seen_intro', 'true'); } catch { /* storage blocked */ } }} onConnect={!wallet && online ? openConnectModal : null} />}
       {!showIntro && !wallet && <WalletGate onConnect={openConnectModal} online={online} onImpact={() => setShowImpact(true)} />}
       {showImpact && <ImpactScreen onClose={closeImpact} onToast={showToast} />}
+      {/* "Only with a role": a wallet without one gets this instead of the app.
+          The server decides (admins always pass), and refuses payouts as well, so
+          this is the honest front of a rule that holds either way. A screen of its own,
+          like connecting and the meter: nothing in the bar below worked next to it. */}
+      {noAccess && !showIntro && (passInfo.access === "gm"
+        ? <GmAccessScreen gm={passInfo.gmAccess} wallet={wallet} onHelp={() => setShowHelp(true)} onSwitch={openConnectModal} onRetry={() => setSeenTick(n => n + 1)} onAsk={helpdeskOn ? () => openAsk({ q: t("ask.gateQ") }) : null} />
+        : <NoAccessScreen wallet={wallet} onHelp={() => setShowHelp(true)} onSwitch={openConnectModal} onToast={showToast} />)}
+      {(checkingAccess || (accessUnknown && !noAccess)) && !showIntro && (
+        <CheckAccessScreen wallet={wallet} checking={checkingAccess} onHelp={() => setShowHelp(true)} onSwitch={openConnectModal}
+          onRetry={() => { setPassInfo(p => ({ ...p, loaded: false, failed: undefined })); setSeenTick(n => n + 1); }} />
+      )}
       {/* Not under the intro, nor under the wallet screen: its dialog took the
           keyboard focus and trapped Tab in fields nobody could see, so Next/Skip on
           the intro — and "Connect wallet" — were unreachable by keyboard. */}
@@ -2912,7 +2962,7 @@ export default function App() {
         <StickyToast key={toast.id} toast={toast} wallet={wallet} tab={tab} T={T} onClose={() => setToast(null)}
           onAsk={helpdeskOn && !showHelp && !showAdmin ? () => { setToast(null); openAsk({ q: t("ask.explainQ"), refusal: toast.msg.replace(/^\P{L}+/u, "").slice(0, 300) }); } : null} />
       ) : (
-        <div className="toast" role="status" aria-live="polite">{toast.msg}</div>
+        <div className="toast" role="status" aria-live="polite" style={{display:"flex",alignItems:"center",gap:8}}><Icon name={toast.icon} size={18} />{toast.msg}</div>
       ))}
 
       <div className="app">
@@ -2971,28 +3021,6 @@ export default function App() {
           {networkMismatch && (
             <div role="alert" style={{margin:"10px 14px 0",padding:"10px 12px",fontSize:FONT.xs,lineHeight:1.5,fontWeight:600,color:COLOR.wine,background:COLOR.alertBg,border:`1px solid ${COLOR.alertBorder}`,borderRadius:6}}>
               {t("net.mismatch", { app: NETWORK, server: serverNetwork })}
-            </div>
-          )}
-
-          {/* "Only with a role": a wallet without one gets this instead of the app.
-              The server decides (admins always pass), and refuses payouts as well, so
-              this is the honest front of a rule that holds either way. */}
-          {noAccess && (passInfo.access === "gm"
-            ? <GmAccessScreen gm={passInfo.gmAccess} T={T} onSwitch={openConnectModal} onRetry={() => setSeenTick(n => n + 1)} onAsk={helpdeskOn ? () => openAsk({ q: t("ask.gateQ") }) : null} />
-            : <NoAccessScreen wallet={wallet} T={T} onSwitch={openConnectModal} onToast={showToast} />)}
-
-          {checkingAccess && (
-            <div role="status" data-gate="checking" style={{margin:"24px 16px",padding:"22px 18px",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,textAlign:"center",fontSize:FONT.sm,color:T.textMid}}>
-              <div aria-hidden="true" style={{fontSize:FONT.xl,marginBottom:8}}>🔐</div>{t("noacc.checking")}
-            </div>
-          )}
-
-          {accessUnknown && !checkingAccess && !noAccess && (
-            <div role="status" data-gate="unknown" style={{margin:"24px 16px",padding:"22px 18px",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,textAlign:"center",fontSize:FONT.sm,lineHeight:1.5,color:T.text}}>
-              <div aria-hidden="true" style={{fontSize:FONT.xl,marginBottom:8}}>🔐</div>
-              {t("net.unreachable").replace(/^./u, (c) => c.toUpperCase())}
-              <button type="button" onClick={() => { setPassInfo(p => ({ ...p, loaded: false, failed: undefined })); setSeenTick(n => n + 1); }}
-                style={{display:"block",width:"100%",minHeight:44,marginTop:14,fontSize:FONT.sm,fontWeight:800,color:T === DARK ? T.bg : COLOR.white,background:T.green2,border:"none",borderRadius:6,cursor:"pointer"}}>{t("noacc.gm.retry")}</button>
             </div>
           )}
 

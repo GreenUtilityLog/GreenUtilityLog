@@ -54,7 +54,7 @@
  "token": [
   [
    "Copiază tokenul dispozitivului",
-   "În aplicație: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → „Get my device token”</span>. Copiază-l.",
+   "În aplicație: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → „Get my device token”</span>. Copiază-l.",
    "Ce este",
    "Un cod lung care spune „aceste citiri aparțin portofelului meu”. Păstrează-l doar pentru tine — oricine îl are poate trimite citiri în numele tău."
   ]
@@ -197,7 +197,7 @@
  "claim": [
   [
    "Citirea apare singură",
-   "În aplicație deschide <strong>Contor</strong>. Panoul <strong>⚡ Citire automată</strong> arată <span class=\"k\">Conectat — … kWh primiți</span>, cu totalul contorului și momentul în care a sosit.",
+   "În aplicație deschide <strong>Contor</strong>. Panoul <strong>Citire automată</strong> arată <span class=\"k\">Conectat — … kWh primiți</span>, cu totalul contorului și momentul în care a sosit.",
    null,
    null,
    null
@@ -354,7 +354,7 @@
   ],
   [
    "usage … is outside the plausible range",
-   "Aproape mereu e un <strong>contor cu două tarife</strong>: afișajul ține două registre (<span class=\"k\">1.8.1</span> și <span class=\"k\">1.8.2</span>) și poza ta a prins unul dintre ele, în timp ce cititorul raportează totalul amândurora — așa că punctul tău de plecare și cititorul sunt pe scări diferite. În aplicație, în panoul <span class=\"k\">⚡ Citire automată</span>, apasă <strong>&bdquo;Folosește citirea asta ca punct de plecare&rdquo;</strong>. Nu plătește nimic și doar stabilește de unde începe numărătoarea. Posibil până la prima ta plată automată."
+   "Aproape mereu e un <strong>contor cu două tarife</strong>: afișajul ține două registre (<span class=\"k\">1.8.1</span> și <span class=\"k\">1.8.2</span>) și poza ta a prins unul dintre ele, în timp ce cititorul raportează totalul amândurora — așa că punctul tău de plecare și cititorul sunt pe scări diferite. În aplicație, în panoul <span class=\"k\">Citire automată</span>, apasă <strong>&bdquo;Folosește citirea asta ca punct de plecare&rdquo;</strong>. Nu plătește nimic și doar stabilește de unde începe numărătoarea. Posibil până la prima ta plată automată."
   ],
   [
    "this time photograph tariff register 2",
@@ -369,7 +369,7 @@
    "O citire trebuie să aibă mai puțin de 48 de ore în momentul în care o revendici. Programarea încearcă în fiecare oră — uită-te în <span class=\"k\">.gul-bridge.log</span> de lângă <span class=\"k\">gul.js</span> ca să vezi de ce a eșuat sau rulează din nou <span class=\"k\">node gul.js --install</span>. Se plătește imediat ce jurnalul arată <span class=\"k\">pushed … ✓</span>."
   ],
   [
-   "Nicio citire în „⚡ Citire automată”",
+   "Nicio citire în „Citire automată”",
    "Scriptul n-a trimis încă nimic cu succes. Uită-te în fereastra lui sau deschide <span class=\"k\">.gul-bridge.log</span> din același dosar cu gul.js: fiecare rulare scrie fie <span class=\"k\">pushed … ✓</span>, fie motivul pentru care a eșuat."
   ],
   [
@@ -427,7 +427,7 @@
  "pf1": [
   [
    "Deschide Powerfox în aplicație",
-   "În aplicație: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox</span> și alege <strong>„We fetch it for you”</strong>. Nu apare? Atunci versiunea asta nu-l oferă încă — folosește opțiunea 2 sau 3.",
+   "În aplicație: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Powerfox</span> și alege <strong>„We fetch it for you”</strong>. Nu apare? Atunci versiunea asta nu-l oferă încă — folosește opțiunea 2 sau 3.",
    null,
    null,
    null
@@ -444,7 +444,7 @@
    "Serverul nostru preia cam în fiecare oră totalul contorului tău de la Powerfox și îl plătește ca pe orice citire. Vrei să te oprești? <strong>Disconnect Powerfox</strong> îți șterge imediat datele de autentificare.",
    "see",
    "Verifică dacă merge",
-   "Starea de sus arată <span class=\"k\">✅ Conectat — … kWh primiți</span>."
+   "Starea de sus arată <span class=\"k\">Conectat — … kWh primiți</span>."
   ]
  ],
  "pf2_t": "Opțiunea 2 — Pe calculatorul tău",
@@ -514,7 +514,7 @@
   ],
   [
    "Lipește-l în aplicație",
-   "În aplicație: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → „We fetch it for you”</span>. Lipește tokenul, bifează căsuța și apasă <strong>Connect Tibber</strong>. Poate dura până la 30 de secunde. Nu apare? Atunci versiunea asta nu-l oferă încă — folosește opțiunea 2.",
+   "În aplicație: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Tibber → „We fetch it for you”</span>. Lipește tokenul, bifează căsuța și apasă <strong>Connect Tibber</strong>. Poate dura până la 30 de secunde. Nu apare? Atunci versiunea asta nu-l oferă încă — folosește opțiunea 2.",
    "see",
    "Verifică dacă merge",
    "Aplicația arată <span class=\"k\">Conectat — Tibber raportează … kWh</span>. Verifică dacă se potrivește cu totalul de pe contorul tău."

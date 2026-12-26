@@ -53,7 +53,7 @@
  "token": [
   [
    "Skopiuj token urządzenia",
-   "W aplikacji: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → „Get my device token”</span>. Skopiuj go.",
+   "W aplikacji: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → „Get my device token”</span>. Skopiuj go.",
    "Co to jest",
    "Długi kod, który mówi: „te odczyty należą do mojego portfela”. Zachowaj go dla siebie — każdy, kto go ma, może wysyłać odczyty w twoim imieniu."
   ]
@@ -196,7 +196,7 @@
  "claim": [
   [
    "Odczyt pojawia się sam",
-   "Otwórz w aplikacji kartę <strong>Licznik</strong>. Panel <strong>⚡ Automatyczny odczyt</strong> pokazuje <span class=\"k\">Połączono — odebrano … kWh</span>, ze stanem licznika i czasem, kiedy dotarł.",
+   "Otwórz w aplikacji kartę <strong>Licznik</strong>. Panel <strong>Automatyczny odczyt</strong> pokazuje <span class=\"k\">Połączono — odebrano … kWh</span>, ze stanem licznika i czasem, kiedy dotarł.",
    null,
    null,
    null
@@ -353,7 +353,7 @@
   ],
   [
    "usage … is outside the plausible range",
-   "Prawie zawsze to <strong>licznik dwutaryfowy</strong>: wyświetlacz prowadzi dwa rejestry (<span class=\"k\">1.8.1</span> i <span class=\"k\">1.8.2</span>), a twoje zdjęcie objęło jeden z nich, podczas gdy czytnik podaje sumę obu — punkt startowy i czytnik są więc w różnych skalach. W aplikacji, w panelu <span class=\"k\">⚡ Automatyczny odczyt</span>, naciśnij <strong>&bdquo;Użyj tego odczytu jako punktu startowego&rdquo;</strong>. Nic to nie wypłaca, ustala tylko, od czego zaczyna się liczenie. Można to zrobić do pierwszej automatycznej wypłaty."
+   "Prawie zawsze to <strong>licznik dwutaryfowy</strong>: wyświetlacz prowadzi dwa rejestry (<span class=\"k\">1.8.1</span> i <span class=\"k\">1.8.2</span>), a twoje zdjęcie objęło jeden z nich, podczas gdy czytnik podaje sumę obu — punkt startowy i czytnik są więc w różnych skalach. W aplikacji, w panelu <span class=\"k\">Automatyczny odczyt</span>, naciśnij <strong>&bdquo;Użyj tego odczytu jako punktu startowego&rdquo;</strong>. Nic to nie wypłaca, ustala tylko, od czego zaczyna się liczenie. Można to zrobić do pierwszej automatycznej wypłaty."
   ],
   [
    "this time photograph tariff register 2",
@@ -368,7 +368,7 @@
    "W chwili odbioru odczyt musi mieć mniej niż 48 godzin. Harmonogram próbuje co godzinę — zajrzyj do <span class=\"k\">.gul-bridge.log</span> obok <span class=\"k\">gul.js</span>, żeby zobaczyć, dlaczego się nie udało, albo uruchom ponownie <span class=\"k\">node gul.js --install</span>. Wypłata nastąpi, gdy tylko w logu pojawi się <span class=\"k\">pushed … ✓</span>."
   ],
   [
-   "Brak odczytu w „⚡ Automatyczny odczyt”",
+   "Brak odczytu w „Automatyczny odczyt”",
    "Skrypt nie wysłał jeszcze niczego z powodzeniem. Zajrzyj do jego okna albo otwórz <span class=\"k\">.gul-bridge.log</span> w tym samym folderze co gul.js: każde uruchomienie zapisuje albo <span class=\"k\">pushed … ✓</span>, albo powód niepowodzenia."
   ],
   [
@@ -426,7 +426,7 @@
  "pf1": [
   [
    "Otwórz Powerfox w aplikacji",
-   "W aplikacji: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox</span> i wybierz <strong>„We fetch it for you”</strong>. Nie ma tej opcji? Ta wersja jeszcze jej nie oferuje — użyj opcji 2 lub 3.",
+   "W aplikacji: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Powerfox</span> i wybierz <strong>„We fetch it for you”</strong>. Nie ma tej opcji? Ta wersja jeszcze jej nie oferuje — użyj opcji 2 lub 3.",
    null,
    null,
    null
@@ -443,7 +443,7 @@
    "Nasz serwer mniej więcej co godzinę pobiera stan licznika z Powerfox i wypłaca go jak każdy odczyt. Chcesz zakończyć? <strong>Disconnect Powerfox</strong> od razu usuwa twoje dane logowania.",
    "see",
    "Sprawdź, czy działa",
-   "Status na górze pokazuje <span class=\"k\">✅ Połączono — odebrano … kWh</span>."
+   "Status na górze pokazuje <span class=\"k\">Połączono — odebrano … kWh</span>."
   ]
  ],
  "pf2_t": "Opcja 2 — Na własnym komputerze",
@@ -513,7 +513,7 @@
   ],
   [
    "Wklej go w aplikacji",
-   "W aplikacji: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → „We fetch it for you”</span>. Wklej token, zaznacz pole i naciśnij <strong>Connect Tibber</strong>. Może to potrwać do 30 sekund. Nie ma tej opcji? Ta wersja jeszcze jej nie oferuje — użyj opcji 2.",
+   "W aplikacji: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Tibber → „We fetch it for you”</span>. Wklej token, zaznacz pole i naciśnij <strong>Connect Tibber</strong>. Może to potrwać do 30 sekund. Nie ma tej opcji? Ta wersja jeszcze jej nie oferuje — użyj opcji 2.",
    "see",
    "Sprawdź, czy działa",
    "Aplikacja pokazuje <span class=\"k\">Połączono — Tibber podaje … kWh</span>. Sprawdź, czy zgadza się to z łącznym stanem licznika."

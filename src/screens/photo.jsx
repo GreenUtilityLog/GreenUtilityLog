@@ -1,3 +1,4 @@
+import { Icon, IconTile } from "./ui.jsx";
 import { HIDDEN_FILE_INPUT, IS_MOBILE, OVERLAY_INSET, checkFileMeta, detectScreenshot, hashImage, ocrFullText, photoTooOld, runOCR, uploadablePhoto, useDialog, usedHashes } from "../App.jsx";
 import { checkPhotoOk, getCooldownRemaining } from "../lib/cooldown.js";
 import { clampBox, cropKey } from "../lib/crop.js";
@@ -309,7 +310,7 @@ export function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading,
   if (phase === "idle") {
     const body = (
       <div className="vz-idle">
-        <div className="vz-icon">{cooldownMs > 0 && !checkOnly ? "⏳" : "📸"}</div>
+        <IconTile name={cooldownMs > 0 && !checkOnly ? "clock" : "camera"} tint={cooldownMs > 0 && !checkOnly ? "grey" : "blue"} T={T} size={48} />
         <div className="vz-title">{checkOnly ? t("v.check.t") : t("v.title")}</div>
         {meterNo && <div className="vz-meter">{t("v.meter", { n: meterNo })}</div>}
         <div className="vz-sub" {...(checkOnly ? { "data-check-photo": "" } : {})}>{checkOnly ? t("v.check.d") : cooldownMs > 0 ? t("v.next", { time: fmtCooldown(cooldownMs) }) : t("v.tap")}</div>
@@ -332,8 +333,8 @@ export function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading,
             the phone for its back camera rather than a choice of files. The
             freshness gate above still refuses a photo older than a few minutes,
             for a browser that offers files all the same. */}
-        <label data-photo-pick htmlFor="gul-meter-photo-pick" className="sbtn" role="button" style={{display:"flex",alignItems:"center",justifyContent:"center",textAlign:"center",marginTop:10,minHeight:48,boxSizing:"border-box"}}>
-          {t("m.btn.photo")}
+        <label data-photo-pick htmlFor="gul-meter-photo-pick" className="sbtn" role="button" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,textAlign:"center",width:"auto",margin:"0 14px 12px",minHeight:48,boxSizing:"border-box"}}>
+          <Icon name="camera" size={18} />{t("m.btn.photo")}
           <input id="gul-meter-photo-pick" type="file" onChange={handleFile} accept="image/*" capture="environment" style={HIDDEN_FILE_INPUT} />
         </label>
       </>
@@ -344,7 +345,7 @@ export function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading,
     <>
       <div className="verify-zone">
         <div className="vz-idle">
-          <div className="vz-icon">✂️</div>
+          <IconTile name="crop" tint="blue" T={T} size={48} />
           <div className="vz-title">{t("v.align")}</div>
           <div className="vz-sub">{t("v.align.short")}</div>
         </div>
@@ -361,7 +362,7 @@ export function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading,
         <div className="ai-steps">
           {t("v.steps").split("|").map((s, i) => (
             <div key={i} className={`ai-step ${i < aiStep ? 'done' : i === aiStep ? 'active' : ''}`}>
-              <span className="ai-step-icon">{i < aiStep ? '✓' : i === aiStep ? '●' : '○'}</span>
+              <span className="ai-step-icon">{i < aiStep ? <Icon name="check" size={12} sw={3} /> : i === aiStep ? '●' : '○'}</span>
               {s}
             </div>
           ))}

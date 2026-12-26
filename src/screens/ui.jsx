@@ -27,9 +27,9 @@ export function LogoTile({ size = 30, shadow = true }) {
   );
 }
 
-export function PiItem({ icon, n, title, sub }) {
+export function PiItem({ icon, n, title, sub, row = false }) {
   return (
-    <li className="pi-li">
+    <li className={row ? "pi-li pi-row" : "pi-li"}>
       {n ? <span className="pi-num" aria-hidden="true">{n}</span> : <span className="pi-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{PI_ICON[icon]}</svg></span>}
       <div><b>{title}</b>{sub && <span>{sub}</span>}</div>
     </li>
@@ -52,6 +52,28 @@ export function IconTile({ name, tint = "green", T, size = 32, round = false }) 
     <span aria-hidden="true" data-icon={name} style={{ width: size, height: size, flexShrink: 0, borderRadius: round ? "50%" : 8, background: bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <Icon name={name} size={Math.round(size * 0.53)} color={fg} />
     </span>
+  );
+}
+
+// The arrow of something that opens: down, and up once it is open.
+export function Chevron({ open = false, size = 16, color = "currentColor" }) {
+  return <span aria-hidden="true" style={{ display: "flex", flexShrink: 0, transform: open ? "rotate(180deg)" : "none" }}><Icon name="chev" size={size} color={color} sw={2} /></span>;
+}
+
+// A screen on the way into the app (connecting, access, the impact page): the intro's
+// look, the same on a phone and a computer, in light and dark. `foot` stays in view
+// (the button is never pushed off a short screen); with `footInside` it scrolls along.
+export function Entry({ dlg, z, help, onHelp, foot, footInside = false, children, ...rest }) {
+  const footer = foot && <div className="pi-foot">{foot}</div>;
+  return (
+    <div {...dlg} {...rest} className="entry pi" style={z ? { zIndex: z } : undefined}>
+      <div className="pi-top">
+        <LogoTile size={28} shadow={false} /><span>Green Utility Log</span>
+        {onHelp && <button type="button" className="pi-skip pi-help" data-entry-help aria-label={help} title={help} onClick={onHelp}><Icon name="help" size={22} /></button>}
+      </div>
+      <div className="ob-scroll"><div className="pi-body">{children}</div>{footInside && footer}</div>
+      {!footInside && footer}
+    </div>
   );
 }
 

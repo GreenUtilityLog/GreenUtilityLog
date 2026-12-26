@@ -54,7 +54,7 @@
  "token": [
   [
    "Copia il token del tuo dispositivo",
-   "Nell'app: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → «Get my device token»</span>. Copialo.",
+   "Nell'app: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → «Get my device token»</span>. Copialo.",
    "Che cos'è",
    "Un codice lungo che dice «queste letture appartengono al mio wallet». Tienilo per te — chiunque lo abbia può inviare letture a tuo nome."
   ]
@@ -197,7 +197,7 @@
  "claim": [
   [
    "La tua lettura compare da sola",
-   "Nell'app apri <strong>Contatore</strong>. Il riquadro <strong>⚡ Lettura automatica</strong> mostra <span class=\"k\">Connesso — … kWh ricevuti</span>, con il totale del contatore e l'ora in cui è arrivato.",
+   "Nell'app apri <strong>Contatore</strong>. Il riquadro <strong>Lettura automatica</strong> mostra <span class=\"k\">Connesso — … kWh ricevuti</span>, con il totale del contatore e l'ora in cui è arrivato.",
    null,
    null,
    null
@@ -354,7 +354,7 @@
   ],
   [
    "usage … is outside the plausible range",
-   "Quasi sempre è un <strong>contatore a doppia tariffa</strong>: il display tiene due registri (<span class=\"k\">1.8.1</span> e <span class=\"k\">1.8.2</span>) e la tua foto ne ha ripreso uno, mentre il lettore invia il totale di entrambi — così il punto di partenza e il lettore sono su scale diverse. Nell'app, nel riquadro <span class=\"k\">⚡ Lettura automatica</span>, premi <strong>&ldquo;Usa questa lettura come mio punto di partenza&rdquo;</strong>. Non paga nulla e fissa solo il punto da cui si inizia a contare. Puoi farlo fino al tuo primo pagamento automatico."
+   "Quasi sempre è un <strong>contatore a doppia tariffa</strong>: il display tiene due registri (<span class=\"k\">1.8.1</span> e <span class=\"k\">1.8.2</span>) e la tua foto ne ha ripreso uno, mentre il lettore invia il totale di entrambi — così il punto di partenza e il lettore sono su scale diverse. Nell'app, nel riquadro <span class=\"k\">Lettura automatica</span>, premi <strong>&ldquo;Usa questa lettura come mio punto di partenza&rdquo;</strong>. Non paga nulla e fissa solo il punto da cui si inizia a contare. Puoi farlo fino al tuo primo pagamento automatico."
   ],
   [
    "this time photograph tariff register 2",
@@ -369,7 +369,7 @@
    "Una lettura deve avere meno di 48 ore nel momento in cui la riscuoti. La pianificazione ci riprova ogni ora — guarda in <span class=\"k\">.gul-bridge.log</span> accanto a <span class=\"k\">gul.js</span> perché non è riuscita, oppure esegui di nuovo <span class=\"k\">node gul.js --install</span>. Viene pagata appena il log riporta <span class=\"k\">pushed … ✓</span>."
   ],
   [
-   "Nessuna lettura in «⚡ Lettura automatica»",
+   "Nessuna lettura in «Lettura automatica»",
    "Il programma non è ancora riuscito a inviare nulla. Guarda la sua finestra, oppure apri <span class=\"k\">.gul-bridge.log</span> nella stessa cartella di gul.js: ogni esecuzione scrive <span class=\"k\">pushed … ✓</span> oppure il motivo per cui non è riuscita."
   ],
   [
@@ -427,7 +427,7 @@
  "pf1": [
   [
    "Apri Powerfox nell'app",
-   "Nell'app: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox</span> e scegli <strong>«We fetch it for you»</strong>. Non c'è? Allora questa versione non lo offre ancora — usa l'opzione 2 o 3.",
+   "Nell'app: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Powerfox</span> e scegli <strong>«We fetch it for you»</strong>. Non c'è? Allora questa versione non lo offre ancora — usa l'opzione 2 o 3.",
    null,
    null,
    null
@@ -444,7 +444,7 @@
    "Il nostro server prende da Powerfox il totale del tuo contatore circa ogni ora e lo paga come qualsiasi lettura. Vuoi smettere? <strong>Disconnect Powerfox</strong> cancella subito i tuoi dati di accesso.",
    "see",
    "Controlla che funzioni",
-   "Lo stato in alto dice <span class=\"k\">✅ Connesso — … kWh ricevuti</span>."
+   "Lo stato in alto dice <span class=\"k\">Connesso — … kWh ricevuti</span>."
   ]
  ],
  "pf2_t": "Opzione 2 — Sul tuo computer",
@@ -514,7 +514,7 @@
   ],
   [
    "Incollalo nell'app",
-   "Nell'app: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → «We fetch it for you»</span>. Incolla il token, spunta la casella e premi <strong>Connect Tibber</strong>. Può volerci fino a 30 secondi. Non c'è? Allora questa versione non lo offre ancora — usa l'opzione 2.",
+   "Nell'app: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Tibber → «We fetch it for you»</span>. Incolla il token, spunta la casella e premi <strong>Connect Tibber</strong>. Può volerci fino a 30 secondi. Non c'è? Allora questa versione non lo offre ancora — usa l'opzione 2.",
    "see",
    "Controlla che funzioni",
    "L'app mostra <span class=\"k\">Connesso — Tibber riporta … kWh</span>. Controlla che corrisponda al totale del tuo contatore."

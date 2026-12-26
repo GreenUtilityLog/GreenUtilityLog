@@ -54,7 +54,7 @@
  "token": [
   [
    "Cihaz token'ını kopyala",
-   "Uygulamada: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → “Get my device token”</span>. Kopyala.",
+   "Uygulamada: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → “Get my device token”</span>. Kopyala.",
    "Nedir?",
    "“Bu okumalar benim cüzdanıma ait” diyen uzun bir kod. Kimseyle paylaşma — elinde bu kod olan herkes senin adına okuma gönderebilir."
   ]
@@ -197,7 +197,7 @@
  "claim": [
   [
    "Okuman kendiliğinden görünür",
-   "Uygulamada <strong>Sayaç</strong>'ı aç. <strong>⚡ Otomatik okuma</strong> panelinde sayaç toplamın ve ne zaman geldiğiyle birlikte <span class=\"k\">Bağlandı — … kWh alındı</span> yazar.",
+   "Uygulamada <strong>Sayaç</strong>'ı aç. <strong>Otomatik okuma</strong> panelinde sayaç toplamın ve ne zaman geldiğiyle birlikte <span class=\"k\">Bağlandı — … kWh alındı</span> yazar.",
    null,
    null,
    null
@@ -354,7 +354,7 @@
   ],
   [
    "usage … is outside the plausible range",
-   "Neredeyse her zaman bir <strong>çift tarifeli sayaç</strong>: ekran iki değer tutar (<span class=\"k\">1.8.1</span> ve <span class=\"k\">1.8.2</span>) ve fotoğrafın bunlardan birini yakalamıştır, okuyucun ise ikisinin toplamını bildirir — yani başlangıç noktan ile okuyucun farklı ölçeklerdedir. Uygulamada, <span class=\"k\">⚡ Otomatik okuma</span> panelinde <strong>&ldquo;Bu okumayı başlangıç noktam yap&rdquo;</strong> düğmesine bas. Bu bir ödeme getirmez; yalnızca saymanın nereden başlayacağını belirler. İlk otomatik ödemene kadar yapılabilir."
+   "Neredeyse her zaman bir <strong>çift tarifeli sayaç</strong>: ekran iki değer tutar (<span class=\"k\">1.8.1</span> ve <span class=\"k\">1.8.2</span>) ve fotoğrafın bunlardan birini yakalamıştır, okuyucun ise ikisinin toplamını bildirir — yani başlangıç noktan ile okuyucun farklı ölçeklerdedir. Uygulamada, <span class=\"k\">Otomatik okuma</span> panelinde <strong>&ldquo;Bu okumayı başlangıç noktam yap&rdquo;</strong> düğmesine bas. Bu bir ödeme getirmez; yalnızca saymanın nereden başlayacağını belirler. İlk otomatik ödemene kadar yapılabilir."
   ],
   [
    "this time photograph tariff register 2",
@@ -369,7 +369,7 @@
    "Bir okuma, ödülü aldığın anda 48 saatten yeni olmalı. Zamanlama her saat yeniden dener — neden başarısız olduğunu görmek için <span class=\"k\">gul.js</span> dosyasının yanındaki <span class=\"k\">.gul-bridge.log</span> dosyasına bak ya da <span class=\"k\">node gul.js --install</span> komutunu tekrar çalıştır. Log'da <span class=\"k\">pushed … ✓</span> yazar yazmaz ödenir."
   ],
   [
-   "“⚡ Otomatik okuma” bölümünde okuma yok",
+   "“Otomatik okuma” bölümünde okuma yok",
    "Yardımcı program henüz başarıyla bir şey gönderemedi. Penceresine bak ya da gul.js ile aynı klasördeki <span class=\"k\">.gul-bridge.log</span> dosyasını aç: her çalıştırma ya <span class=\"k\">pushed … ✓</span> ya da başarısız olma nedenini yazar."
   ],
   [
@@ -427,7 +427,7 @@
  "pf1": [
   [
    "Uygulamada Powerfox'u aç",
-   "Uygulamada: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox</span> ve <strong>“We fetch it for you”</strong> seçeneğini seç. Orada değil mi? O zaman bu sürüm bunu henüz sunmuyor — seçenek 2'yi veya 3'ü kullan.",
+   "Uygulamada: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Powerfox</span> ve <strong>“We fetch it for you”</strong> seçeneğini seç. Orada değil mi? O zaman bu sürüm bunu henüz sunmuyor — seçenek 2'yi veya 3'ü kullan.",
    null,
    null,
    null
@@ -444,7 +444,7 @@
    "Sunucumuz sayaç toplamını yaklaşık her saat Powerfox'tan alır ve her okuma gibi öder. Durdurmak mı istiyorsun? <strong>Disconnect Powerfox</strong> giriş bilgilerini hemen siler.",
    "see",
    "Çalıştığını kontrol et",
-   "Üstteki durum <span class=\"k\">✅ Bağlandı — … kWh alındı</span> yazar."
+   "Üstteki durum <span class=\"k\">Bağlandı — … kWh alındı</span> yazar."
   ]
  ],
  "pf2_t": "Seçenek 2 — Kendi bilgisayarında",
@@ -514,7 +514,7 @@
   ],
   [
    "Uygulamaya yapıştır",
-   "Uygulamada: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → “We fetch it for you”</span>. Token'ı yapıştır, kutuyu işaretle ve <strong>Connect Tibber</strong> düğmesine bas. Bu 30 saniyeye kadar sürebilir. Orada değil mi? O zaman bu sürüm bunu henüz sunmuyor — seçenek 2'yi kullan.",
+   "Uygulamada: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Tibber → “We fetch it for you”</span>. Token'ı yapıştır, kutuyu işaretle ve <strong>Connect Tibber</strong> düğmesine bas. Bu 30 saniyeye kadar sürebilir. Orada değil mi? O zaman bu sürüm bunu henüz sunmuyor — seçenek 2'yi kullan.",
    "see",
    "Çalıştığını kontrol et",
    "Uygulama <span class=\"k\">Bağlandı — Tibber … kWh bildiriyor</span> gösterir. Bunun sayacındaki toplamla uyuştuğunu kontrol et."

@@ -2,6 +2,7 @@ import { APP_VERSION, FEEDBACK_EMAIL, diagnostics } from "../App.jsx";
 import { t } from "../i18n.js";
 import { NO_MAIL } from "../lib/explain.js";
 import { FONT } from "../theme.js";
+import { Icon } from "./ui.jsx";
 import { useState } from "react";
 
 // A message that stays until it is closed: an error, or one with an explanation
@@ -17,7 +18,7 @@ export function StickyToast({ toast, onClose, onAsk, wallet, tab, T }) {
   const mail = () => `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`Green Utility Log — question (v${APP_VERSION})`)}&body=${encodeURIComponent(`\n\n— — —\nMessage in the app: ${msg}\n${diagnostics({ wallet, tab })}`)}`;
   return (
     <div className="toast" role="status" aria-live="polite" style={{whiteSpace:"pre-wrap",maxWidth:"88vw",maxHeight:"70vh",overflowY:"auto",textAlign:"left",lineHeight:1.5,background:c.bg,color:c.fg,border:`1px solid ${c.line}`,padding:"12px 14px"}}>
-      <div style={{wordBreak:"break-word"}}>{msg}</div>
+      <div style={{display:"flex",gap:10,alignItems:"flex-start"}}><span style={{marginTop:1}}><Icon name={toast.icon || "info"} size={18} /></span><div style={{flex:1,minWidth:0,wordBreak:"break-word"}}>{msg}</div></div>
       {onAsk ? <button type="button" data-explain onClick={onAsk} style={wide}>{t("ask.explain")}</button>
         : why && !open && <button type="button" data-explain onClick={() => setOpen(true)} style={wide}>{t("ask.explain")}</button>}
       {open && why && (
