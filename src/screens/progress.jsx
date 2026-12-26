@@ -1,15 +1,15 @@
 import { ACTIVE_NODE, CONTRACTS, ECO_APPLIANCE_LABELS, EXPLORER, UTIL_ICONS, VEBETTER_APP_ID, getColorBg, getUtil, utilName } from "../App.jsx";
 import { dayKey, fmtDay, localDayTs, nf, shortAddr, subTs } from "../lib/format.js";
-import { SAVING_UTILS, UTILS, computeStreak, countReadingDays, countReadings, earnedTotal, impactOf, levelFor, levelName, nfTarget, paidAmount, targetPerDay } from "../lib/rules.js";
+import { SAVING_UTILS, UTILS, computeStreak, countReadingDays, countReadings, impactOf, levelFor, levelName, nfTarget, paidAmount, targetPerDay } from "../lib/rules.js";
 import { rankBoard } from "../board.js";
 import { getLang, t, weekdayInitials } from "../i18n.js";
 import { fetchOnChainLeaderboard } from "../leaderboard.js";
 import { GalaxyMemberNext } from "./profile.jsx";
 import { Icon, IconTile } from "./ui.jsx";
 import { useEffect, useRef, useState } from "react";
-import { COLOR, DARK, FONT, TINTS, TINTS_DARK } from "../theme.js";
+import { COLOR, DARK, FONT, MEDALS, TINTS, TINTS_DARK } from "../theme.js";
 
-export function StreakCalendar({ subs }) {
+export function StreakCalendar({ subs, T }) {
   const today = new Date();
   const year = today.getFullYear();
   const month = today.getMonth();
@@ -32,7 +32,7 @@ export function StreakCalendar({ subs }) {
     <div className="calendar">
       <div className="cal-hdr">
         <div className="cal-month">{today.toLocaleString(getLang(), { month: 'long' })} {year}</div>
-        <div className="cal-streak">{t("cal.streak", { n: currentStreak })}</div>
+        <div className="cal-streak"><Icon name="flame" size={15} color={(T === DARK ? TINTS_DARK : TINTS).orange[0]} />{t("cal.streak", { n: currentStreak })}</div>
       </div>
       <div className="cal-days-hdr">
         {weekdayInitials().map((d, i) => <div key={i} className="cal-day-name">{d}</div>)}
@@ -103,10 +103,8 @@ export function HistItem({ s, T }) {
 export function ChartsScreen({ subs, T, part }) {
   const [period, setPeriod] = useState("week"); // the saved-energy chart: "week" | "month"
   const mono = "'SF Mono',Menlo,'Courier New',monospace";
-  const { usageOf, meterSubs, ecoSubs, spanOfSub, savedOfSub, co2g, kwhSaved } = impactOf(subs);
+  const { usageOf, meterSubs, spanOfSub, savedOfSub, co2g, kwhSaved } = impactOf(subs);
   // ── Headline impact numbers (same model as the on-chain proofs) ────────────
-  const totalB3TR = earnedTotal(subs);
-  const ecoB3TR   = earnedTotal(ecoSubs);
   const streak = computeStreak(subs);
   const co2Label = co2g >= 1000 ? `${nf(co2g / 1000, 1)} kg` : `${Math.round(co2g)} g`;
 
@@ -203,15 +201,6 @@ export function ChartsScreen({ subs, T, part }) {
   const paidSubs = subs.filter(s => paidAmount(s) > 0);
   const bestReward = paidSubs.length ? paidSubs.reduce((a, s) => paidAmount(s) > paidAmount(a) ? s : a) : null;
 
-  const Tile = ({ icon, val, unit, label, sub }) => (
-    <div className="pstat">
-      <div style={{fontSize:FONT.md,marginBottom:2}}>{icon}</div>
-      <div className="pstat-val" style={{fontSize:FONT.lg}}>{val}<span style={{fontSize:FONT.xs,fontWeight:600,color:T.textSoft}}> {unit}</span></div>
-      <div style={{fontSize:FONT.xs,fontWeight:700,letterSpacing:0,color:T.textSoft,marginTop:2}}>{label}</div>
-      {sub && <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:1}}>{sub}</div>}
-    </div>
-  );
-
   if (part === "impact") return (
     <div style={{display:"grid",gridTemplateColumns:"repeat(3, minmax(0, 1fr))",gap:8,margin:"0 14px 12px"}}>
       {[{ icon: "leaf", tint: "green", v: co2Label, k: t("c.co2") }, { icon: "bolt", tint: "amber", v: `${nf(kwhSaved, kwhSaved >= 100 ? 0 : 1)} kWh`, k: t("c.saved") }, { icon: "flame", tint: "orange", v: t("c.days", { n: streak }), k: t("c.streak") }].map(x => (
@@ -226,14 +215,8 @@ export function ChartsScreen({ subs, T, part }) {
 
   if (!subs.length) return (
     <>
-      {!part && (
-        <div className="sub-header">
-          <h1 className="sub-title">{t("c.title")}</h1>
-          <div className="sub-sub">{t("c.sub")}</div>
-        </div>
-      )}
       <div className="chart-card" style={{textAlign:"center",padding:"28px 16px"}}>
-        <div style={{fontSize:FONT.xl,marginBottom:8}}>📊</div>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:10}}><IconTile name="chart" tint="blue" T={T} size={48} /></div>
         <div style={{fontSize:FONT.xs,fontWeight:700,color:T.text,marginBottom:4}}>{t("c.noData")}</div>
         <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.5}}>{t("c.noData.d")}</div>
       </div>
@@ -242,20 +225,7 @@ export function ChartsScreen({ subs, T, part }) {
 
   return (
     <>
-      {!part && (
-        <div className="sub-header">
-          <h1 className="sub-title">{t("c.title")}</h1>
-          <div className="sub-sub">{t("c.sub")}</div>
-        </div>
-      )}
 
-      {/* Impact headline — the numbers that tell the sustainability story */}
-      {!part && <div className="pstat-row">
-        <Tile icon="🌍" val={co2Label.split(" ")[0]} unit={co2Label.split(" ")[1] + " CO₂e"} label={t("c.emissions")} />
-        <Tile icon="⚡" val={nf(kwhSaved, 1)} unit="kWh" label={t("c.energy")} sub={t("c.vsTarget")} />
-        <Tile icon="🪙" val={nf(totalB3TR)} unit="B3TR" label={t("c.totalEarned")} sub={ecoB3TR > 0 ? `${nf(totalB3TR - ecoB3TR)} meters · ${nf(ecoB3TR)} eco` : undefined} />
-        <Tile icon="🔥" val={streak} unit="" label={t("c.streak")} sub={t("c.submissions", { n: subs.length })} />
-      </div>}
 
       {/* Energy saved per week / month, with the average per day against the target */}
       <div className="chart-card" data-chart="saved-per-period">
@@ -264,7 +234,7 @@ export function ChartsScreen({ subs, T, part }) {
           <div role="group" aria-label={t("c.savedPer")} style={{display:"flex",gap:4}}>
             {[["week", t("c.week")], ["month", t("c.month")]].map(([id, name]) => (
               <button key={id} type="button" aria-pressed={period === id} onClick={() => setPeriod(id)}
-                style={{minHeight:32,padding:"0 10px",borderRadius:999,border:`1px solid ${period === id ? T.green3 : T.border}`,background: period === id ? T.green3 : "transparent",color: period === id ? COLOR.white : T.textMid,fontSize:FONT.xs,fontWeight:700,cursor:"pointer"}}>{name}</button>
+                style={{minHeight:32,padding:"0 10px",borderRadius:999,border:`1px solid ${period === id ? T.green3 : T.border}`,background: period === id ? T.green3 : "transparent",color: period === id ? (T === DARK ? T.bg : COLOR.white) : T.textMid,fontSize:FONT.xs,fontWeight:700,cursor:"pointer"}}>{name}</button>
             ))}
           </div>
         </div>
@@ -427,6 +397,12 @@ export function ChartsScreen({ subs, T, part }) {
 // Progress: how you're doing — rank, impact, goals, then usage / leaderboard /
 // badges behind one switch. Charts and Rank used to be two tabs that repeated the
 // same totals; this is both, once.
+// A place on the leaderboard: gold, silver and bronze for the first three.
+function Place({ rank, T }) {
+  const m = MEDALS[rank - 1];
+  return <span aria-hidden="true" data-rank={rank} style={{ width: 24, height: 24, flexShrink: 0, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: FONT.xs, fontWeight: 800, background: m ? m[1] : "transparent", color: m ? m[0] : T.textSoft }}>{rank}</span>;
+}
+
 export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
   // The "100 B3TR Achievement" goal is a fixed 100.
 
@@ -477,7 +453,7 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
       ))}
     </div>
   );
-  const fire = (n) => (n >= 2 ? <span title={t("p.streakN", { n })} style={{ fontSize: FONT.xs, fontWeight: 700, color: T.textSoft, whiteSpace: "nowrap" }}>🔥{n}</span> : null);
+  const fire = (n) => (n >= 2 ? <span title={t("p.streakN", { n })} style={{ fontSize: FONT.xs, fontWeight: 700, color: T.textSoft, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 3 }}><Icon name="flame" size={14} color={(T === DARK ? TINTS_DARK : TINTS).orange[0]} />{n}</span> : null);
 
   const myIndex = board.findIndex(d => d.isMe);
   const myRank = myIndex + 1;
@@ -493,18 +469,18 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
   const allTimeMe = allTimeFirst.findIndex((r) => r.isMe);
   const onBoard = isLive && allTimeMe >= 0 && allTimeFirst[allTimeMe].b3tr > 0;
   const badges = [
-    { id: "early", name: t("b.early"), icon: "🚀", line: "rocket", tint: "blue", how: t("b.early.how"), have: readingsN, need: 1 },
-    { id: "10sub", name: t("b.ten"), icon: "🌱", line: "sprout", tint: "green", how: t("b.ten.how"), have: readingsN, need: 10 },
-    { id: "100sub", name: t("b.century"), icon: "💯", line: "target", tint: "blue", how: t("b.century.how"), have: readingsN, need: 100 },
-    { id: "7day", name: t("b.week"), icon: "🔥", line: "flame", tint: "orange", how: t("b.week.how"), have: streak, need: 7 },
-    { id: "20day", name: t("b.legend"), icon: "👑", line: "crown", tint: "amber", how: t("b.legend.how"), have: streak, need: 20 },
-    { id: "365days", name: t("b.year"), icon: "📅", line: "calendar", tint: "teal", how: t("b.year.how"), have: readingDays, need: 365 },
-    { id: "kinds", name: t("b.allround"), icon: "🧩", line: "grid", tint: "purple", how: t("b.allround.how"), have: meterKinds, need: 3 },
-    { id: "co2", name: t("b.climate"), icon: "🌍", line: "leaf", tint: "green", how: t("b.climate.how"), have: Math.floor(co2kg), need: 100 },
-    { id: "10b3tr", name: t("b.coin"), icon: "🪙", line: "coin", tint: "amber", how: t("b.coin.how"), have: Math.floor(b3tr), need: 10 },
-    { id: "250b3tr", name: t("b.whale"), icon: "🐋", line: "gem", tint: "purple", how: t("b.whale.how"), have: Math.floor(b3tr), need: 250 },
-    { id: "top3", name: t("b.podium"), icon: "🥉", line: "medal", tint: "amber", how: t("b.podium.how"), unlocked: onBoard && allTimeFirst.length > 3 && allTimeMe < 3 },
-    { id: "rank1", name: t("b.champ"), icon: "🏆", line: "trophy", tint: "amber", how: t("b.champ.how"), unlocked: onBoard && allTimeFirst.length > 1 && allTimeMe === 0 },
+    { id: "early", name: t("b.early"), line: "rocket", tint: "blue", how: t("b.early.how"), have: readingsN, need: 1 },
+    { id: "10sub", name: t("b.ten"), line: "sprout", tint: "green", how: t("b.ten.how"), have: readingsN, need: 10 },
+    { id: "100sub", name: t("b.century"), line: "target", tint: "blue", how: t("b.century.how"), have: readingsN, need: 100 },
+    { id: "7day", name: t("b.week"), line: "flame", tint: "orange", how: t("b.week.how"), have: streak, need: 7 },
+    { id: "20day", name: t("b.legend"), line: "crown", tint: "amber", how: t("b.legend.how"), have: streak, need: 20 },
+    { id: "365days", name: t("b.year"), line: "calendar", tint: "teal", how: t("b.year.how"), have: readingDays, need: 365 },
+    { id: "kinds", name: t("b.allround"), line: "grid", tint: "purple", how: t("b.allround.how"), have: meterKinds, need: 3 },
+    { id: "co2", name: t("b.climate"), line: "leaf", tint: "green", how: t("b.climate.how"), have: Math.floor(co2kg), need: 100 },
+    { id: "10b3tr", name: t("b.coin"), line: "coin", tint: "amber", how: t("b.coin.how"), have: Math.floor(b3tr), need: 10 },
+    { id: "250b3tr", name: t("b.whale"), line: "gem", tint: "purple", how: t("b.whale.how"), have: Math.floor(b3tr), need: 250 },
+    { id: "top3", name: t("b.podium"), line: "medal", tint: "amber", how: t("b.podium.how"), unlocked: onBoard && allTimeFirst.length > 3 && allTimeMe < 3 },
+    { id: "rank1", name: t("b.champ"), line: "trophy", tint: "amber", how: t("b.champ.how"), unlocked: onBoard && allTimeFirst.length > 1 && allTimeMe === 0 },
   ].map((b) => ({ ...b, unlocked: b.unlocked ?? b.have >= b.need }));
   const earnedN = badges.filter((b) => b.unlocked).length;
   const [view, setView] = useState("usage");
@@ -577,7 +553,7 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
           )}
           {[...board.slice(0, 3), ...(myRank > 3 ? board.filter((b) => b.isMe) : [])].map((item) => (
             <div key={item.isMe ? "me" : (item.rawAddr || item.name)} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 36, fontSize: FONT.sm }}>
-              <span aria-hidden="true" style={{ width: 24, textAlign: "center", fontSize: item.rank <= 3 ? FONT.lg : FONT.sm, fontWeight: 800, color: T.textSoft }}>{["🥇", "🥈", "🥉"][item.rank - 1] || item.rank}</span>
+              <Place rank={item.rank} T={T} />
               <span style={{ flex: 1, minWidth: 0, fontWeight: item.isMe ? 800 : 600, color: T.text, fontFamily: item.isMe ? undefined : "'SF Mono',Menlo,monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.isMe ? t("p.youRank", { rank: item.rank }) : item.name}</span>
               {fire(item.streak)}
               <span style={{ fontWeight: 800, color: T.text }}>{nf(item.b3tr)} <span style={{ fontSize: FONT.xs, color: T.textSoft }}>B3TR</span></span>
@@ -628,7 +604,7 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: item.isMe ? FONT.sm : FONT.xs, fontWeight: 700, color: T.text, fontFamily: item.isMe ? undefined : "'SF Mono',Menlo,monospace" }}>{item.isMe ? t("p.you") : item.name}</div>
                 <div style={{ fontSize: FONT.xs, color: T.textSoft }}>
-                  {item.count != null ? t("p.rewards", { n: item.count }) : t("p.streakN", { n: streak })}{item.count != null && item.streak >= 2 ? ` · 🔥 ${t("p.streakN", { n: item.streak })}` : ""}{item.isMe ? ` · ${shortAddr(wallet)}` : ""}
+                  {item.count != null ? t("p.rewards", { n: item.count }) : t("p.streakN", { n: streak })}{item.count != null && item.streak >= 2 ? ` · ${t("p.streakN", { n: item.streak })}` : ""}{item.isMe ? ` · ${shortAddr(wallet)}` : ""}
                 </div>
               </div>
               <div style={{ fontSize: FONT.sm, fontWeight: 800, color: T.text }}>{nf(item.b3tr)}</div>

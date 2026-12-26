@@ -53,7 +53,7 @@
  "token": [
   [
    "Zkopíruj token zařízení",
-   "V aplikaci: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → „Get my device token“</span>. Zkopíruj ho.",
+   "V aplikaci: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → „Get my device token“</span>. Zkopíruj ho.",
    "Co to je",
    "Dlouhý kód, který říká „tyhle stavy patří k mé peněžence“. Nikomu ho nedávej — kdokoli ho má, může posílat stavy tvým jménem."
   ]
@@ -196,7 +196,7 @@
  "claim": [
   [
    "Stav se objeví sám",
-   "V aplikaci otevři <strong>Elektroměr</strong>. Panel <strong>⚡ Automatický odečet</strong> ukazuje <span class=\"k\">Připojeno — … kWh přijato</span>, s celkovým stavem elektroměru a časem, kdy dorazil.",
+   "V aplikaci otevři <strong>Elektroměr</strong>. Panel <strong>Automatický odečet</strong> ukazuje <span class=\"k\">Připojeno — … kWh přijato</span>, s celkovým stavem elektroměru a časem, kdy dorazil.",
    null,
    null,
    null
@@ -353,7 +353,7 @@
   ],
   [
    "usage … is outside the plausible range",
-   "Skoro vždycky jde o <strong>dvoutarifní elektroměr</strong>: displej vede dva registry (<span class=\"k\">1.8.1</span> a <span class=\"k\">1.8.2</span>) a tvoje fotka zachytila jeden z nich, zatímco čtečka hlásí součet obou — výchozí stav a čtečka jsou tedy v různých měřítkách. V aplikaci v panelu <span class=\"k\">⚡ Automatický odečet</span> stiskni <strong>&bdquo;Použít tento stav jako můj výchozí stav&ldquo;</strong>. Nic nevyplácí, jen určuje, odkud se začne počítat. Jde to až do tvé první automatické výplaty."
+   "Skoro vždycky jde o <strong>dvoutarifní elektroměr</strong>: displej vede dva registry (<span class=\"k\">1.8.1</span> a <span class=\"k\">1.8.2</span>) a tvoje fotka zachytila jeden z nich, zatímco čtečka hlásí součet obou — výchozí stav a čtečka jsou tedy v různých měřítkách. V aplikaci v panelu <span class=\"k\">Automatický odečet</span> stiskni <strong>&bdquo;Použít tento stav jako můj výchozí stav&ldquo;</strong>. Nic nevyplácí, jen určuje, odkud se začne počítat. Jde to až do tvé první automatické výplaty."
   ],
   [
    "this time photograph tariff register 2",
@@ -368,7 +368,7 @@
    "Stav musí být v okamžiku vyzvednutí mladší než 48 hodin. Plánovač to zkouší každou hodinu — v <span class=\"k\">.gul-bridge.log</span> vedle <span class=\"k\">gul.js</span> zjistíš, proč to selhalo, nebo znovu spusť <span class=\"k\">node gul.js --install</span>. Vyplatí se, jakmile log ukáže <span class=\"k\">pushed … ✓</span>."
   ],
   [
-   "Žádný stav v „⚡ Automatický odečet“",
+   "Žádný stav v „Automatický odečet“",
    "Skript zatím nic úspěšně neodeslal. Podívej se do jeho okna, nebo otevři <span class=\"k\">.gul-bridge.log</span> ve stejné složce jako gul.js: každé spuštění tam zapíše buď <span class=\"k\">pushed … ✓</span>, nebo důvod selhání."
   ],
   [
@@ -426,7 +426,7 @@
  "pf1": [
   [
    "Otevři Powerfox v aplikaci",
-   "V aplikaci: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox</span> a zvol <strong>„We fetch it for you“</strong>. Není tam? Pak to tato verze ještě nenabízí — použij možnost 2 nebo 3.",
+   "V aplikaci: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Powerfox</span> a zvol <strong>„We fetch it for you“</strong>. Není tam? Pak to tato verze ještě nenabízí — použij možnost 2 nebo 3.",
    null,
    null,
    null
@@ -443,7 +443,7 @@
    "Náš server zhruba každou hodinu stáhne z Powerfox celkový stav tvého elektroměru a vyplatí ho jako každý jiný stav. Chceš skončit? <strong>Disconnect Powerfox</strong> tvoje přihlašovací údaje hned smaže.",
    "see",
    "Ověř, že to funguje",
-   "Stav nahoře ukazuje <span class=\"k\">✅ Připojeno — … kWh přijato</span>."
+   "Stav nahoře ukazuje <span class=\"k\">Připojeno — … kWh přijato</span>."
   ]
  ],
  "pf2_t": "Možnost 2 — Na vlastním počítači",
@@ -513,7 +513,7 @@
   ],
   [
    "Vlož ho do aplikace",
-   "V aplikaci: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → „We fetch it for you“</span>. Vlož token, zaškrtni políčko a stiskni <strong>Connect Tibber</strong>. Může to trvat až 30 sekund. Není tam? Pak to tato verze ještě nenabízí — použij možnost 2.",
+   "V aplikaci: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Tibber → „We fetch it for you“</span>. Vlož token, zaškrtni políčko a stiskni <strong>Connect Tibber</strong>. Může to trvat až 30 sekund. Není tam? Pak to tato verze ještě nenabízí — použij možnost 2.",
    "see",
    "Ověř, že to funguje",
    "Aplikace ukáže <span class=\"k\">Připojeno — Tibber hlásí … kWh</span>. Zkontroluj, že to odpovídá celkovému stavu tvého elektroměru."

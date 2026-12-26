@@ -45,6 +45,9 @@ export const TINTS_DARK = {
   green: ["#7fd1a2"], amber: ["#e8b85c"], orange: ["#ee9572"], blue: ["#86b6e6"], purple: ["#b2a5ee"], teal: ["#6cc6cc"], grey: ["#9aa39e"],
 };
 
+// The first three places on the leaderboard: [number, disc], in light and dark.
+export const MEDALS = [["#5c4300", "#f2cd63"], ["#3c4347", "#cfd6da"], ["#5a2f10", "#e0aa7c"]];
+
 // The same in light and dark: on the dark green screens, on photos, and signals.
 export const COLOR = {
   white: "#fff",

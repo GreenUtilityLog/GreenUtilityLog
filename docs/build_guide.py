@@ -53,7 +53,7 @@ L["en"] = dict(
   baseline_t="First, once: set your starting point",
   baseline_b="Whichever route you pick, do <strong>one normal photo submission</strong> in the app first. That tells the app where your meter started — without it, automatic readings can't be paid out.",
   token=[
-    ("Copy your device token", 'In the app: <span class="k">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → “Get my device token”</span>. Copy it.',
+    ("Copy your device token", 'In the app: <span class="k">Meter → Have a P1 reader? → Automatic setup → “Get my device token”</span>. Copy it.',
      "What it is", 'A long code that says “these readings belong to my wallet”. Keep it private — anyone holding it can send readings in your name.'),
   ],
   a_intro="Two ways. Our integration is the easiest and works with <em>any</em> meter Home Assistant already shows you; the YAML does the same by hand if you'd rather not install anything.",
@@ -84,7 +84,7 @@ L["en"] = dict(
     ("Check it worked", 'The helper prints what it pushed.', "see", "Expected output", '<span class="k">pushed 8421.3 kWh ✓</span>'),
   ],
   claim=[
-    ("Your reading appears by itself", 'In the app open <strong>Meter</strong>. The <strong>⚡ Automatic reading</strong> panel says <span class="k">Connected — … kWh received</span>, with your meter total and when it arrived.', None, None, None),
+    ("Your reading appears by itself", 'In the app open <strong>Meter</strong>. The <strong>Automatic reading</strong> panel says <span class="k">Connected — … kWh received</span>, with your meter total and when it arrived.', None, None, None),
     ("It is paid by itself", 'Nothing to tap: each reading is paid automatically when it arrives, at most once a day, and the panel’s <strong>Timeline</strong> shows <span class="k">Paid +… B3TR</span>. Don\'t want to wait? <strong>Claim now</strong> does the same.', None, None, None),
   ],
   s_country='Does this work where you live?',
@@ -105,11 +105,11 @@ L["en"] = dict(
     ("couldn't find a kWh number at …", "Your reader’s JSON doesn’t use a name the helper knows. Add <span class=\"k\">--field=</span> with the dot-path to the value, e.g. <span class=\"k\">--field=electricity.import_kwh</span>."),
     ("server said 401", "The token is wrong or incomplete. Copy it again from the app and run <span class=\"k\">node gul.js --ask-token --install</span> once to replace the saved one."),
     ("submit one photo reading first", "Your meter has no starting point yet. Do one normal photo submission in the app — automatic readings never set the first value, so that a device cannot invent its own baseline. After that it pays out."),
-    ("usage … is outside the plausible range", "Almost always a <strong>double-tariff meter</strong>: the display keeps two registers (<span class=\"k\">1.8.1</span> and <span class=\"k\">1.8.2</span>) and your photo captured one of them, while your reader reports the total of both — so your starting point and your reader are on different scales. In the app, in the <span class=\"k\">⚡ Automatic reading</span> panel, press <strong>&ldquo;Use this reading as my starting point&rdquo;</strong>. It pays nothing and only sets where counting begins. Possible until your first automatic payout."),
+    ("usage … is outside the plausible range", "Almost always a <strong>double-tariff meter</strong>: the display keeps two registers (<span class=\"k\">1.8.1</span> and <span class=\"k\">1.8.2</span>) and your photo captured one of them, while your reader reports the total of both — so your starting point and your reader are on different scales. In the app, in the <span class=\"k\">Automatic reading</span> panel, press <strong>&ldquo;Use this reading as my starting point&rdquo;</strong>. It pays nothing and only sets where counting begins. Possible until your first automatic payout."),
     ("this time photograph tariff register 2", "Your meter shows two registers in turn and your photos take turns too: each time, photograph the one your last photo didn’t show. Wait until the display switches to the register the app names (<span class=\"k\">1.8.1</span> or <span class=\"k\">1.8.2</span>), then take the photo."),
     ("tariff register 1 went down", "Each register only counts up. Check that the low and normal tariff are each in their own box, in the same order as last time."),
     ("the automatic reading is stale", "A reading has to be under 48 hours old at the moment you claim it. The schedule tries every hour — look in <span class=\"k\">.gul-bridge.log</span> next to <span class=\"k\">gul.js</span> for why it failed, or run <span class=\"k\">node gul.js --install</span> again. It is paid as soon as the log says <span class=\"k\">pushed … ✓</span>."),
-    ("No reading in “⚡ Automatic reading”", "The helper hasn’t pushed successfully yet. Look at its window, or open <span class=\"k\">.gul-bridge.log</span> in the same folder as gul.js: every run writes either <span class=\"k\">pushed … ✓</span> or the reason it failed."),
+    ("No reading in “Automatic reading”", "The helper hasn’t pushed successfully yet. Look at its window, or open <span class=\"k\">.gul-bridge.log</span> in the same folder as gul.js: every run writes either <span class=\"k\">pushed … ✓</span> or the reason it failed."),
     ("Not sure it is scheduled?", "Windows: in PowerShell run <span class=\"k\">schtasks /Query /TN GreenUtilityLog</span> — a line with <em>GreenUtilityLog</em> and a next run time means it is. Mac / Linux / Pi: <span class=\"k\">crontab -l</span> should show a line ending in <em># GreenUtilityLog</em>. Nothing there? Paste the setup line once more."),
     ("You set this up before 24 September", "Paste the same line again once. The new helper waits for a server that is still waking up instead of giving up, writes every run to <span class=\"k\">.gul-bridge.log</span>, and on Windows also runs on battery power."),
     ("already been corrected once", "A meter’s starting point can be corrected once — every correction wipes the usage since the last payout. If it is wrong again, ask an admin via Send Feedback in the app."),
@@ -140,7 +140,7 @@ L["nl"] = dict(
   baseline_t="Eerst, eenmalig: zet je startpunt",
   baseline_b="Welke route je ook kiest, doe eerst <strong>één gewone foto-inzending</strong> in de app. Daarmee weet de app waar je meter begon — zonder dat kunnen automatische standen niet uitbetalen.",
   token=[
-    ("Kopieer je device-token", 'In de app: <span class="k">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → “Get my device token”</span>. Kopieer ’m.',
+    ("Kopieer je device-token", 'In de app: <span class="k">Meter → Have a P1 reader? → Automatic setup → “Get my device token”</span>. Kopieer ’m.',
      "Wat het is", 'Een lange code die zegt: “deze standen horen bij mijn wallet”. Houd ’m privé — wie ’m heeft kan standen op jouw naam insturen.'),
   ],
   a_intro='Twee manieren. Onze integratie is de makkelijkste en werkt met <em>elke</em> meter die Home Assistant al toont; de YAML doet hetzelfde handmatig als je liever niets installeert.',
@@ -171,7 +171,7 @@ L["nl"] = dict(
     ("Controleer of het werkte", 'Het hulpprogramma laat zien wat het verstuurd heeft.', "see", "Dit hoor je te zien", '<span class="k">pushed 8421.3 kWh ✓</span>'),
   ],
   claim=[
-    ("Je stand verschijnt vanzelf", 'Ga in de app naar <strong>Meter</strong>. Het paneel <strong>⚡ Automatic reading</strong> meldt <span class="k">Connected — … kWh received</span>, met je meterstand en hoe laat die binnenkwam.', None, None, None),
+    ("Je stand verschijnt vanzelf", 'Ga in de app naar <strong>Meter</strong>. Het paneel <strong>Automatic reading</strong> meldt <span class="k">Connected — … kWh received</span>, met je meterstand en hoe laat die binnenkwam.', None, None, None),
     ("Hij wordt vanzelf uitbetaald", 'Niets te tikken: elke stand wordt automatisch uitbetaald zodra hij binnenkomt, hooguit één keer per dag, en de <strong>Timeline</strong> in dat paneel toont <span class="k">Paid +… B3TR</span>. Geen zin om te wachten? <strong>Claim now</strong> doet hetzelfde.', None, None, None),
   ],
   s_country='Werkt dit ook in jouw land?',
@@ -192,11 +192,11 @@ L["nl"] = dict(
     ("couldn't find a kWh number at …", "De JSON van je reader gebruikt geen naam die de helper kent. Zet er <span class=\"k\">--field=</span> bij met het pad naar de waarde, bijvoorbeeld <span class=\"k\">--field=electricity.import_kwh</span>."),
     ("server said 401", "De token klopt niet of is onvolledig. Kopieer hem opnieuw uit de app en draai één keer <span class=\"k\">node gul.js --ask-token --install</span> om de opgeslagen token te vervangen."),
     ("submit one photo reading first", "Je meter heeft nog geen startpunt. Doe één gewone foto-inzending in de app — automatische standen zetten nooit de eerste waarde, zodat een apparaat zijn eigen beginstand niet kan verzinnen. Daarna betaalt het uit."),
-    ("usage … is outside the plausible range", "Bijna altijd een <strong>dubbeltariefmeter</strong>: je display houdt twee registers bij (<span class=\"k\">1.8.1</span> en <span class=\"k\">1.8.2</span>) en je foto ving er één, terwijl je reader de som van allebei doorgeeft — startpunt en reader staan dus op een andere schaal. Gebruik in de app in het paneel <span class=\"k\">⚡ Automatic reading</span> de knop <strong>&ldquo;Use this reading as my starting point&rdquo;</strong>. Die betaalt niets uit en zet alleen waar het tellen begint. Kan tot je eerste automatische uitbetaling."),
+    ("usage … is outside the plausible range", "Bijna altijd een <strong>dubbeltariefmeter</strong>: je display houdt twee registers bij (<span class=\"k\">1.8.1</span> en <span class=\"k\">1.8.2</span>) en je foto ving er één, terwijl je reader de som van allebei doorgeeft — startpunt en reader staan dus op een andere schaal. Gebruik in de app in het paneel <span class=\"k\">Automatic reading</span> de knop <strong>&ldquo;Use this reading as my starting point&rdquo;</strong>. Die betaalt niets uit en zet alleen waar het tellen begint. Kan tot je eerste automatische uitbetaling."),
     ("this time photograph tariff register 2", "Je meter toont twee telwerken om de beurt, en je foto’s wisselen ook af: fotografeer elke keer het telwerk dat je vorige foto níet liet zien. Wacht tot het display het telwerk toont dat de app noemt (<span class=\"k\">1.8.1</span> of <span class=\"k\">1.8.2</span>) en maak dan de foto."),
     ("tariff register 1 went down", "Een telwerk telt alleen op. Controleer of laag en normaal tarief elk in hun eigen vak staan, in dezelfde volgorde als de vorige keer."),
     ("the automatic reading is stale", "Een stand moet jonger dan 48 uur zijn op het moment dat je claimt. Het schema probeert het elk uur — kijk in <span class=\"k\">.gul-bridge.log</span> naast <span class=\"k\">gul.js</span> waarom het misging, of draai <span class=\"k\">node gul.js --install</span> opnieuw. Hij wordt betaald zodra daar <span class=\"k\">pushed … ✓</span> staat."),
-    ("Geen stand in “⚡ Automatic reading”", "De helper heeft nog niets succesvol doorgestuurd. Kijk in zijn venster, of open <span class=\"k\">.gul-bridge.log</span> in dezelfde map als gul.js: elke ronde schrijft óf <span class=\"k\">pushed … ✓</span> óf de reden waarom het niet lukte."),
+    ("Geen stand in “Automatic reading”", "De helper heeft nog niets succesvol doorgestuurd. Kijk in zijn venster, of open <span class=\"k\">.gul-bridge.log</span> in dezelfde map als gul.js: elke ronde schrijft óf <span class=\"k\">pushed … ✓</span> óf de reden waarom het niet lukte."),
     ("Weet je niet zeker of hij is ingepland?", "Windows: typ in PowerShell <span class=\"k\">schtasks /Query /TN GreenUtilityLog</span> — zie je een regel met <em>GreenUtilityLog</em> en een volgende starttijd, dan staat hij erin. Mac / Linux / Pi: <span class=\"k\">crontab -l</span> hoort een regel te tonen die eindigt op <em># GreenUtilityLog</em>. Niets te zien? Plak de installatieregel nog één keer."),
     ("Je stelde dit in vóór 24 september", "Plak dezelfde regel nog één keer. De nieuwe helper wacht op een server die nog wakker wordt in plaats van op te geven, schrijft elke ronde naar <span class=\"k\">.gul-bridge.log</span> en draait op Windows ook op de accu."),
     ("already been corrected once", "Het startpunt van een meter kan één keer worden gecorrigeerd — elke correctie wist het verbruik sinds de laatste uitbetaling. Klopt het weer niet, vraag het een admin via Send Feedback in de app."),
@@ -227,7 +227,7 @@ L["de"] = dict(
   baseline_t="Zuerst, einmalig: Startpunkt setzen",
   baseline_b="Egal welche Route: mach zuerst <strong>eine normale Foto-Einreichung</strong> in der App. Damit weiß die App, wo dein Zähler startete — sonst können automatische Stände nicht ausgezahlt werden.",
   token=[
-    ("Geräte-Token kopieren", 'In der App: <span class="k">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → „Get my device token“</span>. Kopieren.',
+    ("Geräte-Token kopieren", 'In der App: <span class="k">Meter → Have a P1 reader? → Automatic setup → „Get my device token“</span>. Kopieren.',
      "Was das ist", 'Ein langer Code, der sagt: „diese Stände gehören zu meinem Wallet“. Halte ihn privat — wer ihn hat, kann Stände in deinem Namen senden.'),
   ],
   a_intro='Zwei Wege. Unsere Integration ist am einfachsten und funktioniert mit <em>jedem</em> Zähler, den Home Assistant schon anzeigt; das YAML macht dasselbe von Hand, falls du nichts installieren willst.',
@@ -258,7 +258,7 @@ L["de"] = dict(
     ("Prüfen, ob es klappte", 'Das Hilfsprogramm zeigt, was es gesendet hat.', "see", "Erwartete Ausgabe", '<span class="k">pushed 8421.3 kWh ✓</span>'),
   ],
   claim=[
-    ("Dein Stand erscheint von selbst", 'Geh in der App auf <strong>Meter</strong>. Das Feld <strong>⚡ Automatic reading</strong> meldet <span class="k">Connected — … kWh received</span>, mit deinem Zählerstand und wann er ankam.', None, None, None),
+    ("Dein Stand erscheint von selbst", 'Geh in der App auf <strong>Meter</strong>. Das Feld <strong>Automatic reading</strong> meldet <span class="k">Connected — … kWh received</span>, mit deinem Zählerstand und wann er ankam.', None, None, None),
     ("Er wird von selbst ausgezahlt", 'Nichts zu tippen: jeder Stand wird automatisch ausgezahlt, sobald er ankommt, höchstens einmal am Tag, und die <strong>Timeline</strong> darin zeigt <span class="k">Paid +… B3TR</span>. Keine Lust zu warten? <strong>Claim now</strong> macht dasselbe.', None, None, None),
   ],
   s_country='Funktioniert das in deinem Land?',
@@ -279,11 +279,11 @@ L["de"] = dict(
     ("couldn't find a kWh number at …", "Das JSON deines Readers benutzt keinen Namen, den das Hilfsprogramm kennt. Ergänze <span class=\"k\">--field=</span> mit dem Pfad zum Wert, z. B. <span class=\"k\">--field=electricity.import_kwh</span>."),
     ("server said 401", "Das Token stimmt nicht oder ist unvollständig. Kopier es erneut aus der App und führ einmal <span class=\"k\">node gul.js --ask-token --install</span> aus, um das gespeicherte zu ersetzen."),
     ("submit one photo reading first", "Dein Zähler hat noch keinen Startpunkt. Mach eine normale Foto-Einreichung in der App — automatische Stände setzen nie den ersten Wert, damit ein Gerät sich seinen Anfangsstand nicht ausdenken kann. Danach wird ausgezahlt."),
-    ("usage … is outside the plausible range", "Fast immer ein <strong>Doppeltarifzähler</strong>: das Display führt zwei Register (<span class=\"k\">1.8.1</span> und <span class=\"k\">1.8.2</span>) und dein Foto hat eines davon erwischt, während dein Reader die Summe beider meldet — Startpunkt und Reader liegen also auf verschiedenen Skalen. Drück in der App im Feld <span class=\"k\">⚡ Automatic reading</span> auf <strong>&ldquo;Use this reading as my starting point&rdquo;</strong>. Das zahlt nichts aus und setzt nur, wo gezählt wird. Möglich bis zur ersten automatischen Auszahlung."),
+    ("usage … is outside the plausible range", "Fast immer ein <strong>Doppeltarifzähler</strong>: das Display führt zwei Register (<span class=\"k\">1.8.1</span> und <span class=\"k\">1.8.2</span>) und dein Foto hat eines davon erwischt, während dein Reader die Summe beider meldet — Startpunkt und Reader liegen also auf verschiedenen Skalen. Drück in der App im Feld <span class=\"k\">Automatic reading</span> auf <strong>&ldquo;Use this reading as my starting point&rdquo;</strong>. Das zahlt nichts aus und setzt nur, wo gezählt wird. Möglich bis zur ersten automatischen Auszahlung."),
     ("this time photograph tariff register 2", "Dein Zähler zeigt zwei Register im Wechsel, und deine Fotos wechseln auch: fotografier jedes Mal das Register, das dein letztes Foto nicht zeigte. Warte, bis das Display das Register zeigt, das die App nennt (<span class=\"k\">1.8.1</span> oder <span class=\"k\">1.8.2</span>), dann mach das Foto."),
     ("tariff register 1 went down", "Ein Register zählt nur aufwärts. Prüf, ob Niedrig- und Normaltarif jeweils im eigenen Feld stehen, in derselben Reihenfolge wie beim letzten Mal."),
     ("the automatic reading is stale", "Ein Stand muss beim Claimen jünger als 48 Stunden sein. Der Zeitplan versucht es jede Stunde — schau in <span class=\"k\">.gul-bridge.log</span> neben <span class=\"k\">gul.js</span>, warum es scheiterte, oder führ <span class=\"k\">node gul.js --install</span> erneut aus. Ausgezahlt wird, sobald dort <span class=\"k\">pushed … ✓</span> erscheint."),
-    ("Kein Stand in „⚡ Automatic reading“", "Das Hilfsprogramm hat noch nichts erfolgreich gesendet. Schau in sein Fenster oder öffne <span class=\"k\">.gul-bridge.log</span> im selben Ordner wie gul.js: jede Runde schreibt entweder <span class=\"k\">pushed … ✓</span> oder den Grund für den Fehlschlag."),
+    ("Kein Stand in „Automatic reading“", "Das Hilfsprogramm hat noch nichts erfolgreich gesendet. Schau in sein Fenster oder öffne <span class=\"k\">.gul-bridge.log</span> im selben Ordner wie gul.js: jede Runde schreibt entweder <span class=\"k\">pushed … ✓</span> oder den Grund für den Fehlschlag."),
     ("Nicht sicher, ob es eingeplant ist?", "Windows: in PowerShell <span class=\"k\">schtasks /Query /TN GreenUtilityLog</span> eingeben — eine Zeile mit <em>GreenUtilityLog</em> und einer nächsten Laufzeit heißt, es ist eingeplant. Mac / Linux / Pi: <span class=\"k\">crontab -l</span> sollte eine Zeile zeigen, die auf <em># GreenUtilityLog</em> endet. Nichts da? Füge die Einrichtungszeile noch einmal ein."),
     ("Vor dem 24. September eingerichtet", "Füge dieselbe Zeile noch einmal ein. Das neue Hilfsprogramm wartet auf einen Server, der noch aufwacht, statt aufzugeben, schreibt jede Runde in <span class=\"k\">.gul-bridge.log</span> und läuft unter Windows auch im Akkubetrieb."),
     ("already been corrected once", "Der Startwert eines Zählers kann einmal korrigiert werden — jede Korrektur löscht den Verbrauch seit der letzten Auszahlung. Stimmt er wieder nicht, frag einen Admin über Send Feedback in der App."),
@@ -314,7 +314,7 @@ L["fr"] = dict(
   baseline_t="D'abord, une fois : fixez votre point de départ",
   baseline_b="Quelle que soit la route, faites d'abord <strong>une soumission photo normale</strong> dans l'app. L'app sait ainsi où votre compteur a démarré — sinon les relevés automatiques ne peuvent pas être payés.",
   token=[
-    ("Copiez votre jeton", 'Dans l\'app : <span class="k">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → « Get my device token »</span>. Copiez-le.',
+    ("Copiez votre jeton", 'Dans l\'app : <span class="k">Meter → Have a P1 reader? → Automatic setup → « Get my device token »</span>. Copiez-le.',
      "Ce que c'est", 'Un long code qui dit « ces relevés appartiennent à mon wallet ». Gardez-le privé — celui qui l\'a peut envoyer des relevés en votre nom.'),
   ],
   a_intro="Deux façons. Notre intégration est la plus simple et fonctionne avec <em>n'importe quel</em> compteur que Home Assistant affiche déjà ; le YAML fait la même chose à la main si vous préférez ne rien installer.",
@@ -345,7 +345,7 @@ L["fr"] = dict(
     ("Vérifiez que ça a marché", 'L\'utilitaire affiche ce qu\'il a envoyé.', "see", "Sortie attendue", '<span class="k">pushed 8421.3 kWh ✓</span>'),
   ],
   claim=[
-    ("Votre relevé apparaît tout seul", 'Dans l\'app, allez sur <strong>Meter</strong>. Le panneau <strong>⚡ Automatic reading</strong> affiche <span class="k">Connected — … kWh received</span>, avec votre relevé et l\'heure d\'arrivée.', None, None, None),
+    ("Votre relevé apparaît tout seul", 'Dans l\'app, allez sur <strong>Meter</strong>. Le panneau <strong>Automatic reading</strong> affiche <span class="k">Connected — … kWh received</span>, avec votre relevé et l\'heure d\'arrivée.', None, None, None),
     ("Il est payé tout seul", 'Rien à toucher : chaque relevé est payé automatiquement à son arrivée, au plus une fois par jour, et la <strong>Timeline</strong> du panneau affiche <span class="k">Paid +… B3TR</span>. Pas envie d\'attendre ? <strong>Claim now</strong> fait la même chose.', None, None, None),
   ],
   s_country='Est-ce que ça marche chez vous ?',
@@ -366,11 +366,11 @@ L["fr"] = dict(
     ("couldn't find a kWh number at …", "Le JSON de votre lecteur n’utilise pas un nom connu de l’utilitaire. Ajoutez <span class=\"k\">--field=</span> avec le chemin vers la valeur, p. ex. <span class=\"k\">--field=electricity.import_kwh</span>."),
     ("server said 401", "Le jeton est incorrect ou incomplet. Recopiez-le depuis l’app et lancez une fois <span class=\"k\">node gul.js --ask-token --install</span> pour remplacer celui qui est enregistré."),
     ("submit one photo reading first", "Votre compteur n’a pas encore de point de départ. Faites une soumission photo normale dans l’app — les relevés automatiques ne fixent jamais la première valeur, pour qu’un appareil ne puisse pas inventer son propre point de départ. Ensuite, ça paie."),
-    ("usage … is outside the plausible range", "Presque toujours un <strong>compteur bi-horaire</strong> : l’afficheur tient deux registres (<span class=\"k\">1.8.1</span> et <span class=\"k\">1.8.2</span>) et votre photo en a saisi un seul, alors que votre lecteur rapporte le total des deux — le point de départ et le lecteur ne sont donc pas à la même échelle. Dans l’app, dans le panneau <span class=\"k\">⚡ Automatic reading</span>, appuyez sur <strong>&ldquo;Use this reading as my starting point&rdquo;</strong>. Cela ne paie rien et ne fait que fixer où commence le comptage. Possible jusqu’à votre premier versement automatique."),
+    ("usage … is outside the plausible range", "Presque toujours un <strong>compteur bi-horaire</strong> : l’afficheur tient deux registres (<span class=\"k\">1.8.1</span> et <span class=\"k\">1.8.2</span>) et votre photo en a saisi un seul, alors que votre lecteur rapporte le total des deux — le point de départ et le lecteur ne sont donc pas à la même échelle. Dans l’app, dans le panneau <span class=\"k\">Automatic reading</span>, appuyez sur <strong>&ldquo;Use this reading as my starting point&rdquo;</strong>. Cela ne paie rien et ne fait que fixer où commence le comptage. Possible jusqu’à votre premier versement automatique."),
     ("this time photograph tariff register 2", "Votre compteur affiche deux registres à tour de rôle, et vos photos alternent aussi : photographiez chaque fois le registre que votre photo précédente ne montrait pas. Attendez que l’afficheur montre le registre indiqué par l’app (<span class=\"k\">1.8.1</span> ou <span class=\"k\">1.8.2</span>), puis prenez la photo."),
     ("tariff register 1 went down", "Un registre ne fait que monter. Vérifiez que le tarif bas et le tarif normal sont chacun dans leur propre case, dans le même ordre que la dernière fois."),
     ("the automatic reading is stale", "Un relevé doit avoir moins de 48 heures au moment où vous le réclamez. Le planning réessaie toutes les heures — regardez dans <span class=\"k\">.gul-bridge.log</span> à côté de <span class=\"k\">gul.js</span> pourquoi cela a échoué, ou relancez <span class=\"k\">node gul.js --install</span>. Le paiement suit dès qu’il affiche <span class=\"k\">pushed … ✓</span>."),
-    ("Aucun relevé dans « ⚡ Automatic reading »", "L’utilitaire n’a encore rien envoyé avec succès. Regardez sa fenêtre, ou ouvrez <span class=\"k\">.gul-bridge.log</span> dans le même dossier que gul.js : chaque cycle écrit soit <span class=\"k\">pushed … ✓</span>, soit la raison de l’échec."),
+    ("Aucun relevé dans « Automatic reading »", "L’utilitaire n’a encore rien envoyé avec succès. Regardez sa fenêtre, ou ouvrez <span class=\"k\">.gul-bridge.log</span> dans le même dossier que gul.js : chaque cycle écrit soit <span class=\"k\">pushed … ✓</span>, soit la raison de l’échec."),
     ("Pas sûr qu’il soit planifié ?", "Windows : dans PowerShell, tapez <span class=\"k\">schtasks /Query /TN GreenUtilityLog</span> — une ligne avec <em>GreenUtilityLog</em> et une prochaine exécution signifie que c’est bon. Mac / Linux / Pi : <span class=\"k\">crontab -l</span> doit afficher une ligne se terminant par <em># GreenUtilityLog</em>. Rien ? Collez la ligne d’installation une fois de plus."),
     ("Installé avant le 24 septembre", "Collez la même ligne une fois de plus. Le nouvel utilitaire attend un serveur qui se réveille au lieu d’abandonner, écrit chaque cycle dans <span class=\"k\">.gul-bridge.log</span> et, sous Windows, fonctionne aussi sur batterie."),
     ("already been corrected once", "Le point de départ d’un compteur ne peut être corrigé qu’une fois — chaque correction efface la consommation depuis le dernier paiement. S’il est de nouveau faux, demandez à un admin via Send Feedback dans l’app."),
@@ -401,7 +401,7 @@ L["es"] = dict(
   baseline_t="Primero, una vez: fija tu punto de partida",
   baseline_b="Elijas la ruta que elijas, haz primero <strong>un envío con foto normal</strong> en la app. Así la app sabe dónde empezó tu contador — sin eso las lecturas automáticas no pueden pagarse.",
   token=[
-    ("Copia tu token", 'En la app: <span class="k">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → «Get my device token»</span>. Cópialo.',
+    ("Copia tu token", 'En la app: <span class="k">Meter → Have a P1 reader? → Automatic setup → «Get my device token»</span>. Cópialo.',
      "Qué es", 'Un código largo que dice «estas lecturas son de mi wallet». Mantenlo privado — quien lo tenga puede enviar lecturas en tu nombre.'),
   ],
   a_intro='Dos formas. Nuestra integración es la más fácil y funciona con <em>cualquier</em> contador que Home Assistant ya muestre; el YAML hace lo mismo a mano si prefieres no instalar nada.',
@@ -432,7 +432,7 @@ L["es"] = dict(
     ("Comprueba que funcionó", 'El programa muestra lo que ha enviado.', "see", "Salida esperada", '<span class="k">pushed 8421.3 kWh ✓</span>'),
   ],
   claim=[
-    ("Tu lectura aparece sola", 'En la app abre <strong>Meter</strong>. El panel <strong>⚡ Automatic reading</strong> muestra <span class="k">Connected — … kWh received</span>, con tu lectura y cuándo llegó.', None, None, None),
+    ("Tu lectura aparece sola", 'En la app abre <strong>Meter</strong>. El panel <strong>Automatic reading</strong> muestra <span class="k">Connected — … kWh received</span>, con tu lectura y cuándo llegó.', None, None, None),
     ("Se paga solo", 'Nada que tocar: cada lectura se paga automáticamente en cuanto llega, como mucho una vez al día, y la <strong>Timeline</strong> del panel muestra <span class="k">Paid +… B3TR</span>. ¿No quieres esperar? <strong>Claim now</strong> hace lo mismo.', None, None, None),
   ],
   s_country='¿Funciona en tu país?',
@@ -453,11 +453,11 @@ L["es"] = dict(
     ("couldn't find a kWh number at …", "El JSON de tu lector no usa un nombre que el programa conozca. Añade <span class=\"k\">--field=</span> con la ruta al valor, p. ej. <span class=\"k\">--field=electricity.import_kwh</span>."),
     ("server said 401", "El token es incorrecto o está incompleto. Cópialo de nuevo desde la app y ejecuta una vez <span class=\"k\">node gul.js --ask-token --install</span> para reemplazar el guardado."),
     ("submit one photo reading first", "Tu contador aún no tiene punto de partida. Haz un envío con foto normal en la app — las lecturas automáticas nunca fijan el primer valor, para que un dispositivo no pueda inventarse su propio punto de partida. Después sí paga."),
-    ("usage … is outside the plausible range", "Casi siempre un <strong>contador de doble tarifa</strong>: la pantalla lleva dos registros (<span class=\"k\">1.8.1</span> y <span class=\"k\">1.8.2</span>) y tu foto capturó uno de ellos, mientras que tu lector informa la suma de ambos — el punto de partida y el lector están en escalas distintas. En la app, en el panel <span class=\"k\">⚡ Automatic reading</span>, pulsa <strong>&ldquo;Use this reading as my starting point&rdquo;</strong>. No paga nada y solo fija dónde empieza el conteo. Posible hasta tu primer pago automático."),
+    ("usage … is outside the plausible range", "Casi siempre un <strong>contador de doble tarifa</strong>: la pantalla lleva dos registros (<span class=\"k\">1.8.1</span> y <span class=\"k\">1.8.2</span>) y tu foto capturó uno de ellos, mientras que tu lector informa la suma de ambos — el punto de partida y el lector están en escalas distintas. En la app, en el panel <span class=\"k\">Automatic reading</span>, pulsa <strong>&ldquo;Use this reading as my starting point&rdquo;</strong>. No paga nada y solo fija dónde empieza el conteo. Posible hasta tu primer pago automático."),
     ("this time photograph tariff register 2", "Tu contador muestra dos registros por turnos, y tus fotos también se alternan: fotografía cada vez el registro que tu foto anterior no mostraba. Espera a que la pantalla muestre el registro que indica la app (<span class=\"k\">1.8.1</span> o <span class=\"k\">1.8.2</span>) y entonces haz la foto."),
     ("tariff register 1 went down", "Un registro solo sube. Comprueba que la tarifa baja y la normal están cada una en su propia casilla, en el mismo orden que la vez anterior."),
     ("the automatic reading is stale", "Una lectura debe tener menos de 48 horas en el momento de reclamarla. La programación lo intenta cada hora — mira en <span class=\"k\">.gul-bridge.log</span> junto a <span class=\"k\">gul.js</span> por qué falló, o ejecuta <span class=\"k\">node gul.js --install</span> de nuevo. Se paga en cuanto muestre <span class=\"k\">pushed … ✓</span>."),
-    ("Ninguna lectura en “⚡ Automatic reading”", "El programa aún no ha enviado nada con éxito. Mira su ventana, o abre <span class=\"k\">.gul-bridge.log</span> en la misma carpeta que gul.js: cada ciclo escribe o bien <span class=\"k\">pushed … ✓</span> o el motivo del fallo."),
+    ("Ninguna lectura en “Automatic reading”", "El programa aún no ha enviado nada con éxito. Mira su ventana, o abre <span class=\"k\">.gul-bridge.log</span> en la misma carpeta que gul.js: cada ciclo escribe o bien <span class=\"k\">pushed … ✓</span> o el motivo del fallo."),
     ("¿No estás seguro de que esté programado?", "Windows: en PowerShell escribe <span class=\"k\">schtasks /Query /TN GreenUtilityLog</span> — una línea con <em>GreenUtilityLog</em> y una próxima ejecución significa que sí. Mac / Linux / Pi: <span class=\"k\">crontab -l</span> debe mostrar una línea que termina en <em># GreenUtilityLog</em>. ¿No hay nada? Pega la línea de instalación una vez más."),
     ("Lo configuraste antes del 24 de septiembre", "Pega la misma línea una vez más. El nuevo programa espera a un servidor que aún se está despertando en lugar de rendirse, escribe cada ciclo en <span class=\"k\">.gul-bridge.log</span> y en Windows también funciona con batería."),
     ("already been corrected once", "El punto de partida de un contador solo se puede corregir una vez — cada corrección borra el consumo desde el último pago. Si vuelve a estar mal, pide ayuda a un admin con Send Feedback en la app."),
@@ -473,11 +473,11 @@ L["es"] = dict(
 # Kept in one block so the five languages stay side by side; merged into L below.
 RUN_PF = dl("--powerfox=YOUR_POWERFOX_EMAIL --install")
 APP_PF = {
-  "en": "Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox",
-  "nl": "Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox",
-  "de": "Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox",
-  "fr": "Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox",
-  "es": "Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox",
+  "en": "Meter → Have a P1 reader? → Automatic setup → Powerfox",
+  "nl": "Meter → Have a P1 reader? → Automatic setup → Powerfox",
+  "de": "Meter → Have a P1 reader? → Automatic setup → Powerfox",
+  "fr": "Meter → Have a P1 reader? → Automatic setup → Powerfox",
+  "es": "Meter → Have a P1 reader? → Automatic setup → Powerfox",
 }
 PF = {}
 
@@ -491,7 +491,7 @@ PF["en"] = dict(
   pf1=[
     ("Open Powerfox in the app", f'In the app: <span class="k">{APP_PF["en"]}</span> and pick <strong>“We fetch it for you”</strong>. Not there? Then this version doesn\'t offer it yet — use option 2 or 3.', None, None, None),
     ("Log in with your Powerfox account", "Fill in the e-mail and password you use in the Powerfox app, tick the box and press <strong>Connect Powerfox</strong>. Your login is stored encrypted and is only used to read your meter. Tip: use a password you use nowhere else.", None, None, None),
-    ("Done — your computer can stay off", "Our server fetches your meter total from Powerfox about every hour and pays it like any reading. Want to stop? <strong>Disconnect Powerfox</strong> deletes your login at once.", "see", "Check it worked", 'The status at the top says <span class="k">✅ Connected — … kWh received</span>.'),
+    ("Done — your computer can stay off", "Our server fetches your meter total from Powerfox about every hour and pays it like any reading. Want to stop? <strong>Disconnect Powerfox</strong> deletes your login at once.", "see", "Check it worked", 'The status at the top says <span class="k">Connected — … kWh received</span>.'),
   ],
   pf2_t="Option 2 — On your own computer",
   pf2=[
@@ -523,7 +523,7 @@ PF["nl"] = dict(
   pf1=[
     ("Open Powerfox in de app", f'In de app: <span class="k">{APP_PF["nl"]}</span> en kies <strong>“We fetch it for you”</strong>. Staat die er niet? Dan biedt deze versie het nog niet aan — gebruik optie 2 of 3.', None, None, None),
     ("Log in met je Powerfox-account", "Vul het e-mailadres en wachtwoord in waarmee je in de Powerfox-app inlogt, vink het vakje aan en druk op <strong>Connect Powerfox</strong>. Je inlog wordt versleuteld bewaard en alleen gebruikt om je meter uit te lezen. Tip: gebruik een wachtwoord dat je nergens anders gebruikt.", None, None, None),
-    ("Klaar — je computer mag uit", "Onze server haalt ongeveer elk uur je meterstand op bij Powerfox en betaalt die uit zoals elke stand. Stoppen? <strong>Disconnect Powerfox</strong> wist je inlog meteen.", "see", "Controleren of het werkt", 'Bovenaan staat <span class="k">✅ Connected — … kWh received</span>.'),
+    ("Klaar — je computer mag uit", "Onze server haalt ongeveer elk uur je meterstand op bij Powerfox en betaalt die uit zoals elke stand. Stoppen? <strong>Disconnect Powerfox</strong> wist je inlog meteen.", "see", "Controleren of het werkt", 'Bovenaan staat <span class="k">Connected — … kWh received</span>.'),
   ],
   pf2_t="Optie 2 — Op je eigen computer",
   pf2=[
@@ -555,7 +555,7 @@ PF["de"] = dict(
   pf1=[
     ("Powerfox in der App öffnen", f'In der App: <span class="k">{APP_PF["de"]}</span> und <strong>„We fetch it for you“</strong> wählen. Nicht da? Dann bietet diese Version es noch nicht an — nimm Option 2 oder 3.', None, None, None),
     ("Mit deinem Powerfox-Konto anmelden", "Gib die E-Mail-Adresse und das Passwort ein, mit denen du dich in der Powerfox-App anmeldest, setz das Häkchen und tippe auf <strong>Connect Powerfox</strong>. Deine Anmeldedaten werden verschlüsselt gespeichert und nur zum Auslesen deines Zählers verwendet. Tipp: Nimm ein Passwort, das du sonst nirgends verwendest.", None, None, None),
-    ("Fertig — dein Computer darf aus bleiben", "Unser Server holt etwa stündlich deinen Zählerstand bei Powerfox ab und zahlt ihn aus wie jeden anderen Stand. Aufhören? <strong>Disconnect Powerfox</strong> löscht deine Anmeldedaten sofort.", "see", "Prüfen, ob es klappt", 'Oben steht <span class="k">✅ Connected — … kWh received</span>.'),
+    ("Fertig — dein Computer darf aus bleiben", "Unser Server holt etwa stündlich deinen Zählerstand bei Powerfox ab und zahlt ihn aus wie jeden anderen Stand. Aufhören? <strong>Disconnect Powerfox</strong> löscht deine Anmeldedaten sofort.", "see", "Prüfen, ob es klappt", 'Oben steht <span class="k">Connected — … kWh received</span>.'),
   ],
   pf2_t="Option 2 — Auf deinem eigenen Computer",
   pf2=[
@@ -587,7 +587,7 @@ PF["fr"] = dict(
   pf1=[
     ("Ouvrez Powerfox dans l'app", f'Dans l\'app : <span class="k">{APP_PF["fr"]}</span> et choisissez <strong>« We fetch it for you »</strong>. Absent ? Cette version ne le propose pas encore — prenez l\'option 2 ou 3.', None, None, None),
     ("Connectez-vous avec votre compte Powerfox", "Saisissez l'e-mail et le mot de passe de l'app Powerfox, cochez la case et appuyez sur <strong>Connect Powerfox</strong>. Vos identifiants sont conservés chiffrés et servent uniquement à lire votre compteur. Astuce : utilisez un mot de passe que vous n'utilisez nulle part ailleurs.", None, None, None),
-    ("C'est fait — votre ordinateur peut rester éteint", "Notre serveur récupère votre relevé chez Powerfox environ toutes les heures et le paie comme tout autre relevé. Arrêter ? <strong>Disconnect Powerfox</strong> efface vos identifiants aussitôt.", "see", "Vérifier", 'En haut s\'affiche <span class="k">✅ Connected — … kWh received</span>.'),
+    ("C'est fait — votre ordinateur peut rester éteint", "Notre serveur récupère votre relevé chez Powerfox environ toutes les heures et le paie comme tout autre relevé. Arrêter ? <strong>Disconnect Powerfox</strong> efface vos identifiants aussitôt.", "see", "Vérifier", 'En haut s\'affiche <span class="k">Connected — … kWh received</span>.'),
   ],
   pf2_t="Option 2 — Sur votre propre ordinateur",
   pf2=[
@@ -619,7 +619,7 @@ PF["es"] = dict(
   pf1=[
     ("Abre Powerfox en la app", f'En la app: <span class="k">{APP_PF["es"]}</span> y elige <strong>«We fetch it for you»</strong>. ¿No aparece? Esta versión aún no lo ofrece — usa la opción 2 o 3.', None, None, None),
     ("Inicia sesión con tu cuenta de Powerfox", "Escribe el correo y la contraseña de la app de Powerfox, marca la casilla y pulsa <strong>Connect Powerfox</strong>. Tus datos de acceso se guardan cifrados y solo sirven para leer tu contador. Consejo: usa una contraseña que no uses en ningún otro sitio.", None, None, None),
-    ("Listo — tu ordenador puede estar apagado", "Nuestro servidor recoge tu lectura de Powerfox más o menos cada hora y la paga como cualquier otra lectura. ¿Quieres parar? <strong>Disconnect Powerfox</strong> borra tus datos de acceso al instante.", "see", "Comprueba que funciona", 'Arriba pone <span class="k">✅ Connected — … kWh received</span>.'),
+    ("Listo — tu ordenador puede estar apagado", "Nuestro servidor recoge tu lectura de Powerfox más o menos cada hora y la paga como cualquier otra lectura. ¿Quieres parar? <strong>Disconnect Powerfox</strong> borra tus datos de acceso al instante.", "see", "Comprueba que funciona", 'Arriba pone <span class="k">Connected — … kWh received</span>.'),
   ],
   pf2_t="Opción 2 — En tu propio ordenador",
   pf2=[
@@ -662,7 +662,7 @@ TB["en"] = dict(
   tb1_t="Option 1 — We fetch it for you (easiest)",
   tb1=[
     ("Copy your Tibber token", 'Open <span class="k">developer.tibber.com</span>, sign in with your Tibber account, open <strong>Access token</strong> and copy your personal token.', None, None, None),
-    ("Paste it in the app", f'In the app: <span class="k">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → “We fetch it for you”</span>. Paste the token, tick the box and press <strong>Connect Tibber</strong>. It can take up to 30 seconds. Not there? Then this version doesn\'t offer it yet — use option 2.', "see", "Check it worked", 'The app shows <span class="k">Connected — Tibber reports … kWh</span>. Check that this matches your meter\'s total.'),
+    ("Paste it in the app", f'In the app: <span class="k">Meter → Have a P1 reader? → Automatic setup → Tibber → “We fetch it for you”</span>. Paste the token, tick the box and press <strong>Connect Tibber</strong>. It can take up to 30 seconds. Not there? Then this version doesn\'t offer it yet — use option 2.', "see", "Check it worked", 'The app shows <span class="k">Connected — Tibber reports … kWh</span>. Check that this matches your meter\'s total.'),
   ],
   tb2_t="Option 2 — With Home Assistant",
   tb2=[
@@ -683,7 +683,7 @@ TB["nl"] = dict(
   tb1_t="Optie 1 — Wij halen het voor je op (makkelijkst)",
   tb1=[
     ("Kopieer je Tibber-token", 'Open <span class="k">developer.tibber.com</span>, log in met je Tibber-account, open <strong>Access token</strong> en kopieer je persoonlijke token.', None, None, None),
-    ("Plak hem in de app", 'In de app: <span class="k">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → “We fetch it for you”</span>. Plak de token, vink het vakje aan en druk op <strong>Connect Tibber</strong>. Dat kan tot 30 seconden duren. Staat het er niet? Dan biedt deze versie het nog niet aan — gebruik optie 2.', "see", "Controleren of het werkt", 'De app toont <span class="k">Connected — Tibber reports … kWh</span>. Kijk of dat klopt met de stand op je meter.'),
+    ("Plak hem in de app", 'In de app: <span class="k">Meter → Have a P1 reader? → Automatic setup → Tibber → “We fetch it for you”</span>. Plak de token, vink het vakje aan en druk op <strong>Connect Tibber</strong>. Dat kan tot 30 seconden duren. Staat het er niet? Dan biedt deze versie het nog niet aan — gebruik optie 2.', "see", "Controleren of het werkt", 'De app toont <span class="k">Connected — Tibber reports … kWh</span>. Kijk of dat klopt met de stand op je meter.'),
   ],
   tb2_t="Optie 2 — Met Home Assistant",
   tb2=[
@@ -704,7 +704,7 @@ TB["de"] = dict(
   tb1_t="Option 1 — Wir holen ihn für dich (am einfachsten)",
   tb1=[
     ("Tibber-Token kopieren", 'Öffne <span class="k">developer.tibber.com</span>, melde dich mit deinem Tibber-Konto an, öffne <strong>Access token</strong> und kopiere deinen persönlichen Token.', None, None, None),
-    ("In der App einfügen", 'In der App: <span class="k">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → „We fetch it for you“</span>. Token einfügen, Häkchen setzen und auf <strong>Connect Tibber</strong> tippen. Das kann bis zu 30 Sekunden dauern. Nicht da? Dann bietet diese Version es noch nicht an — nimm Option 2.', "see", "Prüfen, ob es klappt", 'Die App zeigt <span class="k">Connected — Tibber reports … kWh</span>. Prüf, ob das zum Zählerstand passt.'),
+    ("In der App einfügen", 'In der App: <span class="k">Meter → Have a P1 reader? → Automatic setup → Tibber → „We fetch it for you“</span>. Token einfügen, Häkchen setzen und auf <strong>Connect Tibber</strong> tippen. Das kann bis zu 30 Sekunden dauern. Nicht da? Dann bietet diese Version es noch nicht an — nimm Option 2.', "see", "Prüfen, ob es klappt", 'Die App zeigt <span class="k">Connected — Tibber reports … kWh</span>. Prüf, ob das zum Zählerstand passt.'),
   ],
   tb2_t="Option 2 — Mit Home Assistant",
   tb2=[
@@ -725,7 +725,7 @@ TB["fr"] = dict(
   tb1_t="Option 1 — Nous le récupérons pour vous (le plus simple)",
   tb1=[
     ("Copiez votre jeton Tibber", 'Ouvrez <span class="k">developer.tibber.com</span>, connectez-vous avec votre compte Tibber, ouvrez <strong>Access token</strong> et copiez votre jeton personnel.', None, None, None),
-    ("Collez-le dans l'app", 'Dans l\'app : <span class="k">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → « We fetch it for you »</span>. Collez le jeton, cochez la case et appuyez sur <strong>Connect Tibber</strong>. Cela peut prendre jusqu\'à 30 secondes. Absent ? Cette version ne le propose pas encore — prenez l\'option 2.', "see", "Vérifier", 'L\'app affiche <span class="k">Connected — Tibber reports … kWh</span>. Vérifiez que cela correspond à votre compteur.'),
+    ("Collez-le dans l'app", 'Dans l\'app : <span class="k">Meter → Have a P1 reader? → Automatic setup → Tibber → « We fetch it for you »</span>. Collez le jeton, cochez la case et appuyez sur <strong>Connect Tibber</strong>. Cela peut prendre jusqu\'à 30 secondes. Absent ? Cette version ne le propose pas encore — prenez l\'option 2.', "see", "Vérifier", 'L\'app affiche <span class="k">Connected — Tibber reports … kWh</span>. Vérifiez que cela correspond à votre compteur.'),
   ],
   tb2_t="Option 2 — Avec Home Assistant",
   tb2=[
@@ -746,7 +746,7 @@ TB["es"] = dict(
   tb1_t="Opción 1 — La recogemos por ti (lo más fácil)",
   tb1=[
     ("Copia tu token de Tibber", 'Abre <span class="k">developer.tibber.com</span>, inicia sesión con tu cuenta de Tibber, abre <strong>Access token</strong> y copia tu token personal.', None, None, None),
-    ("Pégalo en la app", 'En la app: <span class="k">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → «We fetch it for you»</span>. Pega el token, marca la casilla y pulsa <strong>Connect Tibber</strong>. Puede tardar hasta 30 segundos. ¿No aparece? Esta versión aún no lo ofrece — usa la opción 2.', "see", "Comprueba que funciona", 'La app muestra <span class="k">Connected — Tibber reports … kWh</span>. Comprueba que coincide con tu contador.'),
+    ("Pégalo en la app", 'En la app: <span class="k">Meter → Have a P1 reader? → Automatic setup → Tibber → «We fetch it for you»</span>. Pega el token, marca la casilla y pulsa <strong>Connect Tibber</strong>. Puede tardar hasta 30 segundos. ¿No aparece? Esta versión aún no lo ofrece — usa la opción 2.', "see", "Comprueba que funciona", 'La app muestra <span class="k">Connected — Tibber reports … kWh</span>. Comprueba que coincide con tu contador.'),
   ],
   tb2_t="Opción 2 — Con Home Assistant",
   tb2=[
@@ -1148,10 +1148,10 @@ for _code in APP:
 
 # The English names the guide was written with → the app's names in each language.
 def _short(label):
-    # "⚙️ Set up or change your reader (…)" → "⚙️ Set up or change your reader"
+    # "Set up or change your reader (…)" → "Set up or change your reader"
     return re.sub(r"\s*\(.*\)\s*$", "", label).strip()
 def _question(label):
-    # "⚡ Have a meter reader (P1, Home Assistant…)? Set up … — optional" → up to the "?"
+    # "Have a meter reader (P1, Home Assistant…)? Set up … — optional" → up to the "?"
     # (Greek ends a question with ";"); else the part before " — ".
     m = re.match(r"^(.*?[?;？])(\s|$)", label)
     return m.group(1).strip() if m else label.split(" — ")[0].strip()
@@ -1160,14 +1160,14 @@ def _app_words(code):
     # The way in for someone setting a reader up for the first time: the Meter tab,
     # the reader link under the photo, then the setup.
     path = f'{a["nav.meter"]} → {_question(a["m.readerLink"])} → {_short(a["r.setup"])}'
-    return [("Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup", path),
+    return [("Meter → Have a P1 reader? → Automatic setup", path),
             ("Get my device token", a["r.getToken"]), ("We fetch it for you", a["r.route.server"]),
             ("Disconnect Powerfox", a["pf.disconnect"]), ("Connect Powerfox", a["pf.connect"]),
             ("Disconnect Tibber", a["tb.disconnect"]), ("Connect Tibber", a["tb.connect"]),
-            ("⚡ Automatic reading", a["r.title"]), ("Timeline", a["r.timeline"]), ("Claim now", a["r.claim"]),
+            ("Automatic reading", a["r.title"]), ("Timeline", a["r.timeline"]), ("Claim now", a["r.claim"]),
             ("Use this reading as my starting point", a["r.useAsStart"]),
             ("Paid +… B3TR", a["r.paid"].replace("{amount}", "…")),
-            # "✅ Connected — 8421 kWh received today 08:52": the guide shows it with "…".
+            # "Connected — 8421 kWh received today 08:52": the guide shows it with "…".
             ("Connected — … kWh received", re.sub(r"^✅\s*", "", a["r.connectedAt"]).replace("{n}", "…").replace(" {when}", "").replace("{when}", "")),
             ("Send Feedback", re.sub(r"^✉️\s*", "", a["f.title"])),
             # "Connected — Tibber reports 8421 kWh. Check that …": its first sentence.

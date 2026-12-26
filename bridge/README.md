@@ -17,7 +17,7 @@ Zero dependencies — just Node ≥ 22 (or Docker); it still runs on 18 and 20, 
 
 ## Before you start
 1. In the HomeWizard Energy app: **Settings → Meters → your P1 → turn on “Local API.”**
-2. In the GreenUtilityLog app: **Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → “Get my device token.”** (Do one photo submission first to set your baseline.)
+2. In the GreenUtilityLog app: **Meter → Have a meter reader (P1, Home Assistant…)? → Set up or change your reader → “Get my device token.”** (Do one photo submission first to set your baseline.)
 
 ## Run it — pick one
 
@@ -66,7 +66,7 @@ docker run -d --name gul-bridge --network host -e GUL_TOKEN=your-device-token gu
 > `--network host` lets the container discover your HomeWizard via mDNS.
 
 Leave it running, or schedule it as above. It pushes your meter total twice a day.
-In the app, the **⚡ Automatic reading** panel under **Meter** then says
+In the app, the **Automatic reading** panel under **Meter** then says
 **Connected — … kWh received**. It is paid automatically when it arrives (at most once
 a day), and the panel's **Timeline** shows **Paid +… B3TR**.
 

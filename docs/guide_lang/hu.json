@@ -54,7 +54,7 @@
  "token": [
   [
    "Másold ki az eszköztokenedet",
-   "Az appban: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → „Get my device token”</span>. Másold ki.",
+   "Az appban: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → „Get my device token”</span>. Másold ki.",
    "Mi ez?",
    "Egy hosszú kód, amely azt mondja: „ezek a mérőállások az én tárcámhoz tartoznak”. Tartsd titokban — akinél megvan, a nevedben küldhet be mérőállásokat."
   ]
@@ -197,7 +197,7 @@
  "claim": [
   [
    "A mérőállásod magától megjelenik",
-   "Az appban nyisd meg a <strong>Mérő</strong> lapot. Az <strong>⚡ Automatikus leolvasás</strong> panelen ez áll: <span class=\"k\">Csatlakoztatva — … kWh beérkezett</span>, a mérőállásoddal és a beérkezés idejével.",
+   "Az appban nyisd meg a <strong>Mérő</strong> lapot. Az <strong>Automatikus leolvasás</strong> panelen ez áll: <span class=\"k\">Csatlakoztatva — … kWh beérkezett</span>, a mérőállásoddal és a beérkezés idejével.",
    null,
    null,
    null
@@ -354,7 +354,7 @@
   ],
   [
    "usage … is outside the plausible range",
-   "Szinte mindig <strong>kéttarifás mérőről</strong> van szó: a kijelző két regisztert vezet (<span class=\"k\">1.8.1</span> és <span class=\"k\">1.8.2</span>), és a fotód az egyiket rögzítette, a leolvasód viszont a kettő összegét jelenti — így a kiindulási érték és a leolvasó más skálán van. Az appban, az <span class=\"k\">⚡ Automatikus leolvasás</span> panelen nyomd meg ezt: <strong>&bdquo;Legyen ez a mérőállás a kiindulási értékem&rdquo;</strong>. Ez nem jár kifizetéssel, csak azt rögzíti, honnan indul a számolás. Az első automatikus kifizetésedig teheted meg."
+   "Szinte mindig <strong>kéttarifás mérőről</strong> van szó: a kijelző két regisztert vezet (<span class=\"k\">1.8.1</span> és <span class=\"k\">1.8.2</span>), és a fotód az egyiket rögzítette, a leolvasód viszont a kettő összegét jelenti — így a kiindulási érték és a leolvasó más skálán van. Az appban, az <span class=\"k\">Automatikus leolvasás</span> panelen nyomd meg ezt: <strong>&bdquo;Legyen ez a mérőállás a kiindulási értékem&rdquo;</strong>. Ez nem jár kifizetéssel, csak azt rögzíti, honnan indul a számolás. Az első automatikus kifizetésedig teheted meg."
   ],
   [
    "this time photograph tariff register 2",
@@ -369,7 +369,7 @@
    "A mérőállás az igényléskor legfeljebb 48 órás lehet. Az ütemezés óránként próbálkozik — a <span class=\"k\">gul.js</span> melletti <span class=\"k\">.gul-bridge.log</span> fájlban nézd meg, miért nem sikerült, vagy futtasd újra ezt: <span class=\"k\">node gul.js --install</span>. A kifizetés megtörténik, amint a naplóban megjelenik: <span class=\"k\">pushed … ✓</span>."
   ],
   [
-   "Nincs mérőállás az „⚡ Automatikus leolvasás” panelen",
+   "Nincs mérőállás az „Automatikus leolvasás” panelen",
    "A szkript még nem tudott sikeresen küldeni. Nézd meg az ablakát, vagy nyisd meg a <span class=\"k\">.gul-bridge.log</span> fájlt a gul.js mappájában: minden futás vagy azt írja, hogy <span class=\"k\">pushed … ✓</span>, vagy a hiba okát."
   ],
   [
@@ -427,7 +427,7 @@
  "pf1": [
   [
    "Nyisd meg a Powerfoxot az appban",
-   "Az appban: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox</span>, és válaszd ezt: <strong>„We fetch it for you”</strong>. Nincs ott? Akkor ez a verzió még nem kínálja — használd a 2. vagy a 3. lehetőséget.",
+   "Az appban: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Powerfox</span>, és válaszd ezt: <strong>„We fetch it for you”</strong>. Nincs ott? Akkor ez a verzió még nem kínálja — használd a 2. vagy a 3. lehetőséget.",
    null,
    null,
    null
@@ -444,7 +444,7 @@
    "A szerverünk nagyjából óránként lekéri a mérőd összesített állását a Powerfoxtól, és ugyanúgy fizet érte, mint bármely mérőállásért. Le akarod állítani? A <strong>Disconnect Powerfox</strong> azonnal törli a belépési adataidat.",
    "see",
    "Ellenőrizd, hogy működik-e",
-   "A fenti állapotsor ezt mutatja: <span class=\"k\">✅ Csatlakoztatva — … kWh beérkezett</span>."
+   "A fenti állapotsor ezt mutatja: <span class=\"k\">Csatlakoztatva — … kWh beérkezett</span>."
   ]
  ],
  "pf2_t": "2. lehetőség — A saját számítógépeden",
@@ -514,7 +514,7 @@
   ],
   [
    "Illeszd be az appba",
-   "Az appban: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → „We fetch it for you”</span>. Illeszd be a tokent, jelöld be a négyzetet, és nyomd meg a <strong>Connect Tibber</strong> gombot. Akár 30 másodpercig is tarthat. Nincs ott? Akkor ez a verzió még nem kínálja — használd a 2. lehetőséget.",
+   "Az appban: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Tibber → „We fetch it for you”</span>. Illeszd be a tokent, jelöld be a négyzetet, és nyomd meg a <strong>Connect Tibber</strong> gombot. Akár 30 másodpercig is tarthat. Nincs ott? Akkor ez a verzió még nem kínálja — használd a 2. lehetőséget.",
    "see",
    "Ellenőrizd, hogy működik-e",
    "Az app ezt mutatja: <span class=\"k\">Csatlakoztatva — forrás: Tibber, jelentett érték: … kWh</span>. Ellenőrizd, hogy ez egyezik-e a mérőd összesített állásával."

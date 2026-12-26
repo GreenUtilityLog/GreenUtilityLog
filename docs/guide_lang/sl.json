@@ -54,7 +54,7 @@
  "token": [
   [
    "Kopiraj žeton svoje naprave",
-   "V aplikaciji: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → »Get my device token«</span>. Kopiraj ga.",
+   "V aplikaciji: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → »Get my device token«</span>. Kopiraj ga.",
    "Kaj je to",
    "Dolga koda, ki pove »ti odčitki pripadajo moji denarnici«. Ne deli je z nikomer — kdor jo ima, lahko v tvojem imenu pošilja odčitke."
   ]
@@ -197,7 +197,7 @@
  "claim": [
   [
    "Tvoj odčitek se prikaže sam",
-   "V aplikaciji odpri <strong>Števec</strong>. Na plošči <strong>⚡ Samodejno odčitavanje</strong> piše <span class=\"k\">Povezano — … kWh prejeto</span>, skupaj s stanjem tvojega števca in časom, ko je prispelo.",
+   "V aplikaciji odpri <strong>Števec</strong>. Na plošči <strong>Samodejno odčitavanje</strong> piše <span class=\"k\">Povezano — … kWh prejeto</span>, skupaj s stanjem tvojega števca in časom, ko je prispelo.",
    null,
    null,
    null
@@ -354,7 +354,7 @@
   ],
   [
    "usage … is outside the plausible range",
-   "Skoraj vedno gre za <strong>dvotarifni števec</strong>: zaslon vodi dva registra (<span class=\"k\">1.8.1</span> in <span class=\"k\">1.8.2</span>) in tvoja fotografija je zajela enega, čitalnik pa sporoča seštevek obeh — zato sta izhodišče in čitalnik na različnih lestvicah. V aplikaciji na plošči <span class=\"k\">⚡ Samodejno odčitavanje</span> pritisni <strong>&raquo;Uporabi ta odčitek kot moje izhodišče&laquo;</strong>. Nič ne izplača, samo določi, od kod se začne šteti. To je mogoče do tvojega prvega samodejnega izplačila."
+   "Skoraj vedno gre za <strong>dvotarifni števec</strong>: zaslon vodi dva registra (<span class=\"k\">1.8.1</span> in <span class=\"k\">1.8.2</span>) in tvoja fotografija je zajela enega, čitalnik pa sporoča seštevek obeh — zato sta izhodišče in čitalnik na različnih lestvicah. V aplikaciji na plošči <span class=\"k\">Samodejno odčitavanje</span> pritisni <strong>&raquo;Uporabi ta odčitek kot moje izhodišče&laquo;</strong>. Nič ne izplača, samo določi, od kod se začne šteti. To je mogoče do tvojega prvega samodejnega izplačila."
   ],
   [
    "this time photograph tariff register 2",
@@ -369,7 +369,7 @@
    "Odčitek mora biti ob prevzemu star manj kot 48 ur. Urnik poskuša vsako uro — v <span class=\"k\">.gul-bridge.log</span> poleg <span class=\"k\">gul.js</span> poglej, zakaj ni uspel, ali znova zaženi <span class=\"k\">node gul.js --install</span>. Izplača se, takoj ko dnevnik pokaže <span class=\"k\">pushed … ✓</span>."
   ],
   [
-   "Ni odčitka v »⚡ Samodejno odčitavanje«",
+   "Ni odčitka v »Samodejno odčitavanje«",
    "Skripta še ni uspešno poslala odčitka. Poglej v njeno okno ali odpri <span class=\"k\">.gul-bridge.log</span> v isti mapi kot gul.js: vsak zagon zapiše bodisi <span class=\"k\">pushed … ✓</span> bodisi razlog, zakaj ni uspel."
   ],
   [
@@ -427,7 +427,7 @@
  "pf1": [
   [
    "V aplikaciji odpri Powerfox",
-   "V aplikaciji: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox</span> in izberi <strong>»We fetch it for you«</strong>. Ga ni? Potem ga ta različica še ne ponuja — uporabi možnost 2 ali 3.",
+   "V aplikaciji: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Powerfox</span> in izberi <strong>»We fetch it for you«</strong>. Ga ni? Potem ga ta različica še ne ponuja — uporabi možnost 2 ali 3.",
    null,
    null,
    null
@@ -444,7 +444,7 @@
    "Naš strežnik približno vsako uro pridobi skupno stanje tvojega števca od Powerfoxa in ga izplača kot vsak drug odčitek. Želiš prenehati? <strong>Disconnect Powerfox</strong> takoj izbriše tvojo prijavo.",
    "see",
    "Preveri, ali deluje",
-   "Stanje na vrhu kaže <span class=\"k\">✅ Povezano — … kWh prejeto</span>."
+   "Stanje na vrhu kaže <span class=\"k\">Povezano — … kWh prejeto</span>."
   ]
  ],
  "pf2_t": "Možnost 2 — Na lastnem računalniku",
@@ -514,7 +514,7 @@
   ],
   [
    "Prilepi ga v aplikacijo",
-   "V aplikaciji: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → »We fetch it for you«</span>. Prilepi žeton, označi polje in pritisni <strong>Connect Tibber</strong>. To lahko traja do 30 sekund. Ga ni? Potem ga ta različica še ne ponuja — uporabi možnost 2.",
+   "V aplikaciji: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Tibber → »We fetch it for you«</span>. Prilepi žeton, označi polje in pritisni <strong>Connect Tibber</strong>. To lahko traja do 30 sekund. Ga ni? Potem ga ta različica še ne ponuja — uporabi možnost 2.",
    "see",
    "Preveri, ali deluje",
    "Aplikacija pokaže <span class=\"k\">Povezano — Tibber sporoča … kWh</span>. Preveri, ali se to ujema s skupnim stanjem na tvojem števcu."

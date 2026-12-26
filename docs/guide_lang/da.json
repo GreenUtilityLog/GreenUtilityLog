@@ -54,7 +54,7 @@
  "token": [
   [
    "Kopiér dit enhedstoken",
-   "I appen: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → “Get my device token”</span>. Kopiér det.",
+   "I appen: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → “Get my device token”</span>. Kopiér det.",
    "Hvad det er",
    "En lang kode, der siger “disse aflæsninger hører til min wallet”. Hold den for dig selv — alle, der har den, kan sende aflæsninger i dit navn."
   ]
@@ -197,7 +197,7 @@
  "claim": [
   [
    "Din aflæsning dukker op af sig selv",
-   "Åbn <strong>Måler</strong> i appen. Panelet <strong>⚡ Automatisk aflæsning</strong> viser <span class=\"k\">Forbundet — … kWh modtaget</span>, med din målerstand og hvornår den kom ind.",
+   "Åbn <strong>Måler</strong> i appen. Panelet <strong>Automatisk aflæsning</strong> viser <span class=\"k\">Forbundet — … kWh modtaget</span>, med din målerstand og hvornår den kom ind.",
    null,
    null,
    null
@@ -354,7 +354,7 @@
   ],
   [
    "usage … is outside the plausible range",
-   "Næsten altid en <strong>måler med dobbelttarif</strong>: displayet har to tælleværker (<span class=\"k\">1.8.1</span> og <span class=\"k\">1.8.2</span>), og dit billede fangede det ene, mens din aflæser melder totalen af begge — så dit startpunkt og din aflæser er på hver sin skala. Tryk i appen, i panelet <span class=\"k\">⚡ Automatisk aflæsning</span>, på <strong>&ldquo;Brug denne aflæsning som mit startpunkt&rdquo;</strong>. Det udbetaler intet og fastlægger kun, hvor optællingen begynder. Muligt indtil din første automatiske udbetaling."
+   "Næsten altid en <strong>måler med dobbelttarif</strong>: displayet har to tælleværker (<span class=\"k\">1.8.1</span> og <span class=\"k\">1.8.2</span>), og dit billede fangede det ene, mens din aflæser melder totalen af begge — så dit startpunkt og din aflæser er på hver sin skala. Tryk i appen, i panelet <span class=\"k\">Automatisk aflæsning</span>, på <strong>&ldquo;Brug denne aflæsning som mit startpunkt&rdquo;</strong>. Det udbetaler intet og fastlægger kun, hvor optællingen begynder. Muligt indtil din første automatiske udbetaling."
   ],
   [
    "this time photograph tariff register 2",
@@ -369,7 +369,7 @@
    "En aflæsning skal være under 48 timer gammel, når du henter den. Planen prøver hver time — kig i <span class=\"k\">.gul-bridge.log</span> ved siden af <span class=\"k\">gul.js</span> for at se, hvorfor det mislykkedes, eller kør <span class=\"k\">node gul.js --install</span> igen. Den udbetales, så snart loggen viser <span class=\"k\">pushed … ✓</span>."
   ],
   [
-   "Ingen aflæsning i “⚡ Automatisk aflæsning”",
+   "Ingen aflæsning i “Automatisk aflæsning”",
    "Hjælpeprogrammet har ikke sendt noget med succes endnu. Kig i dets vindue, eller åbn <span class=\"k\">.gul-bridge.log</span> i samme mappe som gul.js: hver kørsel skriver enten <span class=\"k\">pushed … ✓</span> eller årsagen til, at det mislykkedes."
   ],
   [
@@ -427,7 +427,7 @@
  "pf1": [
   [
    "Åbn Powerfox i appen",
-   "I appen: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox</span>, og vælg <strong>“We fetch it for you”</strong>. Er den der ikke? Så tilbyder denne version det ikke endnu — brug mulighed 2 eller 3.",
+   "I appen: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Powerfox</span>, og vælg <strong>“We fetch it for you”</strong>. Er den der ikke? Så tilbyder denne version det ikke endnu — brug mulighed 2 eller 3.",
    null,
    null,
    null
@@ -444,7 +444,7 @@
    "Vores server henter din målerstand fra Powerfox cirka hver time og udbetaler den som enhver anden aflæsning. Vil du stoppe? <strong>Disconnect Powerfox</strong> sletter dit login med det samme.",
    "see",
    "Tjek, at det virker",
-   "Status øverst viser <span class=\"k\">✅ Forbundet — … kWh modtaget</span>."
+   "Status øverst viser <span class=\"k\">Forbundet — … kWh modtaget</span>."
   ]
  ],
  "pf2_t": "Mulighed 2 — På din egen computer",
@@ -514,7 +514,7 @@
   ],
   [
    "Indsæt det i appen",
-   "I appen: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → “We fetch it for you”</span>. Indsæt dit token, sæt kryds i boksen, og tryk på <strong>Connect Tibber</strong>. Det kan tage op til 30 sekunder. Er den der ikke? Så tilbyder denne version det ikke endnu — brug mulighed 2.",
+   "I appen: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Tibber → “We fetch it for you”</span>. Indsæt dit token, sæt kryds i boksen, og tryk på <strong>Connect Tibber</strong>. Det kan tage op til 30 sekunder. Er den der ikke? Så tilbyder denne version det ikke endnu — brug mulighed 2.",
    "see",
    "Tjek, at det virker",
    "Appen viser <span class=\"k\">Forbundet — Tibber melder … kWh</span>. Tjek, at det passer med din målers total."

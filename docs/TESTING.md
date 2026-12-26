@@ -38,9 +38,9 @@ doet de server.
   handtekening haalt je meter, startpunt en uitlezer terug, zonder typen.
 
 ### 3. Stuur een stand in
-- **Met een foto:** tab **Meter → 📸 Foto**, maak een scherpe foto van je meter;
+- **Met een foto:** tab **Meter → Foto**, maak een scherpe foto van je meter;
   de app leest het getal mee.
-- **Automatisch:** tab **Meter → ⚡ Automatisch** — HomeWizard P1, Home Assistant,
+- **Automatisch:** tab **Meter → Automatisch** — HomeWizard P1, Home Assistant,
   Tasmota, Powerfox of Tibber. De handleiding hierboven legt elke route uit.
   Automatische standen worden vanzelf uitbetaald; eens per 30 dagen is één foto nodig.
 

@@ -1,4 +1,4 @@
-import { ACTIVE_NODE, CONTRACTS, GM_PAGE, UTIL_ICONS, VEBETTER_APP_ID, VOTE_LATER_KEY, fetchT, getColorBg, noLeadEmoji, utilName, validDeviceToken } from "../App.jsx";
+import { ACTIVE_NODE, CONTRACTS, GM_PAGE, UTIL_ICONS, VEBETTER_APP_ID, VOTE_LATER_KEY, fetchT, getColorBg, utilName, validDeviceToken } from "../App.jsx";
 import { SERVER_NEXT_AT } from "../lib/cooldown.js";
 import { fetchLatestPayout } from "../leaderboard.js";
 import { fmtWhen, nf, payoutLine, subTs } from "../lib/format.js";
@@ -6,7 +6,7 @@ import { RULES, UTILS, countReadingDays, levelFor, levelName, nextReadingAt, nfT
 import { getLang, t, weekdayInitials } from "../i18n.js";
 import { NETWORK, REWARD_API } from "../network.js";
 import { HistItem, StreakCalendar } from "./progress.jsx";
-import { Icon } from "./ui.jsx";
+import { Icon, IconTile } from "./ui.jsx";
 import { useEffect, useState } from "react";
 import { COLOR, DARK, FONT } from "../theme.js";
 
@@ -167,7 +167,7 @@ export function VoteReminder({ vote, wallet, T }) {
   const putOff = () => { const r = String(vote.round); setLater(r); try { localStorage.setItem(VOTE_LATER_KEY, r); } catch { /* no storage */ } };
   return (
     <div data-vote-reminder style={{ margin: "0 14px 14px", padding: "14px 16px", borderRadius: 10, background: T.card, border: `1px solid ${T.green4 || T.border}` }}>
-      <div style={{ fontSize: FONT.md, fontWeight: 800, color: T.text, marginBottom: 4 }}>🗳️ {t("home.vote.t")}</div>
+      <div style={{ fontSize: FONT.md, fontWeight: 800, color: T.text, marginBottom: 8, display: "flex", alignItems: "center", gap: 12 }}><IconTile name="vote" tint="purple" T={T} />{t("home.vote.t")}</div>
       <div style={{ fontSize: FONT.sm, lineHeight: 1.5, color: T.textMid, marginBottom: 12 }}>
         {t("home.vote.d")}{NETWORK === "mainnet" ? ` ${t("home.vote.keep")}` : ""}
       </div>
@@ -233,7 +233,7 @@ export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onO
           to do next. Until the first reading, that is the first thing on Home. */}
       {!(subs || []).some(x => x.type !== "eco") && (
         <div style={{ margin: "0 14px 14px", padding: "18px 16px", borderRadius: 10, background: `linear-gradient(135deg,${T.heroFrom},${T.heroTo})`, color: COLOR.white }}>
-          <div style={{ fontSize: FONT.lg, fontWeight: 800, marginBottom: 4, display: "flex", alignItems: "center", gap: 8 }}><Icon name="camera" size={20} color={COLOR.mint} />{noLeadEmoji(t("home.first.t"))}</div>
+          <div style={{ fontSize: FONT.lg, fontWeight: 800, marginBottom: 4, display: "flex", alignItems: "center", gap: 8 }}><Icon name="camera" size={20} color={COLOR.mint} />{t("home.first.t")}</div>
           <div style={{ fontSize: FONT.sm, lineHeight: 1.5, color: "rgba(255,255,255,0.85)", marginBottom: 14 }}>
             {t("home.first.d")}
           </div>
@@ -280,7 +280,7 @@ export function HomeScreen({ b3tr, walletB3tr, streak, subs, setTab, wallet, onO
       </>)}
 
       <div className="sec"><div className="sec-line"/><div className="sec-txt">{t("home.activity")}</div><div className="sec-line"/></div>
-      <StreakCalendar subs={subs} />
+      <StreakCalendar subs={subs} T={T} />
 
       <div className="sec"><div className="sec-line"/><div className="sec-txt">{t("home.recent")}</div><div className="sec-line"/></div>
       {subs.slice(0,3).map(s => <HistItem key={s.id} s={s} T={T} />)}

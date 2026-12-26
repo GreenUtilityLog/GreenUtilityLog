@@ -54,7 +54,7 @@
  "token": [
   [
    "Kopiraj token svog uređaja",
-   "U aplikaciji: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → „Get my device token“</span>. Kopiraj ga.",
+   "U aplikaciji: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → „Get my device token“</span>. Kopiraj ga.",
    "Što je to",
    "Dugačak kod koji kaže „ova očitanja pripadaju mom novčaniku“. Čuvaj ga za sebe — tko god ga ima, može slati očitanja u tvoje ime."
   ]
@@ -197,7 +197,7 @@
  "claim": [
   [
    "Tvoje očitanje pojavi se samo",
-   "U aplikaciji otvori <strong>Brojilo</strong>. Na ploči <strong>⚡ Automatsko očitanje</strong> piše <span class=\"k\">Povezano — … kWh primljeno</span>, sa stanjem tvog brojila i vremenom kad je stiglo.",
+   "U aplikaciji otvori <strong>Brojilo</strong>. Na ploči <strong>Automatsko očitanje</strong> piše <span class=\"k\">Povezano — … kWh primljeno</span>, sa stanjem tvog brojila i vremenom kad je stiglo.",
    null,
    null,
    null
@@ -354,7 +354,7 @@
   ],
   [
    "usage … is outside the plausible range",
-   "Gotovo uvijek je riječ o <strong>dvotarifnom brojilu</strong>: zaslon vodi dva registra (<span class=\"k\">1.8.1</span> i <span class=\"k\">1.8.2</span>) i tvoja je fotografija zahvatila jedan od njih, a čitač javlja zbroj obaju — pa su tvoje početno stanje i čitač na različitim ljestvicama. U aplikaciji, na ploči <span class=\"k\">⚡ Automatsko očitanje</span>, pritisni <strong>&bdquo;Koristi ovo očitanje kao moje početno stanje&ldquo;</strong>. Ništa ne isplaćuje, samo određuje odakle počinje brojanje. Moguće do tvoje prve automatske isplate."
+   "Gotovo uvijek je riječ o <strong>dvotarifnom brojilu</strong>: zaslon vodi dva registra (<span class=\"k\">1.8.1</span> i <span class=\"k\">1.8.2</span>) i tvoja je fotografija zahvatila jedan od njih, a čitač javlja zbroj obaju — pa su tvoje početno stanje i čitač na različitim ljestvicama. U aplikaciji, na ploči <span class=\"k\">Automatsko očitanje</span>, pritisni <strong>&bdquo;Koristi ovo očitanje kao moje početno stanje&ldquo;</strong>. Ništa ne isplaćuje, samo određuje odakle počinje brojanje. Moguće do tvoje prve automatske isplate."
   ],
   [
    "this time photograph tariff register 2",
@@ -369,7 +369,7 @@
    "Očitanje u trenutku preuzimanja mora biti mlađe od 48 sati. Raspored pokušava svaki sat — u <span class=\"k\">.gul-bridge.log</span> pokraj <span class=\"k\">gul.js</span> pogledaj zašto nije uspjelo ili ponovno pokreni <span class=\"k\">node gul.js --install</span>. Isplaćuje se čim u dnevniku piše <span class=\"k\">pushed … ✓</span>."
   ],
   [
-   "Nema očitanja u „⚡ Automatsko očitanje“",
+   "Nema očitanja u „Automatsko očitanje“",
    "Skripta još nije uspješno poslala očitanje. Pogledaj njezin prozor ili otvori <span class=\"k\">.gul-bridge.log</span> u istoj mapi kao gul.js: svako pokretanje zapiše ili <span class=\"k\">pushed … ✓</span> ili razlog zašto nije uspjelo."
   ],
   [
@@ -427,7 +427,7 @@
  "pf1": [
   [
    "Otvori Powerfox u aplikaciji",
-   "U aplikaciji: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Powerfox</span> i odaberi <strong>„We fetch it for you“</strong>. Nema toga? Onda ova verzija to još ne nudi — koristi opciju 2 ili 3.",
+   "U aplikaciji: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Powerfox</span> i odaberi <strong>„We fetch it for you“</strong>. Nema toga? Onda ova verzija to još ne nudi — koristi opciju 2 ili 3.",
    null,
    null,
    null
@@ -444,7 +444,7 @@
    "Naš poslužitelj otprilike svaki sat dohvaća ukupno stanje tvog brojila s Powerfoxa i isplaćuje ga kao svako drugo očitanje. Želiš prestati? <strong>Disconnect Powerfox</strong> odmah briše tvoje podatke za prijavu.",
    "see",
    "Provjeri radi li",
-   "Status na vrhu pokazuje <span class=\"k\">✅ Povezano — … kWh primljeno</span>."
+   "Status na vrhu pokazuje <span class=\"k\">Povezano — … kWh primljeno</span>."
   ]
  ],
  "pf2_t": "Opcija 2 — Na vlastitom računalu",
@@ -514,7 +514,7 @@
   ],
   [
    "Zalijepi ga u aplikaciju",
-   "U aplikaciji: <span class=\"k\">Meter → ⚡ Have a P1 reader? → ⚙️ Automatic setup → Tibber → „We fetch it for you“</span>. Zalijepi token, označi kućicu i pritisni <strong>Connect Tibber</strong>. To može potrajati do 30 sekundi. Nema toga? Onda ova verzija to još ne nudi — koristi opciju 2.",
+   "U aplikaciji: <span class=\"k\">Meter → Have a P1 reader? → Automatic setup → Tibber → „We fetch it for you“</span>. Zalijepi token, označi kućicu i pritisni <strong>Connect Tibber</strong>. To može potrajati do 30 sekundi. Nema toga? Onda ova verzija to još ne nudi — koristi opciju 2.",
    "see",
    "Provjeri radi li",
    "Aplikacija prikazuje <span class=\"k\">Povezano — Tibber javlja … kWh</span>. Provjeri odgovara li to ukupnom stanju tvog brojila."

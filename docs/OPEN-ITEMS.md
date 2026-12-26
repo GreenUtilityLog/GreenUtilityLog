@@ -330,9 +330,11 @@ Een gebruiker (wallet 0x9ac7…f9e2) zag "❌ Submission failed: Failed to fetch
 - [x] Intro (mainnet): de eisen staan nu vóór de stappen, dus vóór "Verbind je wallet", en bij die stap staat dat je meteen ziet of je mee kunt doen, 22 talen (keuze eigenaar, 26-12) (#324)
 - [x] Intro: zonder wallet is de knop op de laatste dia "Wallet verbinden". Die opent meteen het keuzevenster, met eronder dat je VeWorld kiest; venster gesloten = het verbindscherm (keuze eigenaar, 26-12) (#325)
 - [x] Meterscherm in de stijl van de intro, op telefoon en computer gelijk. Kent de server de meter al (nieuwe browser of telefoon), dan staat er "Welkom terug" met het meternummer en één knop om alles terug te halen; de invulvelden zitten achter "Zelf invullen". De knop is nooit meer grijs: te vroeg gedrukt zegt wat er ontbreekt. Bij verbinden met een QR-code staat nu dat je de scanner in VeWorld gebruikt, niet de camera van je telefoon, 22 talen (melding eigenaar, 26-12) (#326)
+- [x] Alles in dezelfde stijl (vraag eigenaar, 26-12): "Wallet verbinden", de toegangsschermen en "Onze impact" zijn volle schermen zoals de intro; de Meter-tab heeft één kaart per onderwerp; Help en Feedback zijn op een computer even breed als de app. Losse emoji zijn weg uit alle schermen en teksten in 22 talen, getekende iconen (met kleur) ervoor in de plaats; ook de handleiding noemt de knoppen zoals ze nu heten. Fout die erbij opviel: "controlefoto gelukt" kwam als rode foutmelding in beeld; nu groen. `server/test/no-emoji.test.js` houdt het zo (#327)
+- [x] Opgeruimd (vraag eigenaar, 26-12): de oude startlijst en testerswerving uit de testnet-tijd, een niet-werkende hulpinstelling met zijn uitleg, een oud plaatje van de intro, zeven ongebruikte teksten. Geen enkel codebestand of pakket bleek ongebruikt. Voorgelegd aan de eigenaar: `docs/MARKETING.md`, `docs/MARKETING_ASSETS.md`, `brand/LISTING-TEXTS.md` (#327)
 
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)
 - Captcha staat uit
 - Twee app-versies delen één domein
-- Gekleurde emoji in menu, intro en badges: keuze van de eigenaar (2026-11-01), lijn-iconen voelden te eentonig
+- Iconen met kleur, geen grijze: keuze van de eigenaar (2026-11-01, opnieuw 23-12), zonder kleur voelt het te eentonig. Het zijn getekende iconen, geen emoji (sinds 4-12, overal sinds #327); alleen het plaatje dat iemand zelf voor het profiel kiest is er een, en het adminpaneel heeft ze nog
