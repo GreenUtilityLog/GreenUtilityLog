@@ -26,7 +26,7 @@ export default {
     "intro.p2.k": "Slik fungerer det",
     "intro.p2.t": "Tre trinn",
     "intro.p2.1.t": "Koble til lommeboken",
-    "intro.p2.1.s": "VeWorld eller WalletConnect.",
+    "intro.p2.1.s": "VeWorld eller WalletConnect. Du ser med en gang om du kan være med.",
     "intro.p2.2.t": "Send målerstanden",
     "intro.p2.2.s": "Et bilde, eller automatisk via en P1-leser.",
     "intro.p2.3.t": "Motta B3TR",

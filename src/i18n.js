@@ -121,7 +121,7 @@ const ROWS = [
   ["intro.p2.k", "How it works", "Zo werkt het", "So funktioniert's", "Comment ça marche", "Cómo funciona"],
   ["intro.p2.t", "Three steps", "Drie stappen", "Drei Schritte", "Trois étapes", "Tres pasos"],
   ["intro.p2.1.t", "Connect your wallet", "Verbind je wallet", "Verbinde deine Wallet", "Connectez votre wallet", "Conecta tu wallet"],
-  ["intro.p2.1.s", "VeWorld or WalletConnect.", "VeWorld of WalletConnect.", "VeWorld oder WalletConnect.", "VeWorld ou WalletConnect.", "VeWorld o WalletConnect."],
+  ["intro.p2.1.s", "VeWorld or WalletConnect. You'll see right away whether you can take part.", "VeWorld of WalletConnect. Je ziet meteen of je mee kunt doen.", "VeWorld oder WalletConnect. Du siehst sofort, ob du mitmachen kannst.", "VeWorld ou WalletConnect. Vous voyez tout de suite si vous pouvez participer.", "VeWorld o WalletConnect. Verás enseguida si puedes participar."],
   ["intro.p2.2.t", "Send your meter reading", "Stuur je meterstand", "Sende deinen Zählerstand", "Envoyez votre relevé", "Envía tu lectura"],
   ["intro.p2.2.s", "A photo, or automatically through a P1 reader.", "Een foto, of automatisch via een P1-uitlezer.", "Ein Foto oder automatisch über einen P1-Leser.", "Une photo, ou automatiquement via un lecteur P1.", "Una foto, o automáticamente con un lector P1."],
   ["intro.p2.3.t", "Receive B3TR", "Ontvang B3TR", "Erhalte B3TR", "Recevez des B3TR", "Recibe B3TR"],

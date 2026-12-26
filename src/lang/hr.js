@@ -26,7 +26,7 @@ export default {
     "intro.p2.k": "Kako radi",
     "intro.p2.t": "Tri koraka",
     "intro.p2.1.t": "Poveži svoj novčanik",
-    "intro.p2.1.s": "VeWorld ili WalletConnect.",
+    "intro.p2.1.s": "VeWorld ili WalletConnect. Odmah vidiš možeš li sudjelovati.",
     "intro.p2.2.t": "Pošalji stanje brojila",
     "intro.p2.2.s": "Fotografija ili automatski preko P1 čitača.",
     "intro.p2.3.t": "Primi B3TR",

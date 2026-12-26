@@ -1836,22 +1836,25 @@ await step("a connected phone whose wallet kit can't be fetched still opens the 
   } finally { await c4.close(); }
 });
 
-await step("mainnet intro: three calm slides, the last one what it takes", async () => {
+await step("mainnet intro: three calm slides, what it takes comes before connecting", async () => {
   const c3 = await browser.newContext({ ...devices["iPhone 13"], locale: "en-GB" });
   await c3.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href), (r) => r.abort());
   const p = await c3.newPage();
   try {
     await p.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/`, { waitUntil: "domcontentloaded" }); await wait(2000);
-    assert.equal(await p.locator("[data-slide]").count(), 3, "three slides on mainnet");
+    assert.deepEqual(await p.locator("[data-slide]").evaluateAll((l) => l.map((e) => e.dataset.slide)), ["about", "members", "how"], "what it takes comes before the steps");
     await p.screenshot({ path: join(OUT, "17a-intro-1.png") });
     assert.match(await p.locator('[data-slide="about"]').innerText(), /Live on VeChain/i);
     await p.getByRole("button", { name: "Continue" }).click(); await wait(800);
     await p.screenshot({ path: join(OUT, "17b-intro-2.png") });
-    await p.getByRole("button", { name: "Continue" }).click(); await wait(800);
-    await p.screenshot({ path: join(OUT, "17c-intro-3.png") });
+    assert.equal(await p.locator('[data-slide="members"]').getAttribute("aria-hidden"), null, "the second slide is what it takes");
     const m = await p.locator('[data-slide="members"]').innerText();
     for (const want of [/What you need/, /GM NFT, level 2 or higher/, /Voted in the last round/, /Passport counts you as a person/]) assert.match(m, want);
     assert.equal(await p.locator('[data-slide="members"] a[href="https://governance.vebetterdao.org"]').count(), 1, "where to sort it out");
+    await p.getByRole("button", { name: "Continue" }).click(); await wait(800);
+    await p.screenshot({ path: join(OUT, "17c-intro-3.png") });
+    assert.match(await p.locator('[data-slide="how"]').innerText(), /Three steps[\s\S]*Connect your wallet[\s\S]*You'll see right away whether you can take part\./);
+    assert.equal(await p.locator('[data-slide="how"]').getAttribute("aria-hidden"), null, "the last slide is the steps");
     assert.equal(await p.getByRole("button", { name: "Skip" }).count(), 0, "no Skip on the last slide");
     await p.getByRole("button", { name: "Get started" }).click(); await wait(600);
     assert.equal(await p.locator("[data-slide]").count(), 0, "then the wallet screen");

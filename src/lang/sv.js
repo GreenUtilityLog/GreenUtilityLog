@@ -26,7 +26,7 @@ export default {
     "intro.p2.k": "Så fungerar det",
     "intro.p2.t": "Tre steg",
     "intro.p2.1.t": "Anslut din plånbok",
-    "intro.p2.1.s": "VeWorld eller WalletConnect.",
+    "intro.p2.1.s": "VeWorld eller WalletConnect. Du ser direkt om du kan vara med.",
     "intro.p2.2.t": "Skicka din mätarställning",
     "intro.p2.2.s": "Ett foto, eller automatiskt via en P1-läsare.",
     "intro.p2.3.t": "Få B3TR",

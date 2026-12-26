@@ -26,7 +26,7 @@ export default {
     "intro.p2.k": "Nasıl çalışır",
     "intro.p2.t": "Üç adım",
     "intro.p2.1.t": "Cüzdanını bağla",
-    "intro.p2.1.s": "VeWorld veya WalletConnect.",
+    "intro.p2.1.s": "VeWorld veya WalletConnect. Katılıp katılamayacağını hemen görürsün.",
     "intro.p2.2.t": "Sayaç okumanı gönder",
     "intro.p2.2.s": "Bir fotoğraf ya da P1 okuyucuyla otomatik.",
     "intro.p2.3.t": "B3TR al",

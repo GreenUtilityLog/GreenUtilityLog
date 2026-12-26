@@ -26,7 +26,7 @@ export default {
     "intro.p2.k": "Näin se toimii",
     "intro.p2.t": "Kolme vaihetta",
     "intro.p2.1.t": "Yhdistä lompakkosi",
-    "intro.p2.1.s": "VeWorld tai WalletConnect.",
+    "intro.p2.1.s": "VeWorld tai WalletConnect. Näet heti, voitko osallistua.",
     "intro.p2.2.t": "Lähetä mittarilukemasi",
     "intro.p2.2.s": "Valokuva tai automaattisesti P1-lukijan kautta.",
     "intro.p2.3.t": "Saat B3TR-tokeneita",
