@@ -1002,7 +1002,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .gi-track::-webkit-scrollbar{display:none}
 .pi{justify-content:flex-start;padding:0;overflow:hidden;background:linear-gradient(180deg,${COLOR.introFrom} 0%,${COLOR.introTo} 100%)}
 .pi-top{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) 24px 0;color:${COLOR.white};font-size:${FONT.sm}px;font-weight:700;letter-spacing:-.1px;min-height:58px}
-.pi-skip{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.72);font-size:${FONT.sm}px;font-weight:600;min-height:44px;padding:0 4px;cursor:pointer}
+.pi-skip{margin-left:auto;font-family:inherit;background:none;border:none;color:rgba(255,255,255,.72);font-size:${FONT.sm}px;font-weight:600;min-height:44px;padding:0 4px;cursor:pointer}
 .pi-skip:hover,.pi-skip:focus-visible{color:${COLOR.white}}
 .pi-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;justify-content:center;overflow-y:auto;padding:0 24px}
 .pi-body{width:100%;max-width:392px;margin:auto 0;padding:20px 0;text-align:left;opacity:0;transition:opacity .35s ease}
@@ -1140,7 +1140,6 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .ifield:focus{border-color:var(--uc,${T.green3});}
 /* The registration fields type in a monospace font; their example text in that
    font read as an already-filled value ("Huidige stand · bv. 3834"). */
-.ob-in::placeholder{color:${T.textSoft};opacity:1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.sm}px;font-style:italic;}
 .ifield::placeholder{color:${T.textSoft};opacity:1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.sm}px;}
 .reward-preview{background:${T.bgAlt};border:1px solid ${T.border};border-left:1px solid ${T.border};border-radius:6px;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
 .rp-label{font-size:${FONT.xs}px;font-weight:700;letter-spacing:0;color:${T.textSoft};}
@@ -1190,14 +1189,23 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .modal{background:${T.card};border-radius:14px 14px 0 0;padding:24px 18px 36px;width:100%;max-width:420px;border-top:1px solid ${T.border};animation:slideup .22s ease;box-shadow:0 -4px 16px ${T.shadowMd};}
 @keyframes slideup{from{transform:translateY(22px);opacity:0}to{transform:translateY(0);opacity:1}}
 
-.onboard{position:fixed;inset:${OVERLAY_INSET || 0};background:${T.bg};z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 28px;}
-.onboard::before,.onboard::after{content:"";display:block;flex:1 0 32px;}
-.ob-icon{font-size:${FONT.xxl}px;margin-bottom:20px;animation:obpop .3s ease;}
-.ob-title{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.xl}px;font-weight:800;color:${T.text};text-align:center;line-height:1.2;margin-bottom:12px;letter-spacing:-0.6px;}
-.ob-sub{font-size:${FONT.sm}px;color:${T.textMid};text-align:center;line-height:1.7;max-width:320px;}
-@keyframes obpop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
-.ob-btn{margin-top:24px;width:100%;max-width:280px;background:${T.green2};border:none;border-radius:6px;padding:15px;color:${T === DARK ? T.bg : COLOR.white};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${FONT.sm}px;font-weight:800;cursor:pointer;transition:all .2s;text-transform:none;letter-spacing:0;min-height:48px;}
-.ob-btn:hover{box-shadow:0 6px 20px rgba(26,51,38,0.3);transform:translateY(-1px);}
+.onboard{position:fixed;inset:${OVERLAY_INSET || 0};z-index:300;display:flex;flex-direction:column;align-items:center;}
+.ob-scroll{flex:1;width:100%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center}
+.ob-scroll .pi-body{opacity:1;max-width:440px;padding:20px 24px}
+.ob-ok{display:flex;gap:8px;align-items:flex-start;font-size:${FONT.sm}px;font-weight:700;line-height:1.45;color:${COLOR.mint};margin:0 0 14px}
+.ob-ok svg{width:18px;height:18px;flex-shrink:0;margin-top:2px;stroke:${COLOR.mint};fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ob-util{display:flex;align-items:center;gap:8px;margin:20px 0 10px;font-size:${FONT.sm}px;font-weight:700;color:${COLOR.white}}
+.ob-util>span:first-child{display:flex;color:${COLOR.mint}}
+.ob-l{display:block;margin:0 0 6px;font-size:${FONT.xs}px;font-weight:600;color:rgba(255,255,255,.75)}
+.ob-f{position:relative;margin-bottom:12px}
+.ob-in{width:100%;min-height:48px;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:${COLOR.white};font-family:inherit;font-size:${FONT.md}px;font-weight:600;color-scheme:dark}
+.ob-in:focus-visible{outline:2px solid ${COLOR.mint};outline-offset:1px;border-color:transparent}
+.ob-in[aria-invalid="true"]{border-color:${COLOR.fieldErrorDark}}
+.ob-in[readonly]{color:rgba(255,255,255,.75);background:transparent;cursor:not-allowed}
+.ob-unit{position:absolute;right:14px;bottom:0;height:48px;display:flex;align-items:center;font-size:${FONT.sm}px;color:rgba(255,255,255,.72);pointer-events:none}
+.ob-err{margin:0 0 12px;font-size:${FONT.xs}px;font-weight:600;line-height:1.5;color:${COLOR.fieldErrorDark}}
+.ob-link{display:block;font-family:inherit;width:100%;min-height:44px;margin-top:6px;padding:0 12px;background:none;border:none;color:rgba(255,255,255,.75);font-size:${FONT.sm}px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ob-link:hover,.ob-link:focus-visible{color:${COLOR.white}}
 
 .spin-sm{width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:${COLOR.white};border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
 .filter-row{display:flex;gap:5px;padding:0 14px 13px;overflow-x:auto;}
@@ -1519,6 +1527,7 @@ export default function App() {
   // go-live on 28 November: the mainnet app on the owner's phone found none of the
   // testnet app's data) gets it back from the server with one signature: meter
   // numbers, their last reading as the starting point, and the reader's token.
+  // Returns "form" when something is still to be filled in by hand.
   const restoreSetup = async () => {
     if (!wallet) { openConnectModal(); return; }
     setRestoring(true);
@@ -1533,7 +1542,7 @@ export default function App() {
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw httpError(d.error || t("s.serviceErr", { status: res.status }), res.status, d.error ? d.errorEn : "no message from the server");
       const list = (Array.isArray(d.meters) ? d.meters : []).filter((m) => m && m.meterNo && UTILS.some((u) => u.id === m.utility));
-      if (!list.length && !d.reader) { showToast(t("reg.restore.none")); return; }
+      if (!list.length && !d.reader) { showToast(t("reg.restore.none")); return "form"; }
       const nextM = { ...meters }, nextB = { ...baselines };
       for (const m of list) {
         nextM[m.utility] = String(m.meterNo);
@@ -1546,6 +1555,7 @@ export default function App() {
       const complete = UTILS.filter((u) => !u.optional).every((u) => String(nextM[u.id] || "").trim() && String(nextB[u.id] || "").trim());
       if (complete) closeRegistration();
       showToast(t("reg.restore.ok"));
+      if (!complete) return "form";
     } catch (e) {
       if (/reject|cancel|denied/i.test(String(e?.message || ""))) return;
       showToast(e?.message ? `❌ ${e.message}` : t("reg.restore.fail"), whyOf(e));
@@ -2894,7 +2904,7 @@ export default function App() {
         setBaselines(bl); setMeters(mtrs); closeRegistration();
         if (firstTime) setTab("submit");
       }} utils={regUtils} editMode={regEdit} existingBaselines={baselines} existingMeters={meters} canRestore={serverHasMeter && !regEdit} onRestore={restoreSetup} restoring={restoring}
-        onAdmin={isAdmin && !regEdit ? () => { closeRegistration(); setShowAdmin(true); } : null} T={T} />}
+        onAdmin={isAdmin && !regEdit ? () => { closeRegistration(); setShowAdmin(true); } : null} />}
       {showAdmin && isAdmin && <ChunkBoundary T={T}><Suspense fallback={<div role="status" style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.4)",color:COLOR.white,zIndex:400}}>Laden…</div>}><AdminScreen onClose={() => setShowAdmin(false)} T={T} wallet={wallet} onFundPool={handleFundPool} onMoveToRewardsPool={handleMoveToRewardsPool} onDisableRewardsPool={handleDisableRewardsPool} onSetDistributionPaused={handleSetDistributionPaused} onSetTeamShare={handleSetTeamShare} onSetTeamWallet={handleSetTeamWallet} onAssignSignaler={handleAssignSignaler} onClaimB3TR={FAUCET_ENABLED ? handleClaimB3TR : null} onAdminApi={adminApi} onAdminRead={adminRead} onAdminSignOut={adminSignOut} onToast={showToast} /></Suspense></ChunkBoundary>}
       {showHelp && <HelpScreen helpdesk={helpdeskOn} start={askStart} wallet={wallet} tab={tab} onToast={showToast} onLang={changeLang} onClose={() => { setShowHelp(false); setAskStart(null); }} onFeedback={() => { setShowHelp(false); setAskStart(null); setShowFeedback(true); }} T={T} />}
       {showFeedback && <FeedbackScreen onClose={() => setShowFeedback(false)} onToast={showToast} wallet={wallet} tab={tab} T={T} />}
