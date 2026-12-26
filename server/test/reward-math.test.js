@@ -16,9 +16,9 @@ const DAY = 86_400_000;
 
 test("a perfect day is capped, not paid in full", () => {
   // Worth pinning because the ceiling now binds on a GOOD day, not only an absurd
-  // one: base plus the whole benchmark comes to 5.08 for electricity, above the
-  // 4 cap. Everything from roughly 1.8 kWh of consumption downward therefore pays
-  // the same. That is the deliberate consequence of a flat per-submission ceiling;
+  // one: base plus the whole benchmark comes to 8 for electricity, above the 4
+  // cap. Against the flat 8, everything from 5 kWh of consumption downward (3 saved
+  // and 1 for staying frugal) therefore pays the same. That is the deliberate consequence of a flat per-submission ceiling;
   // if the gradient matters more than the ceiling, lower RATES rather than raise
   // this cap.
   const uncapped = REWARD_BASE.electric + USAGE_BENCHMARK.electric * RATES.electric;
@@ -33,6 +33,12 @@ test("using exactly the benchmark earns nothing: no kWh saved", () => {
 test("using more than the benchmark earns nothing, and never less than nothing", () => {
   assert.equal(computeReward("electric", 500, 1), 0);
   assert.equal(computeReward("electric", 1e9, 1), 0);
+});
+
+test("1 kWh of electricity saved is 1 B3TR", () => {
+  assert.equal(computeReward("electric", 8, 1, 9), 1);
+  assert.equal(computeReward("electric", 12, 1, 13.5), 1.5);
+  assert.equal(computeReward("electric", 10, 1, 18), 4, "never more than 4 for one reading");
 });
 
 test("there is no fixed amount for submitting: every B3TR is saved kWh × rate", () => {
@@ -146,6 +152,6 @@ test("claiming every 20 hours is judged against 20 hours of the target, not a wh
   // 8 kWh a day × 20/24 = 6.67 kWh allowance; 5 kWh used saves 1.67, not 3.
   const days = spanDays(DAY * 20 / 24);
   assert.ok(Math.abs(days - 20 / 24) < 1e-9);
-  assert.equal(computeReward("electric", 5, days), +((8 * 20 / 24 - 5) * 0.61).toFixed(2));
+  assert.equal(computeReward("electric", 5, days), 1.67);
   assert.ok(computeReward("electric", 5, days) < computeReward("electric", 5, 1));
 });

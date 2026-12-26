@@ -87,7 +87,7 @@ export function checkAnomaly(utilId, usageVal, subs, days = 1) {
 }
 
 export const UTILS = [
-  { id:"electric", label:"Electric", unit:"kWh", rate:0.61, ph:["3834.8","3847.2"], hint:"Lights, appliances, boiler" },
+  { id:"electric", label:"Electric", unit:"kWh", rate:1, ph:["3834.8","3847.2"], hint:"Lights, appliances, boiler" },
   // Hidden for now — testing electricity first. Uncomment a line to bring that meter back.
   // Before re-enabling SOLAR: MAX_PAYOUT_PER_SUBMISSION (4 B3TR per submission) applies to
   // production meters too, and solar is rewarded for producing MORE, not less. A good
