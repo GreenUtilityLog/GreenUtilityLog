@@ -1181,6 +1181,11 @@ await step("Italian: a language in its own file, fetched when picked and after a
     assert.match(help, re(IT.help.steps[0].t), "the quick start is Italian");
     assert.equal(await page.locator("select[aria-label]").first().inputValue(), "it", "Help's picker shows Italiano");
     await shot("12b-it-help");
+    // "Do I have to use less every day?" (asked on X, 26 December) opens with its answer.
+    const daily = IT.help.faqs.find((f) => f.q === "Devo consumare meno ogni giorno?");
+    await page.getByRole("button", { name: daily.q }).click(); await wait(300);
+    assert.match(await text(), re(daily.a.split("\n")[1]), "5 kWh isn't a limit, in Italian");
+    await shot("12c-it-help-daily");
     await page.getByRole("button", { name: IT.help.close }).first().click(); await wait(500);
     // The app asks the server in Italian, and the server answers in Italian.
     assert.ok(langHeaders.includes("it"), `the app sent X-GUL-Lang: it (${[...new Set(langHeaders)].join(",")})`);

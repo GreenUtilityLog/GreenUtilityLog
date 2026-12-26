@@ -781,6 +781,10 @@ export default {
         "a": "První odečet jen nastaví tvůj výchozí stav a odečet se spotřebou na úrovni cíle (8 kWh denně během prvních 7 dnů, pak 90 % tvého vlastního 30denního průměru) nebo vyšší se zapíše bez odměny — B3TR přicházejí jen za ušetřené kWh. Když zůstaneš na 5 kWh denně nebo méně, každý odečet ti navíc vynese 1 B3TR denně, i bez úspory. Úplně odmítnuto? Nejčastější důvody: nový stav není vyšší než poslední, fotka už byla použitá, nebo pro tuto energii běží čekací doba. Na tomto telefonu už dostala výplatu jiná peněženka? Jedna osoba, jedna peněženka: vydělávat může jen první peněženka v telefonu. Zkus novou fotku skutečného elektroměru."
       },
       {
+        "q": "Musím každý den spotřebovat méně?",
+        "a": "Ne. Neporovnáváme tě se včerejškem. Po prvních 7 dnech je tvůj cíl 90 % tvého vlastního průměru za posledních 30 dní. Spotřebuješ v průměru 10 kWh denně? Pak je tvůj cíl asi 9. Když jeden den spotřebuješ 8, vyděláš za 1 kWh; další den je tvůj cíl pořád asi 9. Den nad cílem tě nic nestojí: jen za něj nic nevyděláš.\n5 kWh není limit, ale bonus pro domácnosti, které už spotřebují málo: při nejvýše 5 kWh denně vyděláš navíc 1 B3TR denně, i bez úspory. Ne pod 1 kWh denně: obydlená domácnost potřebuje aspoň lednici."
+      },
+      {
         "q": "Kdo může aplikaci používat?",
         "a": "Na mainnetu je Green Utility Log pro členy VeBetterDAO, kteří se zapojují. Tvoje peněženka potřebuje: Galaxy Member (GM) NFT úrovně 2 (Měsíc) nebo vyšší, použité k hlasování v posledním kole VeBetterDAO, které stále máš; žádná nahlášení v tvém Passportu; být hlavní peněženkou tvého Passportu, ne propojenou (jedna peněženka na osobu); a VeBetterDAO Passport, který tě počítá jako osobu. Hlasuj v každém kole, ať ti odměny chodí dál. Passport se nekupuje: VeBetterDAO tě počítá jako osobu například tehdy, když má tvoje vybrané GM NFT dost vysokou úroveň, nebo když máš dost vysoké skóre účasti z používání aplikací VeBetterDAO. Pokud něco chybí, aplikace ukáže co, s odkazem na VeBetterDAO a tlačítkem „Zkontrolovat znovu“. Testovací verze je pro testery, kterým tým přidělil roli."
       },
