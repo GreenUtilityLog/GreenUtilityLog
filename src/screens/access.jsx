@@ -1,4 +1,4 @@
-import { ACTIVE_NODE, CONTRACTS, GM_PAGE, IS_MOBILE, PI_ICON, VEBETTER_APP_ID, appLink, shareLink, useDialog } from "../App.jsx";
+import { ACTIVE_NODE, CONTRACTS, GM_PAGE, IS_MOBILE, PI_ICON, VEBETTER_APP_ID, appLink, pendingRef, shareLink, useDialog } from "../App.jsx";
 import { getLang, t } from "../i18n.js";
 import { fetchImpact } from "../leaderboard.js";
 import { MAIN_APP_URL, NETWORK } from "../network.js";
@@ -14,7 +14,10 @@ const shortWallet = (w) => (w ? `${w.slice(0, 6)}…${w.slice(-4)}` : "");
 export function NoWalletHint() {
   const [copied, setCopied] = useState(false);
   if (!IS_MOBILE || typeof window === "undefined" || window.vechain) return null;
-  const link = window.location.origin + window.location.pathname;
+  // With the inviter's code, if someone's link brought them here: VeWorld's browser
+  // doesn't know what this one kept.
+  const ref = pendingRef();
+  const link = appLink(ref ? `?ref=${ref}` : "");
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setCopied(true); } catch { window.prompt(t("nowallet.copy"), link); }
   };

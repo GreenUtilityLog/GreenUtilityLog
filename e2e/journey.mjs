@@ -1359,12 +1359,18 @@ await step("leaderboard: this week puts a newcomer first, all time the long-time
 await step("invite links: Profile shares this wallet's link; a link's code goes to the server, then off the phone", async () => {
   await page.locator(".bnav button").nth(3).click(); await wait(600);
   const invite = page.getByRole("button", { name: /Nodig iemand uit/ });
-  // The share sheet, caught: what Profile would share.
-  await page.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
+  // The link is in view, whatever the browser does with its share window, and copied.
+  await page.evaluate(() => {
+    window.__copied = null; navigator.share = () => new Promise(() => {});
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (x) => { window.__copied = x; } } });
+  });
   await invite.click(); await wait(300);
-  const shared = await page.evaluate(() => window.__shared);
-  const code = String(shared?.url || "").match(/\?ref=([0-9a-f]{10})$/)?.[1];
-  assert.ok(code, `an invite link: ${JSON.stringify(shared)}`);
+  const link = (await page.locator("[data-invite-link]").innerText({ timeout: 3000 })).trim();
+  const code = link.match(/\?ref=([0-9a-f]{10})$/)?.[1];
+  assert.ok(code, `an invite link: ${link}`);
+  await page.locator("[data-invite-copy]").click(); await wait(200);
+  assert.equal(await page.evaluate(() => window.__copied), link, "copied as shown");
+  await shot("11g-nl-invite-link");
   const own = await (await fetch(`http://127.0.0.1:${API_PORT}/wallet/seen`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: ADDR }) })).json();
   assert.equal(code, own?.refCode, "this wallet's own code");
   // Opening a link: the code goes with /wallet/seen, then leaves the address bar and the phone.
@@ -1947,6 +1953,12 @@ await step("mainnet, no wallet yet: what it takes before connecting, and the imp
     assert.match(await p.locator("[data-impact-page]").innerText(), /VeChain can't be read right now/, "no node: says so");
     await p.getByRole("button", { name: "Open the app" }).click(); await wait(300);
     assert.equal(await p.locator("[data-impact-page]").count(), 0);
+    // Invited, in the phone's own browser: the link to paste into VeWorld keeps the
+    // inviter's code (it had left the address bar, so the invitation got lost here).
+    await p.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/?ref=0123456789`, { waitUntil: "domcontentloaded" }); await wait(1500);
+    await p.evaluate(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (x) => { window.__copied = x; } } }));
+    await p.getByRole("button", { name: "Copy link" }).click(); await wait(200);
+    assert.match(String(await p.evaluate(() => window.__copied)), /\/GreenUtilityLog\/\?ref=0123456789$/);
     // A shared link (?impact) opens the page straight away.
     await p.goto(`http://127.0.0.1:${APP_PORT}/GreenUtilityLog/?impact`, { waitUntil: "domcontentloaded" }); await wait(1500);
     assert.equal(await p.locator("[data-impact-page]").count(), 1, "?impact opens it");
