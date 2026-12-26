@@ -1856,8 +1856,14 @@ await step("mainnet intro: three calm slides, what it takes comes before connect
     assert.match(await p.locator('[data-slide="how"]').innerText(), /Three steps[\s\S]*Connect your wallet[\s\S]*You'll see right away whether you can take part\./);
     assert.equal(await p.locator('[data-slide="how"]').getAttribute("aria-hidden"), null, "the last slide is the steps");
     assert.equal(await p.getByRole("button", { name: "Skip" }).count(), 0, "no Skip on the last slide");
-    await p.getByRole("button", { name: "Get started" }).click(); await wait(600);
-    assert.equal(await p.locator("[data-slide]").count(), 0, "then the wallet screen");
+    // No wallet yet: the last button connects right away and says which one to pick.
+    assert.equal(await p.getByRole("button", { name: "Get started" }).count(), 0, "no detour to a second button");
+    assert.match(await p.locator("[data-pick]").innerText(), /In the next step pick VeWorld/);
+    await p.getByRole("button", { name: "Connect Wallet" }).click();
+    await p.getByText("Wallet Connect", { exact: true }).waitFor({ timeout: 15000 });
+    await p.screenshot({ path: join(OUT, "17d-intro-connect.png") });
+    // Behind the dialog, for someone who closes it: the wallet screen, not the intro.
+    assert.equal(await p.locator("[data-slide]").count(), 0, "the intro is done");
     assert.equal(await p.locator("[data-gate-need]").count(), 1);
   } finally { await c3.close(); }
 });

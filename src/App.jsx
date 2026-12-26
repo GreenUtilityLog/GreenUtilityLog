@@ -2880,7 +2880,7 @@ export default function App() {
   return (
     <>
       <style>{CSS}</style>
-      {showIntro && <IntroScreen onStart={() => { setShowIntro(false); try { localStorage.setItem('greenlog_seen_intro', 'true'); } catch { /* storage blocked */ } }} />}
+      {showIntro && <IntroScreen onStart={() => { setShowIntro(false); try { localStorage.setItem('greenlog_seen_intro', 'true'); } catch { /* storage blocked */ } }} onConnect={!wallet && online ? openConnectModal : null} />}
       {!showIntro && !wallet && <WalletGate onConnect={openConnectModal} online={online} onImpact={() => setShowImpact(true)} />}
       {showImpact && <ImpactScreen onClose={closeImpact} onToast={showToast} />}
       {/* Not under the intro, nor under the wallet screen: its dialog took the

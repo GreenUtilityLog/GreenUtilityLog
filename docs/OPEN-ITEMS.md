@@ -71,6 +71,7 @@ Laatst bijgewerkt: 2026-12-26.
 - [x] Afhankelijkheden app: Vite 8 (bouwen 3 s i.p.v. 20 s), plugin-react 6, React 19; `ws` en `zod` via `overrides` (#163)
 - [x] `decode-uri-component` via WalletConnect: WalletConnect 2.23.10 via `overrides` gebruikt `query-string` niet meer; `npm audit` voor de app 8 hoog → 0 (#218, verving #133)
 - [x] WalletConnect-QR na #218 getest door de eigenaar (29-11): verbinden en ondertekenen werken; #218 blijft
+- [x] WalletConnect blijft (keuze eigenaar, 26-12): op een computer zonder VeWorld-extensie is de QR-code de enige manier om te verbinden
 - [ ] De WalletConnect-`overrides` in `package.json` weghalen zodra dapp-kit zelf een nieuwere WalletConnect meebrengt (2.3.3 zit nog op 2.19.2)
 - [ ] Incident bij WalletConnect/Reown (21 en 22 december, bericht aan de eigenaar 25-12): nagekeken, de app gebruikt alleen het openbare project-ID en geen geheime sleutel, en alle WalletConnect-pakketten zijn van vóór het incident (nieuwste: juni 2026). Nog door de eigenaar: opnieuw inloggen op het Reown-dashboard zodra de site terug is, en de QR-code één keer testen (#317)
 - [x] `elliptic` is weg: `vite-plugin-node-polyfills` (250 pakketten) vervangen door `buffer` + `process` en Vite's eigen `inject`; `npm audit` geeft nu 0 meldingen (#317)
@@ -327,6 +328,7 @@ Een gebruiker (wallet 0x9ac7…f9e2) zag "❌ Submission failed: Failed to fetch
 - [ ] Render mailde "Blueprint sync failed" na #321 (25-12, wijziging in `server/render.yaml`). De server zelf deployde goed. De reden staat alleen in Render (Blueprints → Green Utility Log) en de eigenaar kan dat nu niet nakijken. Tot die bekend is `server/render.yaml` met rust laten: elke wijziging kan weer zo'n mail geven
 - [x] Eerst de toegang, dan pas de meter (keuze eigenaar, 25-12): het meterscherm lag over "geen toegang" heen, dus een nieuwe gebruiker typte eerst een meternummer in en hoorde daarna pas dat de wallet nog niet mee kan doen. Nu komt het toegangsscherm eerst en opent het meterscherm pas na een "ja" van de server, met "Deze wallet heeft toegang" erboven. Geen antwoord van de server: opnieuw controleren, nog niets invullen. De eisen zijn niet veranderd. Gevolg voor de cijfers: wallets zonder toegang tellen niet meer mee als "meter geregistreerd", dus dat getal groeit langzamer (#323)
 - [x] Intro (mainnet): de eisen staan nu vóór de stappen, dus vóór "Verbind je wallet", en bij die stap staat dat je meteen ziet of je mee kunt doen, 22 talen (keuze eigenaar, 26-12) (#324)
+- [x] Intro: zonder wallet is de knop op de laatste dia "Wallet verbinden". Die opent meteen het keuzevenster, met eronder dat je VeWorld kiest; venster gesloten = het verbindscherm (keuze eigenaar, 26-12) (#325)
 
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)
