@@ -102,7 +102,6 @@ export function HistItem({ s, T }) {
 
 export function ChartsScreen({ subs, T, part }) {
   const [period, setPeriod] = useState("week"); // the saved-energy chart: "week" | "month"
-  const mono = "'SF Mono',Menlo,'Courier New',monospace";
   const { usageOf, meterSubs, spanOfSub, savedOfSub, co2g, kwhSaved } = impactOf(subs);
   // ── Headline impact numbers (same model as the on-chain proofs) ────────────
   const streak = computeStreak(subs);
@@ -242,7 +241,7 @@ export function ChartsScreen({ subs, T, part }) {
           {periods.map((p, i) => (
             <div key={p.start} title={`${periodLabel(p.start)}: ${nf(p.saved, 1)} kWh`}
               style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"flex-end",height:"100%"}}>
-              {p.saved > 0 && p.saved === periodMax && <div style={{fontSize:FONT.xs,fontWeight:700,color:T.textMid,fontFamily:mono,marginBottom:2}}>{nf(p.saved, 1)}</div>}
+              {p.saved > 0 && p.saved === periodMax && <div style={{fontSize:FONT.xs,fontWeight:700,color:T.textMid,fontVariantNumeric:"tabular-nums",marginBottom:2}}>{nf(p.saved, 1)}</div>}
               <div style={{width:"100%",height: periodMax > 0 ? `${Math.max(4, (p.saved / periodMax) * 72)}%` : "4px",background: p.saved > 0 ? T.green3 : T.bgAlt,borderRadius:"4px 4px 0 0",opacity: i === periods.length - 1 ? 1 : 0.85}} />
             </div>
           ))}
@@ -363,7 +362,7 @@ export function ChartsScreen({ subs, T, part }) {
           {weeks.map((w, i) => (
             <div key={i} title={`${wkLabel(w.start)} · ${nf(w.b3tr)} B3TR · ${t("p.rewards", { n: w.n })}`}
               style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"flex-end",height:"100%"}}>
-              {w.b3tr > 0 && w.b3tr === weekMax && <div style={{fontSize:FONT.xs,fontWeight:700,color:T.textMid,fontFamily:mono,marginBottom:2}}>{nf(w.b3tr, 1)}</div>}
+              {w.b3tr > 0 && w.b3tr === weekMax && <div style={{fontSize:FONT.xs,fontWeight:700,color:T.textMid,fontVariantNumeric:"tabular-nums",marginBottom:2}}>{nf(w.b3tr, 1)}</div>}
               <div style={{width:"100%",height: weekMax > 0 ? `${Math.max(4, (w.b3tr / weekMax) * 72)}%` : "4px",background: w.b3tr > 0 ? T.green3 : T.bgAlt,borderRadius:"4px 4px 0 0"}} />
             </div>
           ))}
@@ -554,7 +553,7 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
           {[...board.slice(0, 3), ...(myRank > 3 ? board.filter((b) => b.isMe) : [])].map((item) => (
             <div key={item.isMe ? "me" : (item.rawAddr || item.name)} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 36, fontSize: FONT.sm }}>
               <Place rank={item.rank} T={T} />
-              <span style={{ flex: 1, minWidth: 0, fontWeight: item.isMe ? 800 : 600, color: T.text, fontFamily: item.isMe ? undefined : "'SF Mono',Menlo,monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.isMe ? t("p.youRank", { rank: item.rank }) : item.name}</span>
+              <span style={{ flex: 1, minWidth: 0, fontWeight: item.isMe ? 800 : 600, color: T.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.isMe ? t("p.youRank", { rank: item.rank }) : item.name}</span>
               {fire(item.streak)}
               <span style={{ fontWeight: 800, color: T.text }}>{nf(item.b3tr)} <span style={{ fontSize: FONT.xs, color: T.textSoft }}>B3TR</span></span>
             </div>
@@ -602,7 +601,7 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
             <div key={item.isMe ? "me" : (item.rawAddr || item.name)} style={{ display: "grid", gridTemplateColumns: "28px 1fr auto", gap: 10, alignItems: "center", minHeight: 52, padding: "0 14px", background: item.isMe ? (T.green5 || T.bgAlt) : "transparent", borderBottom: i < arr.length - 1 ? `1px solid ${T.border}` : "none" }}>
               <div style={{ fontSize: FONT.sm, fontWeight: 700, color: T.textSoft }}>{item.rank}</div>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: item.isMe ? FONT.sm : FONT.xs, fontWeight: 700, color: T.text, fontFamily: item.isMe ? undefined : "'SF Mono',Menlo,monospace" }}>{item.isMe ? t("p.you") : item.name}</div>
+                <div style={{ fontSize: item.isMe ? FONT.sm : FONT.xs, fontWeight: 700, color: T.text }}>{item.isMe ? t("p.you") : item.name}</div>
                 <div style={{ fontSize: FONT.xs, color: T.textSoft }}>
                   {item.count != null ? t("p.rewards", { n: item.count }) : t("p.streakN", { n: streak })}{item.count != null && item.streak >= 2 ? ` · ${t("p.streakN", { n: item.streak })}` : ""}{item.isMe ? ` · ${shortAddr(wallet)}` : ""}
                 </div>
@@ -645,7 +644,7 @@ export function HistoryScreen({ subs, T }) {
     <>
       <div style={{padding:"18px 20px 10px",display:"flex",justifyContent:"space-between",alignItems:"baseline"}}>
         <h1 className="page-title" style={{padding:0}}>{t("h.title")}</h1>
-        <div style={{fontSize:FONT.xs,color:T.textSoft,fontFamily:"'SF Mono',Menlo,'Courier New',monospace"}}>{t("h.total", { n: subs.length })}</div>
+        <div style={{fontSize:FONT.xs,color:T.textSoft}}>{t("h.total", { n: subs.length })}</div>
       </div>
       <div className="filter-row">
         {[{id:"all",l:t("h.all")},...UTILS.map(u=>({id:u.id,l:utilName(u.id)}))].map(f=>(

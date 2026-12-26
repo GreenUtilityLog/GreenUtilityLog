@@ -1062,7 +1062,7 @@ vdk-modal{--vdk-modal-z-index:99999 !important;}
 .wdot{width:5px;height:5px;border-radius:50%;background:${T.green3};animation:wpulse 2.5s infinite;flex-shrink:0;}
 .wdot.off{background:${T.textSoft};animation:none;}
 @keyframes wpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.65)}}
-.waddr{font-family:'SF Mono',Menlo,'Courier New',monospace;font-size:${FONT.xs}px;color:${T.textMid};letter-spacing:0;}
+.waddr{font-size:${FONT.xs}px;color:${T.textMid};letter-spacing:-.2px;}
 /* The name may take two lines rather than be cut to "Green Utility L", and the online
    dot only shows when OFFLINE. On a computer too: the app is as wide as a phone there.
    AFTER the rules it overrides — placed before them, it lost and did nothing. */

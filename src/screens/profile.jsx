@@ -15,7 +15,9 @@ export function ProfileHero({ wallet, domain, summary, level, onToast, T }) {
   useEffect(() => { const p = loadProfile(wallet); setProfile(p); setDraft(p); setEditing(false); }, [wallet]);
 
   const title = profile.name || domain || t("pr.myAccount");
-  const avatar = profile.avatar || "🌱";
+  // Whoever picked nothing gets the app's own drawn seedling; the other avatars are emoji
+  // someone chose themselves.
+  const face = (a, size) => (!a || a === AVATARS[0] ? <Icon name="sprout" size={size} color={(T === DARK ? TINTS_DARK : TINTS).green[0]} /> : a);
   const fileRef = useRef(null);
   const pickPhoto = async (e) => {
     const f = e.target.files?.[0];
@@ -31,18 +33,17 @@ export function ProfileHero({ wallet, domain, summary, level, onToast, T }) {
     if (!saveProfile(wallet, next)) onToast?.(t("p.saveBlocked"));
     setProfile(next); setEditing(false);
   };
-  const mono = "'SF Mono',monospace";
 
   return (
     <div className="profile-hero">
       <div style={{display:"flex",alignItems:"center",gap:12}}>
         <div aria-hidden="true" style={{width:48,height:48,flexShrink:0,borderRadius:"50%",overflow:"hidden",background:T.bgAlt,border:`1px solid ${T.border}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:FONT.xl}}>
-          {shown.photo ? <img src={shown.photo} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}} /> : (editing ? (draft.avatar || "🌱") : avatar)}
+          {shown.photo ? <img src={shown.photo} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}} /> : face(shown.avatar, 26)}
         </div>
         <div style={{minWidth:0,flex:1}}>
           <div className="pname" style={{overflowWrap:"anywhere",lineHeight:1.15}}>{editing ? (draft.name.trim() || domain || t("pr.myAccount")) : title}</div>
           {summary && !editing && <div style={{fontSize:FONT.xs,color:T.textMid,marginTop:3}}>{summary}</div>}
-          <div style={{fontSize:FONT.xs,color:T.textSoft,fontFamily:mono,marginTop:3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+          <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
             {wallet ? (profile.name && domain ? `${domain} · ${shortAddr(wallet)}` : shortAddr(wallet)) : t("pr.notConnected")}
           </div>
         </div>
@@ -78,11 +79,11 @@ export function ProfileHero({ wallet, domain, summary, level, onToast, T }) {
           <div style={{fontSize:FONT.xs,fontWeight:700,letterSpacing:0,color:T.textSoft,margin:"12px 0 6px"}}>{t("prof.orAvatar")}</div>
           <div role="radiogroup" aria-label="Avatar" style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:6}}>
             {AVATARS.map(a => {
-              const on = (draft.avatar || "🌱") === a;
+              const on = (draft.avatar || AVATARS[0]) === a;
               return (
                 <button key={a} role="radio" aria-checked={on} onClick={() => setDraft(d => ({ ...d, avatar: a }))}
-                  style={{height:44,fontSize:FONT.lg,borderRadius:10,cursor:"pointer",background:on ? T.bgAlt : "transparent",border:`${on ? 2 : 1}px solid ${on ? T.green3 : T.border}`}}>
-                  {a}
+                  style={{height:44,display:"flex",alignItems:"center",justifyContent:"center",fontSize:FONT.lg,borderRadius:10,cursor:"pointer",background:on ? T.bgAlt : "transparent",border:`${on ? 2 : 1}px solid ${on ? T.green3 : T.border}`}}>
+                  {face(a, 22)}
                 </button>
               );
             })}

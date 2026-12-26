@@ -37,7 +37,7 @@ test("no emoji in the screens themselves", () => {
   const files = readdirSync(SRC, { recursive: true }).map(String).filter((f) => f.endsWith(".jsx") && f !== "admin.jsx");
   const bad = files.flatMap((f) => readFileSync(new URL(f, SRC), "utf8").replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, "")).split("\n")
     .map((l, i) => [i + 1, l.replace(/(^|\s)\/\/.*/, "")])
-    .filter(([, l]) => EMOJI.test(l) && !/showToast\(|\.test\(raw\)|AVATARS =|avatar \|\| "🌱"/.test(l))
+    .filter(([, l]) => EMOJI.test(l) && !/showToast\(|\.test\(raw\)|AVATARS =/.test(l))
     .map(([n, l]) => `${f}:${n} ${l.trim().slice(0, 100)}`));
   assert.deepEqual(bad, []);
 });
