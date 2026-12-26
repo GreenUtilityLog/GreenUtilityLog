@@ -40,14 +40,15 @@ try {
     window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : "") + window.location.hash);
   }
 } catch { /* no storage or history: the link just doesn't count */ }
-const pendingRef = () => { try { const r = localStorage.getItem(REF_KEY); return /^[0-9a-f]{10}$/.test(r || "") ? r : null; } catch { return null; } };
+export const pendingRef = () => { try { const r = localStorage.getItem(REF_KEY); return /^[0-9a-f]{10}$/.test(r || "") ? r : null; } catch { return null; } };
 // The impact page (?impact): open without a wallet, to share.
 const wantsImpact = () => { try { return new URLSearchParams(window.location.search).has("impact"); } catch { return false; } };
 export const appLink = (query = "") => { try { return `${window.location.origin}${window.location.pathname}${query}`; } catch { return ""; } };
-// Share a link: the phone's share sheet where there is one, else copied.
+// Share a link: a phone's share sheet, else copied. Not a computer's own share window:
+// it often doesn't appear, and then the button seemed to do nothing.
 export async function shareLink({ url, text, onToast, copied }) {
   try {
-    if (navigator.share) { await navigator.share({ title: "Green Utility Log", text, url }); return; }
+    if (IS_MOBILE && navigator.share) { await navigator.share({ title: "Green Utility Log", text, url }); return; }
   } catch (e) { if (e?.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(url); onToast?.(copied); } catch { window.prompt(copied, url); }
 }

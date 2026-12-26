@@ -1,4 +1,4 @@
-import { AVATARS, GM_PAGE, HIDDEN_FILE_INPUT, NETWORK_LABEL, PROFILE_NAME_MAX, SOLAR_UTILS, appLink, generateMonthlyPDF, gmLevelName, listCard, loadProfile, profilePhotoFrom, saveProfile, shareLink, useGalaxyMember } from "../App.jsx";
+import { AVATARS, GM_PAGE, HIDDEN_FILE_INPUT, IS_MOBILE, NETWORK_LABEL, PROFILE_NAME_MAX, SOLAR_UTILS, appLink, generateMonthlyPDF, gmLevelName, listCard, loadProfile, profilePhotoFrom, saveProfile, shareLink, useGalaxyMember } from "../App.jsx";
 import { fmtB3tr, localDayTs, nf, shortAddr } from "../lib/format.js";
 import { countReadingDays, levelFor, levelName } from "../lib/rules.js";
 import { LANGS, getLang, t } from "../i18n.js";
@@ -147,6 +147,42 @@ export function GalaxyMemberBadge({ wallet, T }) {
   );
 }
 
+// This wallet's own invite link, in view with a button to copy it. It only opened the
+// share window before, and where that doesn't show (a computer, 26 December) nothing
+// seemed to happen and nobody could see they had a link.
+function InviteRow({ code, onToast, T }) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const box = useRef(null);
+  const url = appLink(`?ref=${code}`);
+  const copy = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch {
+      // No clipboard access: select it, so it can be copied by hand if this fails too.
+      try { window.getSelection().selectAllChildren(box.current); ok = document.execCommand("copy"); } catch { /* it is selected */ }
+    }
+    if (ok) { setCopied(true); setTimeout(() => setCopied(false), 2500); }
+  };
+  const btn = { flex: 1, minHeight: 44, padding: "0 12px", borderRadius: 8, fontSize: FONT.sm, fontWeight: 700, cursor: "pointer" };
+  return (
+    <>
+      <RowButton T={T} icon="invite" tint="purple" label={t("pr.invite")} sub={t("pr.invite.sub")} open={open} onClick={() => setOpen(o => !o)} />
+      {open && (
+        <div style={{ padding: "12px 14px 14px", borderBottom: `1px solid ${T.border}` }}>
+          <div ref={box} data-invite-link style={{ padding: "10px 12px", background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, fontSize: FONT.sm, lineHeight: 1.45, color: T.text, wordBreak: "break-all", userSelect: "all", WebkitUserSelect: "all" }}>{url}</div>
+          <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+            <button type="button" data-invite-copy aria-live="polite" onClick={copy} style={{ ...btn, border: "none", background: T.green2, color: T === DARK ? T.bg : COLOR.white }}>{copied ? t("nowallet.done") : t("nowallet.copy")}</button>
+            {typeof navigator !== "undefined" && navigator.share && IS_MOBILE && (
+              <button type="button" data-invite-share onClick={() => shareLink({ url, text: t("pr.invite.text"), onToast, copied: t("pr.invite.copied") })}
+                style={{ ...btn, border: `1px solid ${T.border}`, background: "transparent", color: T.text }}>{t("imp.share")}</button>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 // Profile: you. Settings live one tap away, not on this page.
 export function ProfileScreen({ b3tr, subs, wallet, walletDomain, setTab, onOpenSettings, onOpenHelp, onOpenFeedback, onOpenImpact, refCode, onToast, T }) {
   const readings = subs.filter(s => s.type !== "eco").length;
@@ -165,7 +201,7 @@ export function ProfileScreen({ b3tr, subs, wallet, walletDomain, setTab, onOpen
       <div style={listCard(T)}>
         <RowButton T={T} icon="receipt" tint="teal" label={t("pr.history")} sub={subs.length ? t("pr.history.sub", { n: subs.length }) : t("pr.history.empty")} onClick={() => setTab("history")} />
         {/* Invite links (4 December): the server records whose link brought a new wallet. */}
-        {refCode && <RowButton T={T} icon="invite" tint="purple" label={t("pr.invite")} sub={t("pr.invite.sub")} onClick={() => shareLink({ url: appLink(`?ref=${refCode}`), text: t("pr.invite.text"), onToast, copied: t("pr.invite.copied") })} />}
+        {refCode && <InviteRow code={refCode} onToast={onToast} T={T} />}
         <RowButton T={T} icon="globe" tint="green" label={t("pr.impact")} sub={t("pr.impact.sub")} onClick={onOpenImpact} />
         <RowButton T={T} icon="help" tint="amber" label={t("pr.help")} sub={t("pr.help.sub")} onClick={onOpenHelp} />
         <RowButton T={T} icon="mail" tint="blue" label={t("pr.feedback")} sub={t("pr.feedback.sub")} onClick={onOpenFeedback} last />
