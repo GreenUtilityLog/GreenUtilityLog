@@ -1636,6 +1636,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     const resets = calls("/admin/reset-wallet").length, signsBeforeReset = signCount;
     let asked = "";
     page.once("dialog", (d) => { asked = d.message(); d.accept(); });
+    await tool("actions").click(); await wait(300);
     await page.locator("[data-reset-wallet]").click(); await wait(2500);
     assert.match(asked, /opnieuw begint als nieuw[\s\S]*Uitbetalingen on-chain, meldingen, blokkades en passen blijven/, "asks first, and says what stays");
     assert.equal(calls("/admin/reset-wallet").length, resets + 1, "one request");
