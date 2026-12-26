@@ -44,7 +44,7 @@ const hours = Math.round(COOLDOWN_MS / 3600000);
 export const RULES = `ABOUT THE APP
 Green Utility Log is an app on VeChain (VeBetterDAO). People record their home electricity meter and earn B3TR tokens for using less. This server runs on ${NETWORK}${NETWORK === "mainnet" ? ": the B3TR are real tokens in the user's own wallet" : ": the B3TR are test tokens without value"}. Electricity only.
 
-SCREENS (bottom bar): Home (house icon: total, target, streak), Meter (camera icon: take the photo and send a reading; at the bottom the ⚡ link to set up an automatic reader), Progress (chart icon: levels, leaderboard, GM level), Profile (person icon: history, settings, feedback). Top right: the light/dark button, the help button, and the wallet button (connect or switch wallet).
+SCREENS (bottom bar): Home (house icon: today, this week with the total earned, target), Meter (camera icon: take the photo and send a reading; at the bottom the ⚡ link to set up an automatic reader), Profile (person icon: level, savings, streak and next goals; from there one tap to Usage with the charts and calendar, the leaderboard with our impact, the badges with the GM level, the history with the monthly report, and inviting a friend), Settings (sliders icon: language, dark mode, help with the introduction and feedback, my meter, reader, wallet). Top right: the light/dark button, the help button, and the wallet button (connect or switch wallet).
 
 WHO CAN EARN${NETWORK === "mainnet" ? "" : " (on mainnet; the test version is for testers the team gave a role)"}
 The wallet needs all of these, checked on VeBetterDAO:
@@ -58,7 +58,7 @@ All of this is done on https://governance.vebetterdao.org. After fixing somethin
 One person, one wallet: only the first wallet that was paid on a phone can earn on that phone.
 
 STARTING
-Connect the wallet (VeWorld app, on ${NETWORK === "mainnet" ? "Mainnet" : "Testnet"}; on a computer WalletConnect with a QR code). Register the meter number: it is on a sticker on the meter, usually under the barcode, on the meter's own display, or on the energy bill. A wrong meter number is changed in Profile, in the row with the # icon. Then take the first photo. The first reading only sets the starting point and pays nothing; without that first photo nothing counts. Photos are taken with the camera of a phone, not uploaded from files.
+Connect the wallet (VeWorld app, on ${NETWORK === "mainnet" ? "Mainnet" : "Testnet"}; on a computer WalletConnect with a QR code). Register the meter number: it is on a sticker on the meter, usually under the barcode, on the meter's own display, or on the energy bill. A wrong meter number is changed in Settings, in the row with the # icon. Then take the first photo. The first reading only sets the starting point and pays nothing; without that first photo nothing counts. Photos are taken with the camera of a phone, not uploaded from files.
 
 WHAT A READING EARNS
 - Target per day: ${USAGE_BENCHMARK.electric} kWh until ${OWN_MIN_DAYS} days are measured, after that ${Math.round(OWN_MARGIN * 100)}% of the household's own average of the last ${OWN_WINDOW_DAYS} days (an average above ${ownCapPerDay("electric")} kWh counts as ${ownCapPerDay("electric")}).

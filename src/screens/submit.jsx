@@ -1,11 +1,11 @@
-import { Icon, IconTile, Chevron } from "./ui.jsx";
-import { ChunkBoundary, SmartMeterCard, TURNSTILE_SITE_KEY, UTIL_ICONS, getColorBg, utilName, validDeviceToken } from "../App.jsx";
+import { Icon, IconTile, Chevron, RowButton } from "./ui.jsx";
+import { ChunkBoundary, SmartMeterCard, TURNSTILE_SITE_KEY, UTIL_ICONS, getColorBg, listCard, utilName, validDeviceToken } from "../App.jsx";
 import { checkPhotoOk, getCooldownRemaining } from "../lib/cooldown.js";
 import { fmtCooldown, nf, normDecimal } from "../lib/format.js";
 import { MAX_SPAN_DAYS, MIN_SPAN_DAYS, OWN_TARGETS, RULES, SAVING_UTILS, USAGE_RANGES, UTILS, frugalBonus, nearZeroUsage, nfTarget, oneRegisterSuspect, previewSaving, targetPerDay } from "../lib/rules.js";
 import { t } from "../i18n.js";
 import { VerifyZone } from "./photo.jsx";
-import { Fragment, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { COLOR, DARK, FONT, TINTS, TINTS_DARK } from "../theme.js";
 
 export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUtil, aiOk, setAiOk, setPhoto, reading, setReading, prevRead, setPrevRead,
@@ -55,7 +55,7 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
   const showMethodSwitch = autoAvailable && hasReader;
   // The chosen one filled, the other an outline (the audit, 20 December: the grey
   // filled one looked pressed, the chosen one only had a coloured edge).
-  // The same switch as the tabs on Progress.
+  // The same switch as the one on the leaderboard.
   const methodBtn = (id, icon, name) => {
     const active = (id === "photo") === (method === "photo");
     return (
@@ -70,7 +70,7 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
     <>
       <div className="sub-header">
         <h1 className="sub-title">{t("m.title")}</h1>
-        <div className="sub-sub">{t("m.sub")}</div>
+        <div className="sub-sub" data-meter-no style={{overflowWrap:"anywhere"}}>{meterNo ? `${t("m.registered")}: ${meterNo}` : t("m.sub")}</div>
       </div>
 
       {TURNSTILE_SITE_KEY && <div id="cf-turnstile" style={{display:"flex",justifyContent:"center",margin:"0 0 12px"}} />}
@@ -89,14 +89,12 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
         </div>
       )}
 
-      <div role="button" tabIndex={0} onClick={() => { if (!meterNo) onRegisterMeter?.([selUtil]); }}
-        data-meter-bar style={{margin:"0 14px 12px",display:"flex",alignItems:"center",gap:12,padding:"12px 14px",background:meterNo?T.card:T.gasBg,border:`1px solid ${meterNo?T.border:T.gasBorder}`,borderRadius:10,cursor:meterNo?"default":"pointer"}}>
-        <IconTile name={meterNo?"hash":"alert"} tint={meterNo?"teal":"orange"} T={T} />
-        <div style={{flex:1,minWidth:0}}>
-          <div style={{fontSize:FONT.xs,color:T.textSoft}}>{t("m.registered")}</div>
-          <div style={{fontSize:FONT.sm,fontWeight:700,overflowWrap:"anywhere",color:meterNo?T.text:T.gas}}>{meterNo || t("m.tapRegister")}</div>
+      {/* The number is under the title; only a meter still to register takes a card. */}
+      {!meterNo && (
+        <div style={listCard(T)}>
+          <RowButton T={T} icon="alert" tint="orange" label={t("m.registered")} sub={t("m.tapRegister")} onClick={() => onRegisterMeter?.([selUtil])} last />
         </div>
-      </div>
+      )}
 
       {/* Method switch only once a reader exists — otherwise there's nothing to choose.
           It also appears while the reader view is open, so there's always a way back. */}
@@ -108,37 +106,6 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
       )}
 
       {method === "photo" ? (<>
-      {/* Progress strip — at a glance: what's done, what's left, what's next. */}
-      {(() => {
-        const stepDefs = [
-          { n: 1, label: t("m.step.photo"),   done: aiOk },
-          { n: 2, label: t("m.step.reading"), done: readingReady },
-          { n: 3, label: t("m.step.submit"),  done: false },
-        ];
-        const activeIdx = !aiOk ? 0 : !readingReady ? 1 : 2;
-        return (
-          <div style={{display:"flex",alignItems:"center",gap:4,margin:"0 14px 12px"}}>
-            {stepDefs.map((s, i) => {
-              const active = i === activeIdx;
-              const fg = s.done || active ? T.green3 : T.textSoft;
-              return (
-                <Fragment key={s.n}>
-                  <div style={{display:"flex",alignItems:"center",gap:6,flex:"0 0 auto"}}>
-                    <div style={{width:22,height:22,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:FONT.xs,fontWeight:800,
-                      background: s.done ? T.green3 : active ? T.green5 : "transparent",
-                      color: s.done ? (T === DARK ? T.bg : COLOR.white) : fg,
-                      border: `1px solid ${s.done || active ? T.green3 : T.border}`}}>
-                      {s.done ? <Icon name="check" size={13} sw={3} /> : s.n}
-                    </div>
-                    <span style={{fontSize:FONT.xs,fontWeight:active||s.done?700:600,color:fg,whiteSpace:"nowrap"}}>{s.label}</span>
-                  </div>
-                  {i < stepDefs.length - 1 && <div style={{flex:1,height:1,background:T.border,minWidth:8}} />}
-                </Fragment>
-              );
-            })}
-          </div>
-        );
-      })()}
 
       {/* Which tariff register this photo has to show — said BEFORE the photo is
           taken, where it can still be acted on (the server refuses the other one). */}
@@ -205,8 +172,10 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
 
                 </div>
               </>
-            ) : (
-              <div style={{ marginTop: 5, fontSize: FONT.xs, color: T.textSoft, lineHeight: 1.5 }}>
+            ) : !lastKnown && (
+              /* Only until this meter's first reading: after that the choice is made,
+                 and a meter that measures far too low is asked about it above. */
+              <div data-dual-hint style={{ marginTop: 5, fontSize: FONT.xs, color: T.textSoft, lineHeight: 1.5 }}>
                 {t("m.dual.hint")}
               </div>
             )}

@@ -1,8 +1,8 @@
-import { APP_VERSION, FEEDBACK_EMAIL, GUIDE_URL, NETWORK_LABEL, OVERLAY_INSET, diagnostics, helpFor, useDialog } from "../App.jsx";
+import { APP_VERSION, FEEDBACK_EMAIL, GUIDE_URL, NETWORK_LABEL, OVERLAY_INSET, diagnostics, helpFor, listCard, useDialog } from "../App.jsx";
 import { LANGS, getLang, t } from "../i18n.js";
 import { NETWORK } from "../network.js";
 import { AskBox } from "./ask.jsx";
-import { Chevron, Icon } from "./ui.jsx";
+import { Chevron, Icon, RowButton } from "./ui.jsx";
 import { useState } from "react";
 import { COLOR, DARK, FONT, TINTS, TINTS_DARK } from "../theme.js";
 
@@ -11,7 +11,7 @@ import { COLOR, DARK, FONT, TINTS, TINTS_DARK } from "../theme.js";
 // As wide as the app itself: on a computer these ran from one edge to the other.
 const SIDE = "max(14px, calc(50% - 196px))";
 
-export function HelpScreen({ onClose, onFeedback, onLang, helpdesk = false, start = null, wallet, tab, onToast, T }) {
+export function HelpScreen({ onClose, onFeedback, onTutorial = null, onLang, helpdesk = false, start = null, wallet, tab, onToast, T }) {
   const dlg = useDialog(onClose, t("hdr.help"));
   const [lang, setHelpLang] = useState(getLang);
   // Picking a language here sets it for the whole app (i18n.js); a language in its
@@ -67,9 +67,15 @@ export function HelpScreen({ onClose, onFeedback, onLang, helpdesk = false, star
           </div>
         ))}
 
+        {onTutorial && (
+          <div style={{...listCard(T), margin:"16px 0 0"}}>
+            <RowButton T={T} icon="book" tint="teal" label={t("set.tutorial")} sub={t("set.tutorial.sub")} onClick={onTutorial} last />
+          </div>
+        )}
+
         {/* Long-form setup lives outside the app — link, don't inline a manual. */}
         <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer"
-          style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,marginTop:16,
+          style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,marginTop:10,
             background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"13px 14px",textDecoration:"none"}}>
           <span>
             <span style={{display:"block",fontSize:FONT.xs,fontWeight:700,color:T.text}}>{t("help.guide")}</span>

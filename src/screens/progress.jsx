@@ -1,58 +1,13 @@
-import { ACTIVE_NODE, CONTRACTS, ECO_APPLIANCE_LABELS, EXPLORER, UTIL_ICONS, VEBETTER_APP_ID, getColorBg, getUtil, utilName } from "../App.jsx";
+import { ACTIVE_NODE, CONTRACTS, ECO_APPLIANCE_LABELS, EXPLORER, UTIL_ICONS, VEBETTER_APP_ID, generateMonthlyPDF, getColorBg, getUtil, listCard, utilName } from "../App.jsx";
 import { dayKey, fmtDay, localDayTs, nf, shortAddr, subTs } from "../lib/format.js";
 import { SAVING_UTILS, UTILS, computeStreak, countReadingDays, countReadings, impactOf, levelFor, levelName, nfTarget, paidAmount, targetPerDay } from "../lib/rules.js";
 import { rankBoard } from "../board.js";
 import { getLang, t, weekdayInitials } from "../i18n.js";
 import { fetchOnChainLeaderboard } from "../leaderboard.js";
 import { GalaxyMemberNext } from "./profile.jsx";
-import { Icon, IconTile } from "./ui.jsx";
+import { Icon, IconTile, RowButton } from "./ui.jsx";
 import { useEffect, useRef, useState } from "react";
 import { COLOR, DARK, FONT, MEDALS, TINTS, TINTS_DARK } from "../theme.js";
-
-export function StreakCalendar({ subs, T }) {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = today.getMonth();
-  const firstDay = new Date(year, month, 1);
-  const startDate = new Date(firstDay);
-  startDate.setDate(startDate.getDate() - ((firstDay.getDay() + 6) % 7)); // weeks start on Monday, like the header
-
-  const dates = [];
-  for (let i = 0; i < 42; i++) {
-    const d = new Date(startDate);
-    d.setDate(d.getDate() + i);
-    dates.push(d);
-  }
-
-  const dateStrs = new Set(subs.filter((s) => s.type !== "eco" && s.status !== "failed").map(s => s.date));
-  const todayStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  const currentStreak = computeStreak(subs);
-
-  return (
-    <div className="calendar">
-      <div className="cal-hdr">
-        <div className="cal-month">{today.toLocaleString(getLang(), { month: 'long' })} {year}</div>
-        <div className="cal-streak"><Icon name="flame" size={15} color={(T === DARK ? TINTS_DARK : TINTS).orange[0]} />{t("cal.streak", { n: currentStreak })}</div>
-      </div>
-      <div className="cal-days-hdr">
-        {weekdayInitials().map((d, i) => <div key={i} className="cal-day-name">{d}</div>)}
-      </div>
-      <div className="cal-grid">
-        {dates.map((d, i) => {
-          const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-          const hasSub = dateStrs.has(dateStr);
-          const isToday = dateStr === todayStr;
-          const inMonth = d.getMonth() === month;
-          return (
-            <div key={i} className={`cal-cell ${!inMonth ? 'empty' : hasSub ? 'has-sub' : ''} ${isToday ? 'today' : ''}`}>
-              {inMonth ? d.getDate() : ''}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 export function HistItem({ s, T }) {
   const util = getUtil(s.type);
@@ -101,6 +56,7 @@ export function HistItem({ s, T }) {
 }
 
 export function ChartsScreen({ subs, T, part }) {
+  const [more, setMore] = useState(false); // outlook, B3TR per week and records
   const [period, setPeriod] = useState("week"); // the saved-energy chart: "week" | "month"
   const { usageOf, meterSubs, spanOfSub, savedOfSub, co2g, kwhSaved } = impactOf(subs);
   // ── Headline impact numbers (same model as the on-chain proofs) ────────────
@@ -279,19 +235,6 @@ export function ChartsScreen({ subs, T, part }) {
         </div>
       </div>
 
-      {/* Outlook: what this pace adds up to in a year */}
-      {outlook && (
-        <div className="chart-card" data-chart="outlook">
-          <div className="chart-hdr"><div className="chart-title">{t("c.outlook")}</div></div>
-          {outlook.soon
-            ? <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.5}}>{t("c.outlookSoon")}</div>
-            : <>
-                <div style={{fontSize:FONT.md,fontWeight:800,color:T.text,lineHeight:1.35}}>{t("c.outlookLine", { kwh: roundYear(outlook.kwh), b3tr: roundYear(outlook.b3tr) })}</div>
-                <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:4,lineHeight:1.5}}>{t("c.outlookBasis", { d: outlook.days })}</div>
-              </>}
-        </div>
-      )}
-
       {/* Usage vs the efficiency target — the core conservation view */}
       {UTILS.map(u => {
         // Production meters (solar) have no "stay under" target — more is better,
@@ -324,12 +267,15 @@ export function ChartsScreen({ subs, T, part }) {
             </div>
             {series.length ? (
               <>
-                <div style={{position:"relative",height:110,display:"flex",alignItems:"flex-end",gap:2,padding:"14px 2px 0"}}>
-                  {bench > 0 && (
-                    <div style={{position:"absolute",left:0,right:0,bottom:`${(bench / maxScale) * 100}%`,borderTop:`2px dashed ${T.textSoft}`,zIndex:1}}>
-                      <span style={{position:"absolute",right:2,top:-14,fontSize:FONT.xs,fontWeight:700,color:T.textSoft,background:T.card,padding:"0 3px"}}>{t("c.target", { n: bench, unit: t("c.perDayUnit", { unit: u.unit }) })}</span>
-                    </div>
-                  )}
+                <div style={{position:"relative",height:118,display:"flex",alignItems:"flex-end",gap:2,padding:"22px 2px 0"}}>
+                  {/* The line is measured over the bars' own height: the 22px above them holds its
+                      name. With that counted in, a day over the target ended below its line. */}
+                  {bench > 0 && (<>
+                    <div data-target-line style={{position:"absolute",left:0,right:0,bottom:`calc((100% - 22px) * ${bench / maxScale})`,borderTop:`2px dashed ${T.text}`,zIndex:1}} />
+                    <span style={{position:"absolute",right:0,top:0,display:"flex",alignItems:"center",gap:6,fontSize:FONT.xs,fontWeight:700,color:T.textSoft}}>
+                      <span aria-hidden="true" style={{width:16,borderTop:`2px dashed ${T.text}`}} />{t("c.target", { n: nfTarget(bench), unit: t("c.perDayUnit", { unit: u.unit }) })}
+                    </span>
+                  </>)}
                   {series.map((d, i) => (
                     <div key={i} data-bar-label={d.label} title={t(!saving ? "c.tipProduced" : d.v <= bench ? "c.tipUnder" : "c.tipAbove", { label: d.tip, v: nf(d.v), unit: saving ? t("c.perDayUnit", { unit: u.unit }) : u.unit })}
                       style={{flex:1,height:`${Math.max(4, (d.v / maxScale) * 100)}%`,background: !saving || d.v <= bench ? T.green3 : T.electric,borderRadius:"4px 4px 0 0"}} />
@@ -351,6 +297,25 @@ export function ChartsScreen({ subs, T, part }) {
           </div>
         );
       })}
+
+      {/* The rest is behind one row: the page was a long stack of cards (the owner, 26 December). */}
+      <div data-more style={listCard(T)}>
+        <RowButton T={T} icon="chart" tint="blue" label={t("c.more")} open={more} onClick={() => setMore(!more)} last />
+      </div>
+
+      {more && (<>
+      {/* Outlook: what this pace adds up to in a year */}
+      {outlook && (
+        <div className="chart-card" data-chart="outlook">
+          <div className="chart-hdr"><div className="chart-title">{t("c.outlook")}</div></div>
+          {outlook.soon
+            ? <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.5}}>{t("c.outlookSoon")}</div>
+            : <>
+                <div style={{fontSize:FONT.md,fontWeight:800,color:T.text,lineHeight:1.35}}>{t("c.outlookLine", { kwh: roundYear(outlook.kwh), b3tr: roundYear(outlook.b3tr) })}</div>
+                <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:4,lineHeight:1.5}}>{t("c.outlookBasis", { d: outlook.days })}</div>
+              </>}
+        </div>
+      )}
 
       {/* Earnings per calendar week */}
       <div className="chart-card">
@@ -389,41 +354,49 @@ export function ChartsScreen({ subs, T, part }) {
           )}
         </div>
       )}
+      </>)}
     </>
   );
 }
 
-// Progress: how you're doing — rank, impact, goals, then usage / leaderboard /
-// badges behind one switch. Charts and Rank used to be two tabs that repeated the
-// same totals; this is both, once.
 // A place on the leaderboard: gold, silver and bronze for the first three.
 function Place({ rank, T }) {
   const m = MEDALS[rank - 1];
   return <span aria-hidden="true" data-rank={rank} style={{ width: 24, height: 24, flexShrink: 0, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: FONT.xs, fontWeight: 800, background: m ? m[1] : "transparent", color: m ? m[0] : T.textSoft }}>{rank}</span>;
 }
 
-export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
-  // The "100 B3TR Achievement" goal is a fixed 100.
-
-  // ── Real participant field ────────────────────────────────────────────────
-  // Pull the ranked field straight from chain (aggregated RewardDistributed
-  // events for our appId). Falls back to the sample field when the app isn't
-  // registered yet or the node is unreachable, so the screen never breaks.
-  const [chain, setChain] = useState({ status: "loading", rows: [], reason: null });
+// The app's payouts, read from chain once and shared by Profile, the leaderboard and
+// the badges: going from one to the other shows the same ranking at once, and it is read
+// again after a minute.
+const FIELD_EVERY_MS = 60000;
+let fieldSeen = null;
+let fieldReadAt = 0;
+function useField() {
+  const [chain, setChain] = useState(fieldSeen || { status: "loading", rows: [], reason: null });
   useEffect(() => {
-    let cancelled = false;
+    if (fieldSeen?.status === "live" && Date.now() - fieldReadAt < FIELD_EVERY_MS) return;
     const ctrl = new AbortController();
+    const keep = (c) => {
+      if (ctrl.signal.aborted) return;
+      if (c.status !== "live" && fieldSeen?.status === "live") return; // a node that doesn't answer: the last ranking stays
+      fieldSeen = c; fieldReadAt = Date.now(); setChain(c);
+    };
     fetchOnChainLeaderboard({
       node: ACTIVE_NODE,
       contract: CONTRACTS.X2EarnRewardsPool,
       appId: VEBETTER_APP_ID,
       signal: ctrl.signal,
     })
-      .then(res => { if (!cancelled) setChain(res.ok ? { status: "live", rows: res.rows, truncated: res.truncated } : { status: "demo", rows: [], reason: res.reason }); })
-      .catch(() => { if (!cancelled) setChain({ status: "demo", rows: [], reason: "error" }); });
-    return () => { cancelled = true; ctrl.abort(); };
+      .then(res => keep(res.ok ? { status: "live", rows: res.rows, truncated: res.truncated } : { status: "demo", rows: [], reason: res.reason }))
+      .catch(() => keep({ status: "demo", rows: [], reason: "error" }));
+    return () => ctrl.abort();
   }, []);
+  return chain;
+}
 
+// Where this wallet stands: its place, its badges and what is still ahead.
+export function useStanding({ b3tr, streak, subs, wallet }) {
+  const chain = useField();
   const meAddr = wallet ? wallet.toLowerCase() : null;
   const isLive = chain.status === "live" && chain.rows.length > 0;
   // This week (default: a newcomer can lead it) or all time (board.js).
@@ -444,16 +417,6 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
   }
   // The champion badge is about all time, whichever view is showing.
   const allTimeFirst = isLive ? ranked("all") : board;
-  const periodSwitch = isLive && (
-    <div role="group" aria-label={t("p.period")} style={{ display: "inline-flex", gap: 2, padding: 2, background: T.bgAlt, borderRadius: 6 }}>
-      {[["week", t("p.week")], ["all", t("p.allTime")]].map(([id, name]) => (
-        <button key={id} type="button" aria-pressed={period === id} onClick={() => setPeriod(id)}
-          style={{ minHeight: 32, padding: "0 10px", border: "none", borderRadius: 5, cursor: "pointer", fontSize: FONT.xs, fontWeight: period === id ? 800 : 700, background: period === id ? T.card : "transparent", color: period === id ? T.text : T.textSoft }}>{name}</button>
-      ))}
-    </div>
-  );
-  const fire = (n) => (n >= 2 ? <span title={t("p.streakN", { n })} style={{ fontSize: FONT.xs, fontWeight: 700, color: T.textSoft, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 3 }}><Icon name="flame" size={14} color={(T === DARK ? TINTS_DARK : TINTS).orange[0]} />{n}</span> : null);
-
   const myIndex = board.findIndex(d => d.isMe);
   const myRank = myIndex + 1;
   
@@ -482,34 +445,46 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
     { id: "rank1", name: t("b.champ"), line: "trophy", tint: "amber", how: t("b.champ.how"), unlocked: onBoard && allTimeFirst.length > 1 && allTimeMe === 0 },
   ].map((b) => ({ ...b, unlocked: b.unlocked ?? b.have >= b.need }));
   const earnedN = badges.filter((b) => b.unlocked).length;
-  const [view, setView] = useState("usage");
-  // "Full leaderboard" switched the tab far below without moving the page, so on a
-  // phone nothing seemed to happen (owner, 12 December: "button doesn't work"). It
-  // now also scrolls to the tabs, where the full list opens.
-  const tabsRef = useRef(null);
-  const openFullBoard = () => {
-    setView("board");
-    setTimeout(() => { try { tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); } catch { /* old browser */ } }, 0);
-  };
-  const label = { fontSize:FONT.xs, fontWeight:700, letterSpacing:0, color: T.textSoft };
-  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 10 };
   const meterReadings = countReadings(subs);
-  const lv = levelFor(countReadingDays(subs));
+  // Only what is still ahead: "Next goals" listed goals already reached (the owner, 26
+  // December). A reached one makes room for the badge that is closest.
+  const ahead = badges.filter((b) => ["365days", "co2", "10b3tr", "250b3tr"].includes(b.id) && !b.unlocked)
+    .sort((x, y) => y.have / y.need - x.have / x.need)
+    .map((b) => ({ icon: b.line, tint: b.tint, label: b.how.charAt(0).toUpperCase() + b.how.slice(1), left: `${Math.max(0, b.have)} / ${b.need}` }));
   const goals = [
-    streak < 7
-      ? { icon: "flame", tint: "orange", label: t("p.goal.7"), left: t("p.daysToGo", { n: 7 - streak }) }
-      : { icon: "crown", tint: "amber", label: t("p.goal.20"), left: streak >= 20 ? t("p.reached") : t("p.daysToGo", { n: 20 - streak }) },
-    { icon: "trophy", tint: "purple", label: t("p.goal.top3"), left: chain.status === "loading" ? "…" : !isLive ? t("p.goal.noRank") : myRank <= 3 ? t("p.inIt") : t("p.placesToGo", { n: myRank - 3 }) },
-    { icon: "target", tint: "blue", label: t("p.goal.100"), left: meterReadings >= 100 ? t("p.reached") : t("p.readingsToGo", { n: 100 - meterReadings }) },
-  ];
+    streak < 7 ? { icon: "flame", tint: "orange", label: t("p.goal.7"), left: t("p.daysToGo", { n: 7 - streak }) }
+      : streak < 20 && { icon: "crown", tint: "amber", label: t("p.goal.20"), left: t("p.daysToGo", { n: 20 - streak }) },
+    !(isLive && myRank <= 3) && { icon: "trophy", tint: "purple", label: t("p.goal.top3"), left: chain.status === "loading" ? "…" : !isLive ? t("p.goal.noRank") : t("p.placesToGo", { n: myRank - 3 }) },
+    meterReadings < 100 && { icon: "target", tint: "blue", label: t("p.goal.100"), left: t("p.readingsToGo", { n: 100 - meterReadings }) },
+    ...ahead,
+  ].filter(Boolean).slice(0, 3);
 
+  return { chain, isLive, period, setPeriod, board, myRank, badges, earnedN, goals };
+}
+
+const softLabel = (T) => ({ fontSize:FONT.xs, fontWeight:700, letterSpacing:0, color: T.textSoft });
+const cardOf = (T) => ({ background: T.card, border: `1px solid ${T.border}`, borderRadius: 10 });
+
+// A page one tap from Profile: its title and the way back.
+export function PageHead({ title, right, onBack, T }) {
+  return (
+    <div style={{display:"flex",alignItems:"center",gap:10,padding:"14px 14px 12px"}}>
+      <button type="button" data-back onClick={onBack} aria-label={t("set.back")} className="dark-toggle" style={{width:44,height:44,fontSize:FONT.lg,background:T.card}}>‹</button>
+      <h1 className="sub-title" style={{flex:1,minWidth:0}}>{title}</h1>
+      {right}
+    </div>
+  );
+}
+
+// On Profile: the level, three figures and what is still ahead. The charts, the
+// leaderboard and the badges are a page each, one tap away (the owner, 26 December:
+// "the calmer and the easier to use, the better"; Progress was a tab of its own).
+export function StandingCards({ standing, subs, T }) {
+  const { chain, isLive, board, myRank, goals } = standing;
+  const label = softLabel(T), card = cardOf(T);
+  const lv = levelFor(countReadingDays(subs));
   return (
     <>
-      <div className="sub-header">
-        <h1 className="sub-title">{t("p.title")}</h1>
-        <div className="sub-sub">{t("p.sub")}</div>
-      </div>
-
       <div style={{ ...card, margin: "0 14px 12px", padding: 16 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
@@ -535,37 +510,12 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
         <div style={{ fontSize: FONT.xs, color: T.textMid, marginTop: 8 }}>
           {lv.next ? t("p.daysToLevel", { n: lv.toGo, name: levelName(lv.next), pct: lv.pct }) : t("p.topLevel")}
         </div>
-        <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 2 }}>{t("p.earnedTotal", { amount: nf(b3tr) })}</div>
       </div>
 
-      {/* The leaderboard sat in the third tab under four stat cards, though the intro
-          promises "Climb the Leaderboard". The top three and your own place come
-          first now; the full list stays in its tab. */}
-      {isLive && (
-        <div data-board="top" style={{ ...card, margin: "0 14px 12px", padding: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
-            <div style={label}>{t("p.board")}</div>
-            {periodSwitch}
-          </div>
-          {period === "week" && !board.some((b) => b.b3tr > 0) && (
-            <div style={{ fontSize: FONT.xs, color: T.textSoft, marginBottom: 6 }}>{t("p.weekEmpty")}</div>
-          )}
-          {[...board.slice(0, 3), ...(myRank > 3 ? board.filter((b) => b.isMe) : [])].map((item) => (
-            <div key={item.isMe ? "me" : (item.rawAddr || item.name)} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 36, fontSize: FONT.sm }}>
-              <Place rank={item.rank} T={T} />
-              <span style={{ flex: 1, minWidth: 0, fontWeight: item.isMe ? 800 : 600, color: T.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.isMe ? t("p.youRank", { rank: item.rank }) : item.name}</span>
-              {fire(item.streak)}
-              <span style={{ fontWeight: 800, color: T.text }}>{nf(item.b3tr)} <span style={{ fontSize: FONT.xs, color: T.textSoft }}>B3TR</span></span>
-            </div>
-          ))}
-          <button type="button" data-full-board onClick={openFullBoard} style={{ marginTop: 8, minHeight: 40, width: "100%", border: `1px solid ${T.border}`, borderRadius: 6, background: "transparent", color: T.textMid, fontWeight: 700, fontSize: FONT.xs, cursor: "pointer" }}>{t("p.fullBoard")}</button>
-        </div>
-      )}
-
       <ChartsScreen subs={subs} T={T} part="impact" />
-      {wallet && <GalaxyMemberNext wallet={wallet} T={T} />}
 
-      <div style={{ ...card, margin: "0 14px 12px", padding: 14 }}>
+      {goals.length > 0 && (
+      <div data-goals style={{ ...card, margin: "0 14px 12px", padding: 14 }}>
         <div style={{ ...label, marginBottom: 10 }}>{t("p.goals")}</div>
         {goals.map((g, i) => (
           <div key={g.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, fontSize: FONT.sm, marginTop: i ? 10 : 0 }}>
@@ -574,77 +524,105 @@ export function ProgressScreen({ b3tr, streak, subs, wallet, T }) {
           </div>
         ))}
       </div>
-
-      <div ref={tabsRef} role="tablist" aria-label={t("p.tabs")} style={{ scrollMarginTop: 90, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 3, padding: 3, margin: "0 14px 12px", background: T.bgAlt, borderRadius: 6 }}>
-        {[["usage", t("p.tab.usage")], ["board", t("p.tab.board")], ["badges", t("p.tab.badges")]].map(([id, name]) => {
-          const on = view === id;
-          return (
-            <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setView(id)}
-              style={{ minHeight: 40, border: "none", borderRadius: 6, cursor: "pointer", fontSize: FONT.xs, fontWeight: on ? 800 : 700, background: on ? T.card : "transparent", color: on ? T.text : T.textSoft }}>
-              {name}
-            </button>
-          );
-        })}
-      </div>
-
-      {view === "usage" && <ChartsScreen subs={subs} T={T} part="charts" />}
-
-      {view === "board" && (<>
-        {periodSwitch && <div style={{ margin: "0 14px 8px" }}>{periodSwitch}</div>}
-        <div style={{ margin: "0 14px 8px", fontSize: FONT.xs, color: chain.status === "live" ? T.green3 : T.textSoft, fontWeight: 700 }}>
-          {chain.status === "loading" ? t("p.loading")
-            : chain.status === "live" ? `${t("p.live", { n: board.length })}${chain.truncated ? t("p.more") : ""}`
-            : (chain.reason === "unset_appid" ? t("p.noRank") : t("p.onlyYou"))}
-        </div>
-        <div style={{ ...card, margin: "0 14px 12px", overflow: "hidden" }}>
-          {board.slice(0, 25).map((item, i, arr) => (
-            <div key={item.isMe ? "me" : (item.rawAddr || item.name)} style={{ display: "grid", gridTemplateColumns: "28px 1fr auto", gap: 10, alignItems: "center", minHeight: 52, padding: "0 14px", background: item.isMe ? (T.green5 || T.bgAlt) : "transparent", borderBottom: i < arr.length - 1 ? `1px solid ${T.border}` : "none" }}>
-              <div style={{ fontSize: FONT.sm, fontWeight: 700, color: T.textSoft }}>{item.rank}</div>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: item.isMe ? FONT.sm : FONT.xs, fontWeight: 700, color: T.text }}>{item.isMe ? t("p.you") : item.name}</div>
-                <div style={{ fontSize: FONT.xs, color: T.textSoft }}>
-                  {item.count != null ? t("p.rewards", { n: item.count }) : t("p.streakN", { n: streak })}{item.count != null && item.streak >= 2 ? ` · ${t("p.streakN", { n: item.streak })}` : ""}{item.isMe ? ` · ${shortAddr(wallet)}` : ""}
-                </div>
-              </div>
-              <div style={{ fontSize: FONT.sm, fontWeight: 800, color: T.text }}>{nf(item.b3tr)}</div>
-            </div>
-          ))}
-        </div>
-      </>)}
-
-      {view === "badges" && (<>
-        <div data-badges="count" style={{ margin: "0 14px 8px", fontSize: FONT.xs, fontWeight: 700, color: T.textSoft }}>{t("b.count", { n: earnedN, total: badges.length })}</div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, margin: "0 14px 12px" }}>
-          {badges.map(b => (
-            <div key={b.id} data-badge={b.id} data-earned={b.unlocked ? "1" : "0"} style={{ background: T.card, border: b.unlocked ? `1.5px solid ${(T === DARK ? TINTS_DARK : TINTS)[b.tint][0]}` : `1px solid ${T.border}`, borderRadius: 10, padding: "12px 6px", textAlign: "center" }}>
-              {/* Earned: its own colour; not yet: grey. */}
-              <div style={{ display: "flex", justifyContent: "center" }}><IconTile name={b.line} tint={b.unlocked ? b.tint : "grey"} T={T} size={38} round /></div>
-              <div style={{ fontSize: FONT.xs, fontWeight: 700, color: b.unlocked ? T.text : T.textSoft, marginTop: 4 }}>{b.name}</div>
-              <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 2 }}>{b.unlocked ? t("b.earned") : t("b.locked", { how: b.how })}</div>
-              {!b.unlocked && b.need > 1 && (
-                <div role="progressbar" aria-label={b.name} aria-valuemin={0} aria-valuemax={b.need} aria-valuenow={Math.min(b.have, b.need)} style={{ margin: "6px 8px 0" }}>
-                  <div style={{ height: 4, borderRadius: 999, background: T.bgAlt, overflow: "hidden" }}>
-                    <div style={{ width: `${Math.min(100, Math.floor((Math.max(0, b.have) / b.need) * 100))}%`, height: "100%", background: T.green3 }} />
-                  </div>
-                  <div style={{ fontSize: FONT.xs, fontWeight: 700, color: T.textMid, marginTop: 3 }}>{Math.min(b.have, b.need)} / {b.need}</div>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </>)}
+      )}
     </>
   );
 }
 
-export function HistoryScreen({ subs, T }) {
+export function UsageScreen({ subs, onBack, T }) {
+  return (
+    <>
+      <PageHead title={t("p.tab.usage")} onBack={onBack} T={T} />
+      <ChartsScreen subs={subs} T={T} part="charts" />
+    </>
+  );
+}
+
+// The leaderboard, and what everybody saved together.
+export function BoardScreen({ b3tr, streak, subs, wallet, onOpenImpact, onBack, T }) {
+  const { chain, isLive, period, setPeriod, board } = useStanding({ b3tr, streak, subs, wallet });
+  const card = cardOf(T);
+  const periodSwitch = isLive && (
+    <div role="group" aria-label={t("p.period")} style={{ display: "inline-flex", gap: 2, padding: 2, background: T.bgAlt, borderRadius: 6 }}>
+      {[["week", t("p.week")], ["all", t("p.allTime")]].map(([id, name]) => (
+        <button key={id} type="button" aria-pressed={period === id} onClick={() => setPeriod(id)}
+          style={{ minHeight: 32, padding: "0 10px", border: "none", borderRadius: 5, cursor: "pointer", fontSize: FONT.xs, fontWeight: period === id ? 800 : 700, background: period === id ? T.card : "transparent", color: period === id ? T.text : T.textSoft }}>{name}</button>
+      ))}
+    </div>
+  );
+  return (
+    <>
+      <PageHead title={t("p.tab.board")} onBack={onBack} T={T} />
+      {periodSwitch && <div style={{ margin: "0 14px 8px" }}>{periodSwitch}</div>}
+      <div style={{ margin: "0 14px 8px", fontSize: FONT.xs, color: chain.status === "live" ? T.green3 : T.textSoft, fontWeight: 700 }}>
+        {chain.status === "loading" ? t("p.loading")
+          : chain.status === "live" ? `${t("p.live", { n: board.length })}${chain.truncated ? t("p.more") : ""}`
+          : (chain.reason === "unset_appid" ? t("p.noRank") : t("p.onlyYou"))}
+      </div>
+      <div style={{ ...card, margin: "0 14px 12px", overflow: "hidden" }}>
+        {board.slice(0, 25).map((item, i, arr) => (
+          <div key={item.isMe ? "me" : (item.rawAddr || item.name)} style={{ display: "grid", gridTemplateColumns: "28px 1fr auto", gap: 10, alignItems: "center", minHeight: 52, padding: "0 14px", background: item.isMe ? (T.green5 || T.bgAlt) : "transparent", borderBottom: i < arr.length - 1 ? `1px solid ${T.border}` : "none" }}>
+            <Place rank={item.rank} T={T} />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: item.isMe ? FONT.sm : FONT.xs, fontWeight: 700, color: T.text }}>{item.isMe ? t("p.you") : item.name}</div>
+              <div style={{ fontSize: FONT.xs, color: T.textSoft }}>
+                {item.count != null ? t("p.rewards", { n: item.count }) : t("p.streakN", { n: streak })}{item.count != null && item.streak >= 2 ? ` · ${t("p.streakN", { n: item.streak })}` : ""}{item.isMe ? ` · ${shortAddr(wallet)}` : ""}
+              </div>
+            </div>
+            <div style={{ fontSize: FONT.sm, fontWeight: 800, color: T.text }}>{nf(item.b3tr)}</div>
+          </div>
+        ))}
+      </div>
+      {period === "week" && isLive && !board.some((b) => b.b3tr > 0) && (
+        <div style={{ margin: "0 14px 12px", fontSize: FONT.xs, color: T.textSoft }}>{t("p.weekEmpty")}</div>
+      )}
+      <div style={listCard(T)}>
+        <RowButton T={T} icon="globe" tint="green" label={t("pr.impact")} sub={t("pr.impact.sub")} onClick={onOpenImpact} last />
+      </div>
+    </>
+  );
+}
+
+// The badges, and the wallet's VeBetterDAO GM NFT with what its next level costs.
+export function BadgesScreen({ b3tr, streak, subs, wallet, onBack, T }) {
+  const { badges, earnedN } = useStanding({ b3tr, streak, subs, wallet });
+  return (
+    <>
+      <PageHead title={t("p.tab.badges")} onBack={onBack} T={T} />
+      {wallet && <GalaxyMemberNext wallet={wallet} T={T} />}
+      <div data-badges="count" style={{ margin: "0 14px 8px", fontSize: FONT.xs, fontWeight: 700, color: T.textSoft }}>{t("b.count", { n: earnedN, total: badges.length })}</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, margin: "0 14px 12px" }}>
+        {badges.map(b => (
+          <div key={b.id} data-badge={b.id} data-earned={b.unlocked ? "1" : "0"} style={{ background: T.card, border: b.unlocked ? `1.5px solid ${(T === DARK ? TINTS_DARK : TINTS)[b.tint][0]}` : `1px solid ${T.border}`, borderRadius: 10, padding: "12px 6px", textAlign: "center", hyphens: "auto", overflowWrap: "anywhere" }}>
+            {/* Earned: its own colour; not yet: grey. */}
+            <div style={{ display: "flex", justifyContent: "center" }}><IconTile name={b.line} tint={b.unlocked ? b.tint : "grey"} T={T} size={38} round /></div>
+            <div style={{ fontSize: FONT.xs, fontWeight: 700, color: b.unlocked ? T.text : T.textSoft, marginTop: 4 }}>{b.name}</div>
+            <div style={{ fontSize: FONT.xs, color: T.textSoft, marginTop: 2 }}>{b.unlocked ? t("b.earned") : t("b.locked", { how: b.how })}</div>
+            {!b.unlocked && b.need > 1 && (
+              <div role="progressbar" aria-label={b.name} aria-valuemin={0} aria-valuemax={b.need} aria-valuenow={Math.min(b.have, b.need)} style={{ margin: "6px 8px 0" }}>
+                <div style={{ height: 4, borderRadius: 999, background: T.bgAlt, overflow: "hidden" }}>
+                  <div style={{ width: `${Math.min(100, Math.floor((Math.max(0, b.have) / b.need) * 100))}%`, height: "100%", background: T.green3 }} />
+                </div>
+                <div style={{ fontSize: FONT.xs, fontWeight: 700, color: T.textMid, marginTop: 3 }}>{Math.min(b.have, b.need)} / {b.need}</div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// Every reading, and the month's report of them.
+export function HistoryScreen({ b3tr, subs, onToast, onBack, T }) {
   const [filter, setFilter] = useState("all");
   const filtered = filter==="all" ? subs : subs.filter(s=>s.type===filter);
   return (
     <>
-      <div style={{padding:"18px 20px 10px",display:"flex",justifyContent:"space-between",alignItems:"baseline"}}>
-        <h1 className="page-title" style={{padding:0}}>{t("h.title")}</h1>
-        <div style={{fontSize:FONT.xs,color:T.textSoft}}>{t("h.total", { n: subs.length })}</div>
+      <PageHead title={t("h.title")} onBack={onBack} T={T} right={<div style={{fontSize:FONT.xs,color:T.textSoft}}>{t("h.total", { n: subs.length })}</div>} />
+      <div style={listCard(T)}>
+        <RowButton T={T} icon="file" tint="blue" label={t("set.report")} sub={t("set.report.sub")} last
+          onClick={async () => { const r = await generateMonthlyPDF(b3tr, subs); if (r === "cancelled") return; onToast?.(r === "shared" ? t("set.reportOk") : r === "saved" ? t("set.reportSaved") : t("set.reportFail")); }} />
       </div>
       <div className="filter-row">
         {[{id:"all",l:t("h.all")},...UTILS.map(u=>({id:u.id,l:utilName(u.id)}))].map(f=>(

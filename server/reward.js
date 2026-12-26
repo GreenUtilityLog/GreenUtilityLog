@@ -200,7 +200,7 @@ const perDayOf = (utility, perDay) => (perDay != null && Number.isFinite(Number(
 const savedBelowBenchmark = (utility, usage, days, perDay = null) => Math.max(0, perDayOf(utility, perDay) * spanOf(days) - usage);
 // The span a reading covers and what it saved below the benchmark over that span:
 // written into the on-chain metadata, and sent back to the app with the answer so
-// Progress shows the saving that was paid on (the app can't always work it out: it
+// Profile shows the saving that was paid on (the app can't always work it out: it
 // may not know the previous reading, which only the server holds). For electricity
 // `savedKwh` is kWh; for the other saving utilities it is that meter's own unit.
 // A meter's first reading has no span: it only sets the starting point, so `days`
