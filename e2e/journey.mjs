@@ -209,6 +209,8 @@ const METADATA_TOPIC = new ABIEvent({ name: "RewardMetadata", type: "event", inp
 let boardLogs = null, metaLogs = null;
 // The access answer can be held back (the GM step), to see the app wait for it.
 let seenDelayMs = 0;
+// The server knows no meter of this wallet (/meter/registered).
+let noMeterKnown = false;
 // When set, /wallet/seen gets no answer at all.
 let seenDown = false;
 // When set, /meter/latest says automatic payouts wait for a photo (the 30-day rule).
@@ -258,6 +260,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
         const j = await res.json();
         return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, photoDueAt: Date.now() - 86400000 }) });
       }
+      if (noMeterKnown && u.pathname === "/meter/registered") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, meters: [] }) });
       if (readerHeld && u.pathname === "/meter/latest") {
         const j = await res.json();
         return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, heldForReview: true }) });
@@ -427,23 +430,27 @@ await step("intro, and registering the meter", async () => {
   assert.doesNotMatch(intro, /Live on VeChain/, "testnet doesn't claim to be live");
   assert.doesNotMatch(intro, /For VeBetterDAO members/i, "the members slide is for the mainnet build only");
   assert.doesNotMatch(introOnly, /\p{Extended_Pictographic}/u, "no emoji in the intro");
-  assert.match(await text(), /Register Your Meters/i, "the registration screen follows the intro");
+  // The server already knows this wallet's meter, so the screen says so first; a wallet
+  // it doesn't know gets the fields at once (see the GM step).
+  const reg = page.locator("[data-register]");
+  await page.locator('[data-register="known"]').waitFor({ timeout: 10000 });
+  assert.match(await reg.innerText(), /Welcome back[\s\S]*E1000[\s\S]*Restore my setup/, "the registration screen follows the intro");
+  await page.locator("[data-by-hand]").click();
+  assert.match(await reg.innerText(), /Register Your Meters/i);
   // The typed reading is not the starting point: the first photo is (the owner,
   // 2 December: many wallets stopped after typing their meter in).
-  assert.match(await text(), /Then one photo of the meter sets your starting point/, "registration says a photo comes next");
+  assert.match(await reg.innerText(), /Then one photo of the meter sets your starting point/, "registration says a photo comes next");
+  // The intro's look: no emoji, and the example reading stands in the label, never in
+  // the field, where it read as "already filled".
+  assert.doesNotMatch(await reg.innerText(), /\p{Extended_Pictographic}/u, "no emoji in the registration");
   const inputs = page.locator("input:visible");
-  // The example text must not look like a typed value: italic, not the monospace
-  // the readings are typed in (it read as "already filled").
-  const ph = await inputs.nth(1).evaluate((el) => { const c = getComputedStyle(el, "::placeholder"); return { style: c.fontStyle, font: c.fontFamily }; });
-  assert.equal(ph.style, "italic", "the example reading is set apart");
-  assert.doesNotMatch(ph.font, /mono|courier/i, "and not in the typing font");
-  // The finish button while fields are missing: greyed by colour, not by fading the green.
-  assert.notEqual(await page.getByRole("button", { name: /complete setup/i }).evaluate((b) => getComputedStyle(b).opacity), "0.5", "the disabled button keeps its contrast");
+  assert.equal(await inputs.nth(1).getAttribute("placeholder"), null, "nothing in the field that looks typed");
+  assert.match(await page.locator('label[for="ob-read-electric"]').innerText(), /Current reading · e\.g\. /);
   await inputs.nth(0).fill("E1000");
   await inputs.nth(1).fill("1000");
   await page.getByRole("button", { name: /complete setup/i }).click(); await wait(1200);
   await shot("01-after-registration");
-  assert.doesNotMatch(await text(), /Register Your Meters/i, "registration closes");
+  assert.equal(await reg.count(), 0, "registration closes");
   // Straight to the photo, not to Home.
   assert.equal(await page.locator("#gul-meter-photo").count(), 1, "the meter photo is the next screen");
 });
@@ -1198,7 +1205,7 @@ await step("back on this wallet after another one: its own meter comes back, the
     }, [a, OTHERW, mine[0], mine[1]]);
     // The app connects this wallet (A) again.
     await p2.reload({ waitUntil: "networkidle" }); await wait(2500);
-    assert.doesNotMatch(await p2.locator("#root").innerText(), /Registreer je meters|Register Your Meters/i, "no new registration");
+    assert.equal(await p2.locator("[data-register]").count(), 0, "no new registration");
     const after = await p2.evaluate((b) => [localStorage.getItem("greenlog_meters"), localStorage.getItem(`greenlog_meters_${b}`), localStorage.getItem("greenlog_wallet")], OTHERW);
     assert.match(String(after[0]), /E1000/, "A's meter is back");
     assert.match(String(after[1]), /B9999/, "B's is kept for when B comes back");
@@ -1226,7 +1233,23 @@ await step("a phone that lost its setup gets it back with one signature", async 
     const card = p3.locator("[data-restore]");
     for (let i = 0; i < 70 && !(await card.count()); i++) await wait(1000);
     assert.equal(await card.count(), 1, "the registration screen offers to restore");
+    // It says it knows this wallet and shows the meter; nothing to type (the owner,
+    // 26 December, on a second device: "Now add your meter" read as "unknown wallet").
+    const reg = p3.locator("[data-register]");
+    assert.equal(await reg.getAttribute("data-register"), "known");
+    assert.match(await reg.innerText(), /Welkom terug[\s\S]*E1000[\s\S]*Herstel mijn instellingen/);
+    assert.equal(await reg.locator("input").count(), 0, "no fields to fill in");
     await card.scrollIntoViewIfNeeded(); await p3.screenshot({ path: join(OUT, "12-restore-offer.png") }).catch(() => {});
+    // By hand is still possible, with restoring one tap away. Too early: it says what
+    // is missing and goes to that field, and nothing is registered.
+    await reg.locator("[data-by-hand]").click();
+    assert.equal(await reg.locator("#ob-no-electric").inputValue(), "E1000", "the known number is filled in");
+    assert.equal(await reg.getByRole("alert").count(), 0, "no complaint before anything was pressed");
+    await reg.locator("[data-register-done]").click();
+    assert.match(await reg.getByRole("alert").innerText(), /huidige stand/);
+    assert.equal(await p3.evaluate(() => document.activeElement?.id), "ob-read-electric", "the empty field has the focus");
+    assert.equal(await reg.count(), 1, "still registering");
+    await p3.screenshot({ path: join(OUT, "12-register-form.png") }).catch(() => {});
     await card.getByRole("button").click();
     for (let i = 0; i < 30 && (await card.count()); i++) await wait(300);
     assert.equal(await card.count(), 0, "registration closed after restoring");
@@ -1555,12 +1578,12 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     try {
       await page.evaluate((ks) => ks.forEach((k) => localStorage.removeItem(k)), keys);
       await page.reload({ waitUntil: "networkidle" }); await wait(2500);
-      assert.match(await text(), /Register Your Meters|Registreer je meter/i, "no meter: the registration screen");
+      assert.equal(await page.locator("[data-register]").count(), 1, "no meter: the registration screen");
       const skip = page.locator("[data-admin-skip]");
       await skip.waitFor({ timeout: 10000 });
       await skip.click(); await wait(2000);
       assert.equal(await page.locator("[data-health]").count(), 1, "straight into the admin panel");
-      assert.doesNotMatch(await text(), /Register Your Meters|Registreer je meter/i, "registration closed");
+      assert.equal(await page.locator("[data-register]").count(), 0, "registration closed");
       await page.getByRole("button", { name: /^Sluiten$/ }).first().click(); await wait(600);
     } finally {
       await page.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) if (v != null) localStorage.setItem(k, v); }, saved);
@@ -1587,7 +1610,7 @@ await step("to the admin wallet and back: the meter of the first wallet stays", 
     await page.evaluate((w) => localStorage.setItem("dappkit@vechain/v2/account", w), w);
     await page.reload({ waitUntil: "networkidle" }); await wait(2500);
   };
-  const registering = async () => /Register Your Meters|Registreer je meter/i.test(await text());
+  const registering = async () => (await page.locator("[data-register]").count()) > 0;
   const before = await page.evaluate(() => localStorage.getItem("greenlog_meters"));
   assert.match(String(before), /E1000/, "wallet A has its meter");
   try {
@@ -1743,13 +1766,22 @@ await step("mainnet rule: VeBetterDAO's member check and the Passport", async ()
     await shot("13-nl-gm-open");
     // Now the meter, and it says why it is asked now.
     assert.equal(await onboard.count(), 1, "with access, the meter is next");
+    await page.locator('[data-register="known"]').waitFor({ timeout: 10000 });
+    assert.match(await onboard.locator("[data-has-access]").innerText(), /Deze wallet heeft toegang en we kennen je meter al\./);
+    await shot("13a-nl-gm-known-meter");
+    // A wallet the server knows no meter of: the fields at once, no "welcome back".
+    noMeterKnown = true;
+    await page.reload({ waitUntil: "networkidle" }); await wait(1500);
+    assert.equal(await onboard.getAttribute("data-register"), "form", "an unknown wallet gets the fields");
     assert.match(await onboard.locator("[data-has-access]").innerText(), /Deze wallet heeft toegang\. Voeg nu je meter toe\./);
+    assert.equal(await onboard.locator("[data-restore]").count(), 0, "nothing to restore");
+    assert.equal(await onboard.locator("input").count(), 2, "the meter number and today's reading");
     // The phone's own meter back: straight into the app.
     await page.evaluate((all) => { for (const [k, v] of Object.entries(all)) localStorage.setItem(k, v); }, kept);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     assert.equal(await onboard.count(), 0, "a registered meter isn't asked for again");
     assert.equal(await page.locator(".hero-amount").count(), 1, "the app is open: Home shows the B3TR total");
-  } finally { node.close(); seenDown = false; seenDelayMs = 0; }
+  } finally { node.close(); seenDown = false; seenDelayMs = 0; noMeterKnown = false; }
 });
 
 await step("go-live: the same phone on the mainnet app, everything carried over", async () => {
@@ -1798,7 +1830,7 @@ await step("go-live: the same phone on the mainnet app, everything carried over"
     assert.ok(keys.includes(tk), "testnet keeps its own copy");
     const t = await text();
     // No intro, no registration, still in Dutch: the app opens on Home.
-    assert.doesNotMatch(t, /Register Your Meters|Registreer je meters/i, "no new registration");
+    assert.equal(await page.locator("[data-register]").count(), 0, "no new registration");
     assert.equal(await page.locator(".hero-amount").count(), 1, "Home is open");
     assert.equal(await page.evaluate(() => document.documentElement.lang), "nl", "the language came along");
     assert.doesNotMatch(t, /TESTNET/, "the mainnet build");

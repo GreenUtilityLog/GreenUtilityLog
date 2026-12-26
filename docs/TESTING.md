@@ -34,7 +34,7 @@ doet de server.
 ### 2. Registreer je meter
 - Op dit moment alleen **elektriciteit**.
 - De app vraagt je meternummer en de huidige stand (je startpunt).
-- **Al eerder ingesteld?** Dan staat er **"Herstel mijn instellingen"**: één
+- **Al eerder ingesteld?** Dan staat er **"Welkom terug"** met **"Herstel mijn instellingen"**: één
   handtekening haalt je meter, startpunt en uitlezer terug, zonder typen.
 
 ### 3. Stuur een stand in

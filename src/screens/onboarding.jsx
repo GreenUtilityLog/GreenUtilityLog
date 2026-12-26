@@ -1,11 +1,11 @@
-import { GM_PAGE, SOLAR_UTILS, UTIL_ICONS, saveBaselines, saveMeters, useDialog, utilName, IS_MOBILE } from "../App.jsx";
+import { GM_PAGE, PI_ICON, SOLAR_UTILS, UTIL_ICONS, saveBaselines, saveMeters, useDialog, utilName, IS_MOBILE } from "../App.jsx";
 import { normDecimal } from "../lib/format.js";
 import { UTILS } from "../lib/rules.js";
 import { getLang, t } from "../i18n.js";
 import { NETWORK } from "../network.js";
 import { LogoTile, PiItem } from "./ui.jsx";
 import { useEffect, useRef, useState } from "react";
-import { COLOR, DARK, FONT } from "../theme.js";
+import { COLOR } from "../theme.js";
 
 // `onConnect`: opens the wallet dialog; given when no wallet is connected yet. The last
 // slide's button then connects right away (the owner, 26 December) instead of leading to
@@ -121,8 +121,17 @@ export function IntroScreen({ onStart, onConnect }) {
   );
 }
 
-export function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, editMode, canRestore, onRestore, restoring, onAdmin, hasAccess, T }) {
-  const dlg = useDialog(null, t("reg.title.new"));
+export function BaselineOnboarding({ onDone, utils, existingBaselines, existingMeters, editMode, canRestore, onRestore, restoring, onAdmin, hasAccess }) {
+  // The server already knows this wallet's meter and only this browser doesn't: then
+  // getting it back is the one thing to do, and the fields wait behind a link. (The
+  // owner, 26 December, on a second device: "Now add your meter" read as if the app
+  // didn't know the wallet.) Never over something already typed.
+  const [byHand, setByHand] = useState(false);
+  const known = !!canRestore && !byHand;
+  const restoreBtn = useRef(null);
+  useEffect(() => { if (known) restoreBtn.current?.focus({ preventScroll: true }); }, [known]);
+  const restore = async () => { if (await onRestore() === "form") setByHand(true); };
+  const dlg = useDialog(null, known ? t("reg.known.t") : t("reg.title.new"));
   // Which utilities this screen registers. Defaults to the required ones
   // (electric/gas/water); solar is added separately as an optional extra.
   const shown = (utils && utils.length) ? utils : UTILS.filter(u => !u.optional);
@@ -183,82 +192,90 @@ export function BaselineOnboarding({ onDone, utils, existingBaselines, existingM
     onDone(nextBaselines, nextMeters);
   };
 
-  const title = allLocked ? t("reg.title.locked") : (isSolarOnly ? t("reg.title.solar") : (editMode ? t("reg.title.edit") : t("reg.title.new")));
-  const sub = allLocked
+  const title = known ? t("reg.known.t") : allLocked ? t("reg.title.locked") : (isSolarOnly ? t("reg.title.solar") : (editMode ? t("reg.title.edit") : t("reg.title.new")));
+  const sub = known ? t("reg.known.s") : allLocked
     ? t("reg.sub.locked")
     : isSolarOnly
       ? t("reg.sub.solar")
       : t("reg.sub.new");
 
+  // Pressed too early: say what is missing and go to it, instead of a grey button.
+  const formRef = useRef(null);
+  const [tried, setTried] = useState(false);
+  const finish = () => {
+    if (allMetersFilled) { handleDone(); return; }
+    setTried(true);
+    formRef.current?.querySelector('[data-empty="true"]')?.focus();
+  };
+
+  // The intro's look (the owner, 26 December: "looks amateurish, not the latest
+  // design"): this screen comes right after it. The same on a phone and a computer,
+  // in light and dark.
   return (
-    <div {...dlg} className="onboard">
-      {hasAccess && <div data-has-access role="status" style={{width:"100%",maxWidth:320,boxSizing:"border-box",marginBottom:16,padding:"10px 14px",borderRadius:8,background:T.green5,border:`1px solid ${T.green4}`,fontSize:FONT.sm,fontWeight:700,lineHeight:1.45,color:T.text,textAlign:"center"}}>{t("reg.access")}</div>}
-      <div className="ob-icon">{isSolarOnly ? "☀️" : "⚙️"}</div>
-      <div className="ob-title" style={{color:T.text}}>{title}</div>
-      <div className="ob-sub" style={{color:T.textMid}}>{sub}</div>
-      {canRestore && (
-        <div data-restore style={{width:"100%",maxWidth:320,boxSizing:"border-box",marginTop:16,padding:"12px 14px",borderRadius:10,background:T.green5||T.bgAlt,border:`1px solid ${T.green3||T.border}`,textAlign:"left"}}>
-          <div style={{fontSize:FONT.sm,fontWeight:800,color:T.text}}>{t("reg.restore.t")}</div>
-          <div style={{fontSize:FONT.xs,color:T.textMid,lineHeight:1.5,marginTop:4}}>{t("reg.restore.s")}</div>
-          <button type="button" className="ob-btn" onClick={onRestore} disabled={restoring} style={{marginTop:10,width:"100%",...(restoring?{opacity:.6,cursor:"wait"}:{})}}>{restoring ? "…" : t("reg.restore.btn")}</button>
+    <div {...dlg} className="onboard pi" data-register={known ? "known" : "form"}>
+      <div className="pi-top"><LogoTile size={28} shadow={false} /><span>Green Utility Log</span></div>
+      <div className="ob-scroll" ref={formRef}>
+        <div className="pi-body">
+          {hasAccess && <p data-has-access role="status" className="ob-ok"><svg viewBox="0 0 24 24" aria-hidden="true">{PI_ICON.check}</svg><span>{t(known ? "reg.known" : "reg.access")}</span></p>}
+          <h1 className="pi-t">{title}</h1>
+          <p className="pi-s">{sub}</p>
+          {known ? (
+            <ul className="pi-list">
+              {shown.filter(hasNo).map((u) => <PiItem key={u.id} icon="pulse" title={`${utilName(u.id)} (${u.unit})`} sub={meters[u.id]} />)}
+            </ul>
+          ) : shown.map((u) => {
+            const needsMeter = required.includes(u), locked = isLocked(u);
+            const noMissing = needsMeter && !hasNo(u), readMissing = (needsMeter || hasNo(u)) && !hasBaseline(u);
+            const bad = (missing, key) => missing && (tried || !!touched[key]);
+            return (
+              <div key={u.id} role="group" aria-labelledby={`ob-${u.id}`}>
+                <div className="ob-util" id={`ob-${u.id}`}><span aria-hidden="true">{UTIL_ICONS[u.id]}</span><span>{utilName(u.id)}{locked ? ` · ${t("reg.locked")}` : !needsMeter ? ` · ${t("reg.optional")}` : ""}</span></div>
+                <div className="ob-f">
+                  <label className="ob-l" htmlFor={`ob-no-${u.id}`}>{needsMeter ? t("reg.meterNo") : t("reg.meterNo.optional")}</label>
+                  <input
+                    id={`ob-no-${u.id}`} className="ob-in" type="text" autoComplete="off" readOnly={locked}
+                    data-empty={noMissing} aria-invalid={bad(noMissing, `m:${u.id}`)}
+                    value={meters[u.id] || ""}
+                    onChange={locked ? undefined : (e => { setByHand(true); setMeters(m => ({...m,[u.id]:e.target.value})); })}
+                    onBlur={() => markTouched(`m:${u.id}`)}
+                  />
+                </div>
+                <div className="ob-f">
+                  <label className="ob-l" htmlFor={`ob-read-${u.id}`}>{t("reg.reading", { example: u.ph[0] })}</label>
+                  <input
+                    id={`ob-read-${u.id}`} className="ob-in" type="text" inputMode="decimal" autoComplete="off" readOnly={locked} style={{paddingRight:56}}
+                    data-empty={readMissing} aria-invalid={bad(readMissing, `b:${u.id}`)}
+                    value={baselines[u.id] || ""}
+                    onChange={locked ? undefined : (e => { setByHand(true); setBaselines(b => ({...b,[u.id]:normDecimal(e.target.value)})); })}
+                    onBlur={() => markTouched(`b:${u.id}`)}
+                  />
+                  <span className="ob-unit" aria-hidden="true">{u.unit}</span>
+                </div>
+              </div>
+            );
+          })}
+          {/* Only while solar is offered (it is commented out of UTILS for now). */}
+          {!known && SOLAR_UTILS.length > 0 && !isSolarOnly && !allLocked && <p className="pi-note">{t("reg.solar")}</p>}
+          {!known && allLocked && <p className="pi-note">{t("reg.allLocked")}</p>}
         </div>
-      )}
-      <div style={{width:"100%",maxWidth:320,display:"flex",flexDirection:"column",gap:8,marginTop:20}}>
-        {shown.map(u => {
-          const needsMeter = required.includes(u);
-          const locked = isLocked(u);
-          const lockedInput = {width:"100%",boxSizing:"border-box",background:T.bgAlt,border:`1px solid ${T.border}`,borderRadius:6,padding:"7px 10px",fontSize:FONT.sm,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",color:T.textMid,outline:"none",marginBottom:6,cursor:"not-allowed"};
-          const editInput = (ok, key) => ({width:"100%",boxSizing:"border-box",background:T.bg,border:`1px solid ${(ok || !touched[key]) ? T.border : "rgba(220,80,60,0.7)"}`,borderRadius:6,padding:"9px 10px",fontSize:FONT.md,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",color:T.text,marginBottom:6});
-          return (
-          <div key={u.id} style={{display:"flex",alignItems:"flex-start",gap:12,background:T.card,borderRadius:6,padding:"10px 14px",border:`1px solid ${T.border}`}}>
-            <span style={{width:22,height:22,display:"flex",alignItems:"center",justifyContent:"center",color:T[u.id]||T.text,flexShrink:0,marginTop:2}}>{UTIL_ICONS[u.id]}</span>
-            <div style={{flex:1,minWidth:0}}>
-              <div style={{fontSize:FONT.xs,fontWeight:700,letterSpacing:0,color:T.textSoft,marginBottom:4}}>{utilName(u.id)} <span style={{fontWeight:400}}>({u.unit})</span>{locked ? <span style={{fontWeight:400,textTransform:"none",letterSpacing:0,color:T.eco||T.text}}> · {t("reg.locked")}</span> : (!needsMeter && <span style={{fontWeight:400,textTransform:"none",letterSpacing:0}}> · {t("reg.optional")}</span>)}</div>
-              <input
-                className="ob-in"
-                type="text"
-                readOnly={locked}
-                placeholder={needsMeter ? t("reg.meterNo") : t("reg.meterNo.optional")}
-                value={meters[u.id]}
-                onChange={locked ? undefined : (e => setMeters(m => ({...m,[u.id]:e.target.value})))}
-                onBlur={() => markTouched(`m:${u.id}`)}
-                style={locked ? lockedInput : editInput((meters[u.id]||"").trim() || !needsMeter, `m:${u.id}`)}
-              />
-              {locked ? (
-                <input type="text" readOnly value={`${baselines[u.id] || ""} ${u.unit}`} style={lockedInput} />
-              ) : (
-              <input
-                className="ob-in"
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                placeholder={t("reg.reading", { example: u.ph[0] })}
-                value={baselines[u.id]}
-                onChange={e => setBaselines(b => ({...b,[u.id]:normDecimal(e.target.value)}))}
-                onBlur={() => markTouched(`b:${u.id}`)}
-                style={editInput(hasBaseline(u), `b:${u.id}`)}
-              />
-              )}
+        <div className="pi-foot">
+          {!known && tried && !allMetersFilled && <p className="ob-err" role="alert">{t("reg.missing")}</p>}
+          {known ? (
+            <div data-restore>
+              <button ref={restoreBtn} type="button" className="intro-btn" onClick={restore} disabled={restoring} style={{marginTop:0,maxWidth:"none",...(restoring?{opacity:.6,cursor:"wait"}:{})}}>{restoring ? "…" : t("reg.restore.btn")}</button>
             </div>
-          </div>
-          );
-        })}
+          ) : (
+            <button type="button" data-register-done className="intro-btn" onClick={finish} style={{marginTop:0,maxWidth:"none"}}>{allLocked ? t("reg.done.locked") : (isSolarOnly ? t("reg.done.solar") : t("reg.done"))}</button>
+          )}
+          {known && <button type="button" data-by-hand className="ob-link" onClick={() => setByHand(true)} disabled={restoring}>{t("reg.known.self")}</button>}
+          {canRestore && !known && <div data-restore><button type="button" className="ob-link" onClick={restore} disabled={restoring}>{restoring ? "…" : t("reg.restore.btn")}</button></div>}
+          {/* The owner, 3 December: "I must be able to log in with my admin wallet, but
+              it makes me register a meter." An admin wallet doesn't need one to manage
+              the app: straight to the admin panel, nothing registered. In Dutch, like
+              the admin panel itself (the owner, 19 December). */}
+          {onAdmin && <button type="button" data-admin-skip className="ob-link" onClick={onAdmin}>Naar het adminpaneel, zonder meter</button>}
+        </div>
       </div>
-      {/* Only while solar is offered (it is commented out of UTILS for now). */}
-      {SOLAR_UTILS.length > 0 && !isSolarOnly && !allLocked && <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:16,textAlign:"center"}}>{t("reg.solar")}</div>}
-      {allLocked && <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:16,textAlign:"center"}}>{t("reg.allLocked")}</div>}
-      {!allMetersFilled && <div style={{fontSize:FONT.xs,color:Object.keys(touched).length ? (T === DARK ? COLOR.fieldErrorDark : COLOR.fieldError) : T.textSoft,marginTop:6,textAlign:"center"}}>{t("reg.missing")}</div>}
-      <button className="ob-btn" onClick={handleDone} disabled={!allMetersFilled} style={!allMetersFilled?{background:T.bgAlt,color:T.textMid,border:`1px solid ${T.border}`,cursor:"not-allowed"}:undefined}>{allLocked ? t("reg.done.locked") : (isSolarOnly ? t("reg.done.solar") : t("reg.done"))}</button>
-      {/* The owner, 3 December: "I must be able to log in with my admin wallet, but
-          it makes me register a meter." An admin wallet doesn't need one to manage
-          the app: straight to the admin panel, nothing registered. In Dutch, like
-          the admin panel itself (the owner, 19 December). */}
-      {onAdmin && (
-        <button data-admin-skip onClick={onAdmin}
-          style={{marginTop:12,width:"100%",maxWidth:320,background:"transparent",border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",fontSize:FONT.sm,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
-          🛡️ Admin: open het adminpaneel zonder meter
-        </button>
-      )}
     </div>
   );
 }
