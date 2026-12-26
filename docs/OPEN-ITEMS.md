@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-25.
+Laatst bijgewerkt: 2026-12-26.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -326,6 +326,7 @@ Een gebruiker (wallet 0x9ac7…f9e2) zag "❌ Submission failed: Failed to fetch
 - [ ] Keuze eigenaar: de code van de AI-helpdesk (staat uit) laten staan of helemaal weghalen
 - [ ] Render mailde "Blueprint sync failed" na #321 (25-12, wijziging in `server/render.yaml`). De server zelf deployde goed. De reden staat alleen in Render (Blueprints → Green Utility Log) en de eigenaar kan dat nu niet nakijken. Tot die bekend is `server/render.yaml` met rust laten: elke wijziging kan weer zo'n mail geven
 - [x] Eerst de toegang, dan pas de meter (keuze eigenaar, 25-12): het meterscherm lag over "geen toegang" heen, dus een nieuwe gebruiker typte eerst een meternummer in en hoorde daarna pas dat de wallet nog niet mee kan doen. Nu komt het toegangsscherm eerst en opent het meterscherm pas na een "ja" van de server, met "Deze wallet heeft toegang" erboven. Geen antwoord van de server: opnieuw controleren, nog niets invullen. De eisen zijn niet veranderd. Gevolg voor de cijfers: wallets zonder toegang tellen niet meer mee als "meter geregistreerd", dus dat getal groeit langzamer (#323)
+- [x] Intro (mainnet): de eisen staan nu vóór de stappen, dus vóór "Verbind je wallet", en bij die stap staat dat je meteen ziet of je mee kunt doen, 22 talen (keuze eigenaar, 26-12) (#324)
 
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)

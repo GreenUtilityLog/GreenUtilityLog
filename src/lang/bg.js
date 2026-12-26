@@ -26,7 +26,7 @@ export default {
     "intro.p2.k": "Как работи",
     "intro.p2.t": "Три стъпки",
     "intro.p2.1.t": "Свържи портфейла си",
-    "intro.p2.1.s": "VeWorld или WalletConnect.",
+    "intro.p2.1.s": "VeWorld или WalletConnect. Веднага виждаш дали можеш да участваш.",
     "intro.p2.2.t": "Изпрати показанието си",
     "intro.p2.2.s": "Снимка или автоматично чрез P1 четец.",
     "intro.p2.3.t": "Получи B3TR",

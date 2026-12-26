@@ -26,7 +26,7 @@ export default {
     "intro.p2.k": "仕組み",
     "intro.p2.t": "3つのステップ",
     "intro.p2.1.t": "ウォレットを接続",
-    "intro.p2.1.s": "VeWorld または WalletConnect。",
+    "intro.p2.1.s": "VeWorld または WalletConnect。参加できるかどうかがすぐにわかります。",
     "intro.p2.2.t": "メーターの数値を送信",
     "intro.p2.2.s": "写真で、または P1 リーダーで自動的に。",
     "intro.p2.3.t": "B3TR を受け取る",

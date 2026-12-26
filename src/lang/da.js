@@ -26,7 +26,7 @@ export default {
     "intro.p2.k": "Sådan virker det",
     "intro.p2.t": "Tre trin",
     "intro.p2.1.t": "Forbind din wallet",
-    "intro.p2.1.s": "VeWorld eller WalletConnect.",
+    "intro.p2.1.s": "VeWorld eller WalletConnect. Du ser med det samme, om du kan være med.",
     "intro.p2.2.t": "Send din måleraflæsning",
     "intro.p2.2.s": "Et foto, eller automatisk via en P1-læser.",
     "intro.p2.3.t": "Modtag B3TR",

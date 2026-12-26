@@ -26,7 +26,7 @@ export default {
     "intro.p2.k": "이용 방법",
     "intro.p2.t": "세 단계",
     "intro.p2.1.t": "지갑 연결",
-    "intro.p2.1.s": "VeWorld 또는 WalletConnect.",
+    "intro.p2.1.s": "VeWorld 또는 WalletConnect. 참여할 수 있는지 바로 알 수 있어요.",
     "intro.p2.2.t": "계량기 검침값 보내기",
     "intro.p2.2.s": "사진으로, 또는 P1 검침기로 자동으로.",
     "intro.p2.3.t": "B3TR 받기",

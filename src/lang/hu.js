@@ -26,7 +26,7 @@ export default {
     "intro.p2.k": "Így működik",
     "intro.p2.t": "Három lépés",
     "intro.p2.1.t": "Csatlakoztasd a tárcádat",
-    "intro.p2.1.s": "VeWorld vagy WalletConnect.",
+    "intro.p2.1.s": "VeWorld vagy WalletConnect. Rögtön látod, hogy részt vehetsz-e.",
     "intro.p2.2.t": "Küldd el a mérőállást",
     "intro.p2.2.s": "Egy fotó, vagy automatikusan egy P1-olvasóval.",
     "intro.p2.3.t": "Kapj B3TR-t",

@@ -26,7 +26,7 @@ export default {
     "intro.p2.k": "Jak to funguje",
     "intro.p2.t": "Tři kroky",
     "intro.p2.1.t": "Připoj svou peněženku",
-    "intro.p2.1.s": "VeWorld nebo WalletConnect.",
+    "intro.p2.1.s": "VeWorld nebo WalletConnect. Hned uvidíš, jestli se můžeš zapojit.",
     "intro.p2.2.t": "Pošli stav elektroměru",
     "intro.p2.2.s": "Fotka, nebo automaticky přes čtečku P1.",
     "intro.p2.3.t": "Získej B3TR",

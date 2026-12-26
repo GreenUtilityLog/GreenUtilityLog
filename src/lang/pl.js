@@ -26,7 +26,7 @@ export default {
     "intro.p2.k": "Jak to działa",
     "intro.p2.t": "Trzy kroki",
     "intro.p2.1.t": "Połącz portfel",
-    "intro.p2.1.s": "VeWorld lub WalletConnect.",
+    "intro.p2.1.s": "VeWorld lub WalletConnect. Od razu zobaczysz, czy możesz wziąć udział.",
     "intro.p2.2.t": "Wyślij odczyt licznika",
     "intro.p2.2.s": "Zdjęcie albo automatycznie przez czytnik P1.",
     "intro.p2.3.t": "Odbierz B3TR",

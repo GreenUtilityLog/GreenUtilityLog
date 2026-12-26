@@ -9,7 +9,8 @@ import { COLOR, DARK, FONT } from "../theme.js";
 
 export function IntroScreen({ onStart }) {
   const main = NETWORK === "mainnet";
-  const slides = ["about", "how", ...(main ? ["members"] : [])];
+  // What it takes before the steps, whose first one is the wallet (the owner, 26 December).
+  const slides = ["about", ...(main ? ["members"] : []), "how"];
   const [slide, setSlide] = useState(0);
   const trackRef = useRef(null);
   const isLast = slide === slides.length - 1;
