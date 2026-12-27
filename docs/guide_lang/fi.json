@@ -3,7 +3,7 @@
  "name": "English",
  "kicker": "Opas",
  "h1": "Ansaitse kuvaamatta mittariasi",
- "lede": "Tavallisesti kuvaat mittarisi ansaitaksesi B3TR-tokeneita. Jos kotonasi on jo jokin laite, joka osaa lukea mittarin, se voi lähettää lukeman puolestasi — eikä sinun tarvitse enää koskaan ottaa kuvaa. Aloita etsimällä oma tilanteesi alta.",
+ "lede": "Tavallisesti kuvaat mittarisi ansaitaksesi B3TR-tokeneita. Jos kotonasi on jo jokin laite, joka osaa lukea mittarin, se voi lähettää lukeman puolestasi — ja yksi kuva 30 päivän välein riittää. Aloita etsimällä oma tilanteesi alta.",
  "s_routes": "Millainen laitteisto sinulla on?",
  "s_token": "Kaikki automaattiset reitit: hae tokenisi",
  "s_a": "Reitti A — Home Assistant (mikä tahansa mittari)",

@@ -13,8 +13,9 @@
 //   node brand/animated/render.cjs sunday --q="Is your TV on stand-by right now?"
 // The Sunday banner takes its question from --q; without it, a general one.
 //
-// The numbers in the banners are examples of how a saving is paid (kWh below the
-// 8 kWh-a-day target × 0.61 B3TR), not anyone's real result.
+// The numbers in the banners are examples of how a saving is paid (1 B3TR for every
+// kWh below the 8 kWh a day of a meter's first week, server/config.js), not anyone's
+// real result. All above 5 kWh a day: at or under it another 1 B3TR a day is paid.
 
 const { chromium } = require("playwright");
 const { execFileSync } = require("node:child_process");
@@ -50,8 +51,8 @@ function meter() {
   return page(`
   <div class="panel"><div class="lbl">⚡ Today's reading</div>
     <div class="disp"><span id="d">003848.9</span><small>kWh</small></div>
-    <div class="row"><span>Used <b>4.0 kWh</b></span><span>Target <b>8.0 kWh</b></span><span>Saved <b>4.0 kWh</b></span></div>
-    <div class="sticker pop">+2.44 B3TR</div></div>
+    <div class="row"><span>Used <b>6.0 kWh</b></span><span>Target <b>8.0 kWh</b></span><span>Saved <b>2.0 kWh</b></span></div>
+    <div class="sticker pop">+2.00 B3TR</div></div>
   <div class="head">Use less electricity. Earn B3TR. 💚</div>`, `
   .panel{position:relative;width:760px;padding:30px 40px 26px;border-radius:26px;background:rgba(8,24,16,.55);border:2px solid rgba(160,220,185,.25);box-shadow:0 30px 80px rgba(0,0,0,.35)}
   .lbl{font-size:22px;font-weight:800;letter-spacing:2px;color:#a8e0bd;text-transform:uppercase}
@@ -61,7 +62,7 @@ function meter() {
   .row b{color:#a8e0bd}
   .pop{position:absolute;right:-40px;top:-30px;font-size:46px;padding:14px 26px;opacity:0;transform:rotate(-6deg);animation:pop .6s cubic-bezier(.2,1.6,.4,1) 3.6s forwards}
   .head{margin-top:34px;font-size:46px;font-weight:900;opacity:0;animation:fadeUp .7s ease 4.3s forwards}`, `
-  const el=document.getElementById('d'),a=3848.9,b=3852.9;let t0;
+  const el=document.getElementById('d'),a=3848.9,b=3854.9;let t0;
   function f(t){t0??=t;const p=Math.min(1,(t-t0)/2200);el.textContent=(a+(b-a)*(1-Math.pow(1-p,3))).toFixed(1).padStart(8,'0');if(p<1)requestAnimationFrame(f)}
   setTimeout(()=>requestAnimationFrame(f),300)`);
 }
@@ -87,16 +88,16 @@ function sprout() {
 }
 
 function week() {
-  const days = [["Mon", 9.5], ["Tue", 7.2], ["Wed", 6.1], ["Thu", 8.4], ["Fri", 5.3], ["Sat", 6.8], ["Sun", 4.9]];
+  const days = [["Mon", 9.5], ["Tue", 7.2], ["Wed", 6.1], ["Thu", 8.4], ["Fri", 5.3], ["Sat", 6.8], ["Sun", 5.1]];
   const MAX = 11, earned = [];
   const cols = days.map(([d, v], i) => {
-    const delay = 0.3 + i * 0.35, good = v < 8, b3tr = +((8 - v) * 0.61).toFixed(2);
+    const delay = 0.3 + i * 0.35, good = v < 8, b3tr = +((8 - v) * 1).toFixed(2);
     if (good) earned.push([b3tr, delay + 0.85]);
     return `<div class="col"><div class="bar ${good ? "good" : "over"}" style="height:calc(${v / MAX} * (100% - 40px));animation-delay:${delay}s">
       ${good ? `<div class="sticker chip" style="animation-delay:${delay + 0.45}s">+${b3tr.toFixed(2)}</div>` : ""}</div><div class="d">${d}</div></div>`;
   }).join("");
   return page(`
-  <div class="top"><div><div class="title">Below the line = B3TR ⚡</div><div class="subt">- - -  target: 8 kWh a day</div></div><div class="sticker sum">+<span id="s">0.00</span> B3TR</div></div>
+  <div class="top"><div><div class="title">Below the line = B3TR ⚡</div><div class="subt">- - -  your first week: 8 kWh a day, then your own target</div></div><div class="sticker sum">+<span id="s">0.00</span> B3TR</div></div>
   <div class="chart"><div class="target" style="bottom:calc(${8 / MAX} * (100% - 40px) + 40px)"></div>${cols}</div>`, `
   main{justify-content:flex-start}
   .top{width:100%;display:flex;justify-content:space-between;align-items:center;opacity:0;animation:fadeUp .6s ease .1s forwards}
@@ -117,7 +118,7 @@ function week() {
 
 // Countries: where an automatic reader works, or how to take part without one.
 const COUNTRIES = {
-  p1:      { flags: "🇳🇱 🇧🇪 🇱🇺 🇩🇰 🇸🇪 🇭🇺", head: "Your P1 meter reads itself ⚡", sub: "HomeWizard P1 + GreenUtilityLog: every kWh you save earns B3TR — no photos needed." },
+  p1:      { flags: "🇳🇱 🇧🇪 🇱🇺 🇩🇰 🇸🇪 🇭🇺", head: "Your P1 meter reads itself ⚡", sub: "HomeWizard P1 + GreenUtilityLog: every kWh you save earns B3TR. One photo every 30 days is enough." },
   dach:    { flags: "🇩🇪 🇦🇹 🇨🇭", head: "Powerfox or Tasmota reader ⚡", sub: "Your meter sends its own reading — every kWh you save earns B3TR." },
   nordics: { flags: "🇳🇴 🇸🇪 🇩🇰 🇫🇮", head: "Tibber Pulse? You're set ⚡", sub: "Connect it once — every kWh you save earns B3TR, automatically." },
   na:      { flags: "🇺🇸 🇨🇦", head: "No P1 port? One photo 📸", sub: "Photograph your kWh meter — every kWh you save earns B3TR." },
@@ -181,7 +182,7 @@ function vote() {
 const VARIANTS = {
   meter:   { html: meter, secs: 7.2, title: "Use less electricity. Earn B3TR.", desc: "Log your meter — every kWh below the daily target earns B3TR on VeChain." },
   sprout:  { html: sprout, secs: 6.2, title: "Green Utility Log", desc: "Every kWh you save grows into B3TR. A VeBetterDAO x2earn app on VeChain." },
-  week:    { html: week, secs: 7.2, title: "Below the line = B3TR", desc: "Stay under 8 kWh a day: every kWh you save earns B3TR." },
+  week:    { html: week, secs: 7.2, title: "Below the line = B3TR", desc: "8 kWh a day in your first week, then 90% of your own average. Every kWh below it earns 1 B3TR." },
   p1:      { html: () => country("p1"), secs: 6.8, ...cardText("p1") },
   dach:    { html: () => country("dach"), secs: 6.4, ...cardText("dach") },
   nordics: { html: () => country("nordics"), secs: 6.6, ...cardText("nordics") },

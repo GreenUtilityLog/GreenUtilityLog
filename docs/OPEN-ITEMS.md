@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-26.
+Laatst bijgewerkt: 2026-12-27.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -147,7 +147,7 @@ Laatst bijgewerkt: 2026-12-26.
 - [x] Fototip voor een donkere meterkast (keuze eigenaar, 6 december, optie 1): flitser of zaklamp aan, telefoon licht schuin tegen spiegeling, en eerst op de knop van de meter drukken zodat het scherm oplicht. De app gebruikt de camera van de telefoon en kan de flitser niet zelf aanzetten; een eigen camera met zaklampknop werkt alleen op Android en is daarom niet gebouwd. 20 talen (#260)
 - [x] Drie kleine dingen uit de app van de eigenaar (8 december, #263): (1) de knoppen bovenin in kleur, zoals de menubalk: licht/donker amber, hulp blauw; (2) tijdens de wachttijd na een uitbetaling zei de knop onderaan nog "Maak de meterfoto" en scrolde hij naar een fotovak dat op ⏳ stond, alsof hij niet werkte: hij is nu grijs en zegt "Volgende inzending over …", en komt vanzelf terug als de wachttijd voorbij is; (3) "laag en normaal tarief" heet in het Nederlands nu "laag- en hoogtarief" (niet "verbruik": het zijn tarieven)
 - [x] Minder ruis in de meldingen (keuze eigenaar, 8 december: "zo min mogelijk ruis"): een stand van een meter met twee telwerken geeft alleen nog een melding als de server geen van beide telwerken op de foto vond. De regels voor het telwerk dat niet op de foto staat, blijven bij elke stand gelden: alleen omhoog, en om de beurt op de foto ("register N was due" blijft een melding) (#264)
-- [ ] Groeiplan: X-posts (reeks van twee weken), contact met VeBetterDAO voor een repost/spotlight, AMA; maandelijks impactrapport; "breng een buur"-actie aankondigen zodra de eigenaar de bonus kiest; afspreken wat "actief" is voor M2 (voorstel: minstens één stand in de laatste 30 dagen)
+- [ ] Groeiplan: X-posts (reeks van twee weken; zes teksten voor 28-12 t/m 9-1 op 27-12 aan de eigenaar gegeven), contact met VeBetterDAO voor een repost/spotlight, AMA; maandelijks impactrapport; "breng een buur"-actie aankondigen zodra de eigenaar de bonus kiest; afspreken wat "actief" is voor M2 (voorstel: minstens één stand in de laatste 30 dagen)
 - [x] Toegang mainnet volgens de regel van VeBetterDAO (morbidejs, 17-11-2026): hoofdwallet van het Passport (geen gekoppelde), geen signaleringen, gestemd in de vorige ronde met een GM NFT van niveau 2+ die nog in de wallet staat, plus Passport "is persoon". Elke regel apart getest; de app toont per regel wat ontbreekt (20 talen)
 - [x] Wallets waarvan de signaleringen na KYC door de Foundation zijn teruggezet (`UserSignalsReset` op VeBetterPassport, verstuurd door `0x12A7…B259`, reden "Resetting signal counter for KYC'ed wallet"): **toegelaten, wel gemarkeerd** (keuze eigenaar, 18-11-2026; morbidejs waarschuwde dat blokkeren bekende mensen uit de community raakt). De admin ziet een markering bij de wallet en een regel in het rollenpaneel, en kan zelf blokkeren
 - [ ] Extra beloning voor X-node-houders: later (keuze eigenaar)
@@ -187,7 +187,7 @@ VeChain reageerde op 11-12 met vragen en wijzigingen; het antwoord is dezelfde d
 - [ ] Interne audit 1 (vóór de groei naar 100 gebruikers), rapport in `docs/AUDITS.md` — uitgesteld tot er meer gebruikers zijn (keuze eigenaar, 23-12)
 - [ ] Interne audit 2 (vóór de groei naar 250 gebruikers), rapport in `docs/AUDITS.md`
 - [ ] Later (na de dagregel): extra beloning als boost op de besparing, per GM NFT-niveau (keuze eigenaar, 11-12), uit de post extra beloningen
-- [ ] Voorstel op Discourse zetten zodra VeChain akkoord is; stemming rond 11 januari. De tekst is op 26-12 aan de eigenaar gegeven; vlak voor het plaatsen de cijfers verversen
+- [ ] Voorstel op Discourse zetten zodra VeChain akkoord is; stemming rond 11 januari. De tekst is op 26-12 aan de eigenaar gegeven; vlak voor het plaatsen de cijfers verversen en 0,61 vervangen door 1 B3TR per kWh (#333)
 
 ## Later, als de app loopt (ideeën uit HangnDry, november)
 - [x] Klassement met "Deze week / Altijd" (standaard deze week, vanaf maandag 00:00) en per wallet de reeks (🔥 dagen op rij met een uitbetaling), uit de chain; in 20 talen
@@ -338,6 +338,8 @@ Een gebruiker (wallet 0x9ac7…f9e2) zag "❌ Submission failed: Failed to fetch
 - [x] Bij het openen vroeg de app de server twee keer naar de wallet, de eerste keer zonder meternummer; nu één keer, mét meter (de app-test telt het na). En het beheerpaneel heeft nu dezelfde getekende iconen als de rest van de app; `server/test/no-emoji.test.js` controleert het mee. Daar ook opgelost: de knop "Pot vullen" viel op een telefoon half buiten beeld, waarschuwingen en knoppen waren in de donkere stand slecht leesbaar, en "Rol" en "Passport" stonden dubbel op de walletpagina. Admin-acties, Meldingen, Rol en Passport zijn daar nu vier regels die je openklapt, één tegelijk, en van de inzendingen staan er eerst vijf (vraag eigenaar, 26-12) (#331)
 - [x] Help: nieuwe vraag "Moet ik elke dag minder verbruiken?" (keuze eigenaar, 26-12, na vragen op X): je wordt niet met gisteren vergeleken, een dag boven de norm kost niets, en 5 kWh is geen limiet maar een extra. 22 talen; `server/test/help-target.test.js` houdt de getallen gelijk aan die van de server (#332)
 - [x] Beloning van 0,61 naar 1 B3TR per bespaarde kWh (keuze eigenaar, 26-12). Er ging ongeveer 72 B3TR per week uit, de ronde van 21-12 bracht 1.715 op. Het maximum van 4 per stand, de extra 1 per dag op of onder 5 kWh en de norm van 90% zijn gelijk gebleven; is de pot krap, dan schaalt de server vanzelf terug. Let op de eerste 7 dagen (vaste 8 kWh): wie dan 5 kWh per dag verbruikt, krijgt nu het maximum van 4 (was 2,83) (#333)
+- [x] "Nooit meer fotograferen" klopte niet: een uitlezer heeft eens per 30 dagen een foto nodig. Help en handleiding zeggen dat nu in 22 talen, en `check-langs` houdt het aantal dagen gelijk aan de server. De plaatjes voor X (week, meter, P1) rekenen met 1 B3TR per kWh en noemen de eigen norm; `brand/SUBMISSION.md` ook (#334)
+- [ ] Render mailde op 27-12: 604 van de 750 gratis uren gebruikt. Eén server die altijd aan staat gebruikt in een maand van 31 dagen 744 uur, dus het past, met weinig speling; een tweede gratis dienst in dezelfde workspace past er niet bij. Een betaald plan haalt de grens weg (keuze eigenaar); zeg het dan, want `server/render.yaml` noemt nog `plan: free`
 
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)

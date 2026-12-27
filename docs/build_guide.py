@@ -35,7 +35,7 @@ L = {}
 L["en"] = dict(
   name="English", kicker="Setup guide",
   h1="Earn without photographing your meter",
-  lede="Normally you photograph your meter to earn B3TR. If something in your home can already read the meter, it can send the reading for you — and you never photograph again. Start by finding your setup below.",
+  lede="Normally you photograph your meter to earn B3TR. If something in your home can already read the meter, it can send the reading for you — and one photo every 30 days is enough. Start by finding your setup below.",
   s_routes="Which setup do you have?",
   s_token="All automatic routes: get your token",
   s_a="Route A — Home Assistant (any meter)",
@@ -122,7 +122,7 @@ L["en"] = dict(
 L["nl"] = dict(
   name="Nederlands", kicker="Handleiding",
   h1="Verdien zonder je meter te fotograferen",
-  lede="Normaal fotografeer je je meter om B3TR te verdienen. Kan er thuis al iets je meter uitlezen, dan stuurt dát de stand door — en hoef jij nooit meer te fotograferen. Zoek hieronder je situatie op.",
+  lede="Normaal fotografeer je je meter om B3TR te verdienen. Kan er thuis al iets je meter uitlezen, dan stuurt dát de stand door — en is één foto per 30 dagen genoeg. Zoek hieronder je situatie op.",
   s_routes="Welke situatie heb jij?",
   s_token="Alle automatische routes: haal je token op",
   s_a="Route A — Home Assistant (elke meter)",
@@ -209,7 +209,7 @@ L["nl"] = dict(
 L["de"] = dict(
   name="Deutsch", kicker="Anleitung",
   h1="Verdienen, ohne den Zähler zu fotografieren",
-  lede="Normalerweise fotografierst du deinen Zähler, um B3TR zu verdienen. Kann bei dir zu Hause schon etwas den Zähler auslesen, sendet das den Stand für dich — und du fotografierst nie wieder. Such unten deine Situation.",
+  lede="Normalerweise fotografierst du deinen Zähler, um B3TR zu verdienen. Kann bei dir zu Hause schon etwas den Zähler auslesen, sendet das den Stand für dich — und ein Foto alle 30 Tage reicht. Such unten deine Situation.",
   s_routes="Welche Situation hast du?",
   s_token="Alle automatischen Routen: Token holen",
   s_a="Route A — Home Assistant (jeder Zähler)",
@@ -296,7 +296,7 @@ L["de"] = dict(
 L["fr"] = dict(
   name="Français", kicker="Guide",
   h1="Gagnez sans photographier votre compteur",
-  lede="Normalement vous photographiez votre compteur pour gagner des B3TR. Si quelque chose chez vous sait déjà lire le compteur, il peut envoyer le relevé à votre place — et vous ne photographiez plus jamais. Trouvez votre cas ci-dessous.",
+  lede="Normalement vous photographiez votre compteur pour gagner des B3TR. Si quelque chose chez vous sait déjà lire le compteur, il peut envoyer le relevé à votre place — et une photo tous les 30 jours suffit. Trouvez votre cas ci-dessous.",
   s_routes="Quelle est votre situation ?",
   s_token="Toutes les routes automatiques : récupérez votre jeton",
   s_a="Route A — Home Assistant (tout compteur)",
@@ -383,7 +383,7 @@ L["fr"] = dict(
 L["es"] = dict(
   name="Español", kicker="Guía",
   h1="Gana sin fotografiar tu contador",
-  lede="Normalmente fotografías tu contador para ganar B3TR. Si algo en tu casa ya sabe leer el contador, puede enviar la lectura por ti — y no vuelves a fotografiar. Busca tu caso abajo.",
+  lede="Normalmente fotografías tu contador para ganar B3TR. Si algo en tu casa ya sabe leer el contador, puede enviar la lectura por ti — y basta una foto cada 30 días. Busca tu caso abajo.",
   s_routes="¿Cuál es tu caso?",
   s_token="Todas las rutas automáticas: consigue tu token",
   s_a="Ruta A — Home Assistant (cualquier contador)",

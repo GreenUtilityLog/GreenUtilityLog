@@ -3,7 +3,7 @@
  "name": "English",
  "kicker": "Vejledning",
  "h1": "Tjen B3TR uden at tage billeder af din måler",
- "lede": "Normalt tager du et billede af din måler for at tjene B3TR. Hvis noget i dit hjem allerede kan aflæse måleren, kan det sende målerstanden for dig — og så skal du aldrig tage billeder igen. Start med at finde din opsætning nedenfor.",
+ "lede": "Normalt tager du et billede af din måler for at tjene B3TR. Hvis noget i dit hjem allerede kan aflæse måleren, kan det sende målerstanden for dig — og så er ét billede hver 30. dag nok. Start med at finde din opsætning nedenfor.",
  "s_routes": "Hvilken opsætning har du?",
  "s_token": "Alle automatiske veje: hent dit token",
  "s_a": "Vej A — Home Assistant (alle målere)",
