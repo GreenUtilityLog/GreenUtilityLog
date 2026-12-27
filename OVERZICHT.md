@@ -5,7 +5,7 @@ Beide deployen automatisch vanaf branch **`main`**.
 
 ## 🌐 Frontend (de app)
 - **Live:** https://greenutilitylog.github.io/GreenUtilityLog/
-- **Testkopie:** https://greenutilitylog.github.io/GreenUtilityLog/testnet/ (oranje strook "TESTNET"; altijd testnet)
+- **Netwerk:** VeChain mainnet, sinds 28 november 2026. Er is geen testversie meer; het oude adres `/testnet/` stuurt door naar de app
 - **Host:** GitHub Pages — auto-deploy via `.github/workflows/deploy.yml` bij elke commit op `main`
 - **Belangrijkste code:**
   - `src/App.jsx` — de kern van de app (toestand, reward-flow, thema's)
@@ -26,15 +26,17 @@ Beide deployen automatisch vanaf branch **`main`**.
 ## 🔐 Geheimen & instellingen (Render → Environment)
 | Variabele | Waarde |
 |-----------|--------|
-| `DISTRIBUTOR_MNEMONIC` | 12 woorden van wallet 3 |
+| `DISTRIBUTOR_PRIVATE_KEY` of `DISTRIBUTOR_MNEMONIC` | sleutel van de server-wallet; staat alleen in Render, nooit in git of een chat |
 | `DISTRIBUTOR_ADDRESS` | `0x1390b2cac3b73419bbac32342e9b9ff22df0d7c2` |
-| `NETWORK` | `testnet` |
+| `NETWORK` | `mainnet` |
 | `ALLOWED_ORIGIN` | CORS-origin van de app |
 | `DELEGATION_URL` | *(optioneel)* fee-delegation sponsor-URL |
 
+Alle instellingen: `docs/MAINNET.md` (stap 5b) en `server/env.example`.
+
 ## 🦊 Wallet & rol
 - **VeWorld** → wallet 3 → account `0x1390…d7c2` = de **distributor**
-- **VeBetterDAO-beheer:** https://staging.testnet.governance.vebetterdao.org
+- **VeBetterDAO-beheer:** https://governance.vebetterdao.org
   - Daar staat `0x1390` als **Beloningsverdeler** + de beloningspot (B3TR)
 
 ## 🔁 Hoe een beloning loopt
@@ -45,4 +47,4 @@ Beide deployen automatisch vanaf branch **`main`**.
 
 ## ✅ Snelle checks
 - Backend leeft + juiste distributor? → open de health-check, kijk naar `distributor` (= `0x1390…`)
-- App werkt? → open de live-app, verbind VeWorld (op **Testnet**)
+- App werkt? → open de live-app, verbind VeWorld (op **Mainnet**)

@@ -1,20 +1,33 @@
 // The owner's admin screen, split out of App.jsx and loaded on demand (React.lazy).
 // Dutch only (the owner asked for it): it is for the app's owner, not for users.
-import { useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 import { REWARD_API, NETWORK } from "./network.js";
 import { flagNl } from "./adminFlags.js";
 import { fetchOnChainLeaderboard, fetchWalletHistory, fetchPoolBalance, fetchDiagnostics } from "./leaderboard.js";
 import { ACTIVE_NODE, CONTRACTS, VEBETTER_APP_ID, NETWORK_LABEL, EXPLORER, OVERLAY_INSET, UTIL_ICONS, getColorBg, fetchT, useDialog } from "./App.jsx";
 import { fmtDay, normDecimal, shortAddr } from "./lib/format.js";
 import { UTILS } from "./lib/rules.js";
-import { Icon } from "./screens/ui.jsx";
-import { COLOR, DARK, FONT } from "./theme.js";
+import { Icon, IconTile } from "./screens/ui.jsx";
+import { COLOR, DARK, FONT, TINTS, TINTS_DARK } from "./theme.js";
 
 // A reading typed in: an empty field is not 0 (Number("") is 0, and "Set" with an
 // emptied field used to set a meter's starting point to 0).
 // Utility names in Dutch: UTILS (App.jsx) labels them in English, and rows carry the id.
-// The app's own line icon in a line of text (ICONS in App.jsx), in the text's colour.
-const Em = ({ n, size = 14, color }) => <span style={{ display: "inline-block", verticalAlign: "-0.18em" }}><Icon name={n} size={size} color={color} /></span>;
+// Each icon keeps one colour through the whole panel, from the app's own tints: drawn in
+// the text's colour the panel had turned black on beige (the owner, 27 December).
+const ICON_TINT = {
+  ban: "orange", trash: "orange", flag: "amber", bolt: "amber", edit: "amber", coin: "green", check: "green", leaf: "green",
+  camera: "blue", phone: "blue", info: "blue", search: "blue", refresh: "blue", drop: "blue", chart: "teal", receipt: "teal", clock: "teal", plus: "teal",
+  users: "purple", user: "purple", invite: "purple", mail: "purple", shield: "green", lock: "amber", sliders: "purple",
+};
+const Theme = createContext(null);
+// The app's line icon in a line of text. An icon without a tint (a warning), or one on a
+// filled button (color="currentColor"), takes the text's colour.
+const Em = ({ n, size = 14, color }) => {
+  const dark = useContext(Theme) === DARK, tint = ICON_TINT[n];
+  return <span data-em={n} style={{ display: "inline-block", verticalAlign: "-0.18em" }}><Icon name={n} size={size} color={color || (tint ? (dark ? TINTS_DARK : TINTS)[tint][0] : undefined)} /></span>;
+};
+const Tile = ({ n, size = 32 }) => <IconTile name={n} tint={ICON_TINT[n] || "grey"} T={useContext(Theme)} size={size} />;
 // The warning colour: the light screen's brown was hard to read on the dark one.
 const warnOf = (T) => (T === DARK ? T.electric : COLOR.warn);
 const UTIL_NL = { electric: "Elektriciteit", gas: "Gas", water: "Water", solar: "Zonne-energie" };
@@ -364,7 +377,7 @@ function PassportPanel({ T, address, onAdminApi, onAssignSignaler, onToast }) {
               maxLength={256}
               style={{ flex: 1, minWidth: 160, boxSizing: "border-box", background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: "8px 10px", fontSize: FONT.xs, color: T.text, outline: "none" }}
             />
-            <button disabled={busy} onClick={doSignal} style={btn(COLOR.danger, COLOR.white, busy)}>{busy ? "…" : <><Em n="flag" /> Signaleer als bot</>}</button>
+            <button disabled={busy} onClick={doSignal} style={btn(COLOR.danger, COLOR.white, busy)}>{busy ? "…" : <><Em n="flag" color="currentColor" /> Signaleer als bot</>}</button>
           </div>
           <div style={{ fontSize:FONT.xs, color: T.textSoft, marginTop: 8, lineHeight: 1.6 }}>
             Geldt voor het hele ecosysteem en is van onze kant definitief — alleen VeBetterDAO kan de signalen van een wallet resetten. Wil je iemand alleen hier laten stoppen met claimen? Gebruik dan <b>Wallet blokkeren</b> bij Admin-acties.
@@ -398,7 +411,7 @@ function WalletTools({ T, tools }) {
         <div key={id} style={i ? { borderTop: `1px solid ${T.border}` } : undefined}>
           <button data-wallet-tool={id} aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}
             style={{ width: "100%", minHeight: 48, display: "flex", alignItems: "center", gap: 10, background: "transparent", border: "none", padding: "10px 14px", font: "inherit", fontSize: FONT.sm, fontWeight: 700, color: T.text, textAlign: "left", cursor: "pointer" }}>
-            <Icon name={icon} size={18} /><span style={{ flex: 1 }}>{label}</span><span style={{ color: T.textSoft, fontSize: FONT.xs }}>{open === id ? "▲" : "▼"}</span>
+            <Tile n={icon} /><span style={{ flex: 1 }}>{label}</span><span style={{ color: T.textSoft, fontSize: FONT.xs }}>{open === id ? "▲" : "▼"}</span>
           </button>
           {open === id && <div style={{ padding: "12px 14px 14px", background: T.bgAlt, borderTop: `1px solid ${T.border}` }}>{body}</div>}
         </div>
@@ -435,7 +448,7 @@ function WalletAdminActions({ T, address, meters, onAdminApi, onAdminRead = onAd
   return (
     <div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button disabled={busy === "ban"} onClick={() => run("ban", () => onAdminApi("/admin/ban", { targetWallet: address, ban: true }), () => "🚫 Wallet geblokkeerd — hij kan niet meer claimen")} style={btn(COLOR.danger, COLOR.white, busy === "ban")}>{busy === "ban" ? "…" : <><Em n="ban" /> Wallet blokkeren</>}</button>
+        <button disabled={busy === "ban"} onClick={() => run("ban", () => onAdminApi("/admin/ban", { targetWallet: address, ban: true }), () => "🚫 Wallet geblokkeerd — hij kan niet meer claimen")} style={btn(COLOR.danger, COLOR.white, busy === "ban")}>{busy === "ban" ? "…" : <><Em n="ban" color="currentColor" /> Wallet blokkeren</>}</button>
         <button disabled={busy === "unban"} onClick={() => run("unban", () => onAdminApi("/admin/ban", { targetWallet: address, ban: false }), () => "✅ Wallet gedeblokkeerd")} style={btn("transparent", T.textMid, busy === "unban")}>{busy === "unban" ? "…" : "Deblokkeren"}</button>
         <button disabled={busy === "cd"} onClick={() => run("cd", () => onAdminApi("/admin/reset-cooldown", { targetWallet: address, utility: "electric" }), () => "✅ Wachttijd gereset")} style={btn("transparent", T.textMid, busy === "cd")}>{busy === "cd" ? "…" : <><Em n="clock" /> Wachttijd resetten</>}</button>
         {/* Reset wallet (the owner, 6 December): the server forgets its meters,
@@ -544,7 +557,7 @@ function SubmissionRow({ r, T, onAdminApi, onAdminRead = onAdminApi, onToast, ar
   return (
     <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,marginBottom:6,overflow:"hidden"}}>
       <div style={{display:"flex",alignItems:"center",gap:10,padding:"10px 12px"}}>
-        <span style={{fontSize:FONT.md}}><Em n={isEco ? "leaf" : "bolt"} size={18} /></span>
+        <Tile n={isEco ? "leaf" : "bolt"} />
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:FONT.xs,fontWeight:700,color:T.text}}>
             {isEco ? "Ecobonus" : "Meterstand"}
@@ -812,7 +825,7 @@ function FunnelSummary({ T, rows, active = null, onPick = null, activity = null,
   const cell = (icon, count, label, id) => (
     <button key={id} data-funnel={id} aria-pressed={active === id} onClick={() => onPick?.(id)} disabled={!onPick}
       style={{textAlign:"center",padding:"6px 2px",background:active === id ? (T.green5 || T.bgAlt) : "transparent",border:active === id ? `1px solid ${T.green4 || T.border}` : "1px solid transparent",borderRadius:8,cursor:onPick ? "pointer" : "default",color:"inherit",font:"inherit"}}>
-      <div style={{fontSize:FONT.md,fontWeight:700,color:T.text}}><Em n={icon} size={16} /> {count}</div>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,marginBottom:4,fontSize:FONT.md,fontWeight:700,color:T.text}}><Tile n={icon} size={28} /> {count}</div>
       <div style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.3}}>{label}</div>
     </button>
   );
@@ -849,7 +862,11 @@ function FunnelSummary({ T, rows, active = null, onPick = null, activity = null,
 // The last section (Setup & diagnostics, with the team share) sat under Android's
 // button bar, which an edge-to-edge in-app browser draws over the page (the owner's
 // screenshot, 14 December): room at the end, plus the phone's own bar where it says.
-export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDisableRewardsPool, onSetDistributionPaused, onSetTeamShare, onSetTeamWallet, onAssignSignaler, onClaimB3TR, onAdminApi, onAdminRead, onAdminSignOut, onToast }) {
+export default function AdminScreen(props) {
+  return <Theme.Provider value={props.T}><AdminPanel {...props} /></Theme.Provider>;
+}
+
+function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDisableRewardsPool, onSetDistributionPaused, onSetTeamShare, onSetTeamWallet, onAssignSignaler, onClaimB3TR, onAdminApi, onAdminRead, onAdminSignOut, onToast }) {
   const dlg = useDialog(onClose, "Admin");
   // The read-only lists go through the admin session (sign once, App.jsx adminRead);
   // without it, through a signature each time as before.
@@ -1037,6 +1054,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 18px",borderBottom:`1px solid ${T.border}`}}>
       <div style={{display:"flex",alignItems:"center",gap:10}}>
         {onBack && <button onClick={onBack} style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"6px 10px",fontSize:FONT.xs,fontWeight:700,color:T.textMid,cursor:"pointer"}}>←</button>}
+        <Tile n="shield" />
         <div>
           <div style={{fontSize:FONT.sm,fontWeight:800,color:T.text}}>{title}</div>
           <div style={{fontSize:FONT.xs,fontWeight:700,textTransform:"uppercase",letterSpacing:".8px",color:T.textSoft,marginTop:2}}>{sub}</div>
@@ -1061,7 +1079,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
     })();
     return (
       <div {...dlg} style={{position:"fixed",inset:OVERLAY_INSET,background:T.bg,zIndex:320,display:"flex",flexDirection:"column"}}>
-        {headerBar(<><Em n="shield" /> Walletdetails</>, `On-chain · ${NETWORK_LABEL}`, () => setSelected(null))}
+        {headerBar("Walletdetails", `On-chain · ${NETWORK_LABEL}`, () => setSelected(null))}
         <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"14px 14px calc(64px + var(--gul-safe-bottom, 0px))"}}>
           <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",marginBottom:14}}>
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}>
@@ -1121,7 +1139,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
           {detail.status === "live" && meters.length === 0 && <div style={{color:T.textSoft,fontSize:FONT.xs,padding:"6px 2px"}}>Geen meters on-chain gevonden voor deze wallet.</div>}
           {meters.map((m, i) => (
             <div key={i} style={{display:"flex",alignItems:"center",gap:10,background:getColorBg(m.utility,T),border:`1px solid ${T[m.utility+"Border"]||T.border}`,borderRadius:6,padding:"9px 12px",marginBottom:6}}>
-              <span style={{fontSize:FONT.md}}>{UTIL_ICONS[m.utility]}</span>
+              <span style={{fontSize:FONT.md,color:T[m.utility]||T.electric}}>{UTIL_ICONS[m.utility]}</span>
               <div style={{flex:1}}>
                 <div style={{fontSize:FONT.xs,fontWeight:700,fontFamily:"'SF Mono',Menlo,'Courier New',monospace",color:T.text}}>{m.meterNo}</div>
                 <div style={{fontSize:FONT.xs,color:T.textSoft,textTransform:"capitalize"}}>{utilName(m.utility)} · {m.count} stand{m.count!==1?"en":""} · laatste {m.last}</div>
@@ -1150,7 +1168,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
             return (
               <div>
                 <div style={{fontSize:FONT.xs,color:T.textSoft,marginBottom:8}}>Nog geen inzendingen — zo gaan ze eruitzien (voorbeeld):</div>
-                {ghost(<Em n="bolt" size={18} />, "Meterstand", "3775 → 3781 · 6.0 kWh verbruikt", "+1.22")}
+                {ghost(<Tile n="bolt" />, "Meterstand", "3775 → 3781 · 6.0 kWh verbruikt", "+1.22")}
               </div>
             );
           })()}
@@ -1189,7 +1207,7 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
   // ── Participant list + search ──────────────────────────────────────────────
   return (
     <div {...dlg} style={{position:"fixed",inset:OVERLAY_INSET,background:T.bg,zIndex:320,display:"flex",flexDirection:"column"}}>
-      {headerBar(<><Em n="shield" /> Admin</>, NETWORK_LABEL, null)}
+      {headerBar("Admin", NETWORK_LABEL, null)}
       <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"14px 14px calc(64px + var(--gul-safe-bottom, 0px))"}}>
         <HealthLine T={T} diag={diag} onOpen={() => { setSettingsOpen(true); setOpsOpen(true); setTimeout(() => document.querySelector("[data-admin-settings]")?.scrollIntoView({ block: "start", behavior: "smooth" }), 50); }} />
         {/* On top, so it is the first thing the admin sees (the owner, 2 December:
@@ -1315,14 +1333,14 @@ export default function AdminScreen({ onClose, T, wallet, onFundPool, onMoveToRe
         <div data-admin-settings style={{marginTop:18}}>
           <button onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} data-settings-toggle
             style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",marginBottom:12,cursor:"pointer",color:T.text}}>
-            <span style={{fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}><Em n="sliders" /> Instellingen &amp; controles</span>
+            <span style={{display:"flex",alignItems:"center",gap:10,textAlign:"left",fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}><Tile n="sliders" /> Instellingen &amp; controles</span>
             <span style={{color:T.textSoft,fontSize:FONT.sm}}>{settingsOpen ? "▲ verbergen" : "▼ tonen"}</span>
           </button>
           {settingsOpen && (<>
         <AccessModePanel T={T} onAdminApi={onAdminApi} onToast={onToast} />
 
         <button onClick={() => setOpsOpen(o => !o)} style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"11px 14px",marginBottom:12,cursor:"pointer",color:T.text}}>
-          <span style={{fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}><Em n="sliders" /> Installatie &amp; diagnose</span>
+          <span style={{display:"flex",alignItems:"center",gap:10,textAlign:"left",fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}><Tile n="chart" /> Installatie &amp; diagnose</span>
           <span style={{color:T.textSoft,fontSize:FONT.sm}}>{opsOpen ? "▲ verbergen" : "▼ tonen"}</span>
         </button>
         {opsOpen && (<>
