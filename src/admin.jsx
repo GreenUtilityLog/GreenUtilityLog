@@ -1,6 +1,6 @@
 // The owner's admin screen, split out of App.jsx and loaded on demand (React.lazy).
 // Dutch only (the owner asked for it): it is for the app's owner, not for users.
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useRef } from "react";
 import { REWARD_API, NETWORK } from "./network.js";
 import { flagNl } from "./adminFlags.js";
 import { fetchOnChainLeaderboard, fetchWalletHistory, fetchPoolBalance, fetchDiagnostics } from "./leaderboard.js";
@@ -156,7 +156,7 @@ function AccessModePanel({ T, onAdminApi, onToast }) {
         {opt("everyone", "Iedereen", "Elke wallet kan de app gebruiken en verdienen.")}
       </div>
       <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:8,lineHeight:1.5}}>
-        {mode ? "Admins komen er altijd in. Iemand een rol geven: tik op de wallet in de lijst → Walletdetails openen → Rol." : "Kon de huidige instelling niet lezen — kiezen werkt nog steeds."}
+        {mode ? "Admins komen er altijd in. Iemand een rol geven: tik op de wallet in de lijst → Details → Rol." : "Kon de huidige instelling niet lezen — kiezen werkt nog steeds."}
       </div>
     </div>
   );
@@ -289,6 +289,18 @@ const SIGNAL_REASONS = [
   ["Meer wallets", "Several wallets used by one person"],
 ];
 
+// The server's own words about a signal or a block, in Dutch.
+function adminNl(e, fallback) {
+  const m = String(e?.message || fallback);
+  if (e?.why === "later") return "geen antwoord van de server. Het kan toch gelukt zijn: kijk over een minuut bij deze wallet voor je het opnieuw doet";
+  if (/still being sent/.test(m)) return "het vorige signaal is nog onderweg. Kijk over tien minuten bij deze wallet";
+  if (/already signalled/.test(m)) return "deze app heeft deze wallet al gesignaleerd";
+  if (/^refusing to (signal|ban) an admin/.test(m)) return "een adminwallet kun je niet signaleren of blokkeren";
+  if (/^signal reverted/.test(m)) return "het signaal is op de blockchain mislukt; er is niets vastgelegd";
+  const revert = m.match(/^signal would revert: (.*)$/);
+  return revert ? `het contract weigert dit signaal: ${revert[1]}` : m;
+}
+
 // Signal one wallet as a bot: pick a reason, confirm, sign once. `signaling` comes with
 // the signals (/admin/signals) and says whether the server may do it yet.
 function SignalForm({ T, address, already = false, signaling = null, onAdminApi, onAssignSignaler, onSignalled, onToast }) {
@@ -313,14 +325,18 @@ function SignalForm({ T, address, already = false, signaling = null, onAdminApi,
 
   const text = reason.trim(), ready = text.length >= 3 && !busy;
   const send = async () => {
-    if (!window.confirm(`${address} als bot signaleren?\n\nReden: ${text}\n\nDit geldt voor alle VeBetter-apps, is voor iedereen te zien en kun je zelf niet terugdraaien. Alleen hier laten stoppen? Gebruik dan Blokkeren.`)) return;
+    if (!window.confirm(`${address} ${already ? "NOG EEN KEER" : "als bot"} signaleren?\n\nReden: ${text}\n\nDit geldt voor alle VeBetter-apps, is voor iedereen te zien en kun je zelf niet terugdraaien. Alleen hier laten stoppen? Gebruik dan Blokkeren.`)) return;
     setBusy(true);
     try {
-      const d = await onAdminApi("/admin/signal", { targetWallet: address, reason: text });
-      onToast?.(`🚩 Gesignaleerd — tx ${String(d.txid || "").slice(0, 10)}…`);
+      const d = await onAdminApi("/admin/signal", { targetWallet: address, reason: text, ...(already ? { again: true } : {}) }, { ms: 120000 });
+      onToast?.(d.already ? "🚩 Deze wallet was net al gesignaleerd; er is geen tweede signaal verstuurd" : `🚩 Gesignaleerd — tx ${String(d.txid || "").slice(0, 10)}…`);
       setReason("");
       await onSignalled?.();
-    } catch (e) { onToast?.(`❌ ${e?.message || "signaleren mislukt"}`); }
+    } catch (e) {
+      onToast?.(`❌ ${adminNl(e, "signaleren mislukt")}`);
+      // It may have gone out, or been there already: show what the chain says now.
+      onSignalled?.();
+    }
     finally { setBusy(false); }
   };
   return (
@@ -351,12 +367,12 @@ function SignalForm({ T, address, already = false, signaling = null, onAdminApi,
 // Signalling is the other half and is a genuine accusation — it costs the wallet
 // standing across every VeBetter app, not just this one. Blocking someone locally
 // is /admin/ban; this is not that, and the UI says so.
-function PassportPanel({ T, address, signals = null, signaling = null, onSignalled, onAdminApi, onAssignSignaler, onToast }) {
+function PassportPanel({ T, address, self = false, signals = null, signaling = null, onSignalled, onAdminApi, onAssignSignaler, onToast }) {
   return (
     <div>
       {signals && <div style={{ fontSize: FONT.xs, color: warnOf(T), lineHeight: 1.6, marginBottom: 10 }}><SignalList T={T} signal={signals} /></div>}
-      <SignalForm T={T} address={address} already={!!signals?.by?.some((x) => x.own)} signaling={signaling} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onSignalled={onSignalled} onToast={onToast} />
-      <div style={{ borderTop: `1px solid ${T.border}`, marginTop: 14, paddingTop: 12 }}><PassportVerdict T={T} address={address} onAdminApi={onAdminApi} /></div>
+      {!self && <SignalForm T={T} address={address} already={!!signals?.by?.some((x) => x.own)} signaling={signaling} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onSignalled={onSignalled} onToast={onToast} />}
+      <div style={self ? undefined : { borderTop: `1px solid ${T.border}`, marginTop: 14, paddingTop: 12 }}><PassportVerdict T={T} address={address} onAdminApi={onAdminApi} /></div>
     </div>
   );
 }
@@ -754,7 +770,7 @@ function WalletDropdown({ T, r, flags = [], signals = null, signaling = null, se
       await onAdminApi("/admin/ban", { targetWallet: r.addr, ban });
       onToast?.(ban ? "🚫 Wallet geblokkeerd — hij kan niet meer claimen" : "✅ Wallet gedeblokkeerd");
       await onBanned?.();
-    } catch (e) { onToast?.(`❌ ${e?.message || "actie mislukt"}`); }
+    } catch (e) { onToast?.(`❌ ${adminNl(e, "actie mislukt")}`); }
     finally { setBanning(false); }
   };
   const p = r.progress || {};
@@ -1064,13 +1080,18 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
   // Every wallet's signals in one go, without a signature (the admin session reads them).
   const [signals, setSignals] = useState(null);
   const signalsOf = (addr) => signals?.by?.[String(addr).toLowerCase()] || null;
+  const signalsAsk = useRef(0); // only the newest answer counts
   const loadSignals = async (fresh = false) => {
     if (!onAdminRead) return;
+    const ask = ++signalsAsk.current;
     setSignals((x) => ({ ...(x || {}), status: "loading" }));
     try {
       const d = await onAdminRead("/admin/signals", { fresh }, { sign: false });
-      setSignals({ status: "live", by: d.signals || {}, checked: d.checked || 0, unread: d.unread || 0, signaling: d.signaling || null });
-    } catch (e) { setSignals({ status: "error", error: e?.message || "verzoek mislukt" }); }
+      if (ask === signalsAsk.current) setSignals({ status: "live", by: d.signals || {}, checked: d.checked || 0, unread: d.unread || 0, signaling: d.signaling || null });
+    } catch (e) {
+      // What was read before stays on the rows; the line on top says it's not fresh.
+      if (ask === signalsAsk.current) setSignals((x) => ({ ...(x || {}), status: "error", error: e?.message || "verzoek mislukt" }));
+    }
   };
   const loadWallets = async ({ sign = false } = {}) => {
     if (!readApi) return;
@@ -1306,7 +1327,7 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
                   ["actions", "sliders", "Admin-acties", <WalletAdminActions T={T} address={selected} meters={meters} onAdminApi={onAdminApi} onAdminRead={readApi} onToast={onToast} />],
                   ["flags", "flag", `Meldingen${flagsOf(selected).length ? ` (${flagsOf(selected).length})` : ""}`, <FlaggedPanel T={T} address={selected} readApi={readApi} auto={!!onAdminRead} />],
                   ["role", "user", "Rol", <AccessPassPanel T={T} address={selected} onAdminApi={onAdminApi} onAdminRead={readApi} auto={!!onAdminRead} onToast={onToast} />],
-                  ["passport", "shield", `Signaleren & Passport${signalsOf(selected) ? ` (${signalsOf(selected).n}× gesignaleerd)` : ""}`, <PassportPanel T={T} address={selected} signals={signalsOf(selected)} signaling={signals?.signaling} onSignalled={() => loadSignals(true)} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onToast={onToast} />],
+                  ["passport", "shield", `Signaleren & Passport${signalsOf(selected) ? ` (${signalsOf(selected).n}× gesignaleerd)` : ""}`, <PassportPanel T={T} address={selected} self={!!wallet && selected.toLowerCase() === String(wallet).toLowerCase()} signals={signalsOf(selected)} signaling={signals?.signaling} onSignalled={() => loadSignals(true)} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onToast={onToast} />],
                 ]} />
               </>
             : (
@@ -1331,7 +1352,7 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
           {loadingWallets ? "Laden…" : knownWallets ? <><Em n="refresh" /> Alle wallets vernieuwen</> : needsSignIn ? <><Em n="lock" /> Eén keer tekenen — daarna laden alle wallets vanzelf (30 dagen)</> : <><Em n="users" /> Alle wallets tonen (ook zonder beloningen)</>}
         </button>
         {onAdminSignOut && knownWallets && (
-          <button title="Stopt de admin-sessie op deze telefoon (de lijsten laden dan pas weer na één handtekening). Je wallet blijft verbonden." onClick={async () => { await onAdminSignOut(); setKnownWallets(null); setSignals(null); setNeedsSignIn(true); onToast?.("Afgemeld bij de adminlijsten op deze telefoon"); }}
+          <button title="Stopt de admin-sessie op deze telefoon (de lijsten laden dan pas weer na één handtekening). Je wallet blijft verbonden." onClick={async () => { await onAdminSignOut(); signalsAsk.current++; setKnownWallets(null); setSignals(null); setNeedsSignIn(true); onToast?.("Afgemeld bij de adminlijsten op deze telefoon"); }}
             style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:FONT.xs,fontWeight:700,color:T.textMid,cursor:"pointer",whiteSpace:"nowrap"}}>Afmelden</button>
         )}
       </div>

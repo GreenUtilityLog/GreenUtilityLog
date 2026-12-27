@@ -287,6 +287,12 @@ export function adminRoutes(app, {
   // local block — /admin/ban is the local one. Requires SIGNALER_ROLE, which the app
   // admin grants from the admin panel (passport.js); without it the simulation fails and we return the
   // contract's own reason rather than spending gas.
+  //
+  // A signal can't be taken back, so never two by accident: while one is under way, and
+  // for as long as its transaction could still land, a second try gets the first one's
+  // answer; after that the chain says this app already did, unless `again` is asked for.
+  const SIGNAL_HOLD_MS = 10 * 60 * 1000;
+  const signalsSent = new Map(); // wallet → { at, txid }
   app.post("/admin/signal", async (req, res) => {
     const a = await verifyAdmin(req, "/admin/signal");
     if (!a.ok) return res.status(a.code).json({ error: a.error });
@@ -297,11 +303,24 @@ export function adminRoutes(app, {
     }
     const reason = String(req.body.reason || "").trim();
     if (reason.length < 3) return res.status(400).json({ error: "a reason is required" });
+    const key = target.toLowerCase();
+    for (const [w, s] of signalsSent) if (Date.now() - s.at > SIGNAL_HOLD_MS) signalsSent.delete(w);
+    const last = signalsSent.get(key);
+    if (last?.txid) return res.json({ ok: true, already: true, txid: last.txid, targetWallet: key });
+    if (last) return res.status(409).json({ error: "a signal for this wallet is still being sent" });
+    signalsSent.set(key, { at: Date.now(), txid: null });
     try {
+      if (req.body.again !== true && (await passportFor([key]))[key]?.appSignals > 0) {
+        signalsSent.delete(key);
+        return res.status(409).json({ error: "this app already signalled this wallet" });
+      }
       const txid = await signalUser(target, reason);
+      signalsSent.set(key, { at: Date.now(), txid });
       console.log(`[admin] signalled ${shortAddr(target)} by ${shortAddr(a.addr)}`);
       res.json({ ok: true, txid, targetWallet: target.toLowerCase() });
     } catch (e) {
+      // Signed but not seen at the node: it may still land, so the hold stays.
+      if (!e?.txid) signalsSent.delete(key);
       const msg = scrub(e?.message || String(e));
       console.error("[/admin/signal]", msg);
       // The revert reason is the whole diagnostic here ("not authorised to signal"),
