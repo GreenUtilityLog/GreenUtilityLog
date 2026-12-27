@@ -47,7 +47,7 @@ Use less electricity, earn B3TR.
 **Short description**
 ```
 Green Utility Log rewards households for using less electricity. Snap your meter
-or connect a smart reader; every kWh you stay below the daily target of 8 kWh
+or connect a smart reader; every kWh you stay below your own target
 earns B3TR on VeChain.
 ```
 
@@ -57,7 +57,8 @@ Green Utility Log rewards people for actually saving electricity, not for
 logging it. Users photograph their electricity meter, or send the reading
 automatically from a P1 reader, Home Assistant, Powerfox or Tibber. The server
 checks each reading (photo checks, meter ownership, plausible usage) and pays
-B3TR for every kWh used below a target of 8 kWh a day. A reading without savings
+1 B3TR for every kWh below the household's own target: 90% of its average over
+the last 30 days (8 kWh a day in the first week). A reading without savings
 is recorded but not rewarded.
 
 Rewards come from the app's weekly VeBetterDAO allocation and are spread over

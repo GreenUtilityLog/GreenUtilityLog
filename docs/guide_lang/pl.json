@@ -2,7 +2,7 @@
  "name": "English",
  "kicker": "Poradnik",
  "h1": "Zarabiaj bez fotografowania licznika",
- "lede": "Zwykle fotografujesz licznik, żeby zarabiać B3TR. Jeśli coś w twoim domu już potrafi odczytać licznik, może wysyłać odczyty za ciebie — i już nigdy nie musisz robić zdjęć. Zacznij od znalezienia swojej konfiguracji poniżej.",
+ "lede": "Zwykle fotografujesz licznik, żeby zarabiać B3TR. Jeśli coś w twoim domu już potrafi odczytać licznik, może wysyłać odczyty za ciebie — i wystarczy jedno zdjęcie co 30 dni. Zacznij od znalezienia swojej konfiguracji poniżej.",
  "s_routes": "Jaką masz konfigurację?",
  "s_token": "Wszystkie drogi automatyczne: pobierz swój token",
  "s_a": "Droga A — Home Assistant (dowolny licznik)",

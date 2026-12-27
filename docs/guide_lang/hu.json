@@ -3,7 +3,7 @@
  "name": "English",
  "kicker": "Útmutató",
  "h1": "Keress úgy, hogy nem fotózod a mérődet",
- "lede": "Általában lefotózod a mérődet, hogy B3TR-t keress. Ha otthon már van valami, ami le tudja olvasni a mérőt, az elküldheti helyetted a mérőállást — és soha többé nem kell fotóznod. Először keresd meg lent, milyen eszközöd van.",
+ "lede": "Általában lefotózod a mérődet, hogy B3TR-t keress. Ha otthon már van valami, ami le tudja olvasni a mérőt, az elküldheti helyetted a mérőállást — és elég 30 naponta egy fotó. Először keresd meg lent, milyen eszközöd van.",
  "s_routes": "Milyen eszközöd van?",
  "s_token": "Minden automatikus útvonalhoz: kérd le a tokenedet",
  "s_a": "A útvonal — Home Assistant (bármilyen mérő)",

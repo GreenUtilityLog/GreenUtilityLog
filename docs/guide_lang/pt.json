@@ -2,7 +2,7 @@
  "name": "English",
  "kicker": "Guia",
  "h1": "Ganha sem fotografar o teu contador",
- "lede": "Normalmente fotografas o teu contador para ganhar B3TR. Se já tens em casa algo que consegue ler o contador, pode enviar a leitura por ti — e nunca mais precisas de tirar fotos. Começa por encontrar a tua configuração abaixo.",
+ "lede": "Normalmente fotografas o teu contador para ganhar B3TR. Se já tens em casa algo que consegue ler o contador, pode enviar a leitura por ti — e basta uma foto a cada 30 dias. Começa por encontrar a tua configuração abaixo.",
  "s_routes": "Qual é a tua configuração?",
  "s_token": "Todas as vias automáticas: obtém o teu token",
  "s_a": "Via A — Home Assistant (qualquer contador)",

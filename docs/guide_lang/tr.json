@@ -3,7 +3,7 @@
  "name": "English",
  "kicker": "Rehber",
  "h1": "Sayacını fotoğraflamadan kazan",
- "lede": "Normalde B3TR kazanmak için sayacının fotoğrafını çekersin. Evinde sayacı zaten okuyabilen bir şey varsa, okumayı senin yerine o gönderebilir — ve bir daha fotoğraf çekmen gerekmez. Önce aşağıdan kendi düzenini bul.",
+ "lede": "Normalde B3TR kazanmak için sayacının fotoğrafını çekersin. Evinde sayacı zaten okuyabilen bir şey varsa, okumayı senin yerine o gönderebilir — ve 30 günde bir fotoğraf yeterlidir. Önce aşağıdan kendi düzenini bul.",
  "s_routes": "Sende hangi düzen var?",
  "s_token": "Tüm otomatik yollar için: token'ını al",
  "s_a": "Yol A — Home Assistant (her sayaç)",

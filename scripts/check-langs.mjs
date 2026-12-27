@@ -107,6 +107,21 @@ for (const [lang, n, want] of [["en", 1, "day"], ["en", 0, "days"], ["en", 2, "d
   if (plural(lang, n, P) !== want) bad(`plural("${lang}", ${n}) gave "${plural(lang, n, P)}" instead of "${want}"`);
 if (plural("en", 1, "other=days") !== "days") bad(`plural without "one=" should fall back to "other"`);
 
+// A reader sends readings by itself, but the server wants a photo of the meter every so
+// many days. Help and the guide said "you never photograph again" in every language until
+// 27 December; both now name the number of days, and it has to be the server's.
+const photoDays = /AUTO_PHOTO_EVERY_DAYS \|\| (\d+)/.exec(readFileSync(new URL("../server/config.js", import.meta.url), "utf8"))?.[1];
+const saysDays = (s) => new RegExp(`(?<!\\d)${photoDays}(?!\\d)`).test(s || "");
+if (!photoDays) bad("server/config.js: AUTO_PHOTO_EVERY_DAYS not found");
+const reader = HELP_I18N.en.faqs.findIndex((f) => f.q.startsWith("Automatic reading"));
+for (const code of Object.keys(LANGS)) {
+  const help = HELP_I18N[code] || langPack(code)?.help;
+  if (help && !saysDays(help.faqs?.[reader]?.a?.split("\n")[0])) bad(`${code} help "Automatic reading": doesn't say a photo is needed every ${photoDays} days`);
+}
+const intros = [...readFileSync(new URL("../docs/guide.html", import.meta.url), "utf8").matchAll(/<header class="hero">.*?<p class="lede">(.*?)<\/p>/gs)].map((m) => m[1]);
+if (intros.length !== Object.keys(LANGS).length) bad(`docs/guide.html: ${intros.length} introductions instead of ${Object.keys(LANGS).length}`);
+for (const t of intros) if (!saysDays(t)) bad(`docs/guide.html: an introduction doesn't say a photo is needed every ${photoDays} days: "${t.slice(0, 60)}…"`);
+
 if (problems.length) {
   console.error(`${problems.length} problem(s) in the app's languages:\n  ` + problems.slice(0, 200).join("\n  "));
   process.exit(1);

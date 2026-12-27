@@ -3,7 +3,7 @@
  "name": "English",
  "kicker": "Veiledning",
  "h1": "Tjen uten å ta bilde av måleren",
- "lede": "Vanligvis tar du bilde av måleren for å tjene B3TR. Har du allerede noe hjemme som kan lese av måleren, kan det sende målerstanden for deg – og du trenger aldri ta bilde igjen. Start med å finne oppsettet ditt nedenfor.",
+ "lede": "Vanligvis tar du bilde av måleren for å tjene B3TR. Har du allerede noe hjemme som kan lese av måleren, kan det sende målerstanden for deg – og det holder med ett bilde hver 30. dag. Start med å finne oppsettet ditt nedenfor.",
  "s_routes": "Hvilket oppsett har du?",
  "s_token": "Alle automatiske ruter: hent tokenet ditt",
  "s_a": "Rute A – Home Assistant (alle målere)",

@@ -758,7 +758,7 @@ export default {
       },
       {
         "q": "Lettura automatica (lettore P1 / HomeWizard / Powerfox / Tibber)",
-        "a": "Con un lettore P1, Home Assistant o un altro lettore, il contatore può inviare da solo la lettura — così non devi più fare foto.\nHai un Powerfox (poweropti) o un Tibber Pulse? Sceglilo nella configurazione: possiamo prendere la lettura dal loro cloud, senza installare nulla.\nPrima fai un invio con foto (fissa il tuo punto di partenza), poi apri Contatore → il link in fondo → Configura o cambia il lettore per il tuo token e la configurazione pronta.\nGuida completa passo dopo passo per ogni configurazione: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
+        "a": "Con un lettore P1, Home Assistant o un altro lettore, il contatore può inviare da solo la lettura — così basta una foto ogni 30 giorni.\nHai un Powerfox (poweropti) o un Tibber Pulse? Sceglilo nella configurazione: possiamo prendere la lettura dal loro cloud, senza installare nulla.\nPrima fai un invio con foto (fissa il tuo punto di partenza), poi apri Contatore → il link in fondo → Configura o cambia il lettore per il tuo token e la configurazione pronta.\nGuida completa passo dopo passo per ogni configurazione: https://greenutilitylog.github.io/GreenUtilityLog/guide.html"
       },
       {
         "q": "Dove incollo il codice di configurazione?",

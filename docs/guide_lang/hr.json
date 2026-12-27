@@ -3,7 +3,7 @@
  "name": "English",
  "kicker": "Vodič",
  "h1": "Zarađuj bez fotografiranja brojila",
- "lede": "Inače za B3TR fotografiraš brojilo. Ako nešto u tvom domu već može očitati brojilo, može i poslati očitanje umjesto tebe — i više nikad ne moraš fotografirati. Za početak ispod pronađi svoju opremu.",
+ "lede": "Inače za B3TR fotografiraš brojilo. Ako nešto u tvom domu već može očitati brojilo, može i poslati očitanje umjesto tebe — i dovoljna je jedna fotografija svakih 30 dana. Za početak ispod pronađi svoju opremu.",
  "s_routes": "Koju opremu imaš?",
  "s_token": "Svi automatski putevi: dohvati svoj token",
  "s_a": "Put A — Home Assistant (bilo koje brojilo)",

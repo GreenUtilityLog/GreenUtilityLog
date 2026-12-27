@@ -3,7 +3,7 @@
  "name": "English",
  "kicker": "Vodnik",
  "h1": "Služi brez fotografiranja števca",
- "lede": "Običajno za B3TR fotografiraš svoj števec. Če lahko kaj v tvojem domu števec že odčita, lahko odčitek pošlje namesto tebe — in fotografij ne potrebuješ več. Najprej spodaj poišči svojo postavitev.",
+ "lede": "Običajno za B3TR fotografiraš svoj števec. Če lahko kaj v tvojem domu števec že odčita, lahko odčitek pošlje namesto tebe — in zadostuje ena fotografija na 30 dni. Najprej spodaj poišči svojo postavitev.",
  "s_routes": "Kakšno postavitev imaš?",
  "s_token": "Vse samodejne poti: pridobi svoj žeton",
  "s_a": "Pot A — Home Assistant (kateri koli števec)",
