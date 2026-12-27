@@ -19,6 +19,7 @@ const T = {
   resetApp: topicOf("UserSignalsResetForApp", [["user", "address", true], ["app", "bytes32", true], ["reason", "string", false]]),
 };
 const COUNTER = new ABIFunction({ name: "signaledCounter", type: "function", stateMutability: "view", inputs: [{ name: "u", type: "address" }], outputs: [] }).signatureHash.slice(0, 10);
+const HAS_ROLE = new ABIFunction({ name: "hasRole", type: "function", stateMutability: "view", inputs: [{ name: "r", type: "bytes32" }, { name: "u", type: "address" }], outputs: [] }).signatureHash.slice(0, 10);
 const w = (b) => "0x" + b.repeat(20), app = (b) => "0x" + b.repeat(32);
 const TWO = w("a1"), OURS = w("a2"), RESET = w("a3"), CLEAN = w("a4"), DARK = w("a5"), NAMELESS = w("a6");
 const NAMES = { [app("e1")]: "Cleanify", [app("e2")]: "Mugshot", [APP_ID.toLowerCase()]: "Green Utility Log" };
@@ -36,7 +37,7 @@ const EVENTS = { // newest first, as the node gives them
 const COUNT = { [TWO]: 3, [OURS]: 1, [RESET]: 1, [NAMELESS]: 1 };
 
 function chain() {
-  const f = { inspect: 0, logs: 0, down: false };
+  const f = { inspect: 0, logs: 0, down: false, role: false };
   f.srv = createServer((req, res) => {
     let raw = ""; req.on("data", (c) => (raw += c)); req.on("end", () => {
       const body = raw ? JSON.parse(raw) : {};
@@ -54,6 +55,7 @@ function chain() {
         assert.equal(body.order, "desc");
         return send(EVENTS["0x" + c.topic1.slice(-40)] || []);
       }
+      if (String(body.data || "").startsWith(HAS_ROLE)) return send({ reverted: false, data: "0x" + word(f.role ? 1 : 0) });
       const name = NAMES["0x" + String(body.data || "").slice(10)];
       if (req.url.startsWith("/accounts/0x") && name) return send({ reverted: false, data: "0x" + word(32) + word(1) + word(2) + word(192) + word(192 + 64) + word(3) + word(1) + bytes(name).padEnd(128, "0") + word(0) });
       return send({ reverted: true, data: "0x" });
@@ -69,7 +71,7 @@ describe("the signals of every known wallet at once", () => {
     node = await chain(); admin = await adminSigner();
     const seen = Object.fromEntries([TWO, OURS, RESET, CLEAN, DARK, NAMELESS].map((a) => [a, { firstSeen: Date.now(), lastSeen: Date.now(), meters: [] }]));
     for (let i = 0; i < 95; i++) seen["0x" + word(0xb000 + i).slice(-40)] = { firstSeen: Date.now(), lastSeen: Date.now(), meters: [] };
-    srv = await startServer({ state: { seen }, env: { NODE_URL: node.url, ADMIN_WALLETS: admin.address.toLowerCase() } });
+    srv = await startServer({ state: { seen }, env: { NODE_URL: node.url, ADMIN_WALLETS: admin.address.toLowerCase(), DISTRIBUTOR_PRIVATE_KEY: "7".repeat(64) } });
     session = (await admin.call(srv, "/admin/session", {})).body.session;
   });
   after(async () => { await srv.stop(); node.srv.close(); });
@@ -102,6 +104,17 @@ describe("the signals of every known wallet at once", () => {
     await ask();
     assert.equal(node.inspect - again, 1, "only the unread and the nameless one");
     assert.equal(node.logs - l2, 1);
+  });
+
+  // The panel offers the form on every wallet (the owner, 27 December), or the switch
+  // while the app admin hasn't given the server the right yet. No signature to know it.
+  test("says whether the server may signal yet, and for which contract", async () => {
+    const off = (await ask()).body.signaling;
+    assert.equal(off.authorized, false);
+    assert.match(off.contract, /^0x[0-9a-fA-F]{40}$/);
+    assert.match(off.signaler, /^0x[0-9a-fA-F]{40}$/);
+    node.role = true;
+    assert.equal((await ask()).body.signaling.authorized, true);
   });
 
   test("the node down: nothing is called clean", async () => {

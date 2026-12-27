@@ -79,19 +79,16 @@ client-sent amount is never trusted.
 Durable state (cooldowns, used hashes, meter ownership) is stored in a JSON file
 (`STATE_FILE`, default `./state.json`).
 
-## Production hardening (TODO before mainnet)
+## Hardening (in place since mainnet)
 
-- **Wallet ownership proof**: the API currently trusts the `address` in the body,
-  so it issues to whatever address is sent. Before mainnet, require the client to
-  sign a nonce/certificate and verify it recovers `address` here (dapp-kit's
-  `requestCertificate` on the client + `Certificate.verify` on the server). This
-  stops rewards being issued to arbitrary addresses.
-- **Photo verification**: server-side image sanity + SHA-256 dedupe + optional
-  OCR run here. Still client-side: screenshot/EXIF detection — port those over too
-  for the strongest guarantees.
-- **Storage at scale**: the JSON-file store is single-instance. For multiple
-  instances / high volume, swap `store.js` for Redis/Postgres (same interface).
-- **Key management**: keep `DISTRIBUTOR_PRIVATE_KEY` in a secrets manager / KMS,
-  not a plaintext `.env`, in production. Use a dedicated hot wallet.
-- **Auth & abuse**: add a real rate limiter, request signing, and monitoring.
-- **HTTPS + locked-down CORS** (`ALLOWED_ORIGIN` = your exact frontend origin).
+- **Wallet ownership proof**: every submission carries a certificate signed by the
+  wallet, checked here (`auth.js`; mandatory on mainnet, together with `CERT_DOMAINS`).
+- **Photo verification**: size and type, SHA-256 dedupe, and an AI check that the photo
+  is a real meter showing this reading and number (`ANTHROPIC_API_KEY`, mandatory on
+  mainnet).
+- **Storage**: Upstash Redis, mandatory on mainnet; the JSON file is for local use.
+  One instance at a time.
+- **Keys**: `DISTRIBUTOR_PRIVATE_KEY` lives only in the host's environment settings, on
+  a wallet that is used for nothing else. Leaked? See "Noodstop" in `docs/MAINNET.md`.
+- **Limits**: per IP and per wallet, and `ALLOWED_ORIGIN` for the browser. The watchdog
+  workflow checks the live server.

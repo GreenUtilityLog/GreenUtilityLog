@@ -270,8 +270,13 @@ export function adminRoutes(app, {
     const a = await verifyAdminRead(req, "/admin/signals");
     if (!a.ok) return res.status(a.code).json({ error: a.error, ...(a.session === false ? { session: false } : {}) });
     try {
-      const out = await walletSignals(store.listKnownWallets().map((w) => w.address), { fresh: req.body.fresh === true });
-      res.json({ ok: true, at: Date.now(), ...out });
+      // With it whether this server may signal yet, so the panel can offer the form (or
+      // the switch) on every wallet without asking for a signature first.
+      const [out, s] = await Promise.all([
+        walletSignals(store.listKnownWallets().map((w) => w.address), { fresh: req.body.fresh === true }),
+        signalStatus().catch(() => null),
+      ]);
+      res.json({ ok: true, at: Date.now(), ...out, signaling: s && { authorized: s.authorized, contract: s.contract, signaler: s.signaler } });
     } catch (e) {
       console.error("[/admin/signals]", e?.message || e);
       res.status(502).json({ error: "could not read the passport contract" });

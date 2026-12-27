@@ -280,6 +280,70 @@ function AccessPassPanel({ T, address, onAdminApi, onAdminRead = onAdminApi, aut
   );
 }
 
+// The reason is public and permanent, and other apps read it: ready-made ones in
+// English, without anything personal in them.
+const SIGNAL_REASONS = [
+  ["Zelfde foto", "Same meter photo submitted from several wallets"],
+  ["Zelfde meter", "Same meter registered by several wallets"],
+  ["Foto van scherm", "Photo of a screen instead of a real meter"],
+  ["Meer wallets", "Several wallets used by one person"],
+];
+
+// Signal one wallet as a bot: pick a reason, confirm, sign once. `signaling` comes with
+// the signals (/admin/signals) and says whether the server may do it yet.
+function SignalForm({ T, address, already = false, signaling = null, onAdminApi, onAssignSignaler, onSignalled, onToast }) {
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const small = { fontSize: FONT.xs, color: T.textMid, lineHeight: 1.6 };
+
+  if (signaling?.authorized === false) {
+    return (
+      <div data-signal-off style={{ ...small, background: T.gasBg, border: `1px solid ${T.gasBorder}`, borderRadius: 6, padding: "10px 12px" }}>
+        <Em n="info" /> <b>Signaleren staat nog niet aan.</b> Zet het één keer aan met de app-admin-wallet; daarna mag de server (<span style={{ fontFamily: "'SF Mono',Menlo,'Courier New',monospace", wordBreak: "break-all" }}>{signaling.signaler || "onbekend"}</span>) signalen indienen.
+        {onAssignSignaler && signaling.contract && signaling.signaler && (
+          <button data-signal-enable disabled={busy}
+            onClick={async () => { setBusy(true); try { const tx = await onAssignSignaler({ passport: signaling.contract, signaler: signaling.signaler }); if (tx) await onSignalled?.(); } finally { setBusy(false); } }}
+            style={{ display: "block", width: "100%", minHeight: 44, marginTop: 10, background: T.green3, color: T.bg, border: "none", borderRadius: 6, padding: "9px 12px", fontWeight: 700, fontSize: FONT.xs, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 }}>
+            {busy ? "…" : "Signaleren aanzetten"}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  const text = reason.trim(), ready = text.length >= 3 && !busy;
+  const send = async () => {
+    if (!window.confirm(`${address} als bot signaleren?\n\nReden: ${text}\n\nDit geldt voor alle VeBetter-apps, is voor iedereen te zien en kun je zelf niet terugdraaien. Alleen hier laten stoppen? Gebruik dan Blokkeren.`)) return;
+    setBusy(true);
+    try {
+      const d = await onAdminApi("/admin/signal", { targetWallet: address, reason: text });
+      onToast?.(`🚩 Gesignaleerd — tx ${String(d.txid || "").slice(0, 10)}…`);
+      setReason("");
+      await onSignalled?.();
+    } catch (e) { onToast?.(`❌ ${e?.message || "signaleren mislukt"}`); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div data-signal-form>
+      {already && <div style={{ ...small, color: warnOf(T), marginBottom: 8 }}><Em n="alert" /> Deze app heeft deze wallet al gesignaleerd. Nog een keer telt extra mee.</div>}
+      <div style={{ ...small, fontWeight: 700, color: T.text, marginBottom: 6 }}>Waarom? Kies een reden of typ er zelf een</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 6, marginBottom: 8 }}>
+        {SIGNAL_REASONS.map(([label, en]) => (
+          <button key={label} data-signal-reason aria-pressed={reason === en} onClick={() => setReason(reason === en ? "" : en)}
+            style={{ minHeight: 40, background: reason === en ? (T.green5 || T.card) : T.card, border: `1px solid ${reason === en ? (T.green4 || T.green3) : T.border}`, borderRadius: 6, padding: "8px 6px", fontSize: FONT.xs, fontWeight: 700, color: reason === en ? T.green3 : T.textMid, cursor: "pointer" }}>{label}</button>
+        ))}
+      </div>
+      <textarea data-signal-text aria-label="Reden" value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={256} placeholder="Reden, liefst in het Engels"
+        style={{ width: "100%", boxSizing: "border-box", resize: "vertical", background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: "8px 10px", font: "inherit", fontSize: FONT.xs, lineHeight: 1.5, color: T.text, outline: "none" }} />
+      <div style={{ ...small, color: T.textSoft, margin: "4px 0 8px" }}>Voor iedereen te zien en blijvend: zet er geen namen, adressen of meternummers in.</div>
+      <button data-signal-send disabled={!ready} onClick={send}
+        style={{ width: "100%", minHeight: 44, background: COLOR.danger, color: COLOR.white, border: "none", borderRadius: 6, padding: "9px 12px", fontWeight: 700, fontSize: FONT.xs, cursor: ready ? "pointer" : "default", opacity: ready ? 1 : 0.5 }}>
+        {busy ? "Bezig…" : <><Em n="flag" color="currentColor" /> Signaleer als bot</>}
+      </button>
+    </div>
+  );
+}
+
 // VeBetterDAO's own sybil defence, for one wallet. Reading it needs no permission
 // and is the useful half: the passport's verdict on a wallet is ecosystem-wide, so
 // a tester who isn't counted as a person here isn't counted anywhere.
@@ -287,10 +351,18 @@ function AccessPassPanel({ T, address, onAdminApi, onAdminRead = onAdminApi, aut
 // Signalling is the other half and is a genuine accusation — it costs the wallet
 // standing across every VeBetter app, not just this one. Blocking someone locally
 // is /admin/ban; this is not that, and the UI says so.
-function PassportPanel({ T, address, signals = null, onSignalled, onAdminApi, onAssignSignaler, onToast }) {
+function PassportPanel({ T, address, signals = null, signaling = null, onSignalled, onAdminApi, onAssignSignaler, onToast }) {
+  return (
+    <div>
+      {signals && <div style={{ fontSize: FONT.xs, color: warnOf(T), lineHeight: 1.6, marginBottom: 10 }}><SignalList T={T} signal={signals} /></div>}
+      <SignalForm T={T} address={address} already={!!signals?.by?.some((x) => x.own)} signaling={signaling} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onSignalled={onSignalled} onToast={onToast} />
+      <div style={{ borderTop: `1px solid ${T.border}`, marginTop: 14, paddingTop: 12 }}><PassportVerdict T={T} address={address} onAdminApi={onAdminApi} /></div>
+    </div>
+  );
+}
+
+function PassportVerdict({ T, address, onAdminApi }) {
   const [state, setState] = useState({ status: "idle" });
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
 
   const load = async () => {
     setState({ status: "loading" });
@@ -309,10 +381,9 @@ function PassportPanel({ T, address, signals = null, onSignalled, onAdminApi, on
     return (
       <div>
         <div style={{ fontSize:FONT.xs, color: T.textSoft, lineHeight: 1.6, marginBottom: 10 }}>
-          Of VeBetterDAO deze wallet nog als persoon telt, en hoe vaak hij als bot is gesignaleerd. Bekijken vraagt één handtekening.
+          Telt VeBetterDAO deze wallet nog als persoon? Bekijken vraagt één handtekening.
         </div>
-        {signals && <div style={{ fontSize: FONT.xs, color: warnOf(T), lineHeight: 1.6, marginBottom: 10 }}><SignalList T={T} signal={signals} /></div>}
-        <button onClick={load} style={btn("transparent", T.textMid, false)}>Bekijken</button>
+        <button data-passport-load onClick={load} style={btn("transparent", T.textMid, false)}>Bekijken</button>
       </div>
     );
   }
@@ -328,25 +399,9 @@ function PassportPanel({ T, address, signals = null, onSignalled, onAdminApi, on
 
   const { p } = state;
   const st = state.status_ || {};
-  const authorized = st.authorized === true;
   // null means the node didn't answer — say "unknown" rather than implying a verdict.
   const person = p?.isPerson;
   const pill = (bg, fg, text) => <span style={{ background: bg, color: fg, borderRadius: 6, padding: "3px 7px", fontSize:FONT.xs, fontWeight: 800 }}>{text}</span>;
-
-  const doSignal = async () => {
-    if (reason.trim().length < 3) { onToast?.("❌ Geef eerst een reden"); return; }
-    if (!window.confirm(`${address} als bot signaleren?\n\nDit is een beschuldiging voor het hele ecosysteem, vastgelegd on-chain — het raakt deze wallet in elke VeBetter-app, niet alleen hier. Wil je alleen voorkomen dat deze wallet in deze app claimt? Gebruik dan "Wallet blokkeren".`)) return;
-    setBusy(true);
-    try {
-      const d = await onAdminApi("/admin/signal", { targetWallet: address, reason: reason.trim() });
-      onToast?.(`🚩 Gesignaleerd — tx ${String(d.txid || "").slice(0, 10)}…`);
-      setReason("");
-      onSignalled?.();
-      await load();
-    } catch (e) {
-      onToast?.(`❌ ${e?.message || "signaleren mislukt"}`);
-    } finally { setBusy(false); }
-  };
 
   return (
     <div>
@@ -363,42 +418,11 @@ function PassportPanel({ T, address, signals = null, onSignalled, onAdminApi, on
         </div>
       ) : null}
 
-      <div style={{ display: "flex", gap: 16, marginBottom: 10 }}>
+      <div style={{ display: "flex", gap: 16 }}>
         <div><span style={{ fontSize: FONT.md, fontWeight: 600, color: T.text, fontFamily: mono }}>{p?.signals ?? "–"}</span> <span style={{ fontSize:FONT.xs, color: T.textSoft }}>signalen totaal</span></div>
         <div><span style={{ fontSize: FONT.md, fontWeight: 600, color: T.text, fontFamily: mono }}>{p?.appSignals ?? "–"}</span> <span style={{ fontSize:FONT.xs, color: T.textSoft }}>van deze app</span></div>
         {st.threshold != null && <div><span style={{ fontSize: FONT.md, fontWeight: 600, color: T.textSoft, fontFamily: mono }}>{st.threshold}</span> <span style={{ fontSize:FONT.xs, color: T.textSoft }}>drempel</span></div>}
       </div>
-
-      {authorized ? (
-        <>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <input
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder="Reden (wordt on-chain vastgelegd)"
-              maxLength={256}
-              style={{ flex: 1, minWidth: 160, boxSizing: "border-box", background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: "8px 10px", fontSize: FONT.xs, color: T.text, outline: "none" }}
-            />
-            <button disabled={busy} onClick={doSignal} style={btn(COLOR.danger, COLOR.white, busy)}>{busy ? "…" : <><Em n="flag" color="currentColor" /> Signaleer als bot</>}</button>
-          </div>
-          <div style={{ fontSize:FONT.xs, color: T.textSoft, marginTop: 8, lineHeight: 1.6 }}>
-            Geldt voor het hele ecosysteem en is van onze kant definitief — alleen VeBetterDAO kan de signalen van een wallet resetten. Wil je iemand alleen hier laten stoppen met claimen? Gebruik dan <b>Wallet blokkeren</b> bij Admin-acties.
-          </div>
-        </>
-      ) : (
-        <div style={{ background: T.gasBg, border: `1px solid ${T.gasBorder}`, borderRadius: 6, padding: "10px 12px", fontSize:FONT.xs, color: T.textMid, lineHeight: 1.6 }}>
-          <Em n="info" /> <b>Signaleren staat nog niet aan.</b> De app-admin kan het aanzetten: dan mag de distributor-wallet van de server{" "}
-          <span style={{ fontFamily: mono, wordBreak: "break-all" }}>{st.signaler || "(onbekend)"}</span> signalen indienen. Je tekent één transactie met de app-admin-wallet.
-          {onAssignSignaler && st.contract && st.signaler && (
-            <div style={{ marginTop: 8 }}>
-              <button disabled={busy} style={btn(T.green3, T.bg, busy)}
-                onClick={async () => { setBusy(true); try { const tx = await onAssignSignaler({ passport: st.contract, signaler: st.signaler }); if (tx) await load(); } finally { setBusy(false); } }}>
-                {busy ? "…" : "Signaleren aanzetten"}
-              </button>
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }
@@ -651,15 +675,13 @@ function PhotoThumb({ T, id, readApi, flag = null, big = false }) {
 // The photo strip of one wallet in its dropdown: its archived photos, newest
 // first, flagged ones ringed in orange with the reason.
 function WalletPhotos({ T, addr, readApi }) {
-  const [st, setSt] = useState({ status: "idle" });
-  const load = () => {
-    setSt({ status: "loading" });
+  const [st, setSt] = useState({ status: "loading" });
+  useEffect(() => {
     readApi("/admin/photos", { targetWallet: addr })
       .then((d) => setSt({ status: "live", ...d }))
       .catch((e) => setSt({ status: "error", error: e?.message || "kon niet laden" }));
-  };
-  const btn = { background: "transparent", border: `1px solid ${T.border}`, borderRadius: 6, padding: "8px 12px", fontSize: FONT.xs, fontWeight: 700, color: T.textMid, cursor: "pointer", width: "100%" };
-  if (st.status === "idle") return <button data-wallet-photos onClick={load} style={{...btn,marginTop:8}}><Em n="camera" /> Foto's tonen</button>;
+  // Read once, when it opens.
+  }, []);
   if (st.status === "loading") return <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:8}}>Foto's laden…</div>;
   if (st.status === "error") return <div style={{fontSize:FONT.xs,color:T.gas,marginTop:8}}><Em n="alert" /> {st.error}</div>;
   if (!st.enabled) return <div data-photos-off style={{fontSize:FONT.xs,color:T.textSoft,marginTop:8}}><Em n="info" /> Het fotoarchief staat uit op de server.</div>;
@@ -720,7 +742,21 @@ function SignalsSummary({ T, signals, rows, active, onPick, onReload }) {
 // What the admin sees when tapping a wallet in the list (the owner, 2 December:
 // "show it in a dropdown when I tap the wallet"): everything the backend knows
 // about it, and a way into the full wallet screen.
-function WalletDropdown({ T, r, flags = [], signals = null, onOpen, onFunder, onKnownFunder, readApi }) {
+function WalletDropdown({ T, r, flags = [], signals = null, signaling = null, self = false, onOpen, onFunder, onKnownFunder, readApi, onAdminApi, onAssignSignaler, onSignalled, onBanned, onToast }) {
+  const [panel, setPanel] = useState(null); // "signal" | "photos": one at a time
+  const [banning, setBanning] = useState(false);
+  const act = (on, danger) => ({ minWidth: 0, minHeight: 44, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: on ? T.card : "transparent", border: `1px solid ${danger ? COLOR.danger : on ? T.textSoft : T.border}`, borderRadius: 6, padding: "8px 6px", font: "inherit", fontSize: FONT.xs, fontWeight: 700, color: danger ? T.gas : T.textMid, cursor: "pointer" });
+  const setBan = async () => {
+    const ban = !r.banned;
+    if (ban && !window.confirm(`${r.addr.slice(0, 6)}…${r.addr.slice(-4)} blokkeren?\n\nDeze wallet kan dan in deze app niets meer claimen. Andere apps merken er niets van en je kunt het altijd terugdraaien.`)) return;
+    setBanning(true);
+    try {
+      await onAdminApi("/admin/ban", { targetWallet: r.addr, ban });
+      onToast?.(ban ? "🚫 Wallet geblokkeerd — hij kan niet meer claimen" : "✅ Wallet gedeblokkeerd");
+      await onBanned?.();
+    } catch (e) { onToast?.(`❌ ${e?.message || "actie mislukt"}`); }
+    finally { setBanning(false); }
+  };
   const p = r.progress || {};
   const line = (label, value, warn) => value ? (
     <div style={{display:"flex",gap:8,fontSize:FONT.xs,lineHeight:1.5,padding:"2px 0"}}>
@@ -735,6 +771,22 @@ function WalletDropdown({ T, r, flags = [], signals = null, onOpen, onFunder, on
   return (
     <div data-dropdown={r.addr.toLowerCase()} onClick={(e) => e.stopPropagation()}
       style={{margin:"0 0 8px",padding:"10px 12px",background:T.bgAlt,border:`1px solid ${T.border}`,borderTop:"none",borderRadius:"0 0 10px 10px"}}>
+      {/* What the admin can do, on top and all in one place (the owner, 27 December:
+          "I don't see the signalling any more", "as easy as possible"). */}
+      <div data-wallet-actions style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:6,marginBottom:10}}>
+        {onAdminApi && !self && <>
+          <button data-signal-open aria-expanded={panel === "signal"} onClick={() => setPanel(panel === "signal" ? null : "signal")} style={act(panel === "signal", true)}><Em n="flag" /> Signaleren</button>
+          <button data-ban disabled={banning} onClick={setBan} style={act(false, false)}><Em n="ban" /> {banning ? "…" : r.banned ? "Deblokkeren" : "Blokkeren"}</button>
+        </>}
+        {readApi && <button data-wallet-photos aria-expanded={panel === "photos"} onClick={() => setPanel(panel === "photos" ? null : "photos")} style={act(panel === "photos", false)}><Em n="camera" /> Foto's</button>}
+        <button data-open-wallet onClick={onOpen} style={act(false, false)}><Em n="search" /> Details</button>
+      </div>
+      {panel === "signal" && (
+        <div style={{borderBottom:`1px solid ${T.border}`,paddingBottom:12,marginBottom:10}}>
+          <SignalForm T={T} address={r.addr} already={!!signals?.by?.some((x) => x.own)} signaling={signaling} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onSignalled={onSignalled} onToast={onToast} />
+        </div>
+      )}
+      {panel === "photos" && <div style={{borderBottom:`1px solid ${T.border}`,paddingBottom:12,marginBottom:10}}><WalletPhotos T={T} addr={r.addr} readApi={readApi} /></div>}
       {line("Wallet", <span style={{fontFamily:"'SF Mono',Menlo,'Courier New',monospace",fontSize:FONT.xs}}>{r.addr}</span>)}
       {line("Stap", <><Em n={stageOf(r).icon} /> {stageOf(r).text}</>)}
       {line("Waarom", r.gate?.msg, true)}
@@ -774,11 +826,6 @@ function WalletDropdown({ T, r, flags = [], signals = null, onOpen, onFunder, on
           <span key={f.txid} style={{display:"block",marginBottom:3}}>{shortDate(f.at)}: {flagNl(f.reason)}</span>
         ))}</span>
       ), true)}
-      {readApi && <WalletPhotos T={T} addr={r.addr} readApi={readApi} />}
-      <button onClick={onOpen} data-open-wallet
-        style={{marginTop:8,width:"100%",background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"9px 12px",fontSize:FONT.xs,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
-        Walletdetails openen →
-      </button>
     </div>
   );
 }
@@ -1022,7 +1069,7 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
     setSignals((x) => ({ ...(x || {}), status: "loading" }));
     try {
       const d = await onAdminRead("/admin/signals", { fresh }, { sign: false });
-      setSignals({ status: "live", by: d.signals || {}, checked: d.checked || 0, unread: d.unread || 0 });
+      setSignals({ status: "live", by: d.signals || {}, checked: d.checked || 0, unread: d.unread || 0, signaling: d.signaling || null });
     } catch (e) { setSignals({ status: "error", error: e?.message || "verzoek mislukt" }); }
   };
   const loadWallets = async ({ sign = false } = {}) => {
@@ -1259,7 +1306,7 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
                   ["actions", "sliders", "Admin-acties", <WalletAdminActions T={T} address={selected} meters={meters} onAdminApi={onAdminApi} onAdminRead={readApi} onToast={onToast} />],
                   ["flags", "flag", `Meldingen${flagsOf(selected).length ? ` (${flagsOf(selected).length})` : ""}`, <FlaggedPanel T={T} address={selected} readApi={readApi} auto={!!onAdminRead} />],
                   ["role", "user", "Rol", <AccessPassPanel T={T} address={selected} onAdminApi={onAdminApi} onAdminRead={readApi} auto={!!onAdminRead} onToast={onToast} />],
-                  ["passport", "shield", `VeBetterDAO Passport${signalsOf(selected) ? ` (${signalsOf(selected).n}× gesignaleerd)` : ""}`, <PassportPanel T={T} address={selected} signals={signalsOf(selected)} onSignalled={() => loadSignals(true)} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onToast={onToast} />],
+                  ["passport", "shield", `Signaleren & Passport${signalsOf(selected) ? ` (${signalsOf(selected).n}× gesignaleerd)` : ""}`, <PassportPanel T={T} address={selected} signals={signalsOf(selected)} signaling={signals?.signaling} onSignalled={() => loadSignals(true)} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onToast={onToast} />],
                 ]} />
               </>
             : (
@@ -1271,6 +1318,24 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
       </div>
     );
   }
+
+  // Signing in belongs on top; once the lists are there this is rarely needed, so it
+  // moves to the bottom.
+  const refreshRow = (
+      <div style={{display:"flex",gap:8}}>
+        <button
+          data-admin="wallets"
+          disabled={loadingWallets}
+          onClick={() => loadWallets({ sign: true })}
+          style={{flex:1,background:needsSignIn?(T.green5||T.bgAlt):"transparent",border:`1px solid ${needsSignIn?(T.green4||T.border):T.border}`,borderRadius:6,padding:"10px 12px",fontSize:FONT.xs,fontWeight:700,color:needsSignIn?T.green3:T.textMid,cursor:loadingWallets?"default":"pointer",opacity:loadingWallets?0.6:1}}>
+          {loadingWallets ? "Laden…" : knownWallets ? <><Em n="refresh" /> Alle wallets vernieuwen</> : needsSignIn ? <><Em n="lock" /> Eén keer tekenen — daarna laden alle wallets vanzelf (30 dagen)</> : <><Em n="users" /> Alle wallets tonen (ook zonder beloningen)</>}
+        </button>
+        {onAdminSignOut && knownWallets && (
+          <button title="Stopt de admin-sessie op deze telefoon (de lijsten laden dan pas weer na één handtekening). Je wallet blijft verbonden." onClick={async () => { await onAdminSignOut(); setKnownWallets(null); setSignals(null); setNeedsSignIn(true); onToast?.("Afgemeld bij de adminlijsten op deze telefoon"); }}
+            style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:FONT.xs,fontWeight:700,color:T.textMid,cursor:"pointer",whiteSpace:"nowrap"}}>Afmelden</button>
+        )}
+      </div>
+  );
 
   // ── Participant list + search ──────────────────────────────────────────────
   return (
@@ -1298,29 +1363,10 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
                   setTimeout(() => document.querySelector(`[data-wallet-row="${a}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 50);
                 }} />
             )}
-            <div style={{display:"flex",gap:8}}>
-              <button
-                data-admin="wallets"
-                disabled={loadingWallets}
-                onClick={() => loadWallets({ sign: true })}
-                style={{flex:1,background:needsSignIn?(T.green5||T.bgAlt):"transparent",border:`1px solid ${needsSignIn?(T.green4||T.border):T.border}`,borderRadius:6,padding:"10px 12px",fontSize:FONT.xs,fontWeight:700,color:needsSignIn?T.green3:T.textMid,cursor:loadingWallets?"default":"pointer",opacity:loadingWallets?0.6:1}}>
-                {loadingWallets ? "Laden…" : knownWallets ? <><Em n="refresh" /> Alle wallets vernieuwen</> : needsSignIn ? <><Em n="lock" /> Eén keer tekenen — daarna laden alle wallets vanzelf (30 dagen)</> : <><Em n="users" /> Alle wallets tonen (ook zonder beloningen)</>}
-              </button>
-              {onAdminSignOut && knownWallets && (
-                <button title="Stopt de admin-sessie op deze telefoon (de lijsten laden dan pas weer na één handtekening). Je wallet blijft verbonden." onClick={async () => { await onAdminSignOut(); setKnownWallets(null); setSignals(null); setNeedsSignIn(true); onToast?.("Afgemeld bij de adminlijsten op deze telefoon"); }}
-                  style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:FONT.xs,fontWeight:700,color:T.textMid,cursor:"pointer",whiteSpace:"nowrap"}}>Afmelden</button>
-              )}
-            </div>
+            {!knownWallets && refreshRow}
           </div>
         )}
 
-        {/* What reached the chain, in one line (it was three tiles that read like
-            totals for every wallet). */}
-        <div data-onchain style={{fontSize:FONT.xs,color:T.textMid,background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"9px 12px",marginBottom:12,lineHeight:1.5}}>
-          <Em n="coin" /> On-chain: <b style={{color:T.text}}>{chain.rows.length}</b> wallet{chain.rows.length !== 1 ? "s" : ""} betaald · <b style={{color:T.text}}>{totalB3tr.toFixed(2)}</b> B3TR · <b style={{color:T.text}}>{totalSubs}</b> uitbetaling{totalSubs !== 1 ? "en" : ""}
-          {chain.status === "loading" && <span style={{color:T.textSoft}}> · laden…</span>}
-          {chain.status === "error" && <span style={{color:T.gas}}> · node niet bereikbaar</span>}
-        </div>
         {chain.truncated && (
           <div role="status" style={{fontSize:FONT.xs,color:T.gas,background:T.gasBg,borderRadius:6,padding:"7px 9px",marginBottom:12,lineHeight:1.5}}>
             <Em n="alert" /> Er zijn meer uitbetalingen dan de chain-query in één keer leest: de totalen hierboven en de oudste wallets zijn onvolledig.
@@ -1403,7 +1449,8 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
               <div style={{fontSize:FONT.xs,color:T.textSoft}}>B3TR {open ? "▲" : "▼"}</div>
             </div>
           </div>
-          {open && <WalletDropdown T={T} r={r} flags={flagsOf(r.addr)} signals={signalsOf(r.addr)} onOpen={() => setSelected(r.addr)} onFunder={(f) => { setQuery(f); setStageFilter(null); setExpanded(null); }} onKnownFunder={markKnownFunder} readApi={readApi} />}
+          {open && <WalletDropdown T={T} r={r} flags={flagsOf(r.addr)} signals={signalsOf(r.addr)} onOpen={() => setSelected(r.addr)} onFunder={(f) => { setQuery(f); setStageFilter(null); setExpanded(null); }} onKnownFunder={markKnownFunder} readApi={readApi}
+            signaling={signals?.signaling} self={!!wallet && r.addr.toLowerCase() === String(wallet).toLowerCase()} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onSignalled={() => loadSignals(true)} onBanned={() => loadWallets()} onToast={onToast} />}
           </div>
           );
         })}
@@ -1629,6 +1676,15 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
 
           </>)}
         </div>
+
+        {/* What reached the chain, in one line (it was three tiles that read like
+            totals for every wallet). */}
+        <div data-onchain style={{fontSize:FONT.xs,color:T.textMid,background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"9px 12px",margin:"12px 0 8px",lineHeight:1.5}}>
+          <Em n="coin" /> On-chain: <b style={{color:T.text}}>{chain.rows.length}</b> wallet{chain.rows.length !== 1 ? "s" : ""} betaald · <b style={{color:T.text}}>{totalB3tr.toFixed(2)}</b> B3TR · <b style={{color:T.text}}>{totalSubs}</b> uitbetaling{totalSubs !== 1 ? "en" : ""}
+          {chain.status === "loading" && <span style={{color:T.textSoft}}> · laden…</span>}
+          {chain.status === "error" && <span style={{color:T.gas}}> · node niet bereikbaar</span>}
+        </div>
+        {readApi && knownWallets && refreshRow}
       </div>
     </div>
   );
