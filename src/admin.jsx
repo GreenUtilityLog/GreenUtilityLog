@@ -156,7 +156,7 @@ function AccessModePanel({ T, onAdminApi, onToast }) {
         {opt("everyone", "Iedereen", "Elke wallet kan de app gebruiken en verdienen.")}
       </div>
       <div style={{fontSize:FONT.xs,color:T.textSoft,marginTop:8,lineHeight:1.5}}>
-        {mode ? "Admins komen er altijd in. Iemand een rol geven: tik op de wallet in de lijst → Walletdetails openen → Rol." : "Kon de huidige instelling niet lezen — kiezen werkt nog steeds."}
+        {mode ? "Admins komen er altijd in. Iemand een rol geven: tik op de wallet in de lijst → Details → Rol." : "Kon de huidige instelling niet lezen — kiezen werkt nog steeds."}
       </div>
     </div>
   );
