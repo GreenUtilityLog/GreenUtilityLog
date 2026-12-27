@@ -154,8 +154,7 @@ export function photoTooOld(file) {
 }
 
 // ── YOUR APP ID — set this after registering on VeBetterDAO ───────────────
-// Get your App ID by registering at the governance site (testnet:
-// https://staging.testnet.governance.vebetterdao.org/apps). It is a bytes32
+// The App ID from the registration on https://governance.vebetterdao.org. It is a bytes32
 // value and MUST come from the SAME network selected above.
 export const VEBETTER_APP_ID = "0x489c6c122157f3b1072c2565b0eb6cb734564e84d14c80b1a12e6834a075f71e";
 

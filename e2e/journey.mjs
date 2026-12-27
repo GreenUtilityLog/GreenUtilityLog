@@ -1508,6 +1508,9 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.equal(calls("/admin/wallets").pop()?.status, 200);
     // The steps, and each wallet's line.
     assert.match(await page.locator('[data-funnel="typed"]').innerText(), /1/, "one wallet typed its meter in only");
+    // Drawn in the text's colour, every icon was black (the owner, 27 December).
+    const inks = await page.$$eval("button[data-funnel] svg", (els) => [...new Set(els.map((e) => getComputedStyle(e).stroke))]);
+    assert.ok(inks.length >= 4, `the panel's icons have their own colours, not one: ${inks}`);
     // Of those, who tried and was turned away, and who never sent a photo (audit, 20 December).
     assert.match(await page.locator('[data-funnel="typed-split"]').innerText(), /Geen eerste foto: 0 geprobeerd en geweigerd · 1 nooit verstuurd/);
     assert.ok(await page.locator('[data-stage="typed"]').count() >= 1, "its line says the first photo wasn't sent");
