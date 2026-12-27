@@ -1544,11 +1544,45 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
     assert.match(await page.locator(`[data-dropdown="${BLOCKED}"] [data-signal-list]`).innerText(), /Cleanify · \d+ \S+ · “same phone, many wallets” · explorer ↗/, "which app, when and why");
     await shot("13i-admin-signals");
+    // Signal from the row itself (the owner, 27 December: it sat four taps deep behind a
+    // signature): a ready-made reason, a warning that it can't be undone, one signature.
+    // The chain's part is answered here; what goes to the server is what counts.
+    const row = page.locator(`[data-dropdown="${BLOCKED}"]`);
+    assert.deepEqual((await row.locator("[data-wallet-actions] button").allInnerTexts()).map((x) => x.trim()), ["Signaleren", "Blokkeren", "Foto's", "Details"], "what the admin can do, on top");
+    let sent = null, warned = "";
+    await page.route("**/admin/signal", (route) => {
+      if (route.request().method() === "OPTIONS") return route.fallback();
+      sent = route.request().postDataJSON();
+      return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: "application/json", body: JSON.stringify({ ok: true, txid: "0x" + "78".repeat(32) }) });
+    });
+    await row.locator("[data-signal-open]").click(); await wait(300);
+    assert.equal(await row.locator("[data-signal-send]").isDisabled(), true, "no reason, no signal");
+    await row.locator("[data-signal-reason]").first().click();
+    assert.equal(await row.locator("[data-signal-text]").inputValue(), "Same meter photo submitted from several wallets");
+    await shot("13k-admin-signal-form");
+    page.once("dialog", (d) => { warned = d.message(); d.dismiss(); });
+    await row.locator("[data-signal-send]").click(); await wait(500);
+    assert.match(warned, /alle VeBetter-apps[\s\S]*niet terugdraaien/, "says what it does before anything is signed");
+    assert.equal(sent, null, "cancelled: nothing sent");
+    page.once("dialog", (d) => d.accept());
+    await row.locator("[data-signal-send]").click(); await wait(2000);
+    assert.equal(sent?.targetWallet?.toLowerCase(), BLOCKED);
+    assert.equal(sent?.reason, "Same meter photo submitted from several wallets");
+    assert.equal(signCount, signsForSignals + 1, "one signature");
+    await page.unroute("**/admin/signal");
+    // Blocking is next to it, stays in this app, and can be undone.
+    page.once("dialog", (d) => d.accept());
+    await row.locator("[data-ban]").click();
+    await page.locator(`[data-wallet-row="${BLOCKED}"]`).getByText("GEBLOKKEERD").waitFor({ timeout: 10000 });
+    await row.getByRole("button", { name: "Deblokkeren" }).click();
+    await row.getByRole("button", { name: "Blokkeren", exact: true }).waitFor({ timeout: 10000 });
+    assert.equal(await page.locator(`[data-wallet-row="${BLOCKED}"]`).getByText("GEBLOKKEERD").count(), 0, "unblocked again");
+    const signsAfterActions = signCount;
     await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
     await page.locator("[data-signals-reload]").click(); await wait(1200);
     await page.locator('[data-signals="1"]').waitFor({ timeout: 10000 });
     assert.equal(calls("/admin/signals").pop()?.status, 200);
-    assert.equal(signCount, signsForSignals, "no signature for it");
+    assert.equal(signCount, signsAfterActions, "no signature for it");
     await page.locator("[data-filter-chip]").click(); await wait(300);
     assert.equal(calls("/admin/wallets").pop()?.status, 200);
     // The steps, and each wallet's line.
