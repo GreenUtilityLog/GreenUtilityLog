@@ -903,6 +903,10 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
   // The wallet whose dropdown is open in the list (one at a time).
   const [expanded, setExpanded] = useState(null);
   const [detail, setDetail] = useState({ status: "idle", rows: [] });
+  // The wallet list, folded: 95 lines under each other were a lot to scroll past (the
+  // owner, 27 December). A step, or a flag, opens it; open, it starts with ten.
+  const [walletsOpen, setWalletsOpen] = useState(false);
+  const [allWallets, setAllWallets] = useState(false);
   const [allSubs, setAllSubs] = useState(null); // the wallet whose whole list is open (5 at first)
   const [detailReload, setDetailReload] = useState(0); // bump to retry the history fetch
   const [fundAmt, setFundAmt] = useState("100");
@@ -1217,13 +1221,15 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
             this phone), each with how far it got, so nothing has to be added by hand. */}
         {readApi && (
           <div style={{marginBottom:12}}>
-            {knownWallets && <FunnelSummary T={T} rows={allRows} activity={diag?.health?.activity || null} netSaving={diag?.health?.netSaving || null} active={stageFilter} onPick={(id) => { setStageFilter(stageFilter === id ? null : id); setExpanded(null); }} />}
+            {knownWallets && <FunnelSummary T={T} rows={allRows} activity={diag?.health?.activity || null} netSaving={diag?.health?.netSaving || null} active={stageFilter} onPick={(id) => { setStageFilter(stageFilter === id ? null : id); setExpanded(null); setWalletsOpen(true); setAllWallets(false);
+              if (stageFilter !== id) setTimeout(() => document.querySelector("[data-wallets-toggle]")?.scrollIntoView({ block: "start", behavior: "smooth" }), 50); }} />}
             {flags && (
               <FlagsSummary T={T} flags={flags} open={flagsOpen} onToggle={() => setFlagsOpen(!flagsOpen)}
                 onResolve={readApi ? resolveFlags : null} busy={flagBusy} readApi={readApi}
                 onPick={(addr) => {
                   const a = String(addr || "").toLowerCase();
                   if (!a) return;
+                  setWalletsOpen(true); setAllWallets(true); setStageFilter(null);
                   setQuery(""); setExpanded(allRows.find((r) => r.addr.toLowerCase() === a)?.addr || null);
                   setTimeout(() => document.querySelector(`[data-wallet-row="${a}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 50);
                 }} />
@@ -1257,17 +1263,21 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
           </div>
         )}
 
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,margin:"4px 2px 8px"}}>
-          <div style={{fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px",color:T.textSoft}}>
-            Wallets <span data-list-count style={{fontWeight:700}}>· {filtered.length}{filtered.length !== allRows.length ? ` van ${allRows.length}` : ""}</span>
-          </div>
+        <button data-wallets-toggle aria-expanded={walletsOpen}
+          onClick={() => { setWalletsOpen(!walletsOpen); setAllWallets(false); if (walletsOpen) { setStageFilter(null); setQuery(""); setExpanded(null); } }}
+          style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",marginBottom:walletsOpen?10:0,cursor:"pointer",color:T.text}}>
+          <span style={{display:"flex",alignItems:"center",gap:10,textAlign:"left",fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}><Tile n="users" /> <span>Wallets <span data-list-count style={{color:T.textSoft}}>· {filtered.length}{filtered.length !== allRows.length ? ` van ${allRows.length}` : ""}</span></span></span>
+          <span style={{color:T.textSoft,fontSize:FONT.sm,whiteSpace:"nowrap"}}>{walletsOpen ? "▲ verbergen" : "▼ tonen"}</span>
+        </button>
+        {walletsOpen && (<div data-wallets>
           {stageFilter && (
+            <div style={{marginBottom:10}}>
             <button data-filter-chip onClick={() => setStageFilter(null)}
               style={{background:T.green5||T.bgAlt,border:`1px solid ${T.green4||T.border}`,borderRadius:999,padding:"5px 10px",fontSize:FONT.xs,fontWeight:700,color:T.green3,cursor:"pointer",whiteSpace:"nowrap"}}>
               {STAGE_LABEL[stageFilter] || stageFilter} ✕
             </button>
+            </div>
           )}
-        </div>
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -1295,7 +1305,7 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
         {allRows.length > 0 && filtered.length === 0 && !isFullAddr && (
           <div style={{textAlign:"center",color:T.textSoft,fontSize:FONT.xs,padding:18}}>Geen wallet gevonden{query ? ` voor “${query}”` : ""}{stageFilter ? ` in “${STAGE_LABEL[stageFilter]}”` : ""}.</div>
         )}
-        {filtered.map((r, i) => {
+        {(allWallets || q ? filtered : filtered.slice(0, 10)).map((r, i) => {
           const open = expanded === r.addr;
           const toggle = () => setExpanded(open ? null : r.addr);
           return (
@@ -1327,6 +1337,13 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
           </div>
           );
         })}
+        {!allWallets && !q && filtered.length > 10 && (
+          <button data-all-wallets onClick={() => setAllWallets(true)}
+            style={{width:"100%",minHeight:44,background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:FONT.xs,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
+            Meer wallets ({filtered.length - 10})
+          </button>
+        )}
+        </div>)}
 
         {/* Who may use the app, the system check, the pot and the emergency stop:
             set up once, looked at rarely, so folded away at the bottom. */}
@@ -1334,14 +1351,14 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
           <button onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} data-settings-toggle
             style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",marginBottom:12,cursor:"pointer",color:T.text}}>
             <span style={{display:"flex",alignItems:"center",gap:10,textAlign:"left",fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}><Tile n="sliders" /> Instellingen &amp; controles</span>
-            <span style={{color:T.textSoft,fontSize:FONT.sm}}>{settingsOpen ? "▲ verbergen" : "▼ tonen"}</span>
+            <span style={{color:T.textSoft,fontSize:FONT.sm,whiteSpace:"nowrap"}}>{settingsOpen ? "▲ verbergen" : "▼ tonen"}</span>
           </button>
           {settingsOpen && (<>
         <AccessModePanel T={T} onAdminApi={onAdminApi} onToast={onToast} />
 
         <button onClick={() => setOpsOpen(o => !o)} style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"11px 14px",marginBottom:12,cursor:"pointer",color:T.text}}>
           <span style={{display:"flex",alignItems:"center",gap:10,textAlign:"left",fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}><Tile n="chart" /> Installatie &amp; diagnose</span>
-          <span style={{color:T.textSoft,fontSize:FONT.sm}}>{opsOpen ? "▲ verbergen" : "▼ tonen"}</span>
+          <span style={{color:T.textSoft,fontSize:FONT.sm,whiteSpace:"nowrap"}}>{opsOpen ? "▲ verbergen" : "▼ tonen"}</span>
         </button>
         {opsOpen && (<>
         {(() => {

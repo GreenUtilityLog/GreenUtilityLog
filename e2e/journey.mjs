@@ -1495,7 +1495,16 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     const btn = page.locator('[data-admin="wallets"]');
     assert.match(await btn.innerText(), /Eén keer tekenen/, "one button to sign in once");
     await btn.click(); await wait(2500);
+    // The wallet list is folded behind one line with the count (the owner, 27 December).
+    const list = page.locator("[data-wallets-toggle]");
+    assert.equal(await page.locator("[data-wallet-row]").count(), 0, "the wallet list is folded at first");
+    assert.match(await list.innerText(), /wallets · \d+/i, "with how many there are");
+    await list.click(); await wait(300);
+    assert.ok(await page.locator("[data-wallet-row]").count() > 0, "a tap opens it");
+    await list.click(); await wait(300);
+    assert.equal(await page.locator("[data-wallet-row]").count(), 0, "and another folds it");
     await shot("13e-admin-wallets");
+    await list.click(); await wait(300);
     // Every step's label stays inside its own cell ("geweigerd" ran into "alleen geopend").
     const spill = await page.$$eval("button[data-funnel]", (cells) => cells.filter((c) => {
       const r = document.createRange(); r.selectNodeContents(c);
@@ -1635,6 +1644,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     await openAdmin();
     await page.locator('[data-funnel="typed"]').waitFor({ timeout: 10000 });
+    await page.locator("[data-wallets-toggle]").click(); await wait(300);
     assert.equal(calls("/admin/session").length, 1, "no new signature");
     assert.doesNotMatch(await page.locator('[data-admin="wallets"]').innerText(), /Eén keer tekenen/);
     // Reset a wallet (the owner, 6 December): from its screen, asks first, then one
