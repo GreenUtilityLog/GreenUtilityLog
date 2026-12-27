@@ -221,6 +221,49 @@ describe("/admin/signal", () => {
   });
 });
 
+// A signal is permanent. The app gave up after 30 seconds while the server could still be
+// waiting for the block, so "try again" would have signalled the wallet twice.
+describe("/admin/signal: never two by accident", () => {
+  const ownCount = new ABIFunction({ name: "appSignalsCounter", type: "function", stateMutability: "view", inputs: [{ name: "_app", type: "bytes32" }, { name: "_user", type: "address" }], outputs: [] }).signatureHash.slice(0, 10);
+  const run = async (opts, mode, fn) => {
+    const admin = await adminSigner(), node = await fakeNode(mode, opts);
+    const srv = await startServer({ state: stateWithBaseline(), env: { ...DISTRIBUTOR, NODE_URL: node.url, ADMIN_WALLETS: admin.address.toLowerCase(), RECEIPT_WAIT_MS: "300", BROADCAST_RETRY_MS: "20" } });
+    try { await fn((body = {}) => admin.call(srv, "/admin/signal", { targetWallet: WALLET, reason: "bot farm", ...body }), node); }
+    finally { await srv.stop(); node.srv.close(); }
+  };
+
+  test("two at once, and one right after: one transaction", () => run({}, "no-receipt", async (signal, node) => {
+    // Other words each time: the same signature twice is refused before this.
+    const both = await Promise.all([signal(), signal({ reason: "bot farm, again" })]);
+    const sent = both.find((r) => r.status === 200 && !r.body.already);
+    assert.ok(sent, JSON.stringify(both.map((r) => r.body)));
+    const other = both.find((r) => r !== sent);
+    assert.ok(other.status === 409 || other.body.already === true, JSON.stringify(other.body));
+    const after = await signal({ reason: "bot farm, once more" });
+    assert.deepEqual([after.status, after.body.already, after.body.txid], [200, true, sent.body.txid], "the first one's answer");
+    assert.equal(node.raws.length, 1, "one transaction");
+  }));
+
+  test("signalled by this app before: refused, unless asked for again", () => run(
+    { onCall: (_to, data) => (data.startsWith(ownCount) ? "0x" + "1".padStart(64, "0") : null) }, "ok", async (signal, node) => {
+      const no = await signal();
+      assert.equal(no.status, 409);
+      assert.match(no.body.error, /already signalled/);
+      assert.equal(node.raws.length, 0, "nothing sent");
+      const yes = await signal({ again: true });
+      assert.equal(yes.status, 200, JSON.stringify(yes.body));
+      assert.equal(node.raws.length, 1);
+    }));
+
+  test("a refused broadcast keeps the wallet on hold: it could still land", () => run({}, "refused", async (signal, node) => {
+    assert.equal((await signal()).status, 502);
+    const r = await signal({ reason: "bot farm, again" });
+    assert.equal(r.status, 409, JSON.stringify(r.body));
+    assert.match(r.body.error, /still being sent/);
+    assert.equal(node.raws.length, 0);
+  }));
+});
+
 describe("/admin/passport", () => {
   test("reads at most 25 wallets, and only real addresses", async () => {
     const admin = await adminSigner();

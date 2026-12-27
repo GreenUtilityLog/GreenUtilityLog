@@ -2411,7 +2411,8 @@ export default function App() {
 
   // Generic signed admin call — cert-proves the admin wallet, then POSTs to an
   // /admin/* endpoint. Used by the account tools (ban, fix baseline, lookup…).
-  const adminApi = async (path, body) => {
+  // `ms`: how long to wait. What ends in a transaction waits as long as a payout does.
+  const adminApi = async (path, body, { ms } = {}) => {
     if (!wallet) { openConnectModal(); throw new Error("verbind je wallet"); }
     const b = body || {};
     // Bind the signature to THIS action + its exact parameters (server re-derives the
@@ -2423,7 +2424,7 @@ export default function App() {
     const res = await fetchT(`${REWARD_API.replace(/\/$/, "")}${path}`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ address: wallet, certificate, ...b }),
-    });
+    }, ms);
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `server ${res.status}`);
     return data;

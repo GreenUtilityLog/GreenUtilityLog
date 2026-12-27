@@ -1549,10 +1549,11 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     // The chain's part is answered here; what goes to the server is what counts.
     const row = page.locator(`[data-dropdown="${BLOCKED}"]`);
     assert.deepEqual((await row.locator("[data-wallet-actions] button").allInnerTexts()).map((x) => x.trim()), ["Signaleren", "Blokkeren", "Foto's", "Details"], "what the admin can do, on top");
-    let sent = null, warned = "";
+    let sent = null, warned = "", refuse = "this app already signalled this wallet";
     await page.route("**/admin/signal", (route) => {
       if (route.request().method() === "OPTIONS") return route.fallback();
       sent = route.request().postDataJSON();
+      if (refuse) return route.fulfill({ status: 409, headers: { "access-control-allow-origin": "*" }, contentType: "application/json", body: JSON.stringify({ error: refuse }) });
       return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: "application/json", body: JSON.stringify({ ok: true, txid: "0x" + "78".repeat(32) }) });
     });
     await row.locator("[data-signal-open]").click(); await wait(300);
@@ -1564,11 +1565,19 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     await row.locator("[data-signal-send]").click(); await wait(500);
     assert.match(warned, /alle VeBetter-apps[\s\S]*niet terugdraaien/, "says what it does before anything is signed");
     assert.equal(sent, null, "cancelled: nothing sent");
+    // Refused by the server: in Dutch, and what was typed stays.
+    page.once("dialog", (d) => d.accept());
+    await row.locator("[data-signal-send]").click();
+    await page.getByText(/deze app heeft deze wallet al gesignaleerd/).first().waitFor({ timeout: 10000 });
+    assert.match(await row.locator("[data-signal-text]").inputValue(), /^Same meter photo/);
+    refuse = null;
+    await row.locator("[data-signal-send]:enabled").waitFor({ timeout: 10000 });
     page.once("dialog", (d) => d.accept());
     await row.locator("[data-signal-send]").click(); await wait(2000);
     assert.equal(sent?.targetWallet?.toLowerCase(), BLOCKED);
     assert.equal(sent?.reason, "Same meter photo submitted from several wallets");
-    assert.equal(signCount, signsForSignals + 1, "one signature");
+    assert.equal("again" in sent, false, "a first signal never asks for a second one");
+    assert.equal(signCount, signsForSignals + 2, "one signature per try");
     await page.unroute("**/admin/signal");
     // Blocking is next to it, stays in this app, and can be undone.
     page.once("dialog", (d) => d.accept());
