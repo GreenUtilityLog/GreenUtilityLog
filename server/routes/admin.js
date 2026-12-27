@@ -12,6 +12,7 @@ import { translateMessage } from "../messages.js";
 import { passportFor, signalStatus, signalUser } from "../passport.js";
 import { deletePhoto, getPhotoDataUrl, photoStoreEnabled } from "../photostore.js";
 import { moveToRewardsPool } from "../reward.js";
+import { walletSignals } from "../signals.js";
 import { store } from "../store.js";
 import { inspectWallet, judgeWallet } from "../walletcheck.js";
 
@@ -259,6 +260,20 @@ export function adminRoutes(app, {
       res.json({ ok: true, status, passports });
     } catch (e) {
       console.error("[/admin/passport]", e?.message || e);
+      res.status(502).json({ error: "could not read the passport contract" });
+    }
+  });
+
+  // Every known wallet that is signalled today, with the apps that did it (signals.js).
+  // Reading: the session does, so the panel loads it by itself.
+  app.post("/admin/signals", async (req, res) => {
+    const a = await verifyAdminRead(req, "/admin/signals");
+    if (!a.ok) return res.status(a.code).json({ error: a.error, ...(a.session === false ? { session: false } : {}) });
+    try {
+      const out = await walletSignals(store.listKnownWallets().map((w) => w.address), { fresh: req.body.fresh === true });
+      res.json({ ok: true, at: Date.now(), ...out });
+    } catch (e) {
+      console.error("[/admin/signals]", e?.message || e);
       res.status(502).json({ error: "could not read the passport contract" });
     }
   });
