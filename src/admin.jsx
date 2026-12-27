@@ -287,7 +287,7 @@ function AccessPassPanel({ T, address, onAdminApi, onAdminRead = onAdminApi, aut
 // Signalling is the other half and is a genuine accusation — it costs the wallet
 // standing across every VeBetter app, not just this one. Blocking someone locally
 // is /admin/ban; this is not that, and the UI says so.
-function PassportPanel({ T, address, onAdminApi, onAssignSignaler, onToast }) {
+function PassportPanel({ T, address, signals = null, onSignalled, onAdminApi, onAssignSignaler, onToast }) {
   const [state, setState] = useState({ status: "idle" });
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -311,6 +311,7 @@ function PassportPanel({ T, address, onAdminApi, onAssignSignaler, onToast }) {
         <div style={{ fontSize:FONT.xs, color: T.textSoft, lineHeight: 1.6, marginBottom: 10 }}>
           Of VeBetterDAO deze wallet nog als persoon telt, en hoe vaak hij als bot is gesignaleerd. Bekijken vraagt één handtekening.
         </div>
+        {signals && <div style={{ fontSize: FONT.xs, color: warnOf(T), lineHeight: 1.6, marginBottom: 10 }}><SignalList T={T} signal={signals} /></div>}
         <button onClick={load} style={btn("transparent", T.textMid, false)}>Bekijken</button>
       </div>
     );
@@ -340,6 +341,7 @@ function PassportPanel({ T, address, onAdminApi, onAssignSignaler, onToast }) {
       const d = await onAdminApi("/admin/signal", { targetWallet: address, reason: reason.trim() });
       onToast?.(`🚩 Gesignaleerd — tx ${String(d.txid || "").slice(0, 10)}…`);
       setReason("");
+      onSignalled?.();
       await load();
     } catch (e) {
       onToast?.(`❌ ${e?.message || "signaleren mislukt"}`);
@@ -672,10 +674,53 @@ function WalletPhotos({ T, addr, readApi }) {
   );
 }
 
+// Which VeBetterDAO apps signalled a wallet as a bot, when and why (server/signals.js).
+const signalApp = (x) => (x.own ? "deze app" : x.name || `onbekende app ${x.app.slice(0, 8)}…`);
+function SignalList({ T, signal }) {
+  if (!signal.by?.length) return <span>{signal.n}× — door welke app was nu niet te lezen</span>;
+  return (
+    <span data-signal-list>{signal.by.map((x) => (
+      <span key={x.app} style={{display:"block",marginBottom:3}}>
+        <b>{signalApp(x)}</b>{x.n > 1 ? ` ${x.n}×` : ""}{x.at ? ` · ${shortDate(x.at)}` : ""} · {x.reason ? `“${x.reason}”` : "geen reden opgegeven"}
+        {x.txid && <>{" · "}<a href={`${EXPLORER}/transactions/${x.txid}`} target="_blank" rel="noopener noreferrer" style={{color:"inherit"}}>explorer ↗</a></>}
+      </span>
+    ))}</span>
+  );
+}
+
+// All wallets checked at once, in one line: who is signalled, and by which apps. A tap
+// shows only those wallets in the list.
+function SignalsSummary({ T, signals, rows, active, onPick, onReload }) {
+  const hit = rows.filter((r) => signals.by?.[r.addr.toLowerCase()]);
+  const perApp = new Map();
+  for (const r of hit) for (const x of signals.by[r.addr.toLowerCase()].by || []) perApp.set(signalApp(x), (perApp.get(signalApp(x)) || 0) + 1);
+  const apps = [...perApp].sort((a, b) => b[1] - a[1]).map(([name, n]) => `${name} (${n})`);
+  const busy = signals.status === "loading", bad = hit.length > 0;
+  // Nothing could be read: that is not "none".
+  const failed = !busy && (signals.status === "error" || (!signals.checked && signals.unread > 0));
+  const text = { flex: 1, minWidth: 0, textAlign: "left", background: "transparent", border: "none", padding: 0, font: "inherit", fontSize: FONT.xs, lineHeight: 1.5, color: bad ? T.gas : T.text };
+  const body = busy && !signals.by ? "Signaleringen controleren…"
+    : failed ? `Kon de signaleringen nu niet lezen${signals.error ? ` (${signals.error})` : ""} — probeer het zo opnieuw`
+    : <>
+        <b>{bad ? `${hit.length} van ${signals.checked} wallets gesignaleerd als bot` : `Geen van de ${signals.checked} wallets is gesignaleerd`}</b>
+        {bad && apps.length > 0 && <span style={{display:"block",color:T.textMid}}>door {apps.slice(0, 4).join(", ")}{apps.length > 4 ? ` en ${apps.length - 4} andere` : ""}</span>}
+        {signals.unread > 0 && <span style={{display:"block",color:T.textSoft}}>{signals.unread} {signals.unread === 1 ? "wallet was" : "wallets waren"} niet te lezen</span>}
+      </>;
+  return (
+    <div data-signals={busy ? "loading" : failed ? "error" : hit.length}
+      style={{display:"flex",alignItems:"center",gap:10,background:bad ? T.gasBg : T.card,border:`1px solid ${bad ? T.gasBorder : T.border}`,borderRadius:10,padding:"10px 12px",marginBottom:8}}>
+      <IconTile name={bad || failed ? "alert" : "shield"} tint={bad ? "orange" : failed || busy ? "grey" : "green"} T={T} size={28} />
+      {bad ? <button data-signals-pick aria-pressed={active} onClick={onPick} style={{...text,cursor:"pointer"}}>{body}</button> : <div style={text}>{body}</div>}
+      <button data-signals-reload disabled={busy} onClick={onReload}
+        style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"6px 10px",minHeight:36,fontSize:FONT.xs,fontWeight:700,color:T.textMid,cursor:busy ? "default" : "pointer",whiteSpace:"nowrap"}}>{busy ? "…" : "Opnieuw"}</button>
+    </div>
+  );
+}
+
 // What the admin sees when tapping a wallet in the list (the owner, 2 December:
 // "show it in a dropdown when I tap the wallet"): everything the backend knows
 // about it, and a way into the full wallet screen.
-function WalletDropdown({ T, r, flags = [], onOpen, onFunder, onKnownFunder, readApi }) {
+function WalletDropdown({ T, r, flags = [], signals = null, onOpen, onFunder, onKnownFunder, readApi }) {
   const p = r.progress || {};
   const line = (label, value, warn) => value ? (
     <div style={{display:"flex",gap:8,fontSize:FONT.xs,lineHeight:1.5,padding:"2px 0"}}>
@@ -693,6 +738,7 @@ function WalletDropdown({ T, r, flags = [], onOpen, onFunder, onKnownFunder, rea
       {line("Wallet", <span style={{fontFamily:"'SF Mono',Menlo,'Courier New',monospace",fontSize:FONT.xs}}>{r.addr}</span>)}
       {line("Stap", <><Em n={stageOf(r).icon} /> {stageOf(r).text}</>)}
       {line("Waarom", r.gate?.msg, true)}
+      {signals && line("Gesignaleerd", <SignalList T={T} signal={signals} />, true)}
       {line("Laatst geweigerd", r.progress?.refusal?.msg ? `${shortDate(r.progress.refusal.at)}: ${r.progress.refusal.msg}${(r.progress.refusals || 0) > 1 ? ` (${r.progress.refusals}× geweigerd)` : ""}` : null, true)}
       {line("Meter", meters.length ? meters.join(" · ") : "nog geen")}
       {line("Uitlezer", r.paired ? "gekoppeld" : null)}
@@ -737,7 +783,7 @@ function WalletDropdown({ T, r, flags = [], onOpen, onFunder, onKnownFunder, rea
   );
 }
 
-const STAGE_LABEL = { blocked: "Geweigerd", opened: "Alleen geopend", typed: "Geen eerste foto", started: "Alleen startpunt", reading: "Standen, niet betaald", paid: "Betaald", flagged: "Met melding" };
+const STAGE_LABEL = { blocked: "Geweigerd", opened: "Alleen geopend", typed: "Geen eerste foto", started: "Alleen startpunt", reading: "Standen, niet betaald", paid: "Betaald", flagged: "Met melding", signalled: "Gesignaleerd" };
 
 // The system in one line, from the same checks as "Settings & checks": green when
 // payouts can go out, otherwise what is wrong, with a tap to the details.
@@ -903,6 +949,10 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
   // The wallet whose dropdown is open in the list (one at a time).
   const [expanded, setExpanded] = useState(null);
   const [detail, setDetail] = useState({ status: "idle", rows: [] });
+  // The wallet list, folded: 95 lines under each other were a lot to scroll past (the
+  // owner, 27 December). A step, or a flag, opens it; open, it starts with ten.
+  const [walletsOpen, setWalletsOpen] = useState(false);
+  const [allWallets, setAllWallets] = useState(false);
   const [allSubs, setAllSubs] = useState(null); // the wallet whose whole list is open (5 at first)
   const [detailReload, setDetailReload] = useState(0); // bump to retry the history fetch
   const [fundAmt, setFundAmt] = useState("100");
@@ -964,6 +1014,17 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
   // Every wallet the backend knows, with how far it got, as soon as the panel opens
   // (the owner, 2 December: "I want to see all wallets straight away"). Without a
   // session on this phone nothing is signed here: the button below does that once.
+  // Every wallet's signals in one go, without a signature (the admin session reads them).
+  const [signals, setSignals] = useState(null);
+  const signalsOf = (addr) => signals?.by?.[String(addr).toLowerCase()] || null;
+  const loadSignals = async (fresh = false) => {
+    if (!onAdminRead) return;
+    setSignals((x) => ({ ...(x || {}), status: "loading" }));
+    try {
+      const d = await onAdminRead("/admin/signals", { fresh }, { sign: false });
+      setSignals({ status: "live", by: d.signals || {}, checked: d.checked || 0, unread: d.unread || 0 });
+    } catch (e) { setSignals({ status: "error", error: e?.message || "verzoek mislukt" }); }
+  };
   const loadWallets = async ({ sign = false } = {}) => {
     if (!readApi) return;
     setLoadingWallets(true);
@@ -971,6 +1032,7 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
       const d = onAdminRead ? await onAdminRead("/admin/wallets", {}, { sign }) : await onAdminApi("/admin/wallets", {});
       setKnownWallets(d.wallets || []);
       setNeedsSignIn(false);
+      loadSignals(sign);
       // With a session this costs no signature; without one (no onAdminRead) it
       // would be a second one, so the flags wait for the per-wallet button then.
       if (onAdminRead) {
@@ -1048,7 +1110,13 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
   const isFullAddr = /^0x[0-9a-f]{40}$/.test(q);
   const filtered = allRows
     .filter((r) => !q || r.addr.toLowerCase().includes(q) || (q.length >= 6 && String(r.funder || "").includes(q)))
-    .filter((r) => !stageFilter || (stageFilter === "flagged" ? flagsOf(r.addr).length > 0 : stageOf(r).id === stageFilter));
+    .filter((r) => !stageFilter || (stageFilter === "flagged" ? flagsOf(r.addr).length > 0 : stageFilter === "signalled" ? !!signalsOf(r.addr) : stageOf(r).id === stageFilter));
+
+  // A step (or "signalled") is a filter: the list opens on it, in view.
+  const pickStep = (id) => {
+    setStageFilter(stageFilter === id ? null : id); setExpanded(null); setWalletsOpen(true); setAllWallets(false);
+    if (stageFilter !== id) setTimeout(() => document.querySelector("[data-wallets-toggle]")?.scrollIntoView({ block: "start", behavior: "smooth" }), 50);
+  };
 
   const headerBar = (title, sub, onBack) => (
     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 18px",borderBottom:`1px solid ${T.border}`}}>
@@ -1191,7 +1259,7 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
                   ["actions", "sliders", "Admin-acties", <WalletAdminActions T={T} address={selected} meters={meters} onAdminApi={onAdminApi} onAdminRead={readApi} onToast={onToast} />],
                   ["flags", "flag", `Meldingen${flagsOf(selected).length ? ` (${flagsOf(selected).length})` : ""}`, <FlaggedPanel T={T} address={selected} readApi={readApi} auto={!!onAdminRead} />],
                   ["role", "user", "Rol", <AccessPassPanel T={T} address={selected} onAdminApi={onAdminApi} onAdminRead={readApi} auto={!!onAdminRead} onToast={onToast} />],
-                  ["passport", "shield", "VeBetterDAO Passport", <PassportPanel T={T} address={selected} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onToast={onToast} />],
+                  ["passport", "shield", `VeBetterDAO Passport${signalsOf(selected) ? ` (${signalsOf(selected).n}× gesignaleerd)` : ""}`, <PassportPanel T={T} address={selected} signals={signalsOf(selected)} onSignalled={() => loadSignals(true)} onAdminApi={onAdminApi} onAssignSignaler={onAssignSignaler} onToast={onToast} />],
                 ]} />
               </>
             : (
@@ -1217,13 +1285,15 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
             this phone), each with how far it got, so nothing has to be added by hand. */}
         {readApi && (
           <div style={{marginBottom:12}}>
-            {knownWallets && <FunnelSummary T={T} rows={allRows} activity={diag?.health?.activity || null} netSaving={diag?.health?.netSaving || null} active={stageFilter} onPick={(id) => { setStageFilter(stageFilter === id ? null : id); setExpanded(null); }} />}
+            {knownWallets && <FunnelSummary T={T} rows={allRows} activity={diag?.health?.activity || null} netSaving={diag?.health?.netSaving || null} active={stageFilter} onPick={pickStep} />}
+            {signals && knownWallets && <SignalsSummary T={T} signals={signals} rows={allRows} active={stageFilter === "signalled"} onPick={() => pickStep("signalled")} onReload={() => loadSignals(true)} />}
             {flags && (
               <FlagsSummary T={T} flags={flags} open={flagsOpen} onToggle={() => setFlagsOpen(!flagsOpen)}
                 onResolve={readApi ? resolveFlags : null} busy={flagBusy} readApi={readApi}
                 onPick={(addr) => {
                   const a = String(addr || "").toLowerCase();
                   if (!a) return;
+                  setWalletsOpen(true); setAllWallets(true); setStageFilter(null);
                   setQuery(""); setExpanded(allRows.find((r) => r.addr.toLowerCase() === a)?.addr || null);
                   setTimeout(() => document.querySelector(`[data-wallet-row="${a}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 50);
                 }} />
@@ -1237,7 +1307,7 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
                 {loadingWallets ? "Laden…" : knownWallets ? <><Em n="refresh" /> Alle wallets vernieuwen</> : needsSignIn ? <><Em n="lock" /> Eén keer tekenen — daarna laden alle wallets vanzelf (30 dagen)</> : <><Em n="users" /> Alle wallets tonen (ook zonder beloningen)</>}
               </button>
               {onAdminSignOut && knownWallets && (
-                <button title="Stopt de admin-sessie op deze telefoon (de lijsten laden dan pas weer na één handtekening). Je wallet blijft verbonden." onClick={async () => { await onAdminSignOut(); setKnownWallets(null); setNeedsSignIn(true); onToast?.("Afgemeld bij de adminlijsten op deze telefoon"); }}
+                <button title="Stopt de admin-sessie op deze telefoon (de lijsten laden dan pas weer na één handtekening). Je wallet blijft verbonden." onClick={async () => { await onAdminSignOut(); setKnownWallets(null); setSignals(null); setNeedsSignIn(true); onToast?.("Afgemeld bij de adminlijsten op deze telefoon"); }}
                   style={{background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:FONT.xs,fontWeight:700,color:T.textMid,cursor:"pointer",whiteSpace:"nowrap"}}>Afmelden</button>
               )}
             </div>
@@ -1257,17 +1327,21 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
           </div>
         )}
 
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,margin:"4px 2px 8px"}}>
-          <div style={{fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px",color:T.textSoft}}>
-            Wallets <span data-list-count style={{fontWeight:700}}>· {filtered.length}{filtered.length !== allRows.length ? ` van ${allRows.length}` : ""}</span>
-          </div>
+        <button data-wallets-toggle aria-expanded={walletsOpen}
+          onClick={() => { setWalletsOpen(!walletsOpen); setAllWallets(false); if (walletsOpen) { setStageFilter(null); setQuery(""); setExpanded(null); } }}
+          style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",marginBottom:walletsOpen?10:0,cursor:"pointer",color:T.text}}>
+          <span style={{display:"flex",alignItems:"center",gap:10,textAlign:"left",fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}><Tile n="users" /> <span>Wallets <span data-list-count style={{color:T.textSoft}}>· {filtered.length}{filtered.length !== allRows.length ? ` van ${allRows.length}` : ""}</span></span></span>
+          <span style={{color:T.textSoft,fontSize:FONT.sm,whiteSpace:"nowrap"}}>{walletsOpen ? "▲ verbergen" : "▼ tonen"}</span>
+        </button>
+        {walletsOpen && (<div data-wallets>
           {stageFilter && (
+            <div style={{marginBottom:10}}>
             <button data-filter-chip onClick={() => setStageFilter(null)}
               style={{background:T.green5||T.bgAlt,border:`1px solid ${T.green4||T.border}`,borderRadius:999,padding:"5px 10px",fontSize:FONT.xs,fontWeight:700,color:T.green3,cursor:"pointer",whiteSpace:"nowrap"}}>
               {STAGE_LABEL[stageFilter] || stageFilter} ✕
             </button>
+            </div>
           )}
-        </div>
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -1295,7 +1369,7 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
         {allRows.length > 0 && filtered.length === 0 && !isFullAddr && (
           <div style={{textAlign:"center",color:T.textSoft,fontSize:FONT.xs,padding:18}}>Geen wallet gevonden{query ? ` voor “${query}”` : ""}{stageFilter ? ` in “${STAGE_LABEL[stageFilter]}”` : ""}.</div>
         )}
-        {filtered.map((r, i) => {
+        {(allWallets || q ? filtered : filtered.slice(0, 10)).map((r, i) => {
           const open = expanded === r.addr;
           const toggle = () => setExpanded(open ? null : r.addr);
           return (
@@ -1309,6 +1383,12 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
                 {r.banned && <span style={{marginLeft:6,fontSize:FONT.xs,fontWeight:800,color:COLOR.danger}}>GEBLOKKEERD</span>}
                 {flagsOf(r.addr).length > 0 && <span data-flag-badge style={{marginLeft:6,fontSize:FONT.xs,fontWeight:800,color:warnOf(T)}}><Em n="flag" /> {flagsOf(r.addr).length}</span>}
               </div>
+              {signalsOf(r.addr) && (
+                <div data-signalled style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:"2px 6px",margin:"3px 0",fontSize:FONT.xs,lineHeight:1.4,color:T.gas}}>
+                  <span style={{background:COLOR.danger,color:COLOR.white,borderRadius:6,padding:"1px 7px",fontWeight:800,whiteSpace:"nowrap"}}>{signalsOf(r.addr).n}× gesignaleerd</span>
+                  {signalsOf(r.addr).by?.length > 0 && <span style={{overflowWrap:"anywhere"}}>door {signalsOf(r.addr).by.map(signalApp).join(", ")}</span>}
+                </div>
+              )}
               <div style={{fontSize:FONT.xs,color:T.textSoft}} data-stage={stageOf(r).id}>
                 <Em n={stageOf(r).icon} /> {stageOf(r).text}
               </div>
@@ -1323,10 +1403,17 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
               <div style={{fontSize:FONT.xs,color:T.textSoft}}>B3TR {open ? "▲" : "▼"}</div>
             </div>
           </div>
-          {open && <WalletDropdown T={T} r={r} flags={flagsOf(r.addr)} onOpen={() => setSelected(r.addr)} onFunder={(f) => { setQuery(f); setStageFilter(null); setExpanded(null); }} onKnownFunder={markKnownFunder} readApi={readApi} />}
+          {open && <WalletDropdown T={T} r={r} flags={flagsOf(r.addr)} signals={signalsOf(r.addr)} onOpen={() => setSelected(r.addr)} onFunder={(f) => { setQuery(f); setStageFilter(null); setExpanded(null); }} onKnownFunder={markKnownFunder} readApi={readApi} />}
           </div>
           );
         })}
+        {!allWallets && !q && filtered.length > 10 && (
+          <button data-all-wallets onClick={() => setAllWallets(true)}
+            style={{width:"100%",minHeight:44,background:"transparent",border:`1px solid ${T.border}`,borderRadius:6,padding:"10px 12px",fontSize:FONT.xs,fontWeight:700,color:T.textMid,cursor:"pointer"}}>
+            Meer wallets ({filtered.length - 10})
+          </button>
+        )}
+        </div>)}
 
         {/* Who may use the app, the system check, the pot and the emergency stop:
             set up once, looked at rarely, so folded away at the bottom. */}
@@ -1334,14 +1421,14 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
           <button onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} data-settings-toggle
             style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"12px 14px",marginBottom:12,cursor:"pointer",color:T.text}}>
             <span style={{display:"flex",alignItems:"center",gap:10,textAlign:"left",fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}><Tile n="sliders" /> Instellingen &amp; controles</span>
-            <span style={{color:T.textSoft,fontSize:FONT.sm}}>{settingsOpen ? "▲ verbergen" : "▼ tonen"}</span>
+            <span style={{color:T.textSoft,fontSize:FONT.sm,whiteSpace:"nowrap"}}>{settingsOpen ? "▲ verbergen" : "▼ tonen"}</span>
           </button>
           {settingsOpen && (<>
         <AccessModePanel T={T} onAdminApi={onAdminApi} onToast={onToast} />
 
         <button onClick={() => setOpsOpen(o => !o)} style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"11px 14px",marginBottom:12,cursor:"pointer",color:T.text}}>
           <span style={{display:"flex",alignItems:"center",gap:10,textAlign:"left",fontSize:FONT.xs,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}><Tile n="chart" /> Installatie &amp; diagnose</span>
-          <span style={{color:T.textSoft,fontSize:FONT.sm}}>{opsOpen ? "▲ verbergen" : "▼ tonen"}</span>
+          <span style={{color:T.textSoft,fontSize:FONT.sm,whiteSpace:"nowrap"}}>{opsOpen ? "▲ verbergen" : "▼ tonen"}</span>
         </button>
         {opsOpen && (<>
         {(() => {

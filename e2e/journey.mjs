@@ -1479,8 +1479,26 @@ await step("admin: sign once, then every wallet with how far it got, without sig
   };
   const calls = (path) => api.filter((c) => c.path === path);
   APP_ADMIN.addr = "0x" + "cd".repeat(20);
+  // The chain, as far as signals go: BLOCKED was signalled once, by another app.
+  const w32 = (n) => BigInt(n).toString(16).padStart(64, "0"), SIGNAL_APP = "0x" + "e1".repeat(32);
+  const abiStr = (s) => w32(s.length) + Buffer.from(s).toString("hex").padEnd(Math.ceil(s.length / 32) * 64, "0");
+  const signalNode = createServer((req, res) => {
+    let raw = ""; req.on("data", (c) => (raw += c)); req.on("end", () => {
+      const body = raw ? JSON.parse(raw) : {}, send = (o) => { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(o)); };
+      if (req.url === "/accounts/*" && body.clauses?.every((c) => c.data.startsWith(selector("signaledCounter", ["address"])))) {
+        return send(body.clauses.map((c) => ({ reverted: false, data: "0x" + w32(c.data.endsWith(BLOCKED.slice(2)) ? 1 : 0) })));
+      }
+      if (req.url.startsWith("/logs/event") && body.criteriaSet?.length === 3) {
+        const c = body.criteriaSet[0];
+        return send([{ topics: [c.topic0, c.topic1, "0x" + w32(5), SIGNAL_APP], data: "0x" + w32(32) + abiStr("same phone, many wallets"), meta: { blockTimestamp: Math.floor(Date.now() / 1000), txID: "0x" + "77".repeat(32) } }]);
+      }
+      if (String(body.data || "").endsWith(SIGNAL_APP.slice(2))) return send({ reverted: false, data: "0x" + w32(32) + w32(1) + w32(2) + w32(192) + w32(256) + w32(3) + w32(1) + abiStr("Cleanify") + abiStr("ipfs") });
+      res.statusCode = 503; res.end();
+    });
+  });
+  await new Promise((r) => signalNode.listen(0, "127.0.0.1", r));
   try {
-    await restart({ ...SERVER_ENV, ADMIN_WALLETS: ADDR.toLowerCase() }, (st) => {
+    await restart({ ...SERVER_ENV, ADMIN_WALLETS: ADDR.toLowerCase(), NODE_URL: `http://127.0.0.1:${signalNode.address().port}` }, (st) => {
       st.seen = { ...(st.seen || {}),
         [TYPED]: { firstSeen: Date.now() - DAY, lastSeen: Date.now() - DAY, meters: ["E3000"] },
         [BLOCKED]: { firstSeen: Date.now() - DAY, lastSeen: Date.now() - DAY, meters: [], gate: { msg: "this version needs a vote in the last VeBetterDAO allocation round — vote with your GM NFT this round, and you're in from the next one", at: Date.now() - DAY } } };
@@ -1495,7 +1513,16 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     const btn = page.locator('[data-admin="wallets"]');
     assert.match(await btn.innerText(), /Eén keer tekenen/, "one button to sign in once");
     await btn.click(); await wait(2500);
+    // The wallet list is folded behind one line with the count (the owner, 27 December).
+    const list = page.locator("[data-wallets-toggle]");
+    assert.equal(await page.locator("[data-wallet-row]").count(), 0, "the wallet list is folded at first");
+    assert.match(await list.innerText(), /wallets · \d+/i, "with how many there are");
+    await list.click(); await wait(300);
+    assert.ok(await page.locator("[data-wallet-row]").count() > 0, "a tap opens it");
+    await list.click(); await wait(300);
+    assert.equal(await page.locator("[data-wallet-row]").count(), 0, "and another folds it");
     await shot("13e-admin-wallets");
+    await list.click(); await wait(300);
     // Every step's label stays inside its own cell ("geweigerd" ran into "alleen geopend").
     const spill = await page.$$eval("button[data-funnel]", (cells) => cells.filter((c) => {
       const r = document.createRange(); r.selectNodeContents(c);
@@ -1505,6 +1532,24 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.deepEqual(spill, [], "a step's label runs outside its cell");
     assert.equal(calls("/admin/session").length, 1, "signed once");
     assert.equal(calls("/admin/session")[0].status, 200);
+    // Every wallet's signals at once, by itself, with the app that did it (the owner,
+    // 27 December). A tap shows only those wallets.
+    const sig = page.locator("[data-signals]");
+    await page.locator('[data-signals="1"]').waitFor({ timeout: 10000 });
+    assert.match(await sig.innerText(), /1 van \d+ wallets gesignaleerd als bot\s+door Cleanify \(1\)/);
+    const signsForSignals = signCount;
+    await page.locator("[data-signals-pick]").click(); await wait(600);
+    assert.equal(await page.locator("[data-wallet-row]").count(), 1, "only the signalled wallet");
+    assert.match(await page.locator(`[data-wallet-row="${BLOCKED}"] [data-signalled]`).innerText(), /1× gesignaleerd\s+door Cleanify/);
+    await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
+    assert.match(await page.locator(`[data-dropdown="${BLOCKED}"] [data-signal-list]`).innerText(), /Cleanify · \d+ \S+ · “same phone, many wallets” · explorer ↗/, "which app, when and why");
+    await shot("13i-admin-signals");
+    await page.locator(`[data-wallet-row="${BLOCKED}"]`).click(); await wait(300);
+    await page.locator("[data-signals-reload]").click(); await wait(1200);
+    await page.locator('[data-signals="1"]').waitFor({ timeout: 10000 });
+    assert.equal(calls("/admin/signals").pop()?.status, 200);
+    assert.equal(signCount, signsForSignals, "no signature for it");
+    await page.locator("[data-filter-chip]").click(); await wait(300);
     assert.equal(calls("/admin/wallets").pop()?.status, 200);
     // The steps, and each wallet's line.
     assert.match(await page.locator('[data-funnel="typed"]').innerText(), /1/, "one wallet typed its meter in only");
@@ -1635,6 +1680,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
     await openAdmin();
     await page.locator('[data-funnel="typed"]').waitFor({ timeout: 10000 });
+    await page.locator("[data-wallets-toggle]").click(); await wait(300);
     assert.equal(calls("/admin/session").length, 1, "no new signature");
     assert.doesNotMatch(await page.locator('[data-admin="wallets"]').innerText(), /Eén keer tekenen/);
     // Reset a wallet (the owner, 6 December): from its screen, asks first, then one
@@ -1679,6 +1725,7 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     }
   } finally {
     APP_ADMIN.addr = "";
+    signalNode.close(); signalNode.closeAllConnections?.();
     await restart(SERVER_ENV);
     await page.reload({ waitUntil: "networkidle" }); await wait(1500);
   }
