@@ -348,7 +348,8 @@ Een gebruiker (wallet 0x9ac7…f9e2) zag "❌ Submission failed: Failed to fetch
 - [x] `server/README.md`: het verouderde stuk "Production hardening (TODO before mainnet)" beschrijft nu wat er staat (#337)
 - [x] Nooit per ongeluk twee keer signaleren (eigen controle, 27-12): de app gaf het na 30 seconden op terwijl de server nog op de blockchain kon wachten, dus "opnieuw proberen" kon een tweede, blijvende signalering geven. De app wacht nu net zo lang als bij een uitbetaling, de server verstuurt binnen tien minuten geen tweede en vraagt daarna eerst de blockchain; foutmeldingen zijn in het Nederlands (#338)
 - [x] Waarschuwing bij te weinig ondersteuning op VeBetterDAO (vraag eigenaar, 28-12: de score stond op 97). De server leest score, grens en deelname uit het contract (`server/endorsement.js`, `/health` → `endorsement`); `endorsement.yml` kijkt elke dag en mailt (= mislukt) als het te laag is, hooguit eens per drie dagen; het beheerpaneel toont het bovenaan en de watchdog zet het in de SNAPSHOT (#339)
-- [ ] Ondersteuning staat op 97 punten (28-12), de app zit in de respijtperiode tot maandag 11-1. Vóór de ronde daarna minstens 3 punten erbij, liever richting 110; anders komt er geen B3TR meer binnen (eigenaar zoekt ondersteuners)
+- [x] Ondersteuning stond op 97 punten (28-12, respijtperiode tot maandag 11-1); dezelfde ochtend weer 101 van de 100, gelezen uit het contract, en de app doet mee aan de rondes (#339)
+- [ ] Meer reserve in de ondersteuning: 101 punten is maar 1 boven de grens, het maximum is 110 (eigenaar zoekt ondersteuners)
 
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)
