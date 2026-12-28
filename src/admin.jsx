@@ -1,6 +1,7 @@
 // The owner's admin screen, split out of App.jsx and loaded on demand (React.lazy).
 // Dutch only (the owner asked for it): it is for the app's owner, not for users.
 import { createContext, useContext, useState, useEffect, useRef } from "react";
+import { endorsementLow } from "./lib/endorsement.js";
 import { REWARD_API, NETWORK } from "./network.js";
 import { flagNl } from "./adminFlags.js";
 import { fetchOnChainLeaderboard, fetchWalletHistory, fetchPoolBalance, fetchDiagnostics } from "./leaderboard.js";
@@ -863,6 +864,20 @@ export function healthProblems(diag) {
   if (c?.distributionPaused === true || h?.payoutsPaused === true) out.push("uitbetalingen gepauzeerd");
   return out;
 }
+// Too few endorsement points: two weeks' grace, then no more B3TR from the rounds (the
+// owner, 28 December: found out by chance at 97).
+function EndorsementLine({ T, health }) {
+  const low = endorsementLow(health);
+  if (!low) return null;
+  return (
+    <div data-endorsement={low.out ? "out" : "low"} style={{background:T.gasBg,border:`1px solid ${T.gasBorder}`,borderRadius:10,padding:"10px 12px",marginBottom:10,fontSize:FONT.xs,lineHeight:1.5,color:T.gas}}>
+      <Em n="alert" /> <b>Ondersteuning op VeBetterDAO: {low.score ?? "?"} van {low.needed ?? "?"} punten.</b>{" "}
+      {low.out
+        ? "De app doet niet meer mee aan de rondes: er komt geen B3TR bij tot er genoeg ondersteuning is."
+        : "Er is twee weken respijt; daarna doet de app niet meer mee aan de rondes. Zoek ondersteuners via de app-pagina op VeBetter."}
+    </div>
+  );
+}
 function HealthLine({ T, diag, onOpen }) {
   const problems = healthProblems(diag);
   const h = diag?.health, c = diag?.chain;
@@ -1364,6 +1379,7 @@ function AdminPanel({ onClose, T, wallet, onFundPool, onMoveToRewardsPool, onDis
       {headerBar("Admin", NETWORK_LABEL, null)}
       <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"14px 14px calc(64px + var(--gul-safe-bottom, 0px))"}}>
         <HealthLine T={T} diag={diag} onOpen={() => { setSettingsOpen(true); setOpsOpen(true); setTimeout(() => document.querySelector("[data-admin-settings]")?.scrollIntoView({ block: "start", behavior: "smooth" }), 50); }} />
+        <EndorsementLine T={T} health={diag?.health} />
         {/* On top, so it is the first thing the admin sees (the owner, 2 December:
             "make it easy to find"): the total, the steps, the flags.
             The on-chain list only has wallets that already earned. Everyone the

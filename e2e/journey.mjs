@@ -219,6 +219,8 @@ let photoOverdue = false;
 let readerHeld = false;
 // The "no answer" step: the payout request is dropped before it reaches the server.
 let dropReward = false;
+// Set: /health says this about VeBetterDAO's endorsement (on mainnet, where it counts).
+let endorsed = null;
 // The server's answer for a reading too soon after the last paid one (AUTO_MIN_SPAN_MS).
 let spanWaitUntil = 0;
 // When set, /wallet/seen says this wallet may next be paid at this time (its cooldown).
@@ -256,6 +258,7 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
     const local = route.request().url().replace(API, `http://127.0.0.1:${API_PORT}`);
     try {
       const res = await route.fetch({ url: local, headers: { ...route.request().headers(), "cf-connecting-ip": visitorAddress() } });
+      if (endorsed && u.pathname === "/health") return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...(await res.json()), network: "mainnet", endorsement: endorsed }) });
       if (photoOverdue && u.pathname === "/meter/latest") {
         const j = await res.json();
         return route.fulfill({ status: res.status(), contentType: "application/json", body: JSON.stringify({ ...j, photoDueAt: Date.now() - 86400000 }) });
@@ -1759,11 +1762,17 @@ await step("admin: sign once, then every wallet with how far it got, without sig
       assert.equal(await page.locator("[data-register]").count(), 1, "no meter: the registration screen");
       const skip = page.locator("[data-admin-skip]");
       await skip.waitFor({ timeout: 10000 });
+      assert.equal(await page.locator("[data-endorsement]").count(), 0);
+      endorsed = { score: 97, needed: 100, eligible: true };
       await skip.click(); await wait(2000);
+      // Too few endorsement points (28 December): said at the top, before the two weeks are up.
+      await page.locator('[data-endorsement="low"]').waitFor({ timeout: 10000 });
+      assert.match(await page.locator("[data-endorsement]").innerText(), /97 van 100 punten/);
       assert.equal(await page.locator("[data-health]").count(), 1, "straight into the admin panel");
       assert.equal(await page.locator("[data-register]").count(), 0, "registration closed");
       await page.getByRole("button", { name: /^Sluiten$/ }).first().click(); await wait(600);
     } finally {
+      endorsed = null;
       await page.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) if (v != null) localStorage.setItem(k, v); }, saved);
     }
   } finally {
