@@ -17,6 +17,7 @@ import { passportVouches } from "./passport.js";
 import { holdsGalaxyMember, memberCheck, kycSignalReset } from "./galaxy.js";
 import { budgetState, scaledAmount, recordPayout, autoClaimAllocation, autoMoveToRewardsPool } from "./budget.js";
 import { ocrImage, ocrEnabled, ocrProviders } from "./ocr.js";
+import { endorsement } from "./endorsement.js";
 import { verifyWalletCertificate, REQUIRE_CERT, CERT_MAX_AGE_MS, certDomainsSeen } from "./auth.js";
 import { checkPhotoAuthenticity, aiPhotoCheckEnabled } from "./authenticity.js";
 import { verifyCaptcha, captchaEnabled } from "./captcha.js";
@@ -262,6 +263,8 @@ app.get("/health", async (req, res) => {
   // On-chain self-diagnosis: poolB3TR is the app's available reward funds;
   // distributorAuthorized says whether our wallet holds the reward-distributor
   // role. false on either one explains a reverting distributeReward instantly.
+  // Asked alongside, so a slow node doesn't make this answer wait twice.
+  const endorsed = withTimeout(endorsement().catch(() => null), CHAIN_DIAG_MS, null);
   const chain = await withTimeout(cachedChainDiagnostics().catch(() => null), CHAIN_DIAG_MS, null) || { poolB3TR: null, distributorAuthorized: null };
   res.json({
     ok: true,
@@ -367,6 +370,8 @@ app.get("/health", async (req, res) => {
     rewardsPoolB3TR: chain.rewardsPoolB3TR,
     appAdmin: chain.appAdmin,
     distributionPaused: chain.distributionPaused,
+    // Endorsement points on VeBetterDAO: below `needed` for two weeks = out of the rounds.
+    endorsement: await endorsed,
     // Gas sponsorship (VIP-191): when set, the distributor needs no VTHO of its own.
     delegation: !!(process.env.DELEGATION_URL || "").trim(),
     // Smart-meter push (/meter-ingest) is always on.

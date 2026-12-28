@@ -125,6 +125,8 @@ jobs:
             # WALLET_CHECK in Render: base holds a suspicious wallet to the base amount, flag only reports.
             "walletCheck": h.get("walletCheck"),
             "keepAwake": h.get("keepAwake"),
+            # Endorsement points: score, needed, in the rounds. Too low is endorsement.yml's to mail.
+            "endorsement": h.get("endorsement"),
             # How far wallets get: connected → registered → first photo → reading → paid.
             "funnel": h.get("funnel"),
             "activity": h.get("activity"), "netSaving": h.get("netSaving"),
