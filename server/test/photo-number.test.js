@@ -9,6 +9,7 @@ import { createServer } from "node:http";
 import { startServer, photo, stateWithBaseline, adminSigner, WALLET } from "./helpers.mjs";
 import { meterNoOnPhoto, meterNoCheckMode, oneOfTwoCode } from "../media.js";
 import { meterNoMatches } from "../../src/lib/reading.js";
+import { EXTRA_LANGS, CORE_LANGS, TEXTS, langPack, loadLang } from "../../src/i18n.js";
 
 const EAN = "541448860001234567";
 async function fakeOcr() {
@@ -51,6 +52,19 @@ describe("the rule: is this number on the photo", () => {
       process.env.METER_NO_CHECK = "off"; assert.equal(meterNoCheckMode(), "off");
     } finally { if (was == null) delete process.env.METER_NO_CHECK; else process.env.METER_NO_CHECK = was; }
   });
+});
+
+// The number has to be the one on the meter itself, so no text may send someone to the
+// energy bill for it (Help warns against that one; it is not among these texts).
+test("no text in the app says the number is on the energy bill", async () => {
+  const BILL = /energy bill|rekening|rechnung|factur|сметка|vyúčtov|regning|λογαριασμό ρεύματος|sähkölasku|račun|számlá|bolletta|請求書|明細|고지서|rachun|fatura|räkning/i;
+  const bad = [];
+  for (const k of ["why.start", "why.number", "reg.sub.new", "reg.meterNo", "v.meter", "v.meterTip"]) {
+    const row = TEXTS[k];
+    Object.keys(CORE_LANGS).forEach((l, i) => { if (BILL.test(Array.isArray(row) ? row[i] : row[l])) bad.push(`${l} ${k}`); });
+    for (const l of EXTRA_LANGS) { await loadLang(l); if (BILL.test(langPack(l).texts[k])) bad.push(`${l} ${k}`); }
+  }
+  assert.deepEqual(bad, []);
 });
 
 describe("the rule: one of two tariffs", () => {
