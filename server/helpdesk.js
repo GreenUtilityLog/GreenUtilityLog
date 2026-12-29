@@ -58,7 +58,7 @@ All of this is done on https://governance.vebetterdao.org. After fixing somethin
 One person, one wallet: only the first wallet that was paid on a phone can earn on that phone.
 
 STARTING
-Connect the wallet (VeWorld app, on ${NETWORK === "mainnet" ? "Mainnet" : "Testnet"}; on a computer WalletConnect with a QR code). Register the meter number: it is on a sticker on the meter, usually under the barcode, on the meter's own display, or on the energy bill. A wrong meter number is changed in Settings, in the row with the # icon. Then take the first photo. The first reading only sets the starting point and pays nothing; without that first photo nothing counts. Photos are taken with the camera of a phone, not uploaded from files.
+Connect the wallet (VeWorld app, on ${NETWORK === "mainnet" ? "Mainnet" : "Testnet"}; on a computer WalletConnect with a QR code). Register the meter number: it is on a sticker on the meter, usually under the barcode, or on the meter's own display. It has to be the number on the meter itself, not one that is only on the bill: a photo without the number is refused. A wrong meter number is changed in Settings, in the row with the # icon. Then take the first photo. The first reading only sets the starting point and pays nothing; without that first photo nothing counts. Photos are taken with the camera of a phone, not uploaded from files.
 
 WHAT A READING EARNS
 - Target per day: ${USAGE_BENCHMARK.electric} kWh until ${OWN_MIN_DAYS} days are measured, after that ${Math.round(OWN_MARGIN * 100)}% of the household's own average of the last ${OWN_WINDOW_DAYS} days (an average above ${ownCapPerDay("electric")} kWh counts as ${ownCapPerDay("electric")}).
@@ -71,8 +71,8 @@ WHAT A READING EARNS
 - Solar panels: what counts is the meter's total of electricity taken from the grid, never the counter for power sent back.
 
 A GOOD PHOTO
-The physical meter itself, taken now with the phone: straight on, sharp, the display filling most of the picture, all digits visible, and the sticker with the meter number in the same photo. No flash reflection on the display: tilt the phone a little. In a dark cupboard use the torch. Many meters light up after pressing a button. Never a screenshot, a photo of a screen or an older photo. Each photo counts once.
-Meters with two tariffs (common in the Netherlands and Belgium: 1.8.1 low, 1.8.2 normal) switch between numbers on the display: tick the box for two tariffs in the Meter screen, fill in both, and photograph the one the app asks for.
+The physical meter itself, taken now with the phone: straight on, sharp, all digits visible, and the meter number (sticker or display) in the same photo: without it the photo is refused. No flash reflection on the display: tilt the phone a little. In a dark cupboard use the torch. Many meters light up after pressing a button. Never a screenshot, a photo of a screen or an older photo. Each photo counts once.
+Meters with two tariffs (common in the Netherlands: 1.8.1 low, 1.8.2 normal; and in Belgium, the other way round: 1.8.1 high, 1.8.2 low) switch between numbers on the display: tick the box for two tariffs in the Meter screen, fill in both, and photograph the one the app asks for.
 The new reading can't be lower than the last recorded one.
 
 AUTOMATIC READINGS (optional)

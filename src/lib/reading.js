@@ -67,18 +67,26 @@ export function readingMatchesPhoto(reading, ocrNums) {
   return tail.length >= 3 && nums.some(n => String(Math.round(n)).includes(tail));
 }
 
-// Lenient check: does the registered meter number appear in the photo's text? Tries
-// the whole number, then a strong contiguous segment (OCR often drops a character
-// on a small serial label). Returns true only on a confident hit — a miss is left
-// to the caller to FLAG (never block), since serials are small/hard to read.
+// Does the registered meter number appear in the photo's text? The whole number, a
+// strong piece of it, or all but one misread character: the server's own rule, where
+// it is explained (server/media.js meterNoOnPhoto). A miss here only warns, because
+// the phone reads small print worse than the server; the server refuses a photo
+// without the number.
 export function meterNoMatches(meterNo, text) {
-  const norm = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const norm = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "")
+    .replace(/[OQ]/g, "0").replace(/[IL]/g, "1").replace(/S/g, "5").replace(/B/g, "8").replace(/Z/g, "2");
   const m = norm(meterNo), t = norm(text);
   if (!m || m.length < 4 || !t) return false;
   if (t.includes(m)) return true;
   const segLen = Math.min(m.length, Math.max(6, Math.ceil(m.length * 0.6)));
-  for (let i = 0; i + segLen <= m.length; i++) {
+  for (let i = /^\d{18}$/.test(m) ? m.length - segLen : 0; i + segLen <= m.length; i++) {
     if (t.includes(m.slice(i, i + segLen))) return true;
+  }
+  if (m.length < 10) return false;
+  for (let i = 0; i + m.length <= t.length; i++) {
+    let off = 0;
+    for (let j = 0; j < m.length && off < 2; j++) if (t[i + j] !== m[j]) off++;
+    if (off < 2) return true;
   }
   return false;
 }

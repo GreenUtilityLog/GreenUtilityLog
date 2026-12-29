@@ -29,7 +29,7 @@ const REDIS_KEY = process.env.STATE_KEY || "greenutilitylog:state";
 // `passes` is the access-pass registry (address → pass); `passesInit` records that the
 // one-time grandfathering has run, so turning REQUIRE_PASS on can't silently cut off
 // every existing tester — and can't re-grant a pass an admin has since revoked.
-const EMPTY = { cooldowns: {}, hashes: {}, meterOwners: {}, readings: {}, ecoClaims: {}, meterLinks: {}, linkReadings: {}, bans: {}, photos: {}, usedCerts: {}, seen: {}, passes: {}, passesInit: 0, passSeq: 0, flags: {}, readingAts: {}, basisFixed: {}, rebased: {}, autoPaid: {}, payLog: [], prints: [], payDays: {}, meterRegs: {}, settings: {}, powerfox: {}, tibber: {}, mojelektro: {}, photoOwed: {}, readDevices: {}, devices: {}, photoAts: {}, walletChecks: {}, knownFunders: {}, payouts: {}, progress: {}, adminSessions: {}, usageHist: {} };
+const EMPTY = { cooldowns: {}, hashes: {}, meterOwners: {}, readings: {}, ecoClaims: {}, meterLinks: {}, linkReadings: {}, bans: {}, photos: {}, usedCerts: {}, seen: {}, passes: {}, passesInit: 0, passSeq: 0, flags: {}, readingAts: {}, basisFixed: {}, rebased: {}, autoPaid: {}, payLog: [], prints: [], payDays: {}, meterRegs: {}, settings: {}, powerfox: {}, tibber: {}, mojelektro: {}, photoOwed: {}, readDevices: {}, devices: {}, photoAts: {}, walletChecks: {}, knownFunders: {}, payouts: {}, progress: {}, adminSessions: {}, usageHist: {}, meterMarks: {} };
 // A fresh copy each time. Spreading EMPTY copies only its top level: every
 // "empty" state then shared EMPTY's own maps, so writing to one wrote to all of
 // them — and to the next "empty" state read from Redis.
@@ -697,6 +697,20 @@ export const store = {
     state.meterRegs[mKey(utility, meterNo)] = { regs: regs.map(Number), seen: seen.map((n) => Number(n) || 0), at: Date.now() };
     persist();
   },
+  // What was settled about a meter, once: `single` — its owner says it has one
+  // reading, though the photo shows a tariff code; `numberOk` — an admin lets its
+  // photos through without the meter number (it can't be photographed). → ms, or null.
+  meterMark: (utility, meterNo, what) => {
+    const v = isMap(state.meterMarks) ? state.meterMarks[mKey(utility, meterNo)] : null;
+    return isMap(v) && Number(v[what]) > 0 ? Number(v[what]) : null;
+  },
+  setMeterMark: (utility, meterNo, what, on = true) => {
+    if (!isMap(state.meterMarks)) state.meterMarks = {};
+    const k = mKey(utility, meterNo), v = { ...(isMap(state.meterMarks[k]) ? state.meterMarks[k] : {}) };
+    if (on) v[what] = Date.now(); else delete v[what];
+    if (Object.keys(v).length) state.meterMarks[k] = v; else delete state.meterMarks[k];
+    persist();
+  },
   bindMeter: (utility, meterNo, addr) => {
     state.meterOwners[mKey(utility, meterNo)] = addr;
     if (mFallback(utility)) delete state.meterOwners[meterNo]; // migrate legacy electric
@@ -739,6 +753,11 @@ export const store = {
     const list = (Array.isArray(state.usageHist[k]) ? state.usageHist[k] : []).filter((x) => x && x.t >= keepFrom);
     list.push({ t, usage: +usage.toFixed(3), days: +days.toFixed(4) });
     state.usageHist[k] = list.slice(-150);
+    persist();
+  },
+  // Usage measured on one of two tariff registers says nothing about the household.
+  clearUsage: (utility, meterNo) => {
+    if (isMap(state.usageHist)) delete state.usageHist[mKey(utility, meterNo)];
     persist();
   },
   setPhotoAt: (utility, meterNo, at = Date.now()) => {
@@ -1060,7 +1079,7 @@ export const store = {
       const i = k.indexOf(":");
       const utility = i > 0 ? k.slice(0, i) : "electric";   // legacy bare keys were electric
       const meterNo = i > 0 ? k.slice(i + 1) : k;
-      out.push({ utility, meterNo, last: Object.prototype.hasOwnProperty.call(state.readings, k) ? state.readings[k] : null });
+      out.push({ utility, meterNo, last: Object.prototype.hasOwnProperty.call(state.readings, k) ? state.readings[k] : null, ...(store.meterMark(utility, meterNo, "numberOk") ? { numberOk: true } : {}) });
     }
     return out;
   },
@@ -1080,7 +1099,7 @@ export const store = {
     // Everything else known about the meter moves with it. Left behind, a rename
     // reset the photo clock (30 photo-free days), reopened the one-time rebaseline
     // and fix-basis, and counted the next usage as one day.
-    for (const f of ["readingAts", "photoAts", "photoOwed", "autoPaid", "rebased", "basisFixed", "meterRegs"]) {
+    for (const f of ["readingAts", "photoAts", "photoOwed", "autoPaid", "rebased", "basisFixed", "meterRegs", "meterMarks", "usageHist"]) {
       if (!isMap(state[f])) continue;
       if (has(state[f], oldK)) { state[f][newK] = state[f][oldK]; delete state[f][oldK]; }
       else if (mFallback(utility) && has(state[f], oldMeterNo)) { state[f][newK] = state[f][oldMeterNo]; delete state[f][oldMeterNo]; }
@@ -1370,7 +1389,7 @@ export const store = {
     for (const [k, owner] of Object.entries(state.meterOwners)) {
       if (String(owner || "").toLowerCase() !== a) continue;
       out.meters.push(k);
-      for (const m of [state.meterOwners, state.readings, state.readingAts, state.basisFixed, state.rebased, state.autoPaid, state.photoOwed, state.photoAts, state.meterRegs, state.usageHist]) drop(m, k);
+      for (const m of [state.meterOwners, state.readings, state.readingAts, state.basisFixed, state.rebased, state.autoPaid, state.photoOwed, state.photoAts, state.meterRegs, state.usageHist, state.meterMarks]) drop(m, k);
     }
     for (const [token, l] of Object.entries(state.meterLinks)) if (String(l?.address || "").toLowerCase() === a) { delete state.meterLinks[token]; out.readerLinks++; }
     drop(state.linkReadings, a);
@@ -1638,4 +1657,4 @@ export const store = {
   },
 };
 // The per-meter records that travel with a carried-over meter (keyed like meterOwners).
-const METER_FIELDS = ["readings", "readingAts", "photoAts", "photoOwed", "basisFixed", "rebased", "autoPaid", "meterRegs"];
+const METER_FIELDS = ["readings", "readingAts", "photoAts", "photoOwed", "basisFixed", "rebased", "autoPaid", "meterRegs", "meterMarks"];

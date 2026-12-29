@@ -239,7 +239,7 @@ export async function checkReadingOnPhoto({ imageBase64, reading, registers = []
   // both at once, and the register checks in /reward track which were seen.
   const registersShown = regs.map((v, i) => (readingOnPhoto(v, numbers, refs[i + 1]) ? i : -1)).filter((i) => i >= 0);
   const totalShown = readingOnPhoto(reading, numbers, baseline);
-  if (hit >= 0) return { ok: true, matched: hit === 0 ? "total" : `register ${hit}`, registersShown, totalShown, seen: numbers.slice(0, 6), text: r?.text || "" };
+  if (hit >= 0) return { ok: true, matched: hit === 0 ? "total" : `register ${hit}`, registersShown, totalShown, seen: numbers.slice(0, 6), text: r?.text || "", code: r?.code || "" };
   return {
     ok: false,
     seen: numbers.slice(0, 6),
@@ -253,22 +253,54 @@ export async function checkReadingOnPhoto({ imageBase64, reading, registers = []
 // all photograph the same real meter. The number is on the meter's sticker or
 // display, so with an OCR provider configured its text is searched for it — the
 // whole number, or a long enough piece of it (OCR drops characters on stickers).
-// Same rule as the app's own check.
+// Same rule as the app's own check (src/lib/reading.js meterNoMatches; a test
+// holds the two together).
+//  - Letters and digits that look alike on a sticker (O/0, I/1, S/5, B/8, Z/2)
+//    count as the same, and one misread character in a number of 10 or more is let
+//    through: a refusal must not rest on the OCR's eyesight.
+//  - An 18-digit EAN starts with the country and the grid operator, the same for a
+//    whole region, so a piece of it only counts with the end in it.
 export function meterNoOnPhoto(meterNo, text) {
-  const norm = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const norm = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "")
+    .replace(/[OQ]/g, "0").replace(/[IL]/g, "1").replace(/S/g, "5").replace(/B/g, "8").replace(/Z/g, "2");
   const m = norm(meterNo), t = norm(text);
   if (!m || m.length < 4 || !t) return false;
   if (t.includes(m)) return true;
   const segLen = Math.min(m.length, Math.max(6, Math.ceil(m.length * 0.6)));
-  for (let i = 0; i + segLen <= m.length; i++) if (t.includes(m.slice(i, i + segLen))) return true;
+  for (let i = /^\d{18}$/.test(m) ? m.length - segLen : 0; i + segLen <= m.length; i++) if (t.includes(m.slice(i, i + segLen))) return true;
+  if (m.length < 10) return false;
+  for (let i = 0; i + m.length <= t.length; i++) {
+    let off = 0;
+    for (let j = 0; j < m.length && off < 2; j++) if (t[i + j] !== m[j]) off++;
+    if (off < 2) return true;
+  }
   return false;
 }
-// flag (default): pay, and record for an admin — the number is often off-frame on
-// a photo of the display, so refusing would mostly hit honest people. strict:
-// refuse. off: skip.
+// strict (default since the owner, 29 December: "a requirement for a proper check"):
+// a photo without the number is refused, and nothing is used up. A meter whose number
+// can't be photographed is let through by an admin (/admin/number-ok). flag: pay, and
+// record it for an admin. off: skip.
 export function meterNoCheckMode() {
-  const m = String(process.env.METER_NO_CHECK || "flag").trim().toLowerCase();
-  return m === "strict" || m === "off" ? m : "flag";
+  const m = String(process.env.METER_NO_CHECK || "strict").trim().toLowerCase();
+  return m === "flag" || m === "off" ? m : "strict";
+}
+
+// ── Does this meter show two readings? ───────────────────────────────────────
+// A double-tariff meter shows 1.8.1 and 1.8.2 (or T1 and T2) in turn. Entering one
+// of them reports part of the usage, which the reward reads as saving (a wallet on
+// 28 December: 0.76 kWh for a whole day, paid the maximum). The code on the display
+// says it: 1.8.1 or 1.8.2 is one tariff, 1.8.0 is the total. Without a code read off
+// the display, the codes printed on the housing count, unless the total is among
+// them. → the code that gave it away, or "".
+export function oneOfTwoCode({ code = "", text = "" } = {}) {
+  const has = (s, n) => new RegExp(`(?<![\\d.])1[.]8[.]${n}(?![\\d])`).test(s);
+  const shown = String(code).toUpperCase().replace(/\s+/g, "");
+  if (has(shown, 0)) return "";
+  if (has(shown, 1)) return "1.8.1";
+  if (has(shown, 2)) return "1.8.2";
+  if (/^T[12]$/.test(shown)) return shown;
+  if (has(text, 0)) return "";
+  return has(text, 1) ? "1.8.1" : has(text, 2) ? "1.8.2" : "";
 }
 
 // ── The same meter, photographed for different wallets ───────────────────────

@@ -10,7 +10,7 @@ import { COLOR, DARK, FONT, TINTS, TINTS_DARK } from "../theme.js";
 
 export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, setSelUtil, aiOk, setAiOk, setPhoto, reading, setReading, prevRead, setPrevRead,
   dualTariff, setDualTariff, regLow, setRegLow, regNormal, setRegNormal, photoRegister,
-  fixBasis, fixBusy, runFixBasis, dismissFixBasis, busy, usage, reward, days, handleSubmit, verifyKey, wallet, setShowWallet, subs, meters, T, setTab, onMeterAutoSubmit, meterAutoBusy, onRegisterMeter, startOnReader = false, onStartedReader }) {
+  needReg, onlyOneRegister, fixBasis, fixBusy, runFixBasis, dismissFixBasis, busy, usage, reward, days, handleSubmit, verifyKey, wallet, setShowWallet, subs, meters, T, setTab, onMeterAutoSubmit, meterAutoBusy, onRegisterMeter, startOnReader = false, onStartedReader }) {
   const meterNo  = (meters?.[selUtil] || "").trim();
   // Submittable when current ≥ previous (equal = zero usage = valid, max reward).
   const _r = parseFloat(reading), _p = parseFloat(prevRead);
@@ -140,9 +140,17 @@ export function SubmitScreen({ isFirst = false, rewardFactor = 1, u, selUtil, se
             {/* Measured far too low for a home: most likely one of two registers
                 (rules.js oneRegisterSuspect). Said here, right above the box that
                 fixes it. */}
-            {!dualTariff && oneRegisterSuspect(OWN_TARGETS.electric) && (
+            {!dualTariff && !needReg && oneRegisterSuspect(OWN_TARGETS.electric) && (
               <div data-one-register style={{ marginBottom: 8, padding: "9px 11px", fontSize: FONT.xs, lineHeight: 1.5, color: T.text, background: "rgba(224,168,0,0.12)", border: `1px solid ${COLOR.gold}`, borderRadius: 6 }}>
                 {t("m.oneReg", { avg: nf(Number(OWN_TARGETS.electric.avg), 1), unit: u.unit })}
+              </div>
+            )}
+            {/* The photo shows one of two tariffs and one reading was filled in: the
+                other is asked for before anything is paid (server/media.js oneOfTwoCode). */}
+            {needReg && (
+              <div data-need-registers role="note" style={{ marginBottom: 8, padding: "11px 13px", fontSize: FONT.xs, lineHeight: 1.5, color: T.text, background: "rgba(224,168,0,0.12)", border: `1px solid ${COLOR.gold}`, borderRadius: 6 }}>
+                {t("m.need", { code: needReg.code })}
+                <button type="button" data-one-only onClick={onlyOneRegister} style={{ display: "block", minHeight: 44, marginBottom: -8, padding: 0, background: "none", border: "none", color: T.green3, fontSize: FONT.xs, fontWeight: 700, textDecoration: "underline", cursor: "pointer" }}>{t("m.need.one")}</button>
               </div>
             )}
             <label style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, cursor: "pointer", fontSize: FONT.sm, fontWeight: 700, color: T.text }}>

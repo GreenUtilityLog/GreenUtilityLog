@@ -99,7 +99,7 @@ describe("the registered meter number on the photo", () => {
   });
   after(async () => { ocr.close(); });
 
-  test("flag (default): paid, and recorded when the number isn't there", async () => {
+  test("flag: paid, and recorded when the number isn't there", async () => {
     srv = await startServer({ state: stateWithBaseline(), env: { CUSTOM_OCR_URL: `http://127.0.0.1:${ocr.address().port}/`, OCR_PROVIDER_ORDER: "custom" } });
     text = "1008 kWh";
     const r = await srv.post("/reward", { utility: "electric", meterNo: "E1000", address: WALLET, reading: 1008, prevRead: 1000, photo: photo("mn-flag"), photoMime: "image/jpeg" });

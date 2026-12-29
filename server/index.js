@@ -9,7 +9,7 @@ import cors from "cors";
 import { COOLDOWN_MS, nextReadingAt, nextDayStartAfter, ONE_READING_PER_DAY, DAY_TZ, AUTO_PHOTO_EVERY_MS } from "./config.js";
 import { PORT, ALLOWED_ORIGINS, NETWORK, NODE_URL, APP_ID, OCR_ENABLED, isBanned, REQUIRE_PASS, PASSPORT_GRANTS_ACCESS, ACCESS_MODES, defaultAccess, UNITS, pickUtility, isEnabledUtility, MAX_PAYOUT_PER_SUBMISSION, ENABLED_UTILITIES, REWARD_BASE, USAGE_BOUNDS, OWN_MIN_DAYS, FRUGAL_PER_DAY, FRUGAL_B3TR_PER_DAY } from "./config.js";
 import { validateSubmission, validMeterNo } from "./verify.js";
-import { verifyPhoto, checkReadingOnPhoto, readingCheckMode, meterNoOnPhoto, meterNoCheckMode, photoPrint, printDistance } from "./media.js";
+import { verifyPhoto, checkReadingOnPhoto, readingCheckMode, meterNoOnPhoto, meterNoCheckMode, oneOfTwoCode, photoPrint, printDistance } from "./media.js";
 import { store } from "./store.js";
 import { putPhoto, deletePhoto, photoStoreEnabled } from "./photostore.js";
 import { distributeReward, savingOf, distributorAddress, chainDiagnostics, DRY_RUN, hasDistributorKey, payoutPending, pendingPayoutCount, recheckPendingPayouts, txStatus } from "./reward.js";
@@ -309,6 +309,8 @@ app.get("/health", async (req, res) => {
     },
     // Whether the typed reading must be on the photo (off without an OCR provider).
     readingCheck: readingCheckMode(ocrEnabled()),
+    // And whether the registered meter number must be on it too.
+    meterNoCheck: readingCheckMode(ocrEnabled()) === "off" ? "off" : meterNoCheckMode(),
     // Which site names signatures arrive with, to fill CERT_DOMAINS from.
     certDomains: certDomainsSeen(),
     requireCert: REQUIRE_CERT,
@@ -1062,6 +1064,8 @@ function keepRefusals(req, res, next) {
 }
 app.use(["/reward", "/reward-from-meter"], keepRefusals);
 
+const numberMissing = (meterNo) => `meter number ${meterNo} is not visible on the photo — include the sticker with the number, or check the number you registered`;
+
 app.post("/reward", async (req, res) => {
   // 0) A real address first (otherwise the access check answered for "0xabc"),
   // then the ban list — blocked wallets can never claim.
@@ -1163,7 +1167,7 @@ app.post("/reward", async (req, res) => {
     // meter number the wallet registered should be on it too.
     const sybilFlags = [];
     let readingFlag = "";
-    let rcResult = null;
+    let rcResult = null, numberSeen = false, saysOne = false;
     const rcMode = readingCheckMode(ocrEnabled());
     if (rcMode !== "off") {
       const mk = String(req.body.meterNo).trim().toLowerCase();
@@ -1175,11 +1179,22 @@ app.post("/reward", async (req, res) => {
       }
       if (!rc.ok) readingFlag = `server OCR did not find ${req.body.reading} on the photo (read ${(rc.seen || []).join(", ") || "nothing"})`;
       const mnMode = meterNoCheckMode();
-      if (rc.ok && mnMode !== "off" && !meterNoOnPhoto(req.body.meterNo, rc.text)) {
-        if (mnMode === "strict") {
-          return res.status(400).json({ error: `meter number ${req.body.meterNo} is not visible on the photo — include the sticker with the number, or check the number you registered` });
-        }
+      numberSeen = rc.ok && meterNoOnPhoto(req.body.meterNo, rc.text);
+      if (rc.ok && mnMode !== "off" && !numberSeen && !store.meterMark(req.body.utility, mk, "numberOk")) {
+        if (mnMode === "strict") return res.status(400).json({ error: numberMissing(req.body.meterNo) });
         sybilFlags.push(`meter number ${req.body.meterNo} not found on the photo`);
+      }
+      // One of two tariffs entered as if it were the whole meter (media.js
+      // oneOfTwoCode). Asked for both before anything is paid. Someone whose meter
+      // really has one reading says so once (oneRegister); that is kept for the
+      // meter, and flagged, because it rests on their word.
+      const code = req.body.utility === "electric" && rc.ok && registers.length < 2 && !store.meterMark("electric", mk, "single") ? oneOfTwoCode(rc) : "";
+      if (code) {
+        if (req.body.oneRegister !== true) {
+          return res.status(400).json({ needRegisters: code, error: "your meter shows two readings (often 1.8.1 and 1.8.2) and you filled in one — fill in both, because together they are what you used" });
+        }
+        saysOne = true;
+        sybilFlags.push(`says the meter has one reading, but the photo shows ${code}`);
       }
     }
 
@@ -1218,6 +1233,7 @@ app.post("/reward", async (req, res) => {
       const mk = String(req.body.meterNo).trim().toLowerCase();
       confirmDevice(req.body.address, req.body.device);
       store.setPhotoAt(req.body.utility, mk);
+      if (saysOne) store.setMeterMark(req.body.utility, mk, "single");
       store.clearRefusal(req.body.address);
       let gap = null;
       try { gap = holdReaderAfterPhoto({ address: req.body.address, utility: req.body.utility, meterNo: req.body.meterNo, reading: req.body.reading }); } catch (e) { console.error("[reader-gap]", e?.message || e); }
@@ -1274,6 +1290,7 @@ app.post("/reward", async (req, res) => {
     v.markPaid();
     store.noteReading(req.body.address, { paid: !recordOnly, first: !!v.firstReading });
     store.setPhotoAt(req.body.utility, String(req.body.meterNo).trim().toLowerCase());
+    if (saysOne) store.setMeterMark(req.body.utility, String(req.body.meterNo).trim().toLowerCase(), "single");
     try { holdReaderAfterPhoto({ address: req.body.address, utility: req.body.utility, meterNo: req.body.meterNo, reading: req.body.reading }); } catch (e) { console.error("[reader-gap]", e?.message || e); }
     if (regSeen) store.setMeterRegs(req.body.utility, String(req.body.meterNo).trim().toLowerCase(), registers, regSeen);
     if (!recordOnly) recordPayout(v.amount);
@@ -1304,12 +1321,13 @@ app.post("/reward", async (req, res) => {
     reasons.push(...sybilFlags, ...deviceFlags);
     // The app's own text recognition is weaker than the server's: when the server
     // found the reading on the photo, the app's "not in the photo" / "unreadable"
-    // is a false alarm (a faint display, the owner on 6 December). Its other
-    // reasons stay.
+    // is a false alarm (a faint display, the owner on 6 December), and so is "number
+    // not confirmed" when the server read the number. Its other reasons stay.
     if (req.body.clientFlagged) {
       const serverSawIt = !!rcResult?.ok;
       const own = String(req.body.flagReason || "").split(",").map((x) => x.trim()).filter(Boolean)
-        .filter((x) => !(serverSawIt && (x === "reading_not_in_photo" || x === "photo_unreadable")));
+        .filter((x) => !(serverSawIt && (x === "reading_not_in_photo" || x === "photo_unreadable")))
+        .filter((x) => !(numberSeen && x === "meter_not_confirmed"));
       if (own.length) reasons.push(own.join(","));
       else if (!req.body.flagReason) reasons.push("client checks were inconclusive");
     }
@@ -1853,6 +1871,10 @@ app.post("/meter/fix-basis", async (req, res) => {
     if (readingCheckMode(ocrEnabled()) !== "off") {
       const rc = await checkReadingOnPhoto({ imageBase64: req.body.photo, reading: total, registers, ocrImage });
       if (!rc.ok) { photo.unreserve(); return res.status(rc.unavailable ? 503 : 400).json({ error: rc.error }); }
+      if (meterNoCheckMode() === "strict" && !meterNoOnPhoto(meterNo, rc.text) && !store.meterMark(utility, meterKey, "numberOk")) {
+        photo.unreserve();
+        return res.status(400).json({ error: numberMissing(meterNo) });
+      }
       rcResult = rc;
     }
     // Same register rules as a payout: these become the values the next one is
@@ -1863,6 +1885,10 @@ app.post("/meter/fix-basis", async (req, res) => {
     store.setLastReading(utility, meterKey, total);
     store.setPhotoAt(utility, meterKey);
     store.setMeterRegs(utility, meterKey, registers, rg.seen);
+    // What was measured so far was one tariff: as the household's average it would
+    // set a target far below what it really uses. It starts measuring again.
+    store.clearUsage(utility, meterKey);
+    store.setMeterMark(utility, meterKey, "single", false);
     store.bindMeter(utility, meterKey, address.toLowerCase());
     store.markBasisFixed(utility, meterKey, { from: prev, to: total, registers, addr: address.toLowerCase() });
     store.addFlag(

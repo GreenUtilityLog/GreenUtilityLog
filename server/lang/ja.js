@@ -119,6 +119,7 @@ export default {
   "the photo couldn't be checked — take it again, sharp and well lit, with the display filling most of the picture": "写真を確認できませんでした。表示部が画面の大部分を占めるように、明るい場所でピントを合わせてもう一度撮影してください",
   "the photo check is unavailable right now — nothing was used up, please try again in a few minutes": "現在、写真チェックを利用できません。何も消費されていません。数分後にもう一度お試しください",
   "the meter reading could not be checked right now — nothing was used up, please try again in a few minutes": "現在、メーターの検針値を確認できません。何も消費されていません。数分後にもう一度お試しください",
+  "your meter shows two readings (often 1.8.1 and 1.8.2) and you filled in one — fill in both, because together they are what you used": "メーターには2つの検針値（多くは1.8.1と1.8.2）が表示されますが、入力は1つだけです。合計が使用量になるため、両方を入力してください",
   "meter number {meter} is not visible on the photo — include the sticker with the number, or check the number you registered": "メーター番号 {meter} が写真に写っていません。番号が書かれたシールも写すか、登録した番号を確認してください",
   "the reading you entered ({reading}) is not what the photo shows (it reads {seen}) — check the number and try again": "入力した検針値（{reading}）は写真の値（{seen}）と一致しません。数値を確認してもう一度お試しください",
   "the reading you entered ({reading}) is not what the photo shows — check the number and try again": "入力した検針値（{reading}）は写真の値と一致しません。数値を確認してもう一度お試しください",

@@ -119,6 +119,7 @@ export default {
   "the photo couldn't be checked — take it again, sharp and well lit, with the display filling most of the picture": "fotku nešlo zkontrolovat — vyfoť ji znovu, ostře a při dobrém světle, s displejem přes většinu snímku",
   "the photo check is unavailable right now — nothing was used up, please try again in a few minutes": "kontrola fotek teď není k dispozici — nic se nespotřebovalo, zkus to prosím za pár minut",
   "the meter reading could not be checked right now — nothing was used up, please try again in a few minutes": "stav elektroměru teď nešlo ověřit — nic se nespotřebovalo, zkus to prosím za pár minut",
+  "your meter shows two readings (often 1.8.1 and 1.8.2) and you filled in one — fill in both, because together they are what you used": "tvůj elektroměr ukazuje dva stavy (často 1.8.1 a 1.8.2) a vyplněný je jeden — vyplň oba, protože dohromady jsou tvou spotřebou",
   "meter number {meter} is not visible on the photo — include the sticker with the number, or check the number you registered": "číslo elektroměru {meter} na fotce není vidět — zachyť i štítek s číslem, nebo zkontroluj registrované číslo",
   "the reading you entered ({reading}) is not what the photo shows (it reads {seen}) — check the number and try again": "zadaný stav ({reading}) neodpovídá fotce (na ní je {seen}) — zkontroluj číslo a zkus to znovu",
   "the reading you entered ({reading}) is not what the photo shows — check the number and try again": "zadaný stav ({reading}) neodpovídá fotce — zkontroluj číslo a zkus to znovu",

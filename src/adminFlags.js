@@ -37,6 +37,7 @@ const RULES = [
   [/server OCR did not find (\S+) on the photo \(read nothing\)/g, "de server vond $1 niet op de foto (niets gelezen)"],
   [/server OCR did not find (\S+) on the photo \(read ([^)]*)\)/g, "de server vond $1 niet op de foto (gelezen: $2)"],
   [/meter number (\S+) not found on the photo/g, "meternummer $1 niet gevonden op de foto"],
+  [/says the meter has one reading, but the photo shows (\S+)/g, "zegt dat de meter één stand heeft, maar op de foto staat $1"],
   [/tariff register (\d+) was due on the photo but not shown/g, "telwerk $1 moest op de foto, maar stond er niet op"],
   [/photo carried no EXIF capture date/g, "foto zonder EXIF-opnamedatum"],
   [/client checks were inconclusive/g, "controles in de app waren niet eenduidig"],
