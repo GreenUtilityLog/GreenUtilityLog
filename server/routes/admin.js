@@ -135,6 +135,21 @@ export function adminRoutes(app, {
     res.json({ ok: true, utility, ...r });
   });
 
+  // A meter whose number can't be on the photo with the display (the owner, 29
+  // December: the number is required on every photo). Let through for this meter only,
+  // by the admin who looked at it; ok: false takes it back. Signed, like every change.
+  app.post("/admin/number-ok", async (req, res) => {
+    const a = await verifyAdmin(req, "/admin/number-ok");
+    if (!a.ok) return res.status(a.code).json({ error: a.error });
+    const meterNo = String(req.body.meterNo || "").trim().toLowerCase();
+    if (!meterNo) return res.status(400).json({ error: "meter number is required" });
+    const utility = pickAnyUtility(req.body.utility);
+    if (!store.meterOwner(utility, meterNo)) return res.status(404).json({ error: "this meter isn't registered to a wallet" });
+    store.setMeterMark(utility, meterNo, "numberOk", req.body.ok !== false);
+    await store.flush();
+    res.json({ ok: true, utility, meterNo, numberOk: !!store.meterMark(utility, meterNo, "numberOk") });
+  });
+
   // Submissions the app's own checks couldn't fully confirm. They were paid — these
   // checks don't hold a payout — so this is the list a human actually reviews.
   app.post("/admin/flags", async (req, res) => {

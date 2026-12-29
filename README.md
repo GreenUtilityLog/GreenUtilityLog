@@ -47,7 +47,13 @@ checks it and pays out on-chain.
 - A meter's **first** reading only sets the starting point and pays nothing;
   savings are paid from the next one, measured from a number the server recorded.
 - The server recomputes every amount. Photos must be real, fresh and unused;
-  with an OCR provider configured the typed reading must be on the photo.
+  with an OCR provider configured the typed reading must be on the photo, and so
+  must the registered meter number (`METER_NO_CHECK`; an admin can let one meter
+  through whose number can't be photographed).
+- A meter with two tariffs (1.8.1 and 1.8.2) counts as their sum. When the photo
+  shows one of them and one reading was filled in, the other is asked for before
+  anything is paid; an owner whose meter really has one reading says so once, and
+  that is flagged for review.
 - All amounts follow the weekly VeBetterDAO allocation: when more is claimed than
   the week's B3TR covers, every payout is scaled down by the same percentage
   (shown in the app). The server claims each round's allocation by itself.

@@ -475,7 +475,7 @@ function WalletAdminActions({ T, address, meters, onAdminApi, onAdminRead = onAd
   const shown = (() => {
     const map = new Map();
     for (const m of (meters || [])) map.set(norm(m), m);
-    for (const m of (backendMeters || [])) if (!map.has(norm(m))) map.set(norm(m), m);
+    for (const m of (backendMeters || [])) map.set(norm(m), { ...m, ...(map.get(norm(m)) || {}), numberOk: !!m.numberOk });
     return [...map.values()];
   })();
   const run = async (key, fn, okMsg) => {
@@ -519,6 +519,9 @@ function WalletAdminActions({ T, address, meters, onAdminApi, onAdminRead = onAd
             <input value={renameVals[m.meterNo] ?? ""} onChange={e => setRenameVals(v => ({ ...v, [m.meterNo]: e.target.value }))} placeholder="Meternummer wijzigen →" spellCheck={false} style={inp} />
             <button disabled={busy === "ren" + i || !(renameVals[m.meterNo] || "").trim()} onClick={() => run("ren" + i, () => onAdminApi("/admin/rename-meter", { oldMeterNo: m.meterNo, newMeterNo: (renameVals[m.meterNo] || "").trim(), utility: m.utility, targetWallet: address }), (d) => { setBackendMeters(prev => (prev || []).map(x => x.meterNo === m.meterNo && x.utility === m.utility ? { ...x, meterNo: d.meterNo } : x)); setRenameVals(v => ({ ...v, [m.meterNo]: "" })); return `✅ Meternummer gewijzigd → ${d.meterNo}`; })} style={btn("transparent", T.textMid, busy === "ren" + i || !(renameVals[m.meterNo] || "").trim())}>{busy === "ren" + i ? "…" : "Wijzigen"}</button>
           </div>
+          {/* The number is required on every photo (29 December); this lets one meter
+              through whose number can't be photographed together with the display. */}
+          <button data-number-ok disabled={busy === "num" + i} onClick={() => run("num" + i, () => onAdminApi("/admin/number-ok", { meterNo: m.meterNo, utility: m.utility, ok: !m.numberOk }), (d) => { setBackendMeters(prev => { const list = prev || []; const has = list.some(x => norm(x) === norm(m)); return has ? list.map(x => norm(x) === norm(m) ? { ...x, numberOk: d.numberOk } : x) : [...list, { ...m, numberOk: d.numberOk }]; }); return `✅ ${d.numberOk ? "Foto's van deze meter mogen zonder meternummer" : "Het meternummer moet weer op elke foto staan"}`; })} style={{ ...btn("transparent", T.textMid, busy === "num" + i), marginTop: 6 }}>{busy === "num" + i ? "…" : m.numberOk ? "Meternummer weer verplicht op de foto" : "Foto's zonder meternummer toestaan"}</button>
         </div>
       ))}
 

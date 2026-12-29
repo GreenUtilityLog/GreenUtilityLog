@@ -85,7 +85,7 @@ async function customOcr(content) {
     const numbers = Array.isArray(data.numbers) ? data.numbers.map(Number).filter(Number.isFinite) : null;
     const text = data.text || data.reading || (numbers ? numbers.join(" ") : "");
     if (!text && !(numbers && numbers.length)) return null;
-    return { text: String(text), numbers: numbers || numbersFromText(text), ...(data.reading ? { display: numbersFromText(String(data.reading)) } : {}) };
+    return { text: String(text), numbers: numbers || numbersFromText(text), ...(data.reading ? { display: numbersFromText(String(data.reading)) } : {}), ...(data.code ? { code: String(data.code) } : {}) };
   }
 }
 
@@ -100,16 +100,18 @@ const CLAUDE_OCR_SCHEMA = {
   additionalProperties: false,
   properties: {
     reading:     { type: "string" },  // the main meter reading, digits as displayed (may include a decimal); "" if none visible
+    display_code: { type: "string" }, // the code the display shows with the reading: "1.8.1", "1.8.0", "T1"; "" if none
     all_numbers: { type: "array", items: { type: "string" } }, // every other number visible (serials, rates, ...)
     confidence:  { type: "number" },  // 0-1 for the reading
   },
-  required: ["reading", "all_numbers", "confidence"],
+  required: ["reading", "display_code", "all_numbers", "confidence"],
 };
 
 const CLAUDE_OCR_PROMPT = `This photo shows (part of) a utility meter — usually a digital LCD/LED or mechanical counter for electricity, gas or water. Read it carefully.
 
 - "reading" = the METER READING: the main consumption counter, typically the largest/most prominent row of digits (often labelled kWh, m3 or L). Transcribe the digits EXACTLY as displayed, left to right, including leading zeros and the decimal point/comma position if one is marked (use "." as the decimal separator). If the image is too unclear or no reading is visible, use "" and confidence 0.
-- "all_numbers" = every other number visible (serial numbers, tariff codes, dates, rates). Do NOT put the reading here.
+- "display_code" = the code the DISPLAY itself shows next to or above the reading, such as "1.8.1", "1.8.2", "1.8.0", "T1" or "T2". Not a code printed on the housing. "" if the display shows none.
+- "all_numbers" = every other number visible (meter and serial numbers, tariff codes, dates, rates), also the ones on stickers, on the nameplate and under barcodes. Transcribe a meter or serial number in full, with its letters, exactly as printed. Do NOT put the reading here.
 - Never guess digits you cannot actually see.`;
 
 async function claudeOcr(content) {
@@ -148,7 +150,7 @@ async function claudeOcr(content) {
   // `display` is the meter reading alone. The typed reading is matched against it,
   // never against all_numbers: those are serials, 230 V, 50 Hz, "1.8.0", years —
   // claim one of them and the check passed.
-  return { text: all, numbers: numbersFromText(all), display: numbersFromText(reading) };
+  return { text: all, numbers: numbersFromText(all), display: numbersFromText(reading), code: String(out.display_code || "").trim() };
 }
 
 const RUNNERS = { roboflow: roboflowOcr, custom: customOcr, vision: visionOcr, claude: claudeOcr };

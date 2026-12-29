@@ -68,6 +68,9 @@ async function startServerOnce({ state = {}, env = {}, port: fixedPort, waitRead
       REQUIRE_PASS: "false",
       // Same for the device id the app sends with a payout (device.test.js).
       REQUIRE_DEVICE: "false",
+      // And the meter number, required on every photo in production: the stand-in
+      // photo readers answer with a reading alone (photo-number.test.js is about it).
+      METER_NO_CHECK: "flag",
       PHOTO_CHECKS_PER_WALLET_DAY: "0",
       // Readers push several readings within seconds in many tests; the per-device
       // limit has its own test (robustness.test.js).

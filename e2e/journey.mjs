@@ -219,6 +219,9 @@ let photoOverdue = false;
 let readerHeld = false;
 // The "no answer" step: the payout request is dropped before it reaches the server.
 let dropReward = false;
+// Set to a list: a payout request isn't sent on but kept here, and answered as the
+// server does when the photo shows one of two tariffs (needRegisters).
+let askBoth = null;
 // Set: /health says this about VeBetterDAO's endorsement (on mainnet, where it counts).
 let endorsed = null;
 // The server's answer for a reading too soon after the last paid one (AUTO_MIN_SPAN_MS).
@@ -253,6 +256,13 @@ await ctx.route((url) => !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url.href
   }
   if (u.origin === API) {
     if (dropReward && u.pathname === "/reward") return route.abort("failed");
+    if (askBoth && u.pathname === "/reward" && route.request().method() === "POST") {
+      askBoth.push(JSON.parse(route.request().postData() || "{}"));
+      const error = "your meter shows two readings (often 1.8.1 and 1.8.2) and you filled in one — fill in both, because together they are what you used";
+      const last = askBoth.length > 1 ? { error: "meter reading not found in photo" } : { error, needRegisters: "1.8.1" };
+      api.push({ method: "POST", path: "/reward", status: 400, body: JSON.stringify(last) });
+      return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify(last) });
+    }
     if (seenDown && u.pathname === "/wallet/seen") return route.abort("failed");
     if (u.pathname === "/wallet/seen" && seenDelayMs) await wait(seenDelayMs);
     const local = route.request().url().replace(API, `http://127.0.0.1:${API_PORT}`);
@@ -450,7 +460,10 @@ await step("intro, and registering the meter", async () => {
   assert.match(await reg.innerText(), /Register Your Meters/i);
   // The typed reading is not the starting point: the first photo is (the owner,
   // 2 December: many wallets stopped after typing their meter in).
-  assert.match(await reg.innerText(), /Then one photo of the meter sets your starting point/, "registration says a photo comes next");
+  assert.match(await reg.innerText(), /then one photo of the meter sets your starting point/, "registration says a photo comes next");
+  // The number is required on every photo, so it has to be the one on the meter itself
+  // (the owner, 29 December).
+  assert.match(await reg.innerText(), /Find the number on the meter itself: on its sticker or display\. It has to be in every photo\./);
   // The intro's look: no emoji, and the example reading stands in the label, never in
   // the field, where it read as "already filled".
   assert.doesNotMatch(await reg.innerText(), /\p{Extended_Pictographic}/u, "no emoji in the registration");
@@ -598,6 +611,7 @@ await step("Meter: the target says it is the flat 8 kWh until the household's ow
   // explanation says which code on the display goes where.
   assert.deepEqual(await page.locator(".ilabel .utag").evaluateAll((els) => els.map((e) => e.textContent).filter((x) => /^(Low|High)$/.test(x))), ["Low", "High"]);
   assert.match(await text(), /Your meter often marks them 1\.8\.1 \(low\) and 1\.8\.2 \(high\), or T1 and T2/);
+  assert.match(await text(), /In Belgium it is the other way round: 1\.8\.1 is high and 1\.8\.2 is low\./);
   assert.ok(await page.getByText(/^Total reading/).count() >= 1, "labelled Total reading");
   await dual.uncheck(); await wait(300);
   assert.match(await page.locator("[data-current-reading]:visible").first().getAttribute("placeholder"), /^above /, "one register: above the last reading, as before");
@@ -653,6 +667,37 @@ await step("a meter measured far too low for a home: asked about a second regist
   await page.reload({ waitUntil: "networkidle" }); await wait(1500);
   await page.locator(".bnav button").nth(0).click(); await wait(800);
   assert.equal(await page.locator("[data-one-register]").count(), 0, "not for an ordinary home");
+});
+
+await step("a photo that shows one of two tariffs: the other is asked for, or the meter has one", async () => {
+  // A wallet on 28 December: its photo showed 1.8.1, 1.8.2 was never entered, and a
+  // day of 0.76 kWh was paid the maximum.
+  askBoth = [];
+  try {
+    await submitPhoto(1013.5, "02d-one-of-two");
+    const card = page.locator("[data-need-registers]");
+    await card.waitFor({ timeout: 10000 });
+    assert.match(await card.innerText(), /^Your photo shows 1\.8\.1: one of the two readings on your meter\. Fill in the other one too/);
+    assert.equal(askBoth[0].oneRegister, undefined, "not said before it is asked");
+    const box = page.locator(".form-card input[inputmode=decimal]:visible");
+    assert.equal(await page.getByRole("checkbox", { name: /My meter shows two readings/ }).isChecked(), true, "both boxes are open");
+    assert.equal(await box.nth(0).inputValue(), "1013.5", "the one on the photo is already in its box");
+    assert.equal(await box.nth(1).inputValue(), "", "the other is to be filled in");
+    assert.equal(await page.getByRole("button", { name: "Copy error" }).count(), 0, "no error message over the question");
+    const at = await card.boundingBox();
+    assert.ok(at.y >= 0 && at.y + at.height <= page.viewportSize().height, "the question is on the screen");
+    await shot("02d-need-registers");
+    // This meter has one: the reading comes back, and the next try says so.
+    await card.getByRole("button", { name: "My meter has only one reading" }).click(); await wait(400);
+    assert.equal(await card.count(), 0, "the question is answered");
+    assert.equal(await page.locator("[data-current-reading]:visible").first().inputValue(), "1013.5");
+    await page.getByRole("button", { name: /submit/i }).last().click();
+    for (let i = 0; i < 60 && askBoth.length < 2; i++) await wait(250);
+    assert.equal(askBoth.length, 2, "sent again with the same photo");
+    assert.equal(askBoth[1].oneRegister, true);
+    assert.equal(askBoth[1].photo, askBoth[0].photo);
+  } finally { askBoth = null; }
+  await page.reload({ waitUntil: "networkidle" }); await wait(1500);
 });
 
 await step("Home, History, Profile and its pages show it", async () => {
@@ -1744,6 +1789,23 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     assert.equal(signCount, signsBeforeReset + 1, "a reset is signed");
     const after = await (await fetch(`http://127.0.0.1:${API_PORT}/wallet/seen`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: TYPED }) })).json();
     assert.ok(after.ok, "the wallet still opens the app");
+    await page.getByRole("button", { name: "←" }).first().click(); await wait(600);
+    // The meter number is required on every photo (the owner, 29 December); one meter
+    // can be let through, signed, and taken back.
+    const own = page.locator(`[data-wallet-row="${ADDR.toLowerCase()}"]`);
+    if (!(await own.isVisible().catch(() => false))) { await page.locator("[data-wallets-toggle]").click(); await wait(300); }
+    await own.click(); await wait(300);
+    await page.locator(`[data-dropdown="${ADDR.toLowerCase()}"] [data-open-wallet]`).click(); await wait(1200);
+    await tool("actions").click(); await wait(300);
+    const letIn = page.locator("[data-number-ok]").first();
+    await letIn.waitFor({ timeout: 10000 });
+    assert.equal(await letIn.innerText(), "Foto's zonder meternummer toestaan");
+    await letIn.scrollIntoViewIfNeeded(); await shot("14-number-ok");
+    await letIn.click(); await wait(2500);
+    assert.equal(calls("/admin/number-ok").pop()?.status, 200, calls("/admin/number-ok").pop()?.body);
+    assert.equal(await letIn.innerText(), "Meternummer weer verplicht op de foto");
+    await letIn.click(); await wait(2500);
+    assert.equal(await letIn.innerText(), "Foto's zonder meternummer toestaan", "and back");
     await page.getByRole("button", { name: "←" }).first().click(); await wait(600);
     // Signing out ends the session on the server too.
     await page.getByRole("button", { name: /^Afmelden$/ }).click(); await wait(1200);

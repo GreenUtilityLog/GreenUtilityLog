@@ -1917,6 +1917,24 @@ export default function App() {
       showToast(`❌ ${e?.message || t("fix.fail")}`, whyOf(e));
     } finally { setFixBusy(false); }
   };
+  // The server read a tariff code on the photo (1.8.1) while one reading was filled in:
+  // { code, reading }. Both are asked for, or the user says the meter has only one.
+  const [needReg, setNeedReg]       = useState(null);
+  const [oneRegister, setOneRegister] = useState(false);
+  const askBothRegisters = (code) => {
+    setNeedReg({ code, reading: String(reading) });
+    // The one already filled in goes into its box. 1.8.1 is the low tariff, except in
+    // Belgium (an EAN starting with 54), where it is the high one.
+    const belgian = /^54\d{16}$/.test(String(meters[selUtil] || "").replace(/\s+/g, ""));
+    const low = /2$/.test(code) === belgian;
+    setRegLow(low ? String(reading) : ""); setRegNormal(low ? "" : String(reading));
+    setOneRegister(false); setDualTariff(true);
+    setTimeout(() => document.querySelector("[data-need-registers]")?.scrollIntoView({ block: "center" }), 50);
+  };
+  const onlyOneRegister = () => {
+    const only = needReg?.reading || "";
+    setNeedReg(null); setDualTariff(false); setRegLow(""); setRegNormal(""); setReading(only); setOneRegister(true);
+  };
   const [regLow, setRegLow]         = useState("");
   const [regNormal, setRegNormal]   = useState("");
   const registers = (dualTariff && regLow !== "" && regNormal !== "")
@@ -1950,7 +1968,7 @@ export default function App() {
     // Everything else that belongs to the previous wallet: its tariff registers, its
     // "reconcile" card (which would sign for its meter with this wallet), what the
     // server said about its meters, and its token balance.
-    setDualTariff(false); setRegLow(""); setRegNormal(""); setFixBasis(null);
+    setDualTariff(false); setRegLow(""); setRegNormal(""); setFixBasis(null); setNeedReg(null); setOneRegister(false);
     setServerLast(null); setRegHint({}); setServerHasMeter(false); setVoteInfo(null);
     for (const k of Object.keys(OWN_TARGETS)) delete OWN_TARGETS[k];
     setVerifyKey(k => k + 1);
@@ -2151,7 +2169,7 @@ export default function App() {
             res = await fetchT(`${REWARD_API.replace(/\/$/, "")}/reward`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ utility: item.type, reading: item.cur, prevRead: item.prev, ...(Array.isArray(item.registers) && item.registers.length ? { registers: item.registers } : {}), meterNo: item.meterNo, address: wallet, photo: item.photo, photoMime: item.photoMime || "", certificate, clientFlagged: !!item.flagged, flagReason: item.flagReason || "", ocrNums: item.ocrNums || [], meterNoConfirmed: item.meterNoConfirmed ?? null, avgUsage: item.avgUsage ?? null, captchaToken: "", device }),
+              body: JSON.stringify({ utility: item.type, reading: item.cur, prevRead: item.prev, ...(Array.isArray(item.registers) && item.registers.length ? { registers: item.registers } : {}), ...(item.oneRegister ? { oneRegister: true } : {}), meterNo: item.meterNo, address: wallet, photo: item.photo, photoMime: item.photoMime || "", certificate, clientFlagged: !!item.flagged, flagReason: item.flagReason || "", ocrNums: item.ocrNums || [], meterNoConfirmed: item.meterNoConfirmed ?? null, avgUsage: item.avgUsage ?? null, captchaToken: "", device }),
             }, PAYOUT_MS);
             data = await res.json().catch(() => ({}));
           } catch {
@@ -2765,7 +2783,7 @@ export default function App() {
           // The server checks a double-tariff meter register by register and
           // refuses the sum on its own: without these the reading was refused
           // and removed from the queue on reconnect.
-          ...(registers ? { registers } : {}),
+          ...(registers ? { registers } : oneRegister ? { oneRegister: true } : {}),
           flagged: !photoConfirmed || anom.anomaly, flagReason,
           photo: photo?.base64 || "", photoMime: photo?.mime || "",
           ocrNums: photo?.ocrNums || [], meterNoConfirmed: photo?.meterNoConfirmed ?? null,
@@ -2824,10 +2842,11 @@ export default function App() {
       const res = await fetchT(`${REWARD_API.replace(/\/$/, "")}/reward`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ utility: selUtil, reading, prevRead, ...(registers ? { registers } : {}), meterNo, address: wallet, photo: photo?.base64 || "", photoMime: photo?.mime || "", certificate, clientFlagged: !photoConfirmed || anom.anomaly, flagReason, ocrNums: photo?.ocrNums || [], meterNoConfirmed: photo?.meterNoConfirmed ?? null, avgUsage: anom.avg ?? null, captchaToken, device }),
+        body: JSON.stringify({ utility: selUtil, reading, prevRead, ...(registers ? { registers } : oneRegister ? { oneRegister: true } : {}), meterNo, address: wallet, photo: photo?.base64 || "", photoMime: photo?.mime || "", certificate, clientFlagged: !photoConfirmed || anom.anomaly, flagReason, ocrNums: photo?.ocrNums || [], meterNoConfirmed: photo?.meterNoConfirmed ?? null, avgUsage: anom.avg ?? null, captchaToken, device }),
       }, PAYOUT_MS);
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw httpError(data.error || t("s.serviceErr", { status: res.status }), res.status, data.error ? data.errorEn : "no message from the server");
+      if (!res.ok) throw Object.assign(httpError(data.error || t("s.serviceErr", { status: res.status }), res.status, data.error ? data.errorEn : "no message from the server"), { needRegisters: data.needRegisters });
+      setNeedReg(null); setOneRegister(false);
       if (photo?.hash) rememberHash(photo.hash);
       // A check photo: nothing paid, nothing to add to the history; the reader goes on.
       if (data.checkPhoto) {
@@ -2893,10 +2912,14 @@ export default function App() {
       // is the refusal it produces, every time, forever. Offer the one-time fix here
       // rather than leaving the user to read a range they cannot influence.
       if (registers && /outside the plausible range/i.test(String(e?.en || e?.message || ""))) {
+        setNeedReg(null);
         setFixBasis({ registers, meterNo, utility: selUtil, photo });
         showToast(t("s.oneTariff"));
         return;
       }
+      // The question stands in the form, with the answer below it: an error message
+      // over it would cover both that and the send button.
+      if (e?.needRegisters && !registers) return askBothRegisters(e.needRegisters);
       showToast(t("s.failed", { reason: e?.message || t("s.cancelled") }), whyOf(e));
     }
   };
@@ -3001,7 +3024,7 @@ export default function App() {
 
           {!noAccess && !checkingAccess && !accessUnknown && <>
           {tab==="home"      && <HomeScreen b3tr={b3tr} subs={subs} setTab={setTab} wallet={wallet} onOpenReader={() => { setStartOnReader(true); setTab("submit"); }} vote={voteInfo} target={serverLastFor("electric")?.target || null} T={T}/>}
-          {tab==="submit"    && <SubmitScreen isFirst={firstForUtil()} startOnReader={startOnReader} onStartedReader={() => setStartOnReader(false)} rewardFactor={rewardFactor} u={u} selUtil={selUtil} setSelUtil={handleSelUtil} aiOk={aiOk} setAiOk={setAiOk} setPhoto={setPhoto} reading={reading} setReading={setReading} prevRead={prevRead} setPrevRead={setPrevReadByUser} dualTariff={dualTariff} fixBasis={fixBasis} fixBusy={fixBusy} runFixBasis={runFixBasis} dismissFixBasis={() => setFixBasis(null)} setDualTariff={setDualTariff} regLow={regLow} setRegLow={setRegLow} regNormal={regNormal} setRegNormal={setRegNormal} photoRegister={regHint[selUtil] || null} busy={busy} usage={usage} reward={reward} days={daysSinceLast()} handleSubmit={handleSubmit} verifyKey={verifyKey} wallet={wallet} setShowWallet={openConnectModal} subs={subs} meters={meters} T={T} setTab={setTab} onMeterAutoSubmit={handleMeterAutoSubmit} meterAutoBusy={meterAutoBusy} onRegisterMeter={(utils) => openRegistration(utils, true)}/>}
+          {tab==="submit"    && <SubmitScreen needReg={needReg} onlyOneRegister={onlyOneRegister} isFirst={firstForUtil()} startOnReader={startOnReader} onStartedReader={() => setStartOnReader(false)} rewardFactor={rewardFactor} u={u} selUtil={selUtil} setSelUtil={handleSelUtil} aiOk={aiOk} setAiOk={setAiOk} setPhoto={setPhoto} reading={reading} setReading={setReading} prevRead={prevRead} setPrevRead={setPrevReadByUser} dualTariff={dualTariff} fixBasis={fixBasis} fixBusy={fixBusy} runFixBasis={runFixBasis} dismissFixBasis={() => setFixBasis(null)} setDualTariff={setDualTariff} regLow={regLow} setRegLow={setRegLow} regNormal={regNormal} setRegNormal={setRegNormal} photoRegister={regHint[selUtil] || null} busy={busy} usage={usage} reward={reward} days={daysSinceLast()} handleSubmit={handleSubmit} verifyKey={verifyKey} wallet={wallet} setShowWallet={openConnectModal} subs={subs} meters={meters} T={T} setTab={setTab} onMeterAutoSubmit={handleMeterAutoSubmit} meterAutoBusy={meterAutoBusy} onRegisterMeter={(utils) => openRegistration(utils, true)}/>}
           {tab==="usage"     && <UsageScreen subs={subs} onBack={toProfile} T={T}/>}
           {tab==="board"     && <BoardScreen b3tr={b3tr} streak={streak} subs={subs} wallet={wallet} onOpenImpact={()=>setShowImpact(true)} onBack={toProfile} T={T}/>}
           {tab==="badges"    && <BadgesScreen b3tr={b3tr} streak={streak} subs={subs} wallet={wallet} onBack={toProfile} T={T}/>}

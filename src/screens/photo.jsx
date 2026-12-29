@@ -218,9 +218,10 @@ export function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading,
       fraudReason = fraudReason || ocrResult.reason;
     }
 
-    // Meter-number check (lenient): is the registered meter number visible on the
-    // FULL photo? Found = extra confidence; not found = flag for review (never block
-    // — serials are small and hard to read). null when there's no number to check.
+    // Is the registered meter number on the FULL photo? It has to be: the server
+    // refuses a photo without it (METER_NO_CHECK). Not found here only warns, before
+    // anything is sent: the phone reads small print worse than the server does. null
+    // when there's no number to check.
     let meterNoConfirmed = null;
     if (meterNo) meterNoConfirmed = meterNoMatches(meterNo, await ocrFullText(file));
     if (stale()) return;
@@ -263,7 +264,7 @@ export function VerifyZone({ utilId, onVerified, onReset, onOcrReading, reading,
     const verified = !blocked;
     const softFlags = fraudFlags.filter(f => f !== "duplicate_photo");
     const meterNote = meterNoConfirmed === true ? t("v.meterOk")
-      : meterNoConfirmed === false ? t("v.meterTip")
+      : meterNoConfirmed === false ? t("v.meterTip", { n: meterNo })
       : "";
     const summary  = blocked
       ? (fraudReason || t("v.retakeGeneric"))

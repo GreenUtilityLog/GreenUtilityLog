@@ -119,6 +119,7 @@ export default {
   "the photo couldn't be checked — take it again, sharp and well lit, with the display filling most of the picture": "사진을 확인할 수 없었어요 — 화면이 사진 대부분을 채우도록 선명하고 밝게 다시 찍어 주세요",
   "the photo check is unavailable right now — nothing was used up, please try again in a few minutes": "지금은 사진 확인을 사용할 수 없어요 — 소진된 건 없으니 몇 분 후 다시 시도해 주세요",
   "the meter reading could not be checked right now — nothing was used up, please try again in a few minutes": "지금은 계량기 검침값을 확인할 수 없어요 — 소진된 건 없으니 몇 분 후 다시 시도해 주세요",
+  "your meter shows two readings (often 1.8.1 and 1.8.2) and you filled in one — fill in both, because together they are what you used": "계량기에 검침값이 두 개(보통 1.8.1과 1.8.2) 나오는데 하나만 입력했어요 — 둘을 합친 값이 사용량이니 모두 입력해 주세요",
   "meter number {meter} is not visible on the photo — include the sticker with the number, or check the number you registered": "사진에서 계량기 번호 {meter}가 보이지 않아요 — 번호 스티커가 나오게 찍거나, 등록한 번호를 확인해 주세요",
   "the reading you entered ({reading}) is not what the photo shows (it reads {seen}) — check the number and try again": "입력한 검침값({reading})이 사진과 달라요 (사진에는 {seen}로 보여요) — 숫자를 확인하고 다시 시도해 주세요",
   "the reading you entered ({reading}) is not what the photo shows — check the number and try again": "입력한 검침값({reading})이 사진과 달라요 — 숫자를 확인하고 다시 시도해 주세요",

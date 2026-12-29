@@ -105,6 +105,12 @@ touch the money path or fraud checks:
   reading are unchanged.
 - **11 December 2026, #269:** a reading far below the household's own pattern
   (under 40% of its own average, over at least 18 hours) is flagged for review.
+- **29 December 2026, #342:** the registered meter number is required on every
+  photo (it was only recorded for review when missing); an admin can let one meter
+  through, signed. A photo that shows one of two tariffs (1.8.1 or 1.8.2) with one
+  reading filled in is not paid until the other is filled in too: one register
+  makes a home look far more frugal than it is. Someone whose meter has one reading
+  says so once, which is flagged.
 
 ## Next audits
 

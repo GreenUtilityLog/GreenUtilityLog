@@ -23,7 +23,7 @@ const RULES = [
   [/^meter number .* is not visible/i, "number"],
   [/meter number is required|register your meter number|invalid meter number|isn't registered to your wallet|has no starting point yet|submit one photo reading first|take one photo of your meter first/i, "start"],
   // Two tariffs.
-  [/tariff register|meter registers?\b|registers add up/i, "tariffs"],
+  [/tariff register|meter registers?\b|registers add up|your meter shows two readings/i, "tariffs"],
   // The reading itself.
   [/reading you entered|too short to check|can't be lower than|outside the plausible range|exceeds the per-payout cap|invalid reading/i, "reading"],
   [/cooldown active/i, "wait"],
