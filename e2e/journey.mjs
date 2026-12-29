@@ -1797,6 +1797,8 @@ await step("admin: sign once, then every wallet with how far it got, without sig
     await own.click(); await wait(300);
     await page.locator(`[data-dropdown="${ADDR.toLowerCase()}"] [data-open-wallet]`).click(); await wait(1200);
     await tool("actions").click(); await wait(300);
+    // The stand-in chain has no readings of this wallet: its meter comes from the server.
+    await page.getByRole("button", { name: /Meters laden/ }).click(); await wait(1500);
     const letIn = page.locator("[data-number-ok]").first();
     await letIn.waitFor({ timeout: 10000 });
     assert.equal(await letIn.innerText(), "Foto's zonder meternummer toestaan");
