@@ -15,7 +15,7 @@
 //
 // The numbers in the banners are examples of how a saving is paid (1 B3TR for every
 // kWh below the 8 kWh a day of a meter's first week, server/config.js), not anyone's
-// real result. All above 5 kWh a day: at or under it another 1 B3TR a day is paid.
+// real result. All above 5 kWh a day: at or under it another 2 B3TR a day is paid.
 
 const { chromium } = require("playwright");
 const { execFileSync } = require("node:child_process");

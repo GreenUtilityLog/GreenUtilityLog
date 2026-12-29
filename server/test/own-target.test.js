@@ -41,30 +41,31 @@ describe("targetFor", () => {
     assert.equal(targetFor("electric", days(20, 30, 1, now), now).perDay, 18);
   });
   test("the reward follows the target it is given", () => {
-    // Plus 1 a day for staying at or under 5 kWh a day (frugalBonus, below).
-    assert.equal(computeReward("electric", 3, 1, 4.5), 2.5);
-    assert.equal(computeReward("electric", 4, 1, 4.5), 1.5);
-    assert.equal(computeReward("electric", 5, 1, 4.5), 1);
+    // Plus 2 a day for staying at or under 5 kWh a day (frugalBonus, below).
+    assert.equal(computeReward("electric", 3, 1, 4.5), 3.5);
+    assert.equal(computeReward("electric", 4, 1, 4.5), 2.5);
+    assert.equal(computeReward("electric", 5, 1, 4.5), 2);
     assert.equal(computeReward("electric", 5.5, 1, 4.5), 0);
     assert.equal(computeReward("electric", 6, 1, 6.3), 0.3);
-    assert.equal(computeReward("electric", 3, 1), 4, "the flat 8 without a target: 5 + 1, capped at 4");
+    assert.equal(computeReward("electric", 3, 1), 4, "the flat 8 without a target: 5 + 2, capped at 4");
   });
 });
 
 // Staying frugal counts too (the owner, 23 December): a household at 3 kWh a day has
 // a target of 2.7 and nothing left to save, so the own target alone paid it nothing.
+// 1 a day at first, 2 since 29 December (the owner: still very little).
 describe("staying frugal counts too", () => {
-  test("at or under 5 kWh a day: 1 B3TR a day on top of the saving", () => {
-    assert.equal(frugalBonus("electric", 3.3, 1), 1);
-    assert.equal(frugalBonus("electric", 5, 1), 1, "5 itself counts");
-    assert.equal(frugalBonus("electric", 1, 1), 1, "a fridge's worth counts");
+  test("at or under 5 kWh a day: 2 B3TR a day on top of the saving", () => {
+    assert.equal(frugalBonus("electric", 3.3, 1), 2);
+    assert.equal(frugalBonus("electric", 5, 1), 2, "5 itself counts");
+    assert.equal(frugalBonus("electric", 1, 1), 2, "a fridge's worth counts");
   });
   test("under 1 kWh a day: an empty house, not a frugal one", () => {
     assert.equal(frugalBonus("electric", 0, 1), 0);
     assert.equal(frugalBonus("electric", 0.3, 1), 0);
     assert.equal(frugalBonus("electric", 0.99, 1), 0);
     assert.equal(frugalBonus("electric", 6.9, 7), 0, "per day the reading covers");
-    assert.equal(frugalBonus("electric", 7, 7), 7);
+    assert.equal(frugalBonus("electric", 7, 7), 14);
     assert.equal(computeReward("electric", 0.3, 1, 0.3), 0, "nor through the reward");
   });
   test("over 5 kWh a day: nothing", () => {
@@ -72,33 +73,33 @@ describe("staying frugal counts too", () => {
     assert.equal(frugalBonus("electric", 36, 7), 0, "36 over 7 days is over 5 a day");
   });
   test("per day the reading covers, the limit too", () => {
-    assert.equal(frugalBonus("electric", 9, 2), 2);
+    assert.equal(frugalBonus("electric", 9, 2), 4);
     assert.equal(frugalBonus("electric", 11, 2), 0);
-    assert.equal(frugalBonus("electric", 34, 7), 7);
-    assert.equal(frugalBonus("electric", 3, 1.5), 1.5);
+    assert.equal(frugalBonus("electric", 34, 7), 14);
+    assert.equal(frugalBonus("electric", 3, 1.5), 3);
   });
   test("not over a few hours: a night alone uses far less than a day", () => {
     assert.equal(frugalBonus("electric", 0.2, 1 / 24), 0);
     assert.equal(frugalBonus("electric", 1, 0.5), 0);
     assert.equal(frugalBonus("electric", 1, 0.74), 0);
-    assert.equal(frugalBonus("electric", 1, 0.75), 0.75);
+    assert.equal(frugalBonus("electric", 1, 0.75), 1.5);
     assert.equal(frugalBonus("electric", 0.7, 0.75), 0, "the floor scales with the span too");
   });
   test("past the longest span, no more than the longest span", () => {
-    assert.equal(frugalBonus("electric", 10, 30), MAX_SPAN_DAYS);
+    assert.equal(frugalBonus("electric", 10, 30), 2 * MAX_SPAN_DAYS);
   });
   test("only electricity; nonsense pays nothing", () => {
     for (const u of ["gas", "water", "solar", "nope"]) assert.equal(frugalBonus(u, 2, 1), 0, u);
     for (const v of [-1, NaN, "x", null, undefined, Infinity]) assert.equal(frugalBonus("electric", v, 1), 0, String(v));
     for (const d of [0, -1, NaN, null]) assert.equal(frugalBonus("electric", 2, d), 0, String(d));
-    assert.equal(frugalBonus("electric", 2), 1, "no span given: one day, as in computeReward");
+    assert.equal(frugalBonus("electric", 2), 2, "no span given: one day, as in computeReward");
   });
   test("the household at 3.3 kWh a day earns, inside the ceiling per reading", () => {
     // Its own target: 90% of 3.3 = 2.97, nothing saved at 3.3 — the bonus alone.
-    assert.equal(computeReward("electric", 3.3, 1, 2.97), 1);
+    assert.equal(computeReward("electric", 3.3, 1, 2.97), 2);
     // A day under it: the saving and the bonus.
-    assert.equal(computeReward("electric", 2.5, 1, 2.97), 1.47);
-    // A week: 7 × 1 is over the ceiling of 4 per reading.
+    assert.equal(computeReward("electric", 2.5, 1, 2.97), 2.47);
+    // A week: 7 × 2 is over the ceiling of 4 per reading.
     assert.equal(computeReward("electric", 23, 7, 2.97), 4);
   });
 });
@@ -130,12 +131,12 @@ describe("a frugal household (3.3 kWh a day) that stays frugal", () => {
   let srv;
   before(async () => { srv = await startServer({ state: stateWith(days(20, 3.3)), env: { COOLDOWN_MS: "0" } }); });
   after(async () => { await srv.stop(); });
-  test("3.3 kWh in a day: nothing saved against its 2.97, but 1 for staying frugal", async () => {
+  test("3.3 kWh in a day: nothing saved against its 2.97, but 2 for staying frugal", async () => {
     const r = await submit(srv, 1003.3, "s4");
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.fullAmount, 1);
+    assert.equal(r.body.fullAmount, 2);
     assert.equal(r.body.savedKwh, 0);
-    assert.equal(r.body.frugalB3tr, 1);
+    assert.equal(r.body.frugalB3tr, 2);
     assert.equal(r.body.target, 2.97);
   });
 });
@@ -160,9 +161,9 @@ describe("a household that uses clearly less than its own average", () => {
   test("3 kWh in a day against 4.5: paid for 1.5 kWh, and the chain says so", async () => {
     const r = await submit(srv, 1003, "s2");
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.fullAmount, 2.5);
+    assert.equal(r.body.fullAmount, 3.5);
     assert.equal(r.body.savedKwh, 1.5);
-    assert.equal(r.body.frugalB3tr, 1);
+    assert.equal(r.body.frugalB3tr, 2);
     assert.equal(r.body.target, 4.5);
   });
   test("the reading goes into the household's average", async () => {

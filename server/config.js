@@ -169,7 +169,7 @@ export function targetFor(utility, samples = [], now = Date.now()) {
   return { perDay, personal: true, measuredDays, avg: +avg.toFixed(2) };
 }
 
-// ── Staying frugal counts too (the owner, 23 December) ───────────────────────
+// ── Staying frugal counts too (the owner, 23 December; 1 → 2 a day on 29 December) ──
 // The own target is 90% of a household's own average, so a household that is
 // already frugal (3 kWh a day, against about 7 for an average Dutch home) has
 // almost nothing left to save and earned next to nothing. Every household that
@@ -181,7 +181,7 @@ export function targetFor(utility, samples = [], now = Date.now()) {
 // 1 kWh a day). Less is an empty house — a holiday home, a meter nobody lives
 // behind — which would otherwise earn every day for doing nothing.
 export const FRUGAL_PER_DAY      = { electric: Number(process.env.FRUGAL_KWH_PER_DAY || 5) };
-export const FRUGAL_B3TR_PER_DAY = Number(process.env.FRUGAL_B3TR_PER_DAY || 1);
+export const FRUGAL_B3TR_PER_DAY = Number(process.env.FRUGAL_B3TR_PER_DAY || 2);
 export const FRUGAL_MIN_SPAN_DAYS = 0.75;
 export const FRUGAL_FLOOR_PER_DAY = { electric: 1 };
 // The bonus for `usage` over `days` (the span, clamped as in computeReward): B3TR.

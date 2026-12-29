@@ -49,7 +49,7 @@ doet de server.
   stand: per kWh onder die norm **1 B3TR**. De norm is de eerste 7 gemeten dagen
   8 kWh per dag, daarna 90% van je eigen daggemiddelde over de laatste 30 dagen.
 - Zuinig blijven telt ook: blijf je op of onder **5 kWh per dag**, dan krijg je
-  daarbovenop **1 B3TR per dag**, ook zonder besparing.
+  daarbovenop **2 B3TR per dag**, ook zonder besparing.
 - Hooguit **4 B3TR** per uitbetaling, en ongeveer
   één uitbetaling per dag (20 uur ertussen).
 - Je **eerste** stand is alleen je startpunt; vanaf de tweede wordt je besparing betaald.

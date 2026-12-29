@@ -100,6 +100,9 @@ touch the money path or fraud checks:
   saving, inside the 4 B3TR ceiling, but not under 1 kWh a day (an empty house
   would otherwise earn for nothing), and is written on chain apart from it
   (`frugalB3tr`), so the saving claimed as impact stays only what was saved.
+- **29 December 2026, #341:** that extra went from 1 to 2 B3TR a day, for every
+  household alike; the 5 kWh limit, the 1 kWh floor and the 4 B3TR ceiling per
+  reading are unchanged.
 - **11 December 2026, #269:** a reading far below the household's own pattern
   (under 40% of its own average, over at least 18 hours) is flagged for review.
 

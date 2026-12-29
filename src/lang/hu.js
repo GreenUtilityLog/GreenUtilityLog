@@ -748,7 +748,7 @@ export default {
       },
       {
         "t": "Szerezz B3TR-t",
-        "d": "A célérték (napi 8 kWh az első 7 napban, utána a saját 30 napos átlagod 90%-a) alatt minden kWh B3TR-t ér a testneten. Az első mérőállásod a kiindulási érték; a megtakarítás nélküli mérőállást rögzítjük, de nem jutalmazzuk. Az összesített eredményedet a Főoldalon, a helyezésedet a Ranglistán követheted. Ha naponta legfeljebb 5 kWh a fogyasztásod, minden mérőállás naponta 1 B3TR-t is hoz, megtakarítás nélkül is."
+        "d": "A célérték (napi 8 kWh az első 7 napban, utána a saját 30 napos átlagod 90%-a) alatt minden kWh B3TR-t ér a testneten. Az első mérőállásod a kiindulási érték; a megtakarítás nélküli mérőállást rögzítjük, de nem jutalmazzuk. Az összesített eredményedet a Főoldalon, a helyezésedet a Ranglistán követheted. Ha naponta legfeljebb 5 kWh a fogyasztásod, minden mérőállás naponta 2 B3TR-t is hoz, megtakarítás nélkül is."
       }
     ],
     "faqs": [
@@ -778,11 +778,11 @@ export default {
       },
       {
         "q": "Beküldtem, de nem kaptam B3TR-t — miért?",
-        "a": "Az első mérőállásod csak a kiindulási értéket állítja be, és ha a célértéket (napi 8 kWh az első 7 napban, utána a saját 30 napos átlagod 90%-a) elérted vagy túllépted, a mérőállást jutalom nélkül rögzítjük — B3TR csak a megspórolt kWh-ért jár. Ha naponta legfeljebb 5 kWh a fogyasztásod, minden mérőállás naponta 1 B3TR-t is hoz, megtakarítás nélkül is. Teljesen elutasítottuk? A leggyakoribb okok: az új mérőállás nem nagyobb az előzőnél, a fotót már felhasználták, vagy ennél a közműnél várakozási idő van érvényben. Ezen a telefonon már egy másik tárca kapott kifizetést? Egy ember, egy tárca: egy telefonon csak az első tárca szerezhet jutalmat. Próbáld újra egy friss fotóval egy valódi mérőről."
+        "a": "Az első mérőállásod csak a kiindulási értéket állítja be, és ha a célértéket (napi 8 kWh az első 7 napban, utána a saját 30 napos átlagod 90%-a) elérted vagy túllépted, a mérőállást jutalom nélkül rögzítjük — B3TR csak a megspórolt kWh-ért jár. Ha naponta legfeljebb 5 kWh a fogyasztásod, minden mérőállás naponta 2 B3TR-t is hoz, megtakarítás nélkül is. Teljesen elutasítottuk? A leggyakoribb okok: az új mérőállás nem nagyobb az előzőnél, a fotót már felhasználták, vagy ennél a közműnél várakozási idő van érvényben. Ezen a telefonon már egy másik tárca kapott kifizetést? Egy ember, egy tárca: egy telefonon csak az első tárca szerezhet jutalmat. Próbáld újra egy friss fotóval egy valódi mérőről."
       },
       {
         "q": "Minden nap kevesebbet kell fogyasztanom?",
-        "a": "Nem. Nem a tegnapi naphoz hasonlítunk. Az első 7 napod után a célértéked a saját, utolsó 30 napos átlagod 90%-a. Átlagosan napi 10 kWh a fogyasztásod? Akkor a célértéked körülbelül 9. Ha egy nap 8-at használsz, 1 kWh után kapsz jutalmat; másnap a célértéked még mindig körülbelül 9. Egy célérték feletti nap nem kerül semmibe: csak nem jár érte jutalom.\nAz 5 kWh nem korlát, hanem extra azoknak az otthonoknak, amelyek már most is keveset fogyasztanak: napi legfeljebb 5 kWh mellett naponta 1 B3TR-t is kapsz, megtakarítás nélkül is. Napi 1 kWh alatt nem: egy lakott otthonnak legalább egy hűtőszekrényre szüksége van."
+        "a": "Nem. Nem a tegnapi naphoz hasonlítunk. Az első 7 napod után a célértéked a saját, utolsó 30 napos átlagod 90%-a. Átlagosan napi 10 kWh a fogyasztásod? Akkor a célértéked körülbelül 9. Ha egy nap 8-at használsz, 1 kWh után kapsz jutalmat; másnap a célértéked még mindig körülbelül 9. Egy célérték feletti nap nem kerül semmibe: csak nem jár érte jutalom.\nAz 5 kWh nem korlát, hanem extra azoknak az otthonoknak, amelyek már most is keveset fogyasztanak: napi legfeljebb 5 kWh mellett naponta 2 B3TR-t is kapsz, megtakarítás nélkül is. Napi 1 kWh alatt nem: egy lakott otthonnak legalább egy hűtőszekrényre szüksége van."
       },
       {
         "q": "Ki használhatja az appot?",
@@ -820,7 +820,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Koppints a Csatlakozás gombra, és nyisd meg a VeWorldöt (Mainnet beállítással) vagy a WalletConnectet.",
-    "earn": "A célérték (napi 8 kWh az első 7 napban, utána a saját 30 napos átlagod 90%-a) alatt minden kWh valódi B3TR-t ér a saját tárcádban. Az első mérőállásod a kiindulási érték; a megtakarítás nélküli mérőállást rögzítjük, de nem jutalmazzuk. Az összesített eredményedet a Főoldalon, a helyezésedet a Ranglistán követheted. Ha naponta legfeljebb 5 kWh a fogyasztásod, minden mérőállás naponta 1 B3TR-t is hoz, megtakarítás nélkül is.",
+    "earn": "A célérték (napi 8 kWh az első 7 napban, utána a saját 30 napos átlagod 90%-a) alatt minden kWh valódi B3TR-t ér a saját tárcádban. Az első mérőállásod a kiindulási érték; a megtakarítás nélküli mérőállást rögzítjük, de nem jutalmazzuk. Az összesített eredményedet a Főoldalon, a helyezésedet a Ranglistán követheted. Ha naponta legfeljebb 5 kWh a fogyasztásod, minden mérőállás naponta 2 B3TR-t is hoz, megtakarítás nélkül is.",
     "real": "Igen. Az app a VeChain mainneten fut: a szerzett B3TR valódi token a saját tárcádban. A megspórolt kWh-nkénti összeg a heti VeBetterDAO-kerettől függ.",
     "wallet": "Ellenőrizd, hogy a VeWorld Mainnetre van-e állítva. Mobilon használd az appon belüli böngészőt vagy a WalletConnect QR-kódot."
   },
