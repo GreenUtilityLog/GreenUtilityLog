@@ -18,7 +18,7 @@ test("a perfect day is capped, not paid in full", () => {
   // Worth pinning because the ceiling now binds on a GOOD day, not only an absurd
   // one: base plus the whole benchmark comes to 8 for electricity, above the 4
   // cap. Against the flat 8, everything from 5 kWh of consumption downward (3 saved
-  // and 1 for staying frugal) therefore pays the same. That is the deliberate consequence of a flat per-submission ceiling;
+  // and 2 for staying frugal) therefore pays the same. That is the deliberate consequence of a flat per-submission ceiling;
   // if the gradient matters more than the ceiling, lower RATES rather than raise
   // this cap.
   const uncapped = REWARD_BASE.electric + USAGE_BENCHMARK.electric * RATES.electric;

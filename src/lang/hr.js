@@ -748,7 +748,7 @@ export default {
       },
       {
         "t": "Zarađuj B3TR",
-        "d": "Svaki kWh koji potrošiš ispod cilja (8 kWh dnevno u prvih 7 dana, zatim 90 % tvog vlastitog prosjeka za 30 dana) donosi B3TR na testnetu. Tvoje prvo očitanje postavlja početno stanje; očitanje bez uštede se bilježi, ali ne nagrađuje. Ukupnu zaradu prati na Početnoj, a svoje mjesto na Ljestvici. Ostaneš li na 5 kWh dnevno ili manje, svako očitanje donosi i 1 B3TR dnevno, čak i bez uštede."
+        "d": "Svaki kWh koji potrošiš ispod cilja (8 kWh dnevno u prvih 7 dana, zatim 90 % tvog vlastitog prosjeka za 30 dana) donosi B3TR na testnetu. Tvoje prvo očitanje postavlja početno stanje; očitanje bez uštede se bilježi, ali ne nagrađuje. Ukupnu zaradu prati na Početnoj, a svoje mjesto na Ljestvici. Ostaneš li na 5 kWh dnevno ili manje, svako očitanje donosi i 2 B3TR dnevno, čak i bez uštede."
       }
     ],
     "faqs": [
@@ -778,11 +778,11 @@ export default {
       },
       {
         "q": "Očitanje je poslano, ali nema B3TR — zašto?",
-        "a": "Tvoje prvo očitanje samo postavlja početno stanje, a očitanje u kojem je potrošnja jednaka cilju (8 kWh dnevno u prvih 7 dana, zatim 90 % tvog vlastitog prosjeka za 30 dana) ili veća bilježi se bez nagrade — B3TR dolazi samo od ušteđenih kWh. Ostaneš li na 5 kWh dnevno ili manje, svako očitanje donosi i 1 B3TR dnevno, čak i bez uštede. Slanje je potpuno odbijeno? Najčešći razlozi: novo očitanje nije veće od zadnjeg, fotografija je već korištena ili je za to brojilo aktivno razdoblje čekanja. Na ovom mobitelu već je bilo isplata na drugi novčanik? Jedna osoba, jedan novčanik: zarađivati može samo prvi novčanik na mobitelu. Pokušaj s novom fotografijom stvarnog brojila."
+        "a": "Tvoje prvo očitanje samo postavlja početno stanje, a očitanje u kojem je potrošnja jednaka cilju (8 kWh dnevno u prvih 7 dana, zatim 90 % tvog vlastitog prosjeka za 30 dana) ili veća bilježi se bez nagrade — B3TR dolazi samo od ušteđenih kWh. Ostaneš li na 5 kWh dnevno ili manje, svako očitanje donosi i 2 B3TR dnevno, čak i bez uštede. Slanje je potpuno odbijeno? Najčešći razlozi: novo očitanje nije veće od zadnjeg, fotografija je već korištena ili je za to brojilo aktivno razdoblje čekanja. Na ovom mobitelu već je bilo isplata na drugi novčanik? Jedna osoba, jedan novčanik: zarađivati može samo prvi novčanik na mobitelu. Pokušaj s novom fotografijom stvarnog brojila."
       },
       {
         "q": "Moram li svaki dan trošiti manje?",
-        "a": "Ne. Ne uspoređujemo te s jučerašnjim danom. Nakon prvih 7 dana tvoj je cilj 90 % tvog vlastitog prosjeka za zadnjih 30 dana. Trošiš prosječno 10 kWh dnevno? Tada je tvoj cilj oko 9. Ako jedan dan potrošiš 8, zarađuješ za 1 kWh; sljedeći dan tvoj je cilj i dalje oko 9. Dan iznad cilja ne košta te ništa: samo za njega ne zarađuješ.\n5 kWh nije ograničenje, nego dodatak za domove koji već troše malo: uz najviše 5 kWh dnevno zarađuješ i 1 B3TR dnevno, čak i bez uštede. Ne ispod 1 kWh dnevno: nastanjen dom treba barem hladnjak."
+        "a": "Ne. Ne uspoređujemo te s jučerašnjim danom. Nakon prvih 7 dana tvoj je cilj 90 % tvog vlastitog prosjeka za zadnjih 30 dana. Trošiš prosječno 10 kWh dnevno? Tada je tvoj cilj oko 9. Ako jedan dan potrošiš 8, zarađuješ za 1 kWh; sljedeći dan tvoj je cilj i dalje oko 9. Dan iznad cilja ne košta te ništa: samo za njega ne zarađuješ.\n5 kWh nije ograničenje, nego dodatak za domove koji već troše malo: uz najviše 5 kWh dnevno zarađuješ i 2 B3TR dnevno, čak i bez uštede. Ne ispod 1 kWh dnevno: nastanjen dom treba barem hladnjak."
       },
       {
         "q": "Tko može koristiti aplikaciju?",
@@ -820,7 +820,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Dodirni Poveži i otvori VeWorld (postavljen na Mainnet) ili WalletConnect.",
-    "earn": "Svaki kWh koji potrošiš ispod cilja (8 kWh dnevno u prvih 7 dana, zatim 90 % tvog vlastitog prosjeka za 30 dana) donosi pravi B3TR u tvoj vlastiti novčanik. Tvoje prvo očitanje postavlja početno stanje; očitanje bez uštede se bilježi, ali ne nagrađuje. Ukupnu zaradu prati na Početnoj, a svoje mjesto na Ljestvici. Ostaneš li na 5 kWh dnevno ili manje, svako očitanje donosi i 1 B3TR dnevno, čak i bez uštede.",
+    "earn": "Svaki kWh koji potrošiš ispod cilja (8 kWh dnevno u prvih 7 dana, zatim 90 % tvog vlastitog prosjeka za 30 dana) donosi pravi B3TR u tvoj vlastiti novčanik. Tvoje prvo očitanje postavlja početno stanje; očitanje bez uštede se bilježi, ali ne nagrađuje. Ukupnu zaradu prati na Početnoj, a svoje mjesto na Ljestvici. Ostaneš li na 5 kWh dnevno ili manje, svako očitanje donosi i 2 B3TR dnevno, čak i bez uštede.",
     "real": "Da. Aplikacija radi na VeChain mainnetu: B3TR koje zaradiš pravi su tokeni u tvom vlastitom novčaniku. Iznos po ušteđenom kWh prati tjedni budžet VeBetterDAO-a.",
     "wallet": "Provjeri je li VeWorld prebačen na Mainnet. Na mobitelu koristi preglednik unutar aplikacije ili WalletConnect QR."
   },

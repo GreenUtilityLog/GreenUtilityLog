@@ -34,7 +34,7 @@ checks it and pays out on-chain.
   days (that average capped at 20 kWh a day). Every kWh saved earns 1 B3TR, at most 4 per reading. There is no fixed amount for submitting; a reading that saves
   nothing is recorded (it is the starting point for the next) but not paid.
 - Staying frugal counts too: a household that stays at or under 5 kWh a day
-  (an average Dutch home uses about 7) gets 1 B3TR per day the reading covers on
+  (an average Dutch home uses about 7) gets 2 B3TR per day the reading covers on
   top of its saving, within the same 4 B3TR per reading. Its own target falls with
   its average, so without this an already frugal home had nothing left to earn.
   Not over a few hours (at least 18 hours), and not under 1 kWh a day (a lived-in

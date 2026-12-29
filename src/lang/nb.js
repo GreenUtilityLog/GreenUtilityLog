@@ -748,7 +748,7 @@ export default {
       },
       {
         "t": "Tjen B3TR",
-        "d": "Hver kWh du bruker under målet (8 kWh per dag de første 7 dagene, deretter 90 % av ditt eget snitt over 30 dager) gir B3TR på testnet. Den første målerstanden setter startpunktet ditt; en målerstand uten besparelse blir registrert, men ikke belønnet. Følg totalen din på Hjem og plasseringen din på Toppliste. Holder du deg på høyst 5 kWh om dagen, gir hver målerstand også 1 B3TR om dagen, selv uten innsparing."
+        "d": "Hver kWh du bruker under målet (8 kWh per dag de første 7 dagene, deretter 90 % av ditt eget snitt over 30 dager) gir B3TR på testnet. Den første målerstanden setter startpunktet ditt; en målerstand uten besparelse blir registrert, men ikke belønnet. Følg totalen din på Hjem og plasseringen din på Toppliste. Holder du deg på høyst 5 kWh om dagen, gir hver målerstand også 2 B3TR om dagen, selv uten innsparing."
       }
     ],
     "faqs": [
@@ -778,11 +778,11 @@ export default {
       },
       {
         "q": "Jeg sendte inn, men fikk ingen B3TR – hvorfor?",
-        "a": "Den første målerstanden setter bare startpunktet ditt, og en målerstand der du brukte målet (8 kWh per dag de første 7 dagene, deretter 90 % av ditt eget snitt over 30 dager) eller mer, registreres uten belønning – B3TR kommer bare fra sparte kWh. Holder du deg på høyst 5 kWh om dagen, gir hver målerstand også 1 B3TR om dagen, selv uten innsparing. Ble den avvist helt? De vanligste grunnene: den nye målerstanden er ikke høyere enn den forrige, bildet er brukt før, eller det er ventetid for den måleren. Har en annen lommebok allerede fått utbetaling på denne telefonen? Én person, én lommebok: bare den første lommeboken på en telefon kan tjene. Prøv et nytt bilde av en ekte måler."
+        "a": "Den første målerstanden setter bare startpunktet ditt, og en målerstand der du brukte målet (8 kWh per dag de første 7 dagene, deretter 90 % av ditt eget snitt over 30 dager) eller mer, registreres uten belønning – B3TR kommer bare fra sparte kWh. Holder du deg på høyst 5 kWh om dagen, gir hver målerstand også 2 B3TR om dagen, selv uten innsparing. Ble den avvist helt? De vanligste grunnene: den nye målerstanden er ikke høyere enn den forrige, bildet er brukt før, eller det er ventetid for den måleren. Har en annen lommebok allerede fått utbetaling på denne telefonen? Én person, én lommebok: bare den første lommeboken på en telefon kan tjene. Prøv et nytt bilde av en ekte måler."
       },
       {
         "q": "Må jeg bruke mindre hver dag?",
-        "a": "Nei. Du blir ikke sammenlignet med i går. Etter de første 7 dagene er målet ditt 90 % av ditt eget snitt over de siste 30 dagene. Bruker du i snitt 10 kWh om dagen? Da er målet ditt omtrent 9. Bruker du 8 en dag, tjener du for 1 kWh; dagen etter er målet ditt fortsatt omtrent 9. En dag over målet koster deg ingenting: du tjener bare ikke på den.\n5 kWh er ikke en grense, men et ekstra tillegg for hjem som allerede bruker lite: med høyst 5 kWh om dagen tjener du også 1 B3TR om dagen, selv uten innsparing. Ikke under 1 kWh om dagen: et bebodd hjem trenger minst et kjøleskap."
+        "a": "Nei. Du blir ikke sammenlignet med i går. Etter de første 7 dagene er målet ditt 90 % av ditt eget snitt over de siste 30 dagene. Bruker du i snitt 10 kWh om dagen? Da er målet ditt omtrent 9. Bruker du 8 en dag, tjener du for 1 kWh; dagen etter er målet ditt fortsatt omtrent 9. En dag over målet koster deg ingenting: du tjener bare ikke på den.\n5 kWh er ikke en grense, men et ekstra tillegg for hjem som allerede bruker lite: med høyst 5 kWh om dagen tjener du også 2 B3TR om dagen, selv uten innsparing. Ikke under 1 kWh om dagen: et bebodd hjem trenger minst et kjøleskap."
       },
       {
         "q": "Hvem kan bruke appen?",
@@ -820,7 +820,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Trykk på Koble til og åpne VeWorld (satt til Mainnet) eller WalletConnect.",
-    "earn": "Hver kWh du bruker under målet (8 kWh per dag de første 7 dagene, deretter 90 % av ditt eget snitt over 30 dager) gir ekte B3TR i din egen lommebok. Den første målerstanden setter startpunktet ditt; en målerstand uten besparelse blir registrert, men ikke belønnet. Følg totalen din på Hjem og plasseringen din på Toppliste. Holder du deg på høyst 5 kWh om dagen, gir hver målerstand også 1 B3TR om dagen, selv uten innsparing.",
+    "earn": "Hver kWh du bruker under målet (8 kWh per dag de første 7 dagene, deretter 90 % av ditt eget snitt over 30 dager) gir ekte B3TR i din egen lommebok. Den første målerstanden setter startpunktet ditt; en målerstand uten besparelse blir registrert, men ikke belønnet. Følg totalen din på Hjem og plasseringen din på Toppliste. Holder du deg på høyst 5 kWh om dagen, gir hver målerstand også 2 B3TR om dagen, selv uten innsparing.",
     "real": "Ja. Appen kjører på VeChain mainnet: B3TR du tjener er ekte tokens i din egen lommebok. Beløpet per sparte kWh følger det ukentlige VeBetterDAO-budsjettet.",
     "wallet": "Sjekk at VeWorld er satt til Mainnet. På mobil bruker du nettleseren i appen eller QR-koden fra WalletConnect."
   },

@@ -152,7 +152,7 @@ export const MIN_SPAN_DAYS = 1 / 24;
 // frugalKwhPerDay / frugalPerDay: staying frugal counts too (server: config.js
 // frugalBonus) — at or under that much electricity a day, that much B3TR a day on
 // top of the saving.
-export const RULES = { cooldownMs: 20 * 60 * 60 * 1000, maxPayout: 4, oneReadingPerDay: 1, frugalKwhPerDay: 5, frugalPerDay: 1 };
+export const RULES = { cooldownMs: 20 * 60 * 60 * 1000, maxPayout: 4, oneReadingPerDay: 1, frugalKwhPerDay: 5, frugalPerDay: 2 };
 
 // The bonus for staying frugal (server: config.js frugalBonus, FRUGAL_MIN_SPAN_DAYS).
 export const FRUGAL_MIN_SPAN_DAYS = 0.75;

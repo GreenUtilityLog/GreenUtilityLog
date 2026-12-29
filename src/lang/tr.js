@@ -748,7 +748,7 @@ export default {
       },
       {
         "t": "B3TR kazan",
-        "d": "Hedefin (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, testnet'te B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et. Günde en fazla 5 kWh kullanırsan, tasarruf olmasa bile her okuma günde ayrıca 1 B3TR kazandırır."
+        "d": "Hedefin (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, testnet'te B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et. Günde en fazla 5 kWh kullanırsan, tasarruf olmasa bile her okuma günde ayrıca 2 B3TR kazandırır."
       }
     ],
     "faqs": [
@@ -778,11 +778,11 @@ export default {
       },
       {
         "q": "Gönderdim ama B3TR almadım — neden?",
-        "a": "İlk okuman yalnızca başlangıç noktanı belirler; hedefi (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) ya da daha fazlasını kullandığın bir okuma ise ödülsüz kaydedilir — B3TR yalnızca tasarruf edilen kWh'den gelir. Günde en fazla 5 kWh kullanırsan, tasarruf olmasa bile her okuma günde ayrıca 1 B3TR kazandırır. Tamamen mi reddedildi? En yaygın nedenler: yeni okuma bir öncekinden yüksek değil, fotoğraf daha önce kullanılmış ya da o sayaç için bekleme süresi devam ediyor. Bu telefonda daha önce başka bir cüzdana mı ödeme yapıldı? Bir kişi, bir cüzdan: bir telefonda yalnızca ilk cüzdan kazanabilir. Gerçek bir sayacın yeni bir fotoğrafını çekmeyi dene."
+        "a": "İlk okuman yalnızca başlangıç noktanı belirler; hedefi (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) ya da daha fazlasını kullandığın bir okuma ise ödülsüz kaydedilir — B3TR yalnızca tasarruf edilen kWh'den gelir. Günde en fazla 5 kWh kullanırsan, tasarruf olmasa bile her okuma günde ayrıca 2 B3TR kazandırır. Tamamen mi reddedildi? En yaygın nedenler: yeni okuma bir öncekinden yüksek değil, fotoğraf daha önce kullanılmış ya da o sayaç için bekleme süresi devam ediyor. Bu telefonda daha önce başka bir cüzdana mı ödeme yapıldı? Bir kişi, bir cüzdan: bir telefonda yalnızca ilk cüzdan kazanabilir. Gerçek bir sayacın yeni bir fotoğrafını çekmeyi dene."
       },
       {
         "q": "Her gün daha az mı kullanmam gerekiyor?",
-        "a": "Hayır. Dünle karşılaştırılmazsın. İlk 7 gününden sonra hedefin, son 30 gündeki kendi ortalamanın %90'ıdır. Günde ortalama 10 kWh mi kullanıyorsun? O zaman hedefin yaklaşık 9'dur. Bir gün 8 kullanırsan 1 kWh için kazanırsın; ertesi gün hedefin hâlâ yaklaşık 9'dur. Hedefin üstünde geçen bir gün sana hiçbir şeye mal olmaz: sadece o gün için kazanmazsın.\n5 kWh bir sınır değil, zaten az kullanan evler için bir ektir: günde 5 kWh veya daha az kullanırsan, tasarruf olmasa bile günde ayrıca 1 B3TR kazanırsın. Günde 1 kWh'nin altında ise geçerli değildir: içinde yaşanan bir evin en azından bir buzdolabına ihtiyacı vardır."
+        "a": "Hayır. Dünle karşılaştırılmazsın. İlk 7 gününden sonra hedefin, son 30 gündeki kendi ortalamanın %90'ıdır. Günde ortalama 10 kWh mi kullanıyorsun? O zaman hedefin yaklaşık 9'dur. Bir gün 8 kullanırsan 1 kWh için kazanırsın; ertesi gün hedefin hâlâ yaklaşık 9'dur. Hedefin üstünde geçen bir gün sana hiçbir şeye mal olmaz: sadece o gün için kazanmazsın.\n5 kWh bir sınır değil, zaten az kullanan evler için bir ektir: günde 5 kWh veya daha az kullanırsan, tasarruf olmasa bile günde ayrıca 2 B3TR kazanırsın. Günde 1 kWh'nin altında ise geçerli değildir: içinde yaşanan bir evin en azından bir buzdolabına ihtiyacı vardır."
       },
       {
         "q": "Uygulamayı kimler kullanabilir?",
@@ -820,7 +820,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Bağlan'a dokun ve VeWorld'ü (Mainnet'e ayarlı) veya WalletConnect'i aç.",
-    "earn": "Hedefin (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, kendi cüzdanına gerçek B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et. Günde en fazla 5 kWh kullanırsan, tasarruf olmasa bile her okuma günde ayrıca 1 B3TR kazandırır.",
+    "earn": "Hedefin (ilk 7 gününde günde 8 kWh, sonra kendi 30 günlük ortalamanın %90'ı) altında kullandığın her kWh, kendi cüzdanına gerçek B3TR kazandırır. İlk okuman başlangıç noktanı belirler; tasarruf olmayan bir okuma kaydedilir ama ödüllendirilmez. Toplamını Ana Sayfa'da, yerini Sıralama'da takip et. Günde en fazla 5 kWh kullanırsan, tasarruf olmasa bile her okuma günde ayrıca 2 B3TR kazandırır.",
     "real": "Evet. Uygulama VeChain mainnet üzerinde çalışıyor: kazandığın B3TR'ler kendi cüzdanındaki gerçek token'lar. Tasarruf edilen kWh başına miktar, haftalık VeBetterDAO bütçesine bağlıdır.",
     "wallet": "VeWorld'ün Mainnet'e ayarlı olduğundan emin ol. Mobilde uygulama içi tarayıcıyı veya WalletConnect QR kodunu kullan."
   },

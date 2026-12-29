@@ -748,7 +748,7 @@ export default {
       },
       {
         "t": "Câștigă B3TR",
-        "d": "Fiecare kWh consumat sub țintă (8 kWh pe zi în primele 7 zile, apoi 90% din propria ta medie pe 30 de zile) îți aduce B3TR pe Testnet. Prima citire îți stabilește punctul de plecare; o citire fără economie se înregistrează, dar nu se recompensează. Totalul îl vezi în Acasă, iar locul tău în Clasament. Dacă rămâi la cel mult 5 kWh pe zi, fiecare citire îți aduce și 1 B3TR pe zi, chiar și fără economie."
+        "d": "Fiecare kWh consumat sub țintă (8 kWh pe zi în primele 7 zile, apoi 90% din propria ta medie pe 30 de zile) îți aduce B3TR pe Testnet. Prima citire îți stabilește punctul de plecare; o citire fără economie se înregistrează, dar nu se recompensează. Totalul îl vezi în Acasă, iar locul tău în Clasament. Dacă rămâi la cel mult 5 kWh pe zi, fiecare citire îți aduce și 2 B3TR pe zi, chiar și fără economie."
       }
     ],
     "faqs": [
@@ -778,11 +778,11 @@ export default {
       },
       {
         "q": "Am trimis, dar n-am primit B3TR — de ce?",
-        "a": "Prima citire doar îți stabilește punctul de plecare, iar o citire în care ai consumat cât ținta (8 kWh pe zi în primele 7 zile, apoi 90% din propria ta medie pe 30 de zile) sau mai mult se înregistrează fără recompensă — B3TR vin doar din kWh economisiți. Dacă rămâi la cel mult 5 kWh pe zi, fiecare citire îți aduce și 1 B3TR pe zi, chiar și fără economie. Citirea a fost refuzată de tot? Cele mai dese motive: citirea nouă nu e mai mare decât ultima, poza a fost refolosită sau e activă o pauză de așteptare pentru acea utilitate. Pe telefonul ăsta a fost deja plătit alt portofel? O persoană, un portofel: doar primul portofel de pe un telefon poate câștiga. Încearcă o poză nouă a unui contor real."
+        "a": "Prima citire doar îți stabilește punctul de plecare, iar o citire în care ai consumat cât ținta (8 kWh pe zi în primele 7 zile, apoi 90% din propria ta medie pe 30 de zile) sau mai mult se înregistrează fără recompensă — B3TR vin doar din kWh economisiți. Dacă rămâi la cel mult 5 kWh pe zi, fiecare citire îți aduce și 2 B3TR pe zi, chiar și fără economie. Citirea a fost refuzată de tot? Cele mai dese motive: citirea nouă nu e mai mare decât ultima, poza a fost refolosită sau e activă o pauză de așteptare pentru acea utilitate. Pe telefonul ăsta a fost deja plătit alt portofel? O persoană, un portofel: doar primul portofel de pe un telefon poate câștiga. Încearcă o poză nouă a unui contor real."
       },
       {
         "q": "Trebuie să consum mai puțin în fiecare zi?",
-        "a": "Nu. Nu ești comparat cu ziua de ieri. După primele 7 zile, ținta ta este 90% din propria ta medie pe ultimele 30 de zile. Consumi în medie 10 kWh pe zi? Atunci ținta ta este de aproximativ 9. Dacă într-o zi consumi 8, câștigi pentru 1 kWh; a doua zi ținta ta este tot de aproximativ 9. O zi peste țintă nu te costă nimic: doar că nu câștigi pentru ea.\n5 kWh nu este o limită, ci un extra pentru casele care consumă deja puțin: la cel mult 5 kWh pe zi câștigi în plus 1 B3TR pe zi, chiar și fără economie. Nu sub 1 kWh pe zi: o casă locuită are nevoie cel puțin de un frigider."
+        "a": "Nu. Nu ești comparat cu ziua de ieri. După primele 7 zile, ținta ta este 90% din propria ta medie pe ultimele 30 de zile. Consumi în medie 10 kWh pe zi? Atunci ținta ta este de aproximativ 9. Dacă într-o zi consumi 8, câștigi pentru 1 kWh; a doua zi ținta ta este tot de aproximativ 9. O zi peste țintă nu te costă nimic: doar că nu câștigi pentru ea.\n5 kWh nu este o limită, ci un extra pentru casele care consumă deja puțin: la cel mult 5 kWh pe zi câștigi în plus 2 B3TR pe zi, chiar și fără economie. Nu sub 1 kWh pe zi: o casă locuită are nevoie cel puțin de un frigider."
       },
       {
         "q": "Cine poate folosi aplicația?",
@@ -820,7 +820,7 @@ export default {
   },
   helpMainnet: {
     "connect": "Apasă Conectează și deschide VeWorld (setat pe Mainnet) sau WalletConnect.",
-    "earn": "Fiecare kWh consumat sub țintă (8 kWh pe zi în primele 7 zile, apoi 90% din propria ta medie pe 30 de zile) îți aduce B3TR reali în propriul portofel. Prima citire îți stabilește punctul de plecare; o citire fără economie se înregistrează, dar nu se recompensează. Totalul îl vezi în Acasă, iar locul tău în Clasament. Dacă rămâi la cel mult 5 kWh pe zi, fiecare citire îți aduce și 1 B3TR pe zi, chiar și fără economie.",
+    "earn": "Fiecare kWh consumat sub țintă (8 kWh pe zi în primele 7 zile, apoi 90% din propria ta medie pe 30 de zile) îți aduce B3TR reali în propriul portofel. Prima citire îți stabilește punctul de plecare; o citire fără economie se înregistrează, dar nu se recompensează. Totalul îl vezi în Acasă, iar locul tău în Clasament. Dacă rămâi la cel mult 5 kWh pe zi, fiecare citire îți aduce și 2 B3TR pe zi, chiar și fără economie.",
     "real": "Da. Aplicația rulează pe VeChain Mainnet: B3TR pe care îi câștigi sunt tokenuri reale în propriul portofel. Suma pe kWh economisit depinde de bugetul săptămânal VeBetterDAO.",
     "wallet": "Asigură-te că VeWorld e setat pe Mainnet. Pe mobil, folosește browserul din aplicație sau codul QR WalletConnect."
   },

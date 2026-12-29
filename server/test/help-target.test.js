@@ -29,6 +29,6 @@ test("the example in that answer is what the server pays", () => {
   const next = targetFor("electric", [{ t: now, usage: 8, days: 1 }, ...month.slice(0, 29)], now).perDay;
   assert.ok(next > 8.9 && next < 9, `the next day still about 9 (${next})`);
   assert.equal(computeReward("electric", 12, 1, target), 0, "a day above it: nothing, and nothing taken");
-  assert.equal(frugalBonus("electric", 5, 1), 1);
+  assert.equal(frugalBonus("electric", 5, 1), 2);
   assert.equal(frugalBonus("electric", 0.9, 1), 0, "not under 1 kWh a day");
 });

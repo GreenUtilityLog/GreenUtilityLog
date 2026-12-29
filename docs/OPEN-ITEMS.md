@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-28.
+Laatst bijgewerkt: 2026-12-29.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -350,6 +350,7 @@ Een gebruiker (wallet 0x9ac7…f9e2) zag "❌ Submission failed: Failed to fetch
 - [x] Waarschuwing bij te weinig ondersteuning op VeBetterDAO (vraag eigenaar, 28-12: de score stond op 97). De server leest score, grens en deelname uit het contract (`server/endorsement.js`, `/health` → `endorsement`); `endorsement.yml` kijkt elke dag en mailt (= mislukt) als het te laag is, hooguit eens per drie dagen; het beheerpaneel toont het bovenaan en de watchdog zet het in de SNAPSHOT (#339)
 - [x] Ondersteuning stond op 97 punten (28-12, respijtperiode tot maandag 11-1); dezelfde ochtend weer 101 van de 100, gelezen uit het contract, en de app doet mee aan de rondes (#339)
 - [ ] Meer reserve in de ondersteuning: 101 punten is maar 1 boven de grens, het maximum is 110 (eigenaar zoekt ondersteuners)
+- [x] Extra voor zuinige huishoudens van 1 naar 2 B3TR per dag (keuze eigenaar, 29-12: 1 per dag was erg weinig bij ongeveer 3 kWh per dag). Voor iedereen gelijk; de grens van 5 kWh, de ondergrens van 1 kWh en het maximum van 4 per stand blijven. De ronde van 28-12 bracht 13.030 B3TR op. Let op voor de grant: VeChain vond het een punt dat een klein huishouden verdient zonder te besparen; noem deze extra dus eerlijk in de volgende mail (#341)
 
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)
