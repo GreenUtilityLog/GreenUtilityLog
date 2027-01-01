@@ -975,6 +975,10 @@ await step("Dutch: the app, and the server's messages", async () => {
   for (const gone of [/Maandrapport/, /Uitleg/]) assert.equal(await page.getByRole("button", { name: gone }).count(), 0, `${gone} isn't in Settings`);
   assert.ok(await page.getByRole("button", { name: /^Mijn meter/ }).isVisible() && await page.getByRole("button", { name: /^Uitlezer/ }).isVisible(), "the meter and the reader");
   assert.equal(await page.locator("main").getByRole("button", { name: /^Hulp/ }).count(), 1, "Help is in Settings");
+  // One colour per group (the owner, 1 January): the app blue, the meter green, the
+  // account purple. The moon is amber here as in the header, and wiping is red.
+  const rowIcons = await page.locator("main [data-icon]").evaluateAll((els) => Object.fromEntries(els.map((e) => [e.dataset.icon, e.querySelector("svg").getAttribute("stroke")])));
+  assert.deepEqual(rowIcons, { globe: "#2f6fa8", moon: "#b7791f", help: "#2f6fa8", hash: "#2f7a52", plug: "#2f7a52", wallet: "#6b5bb5", trash: "#b3352b" }, "the colours in Settings");
   // Profile: where you stand, and five rows for the longer pages.
   await page.locator(".bnav button").nth(2).click(); await wait(800);
   for (const row of [/^Verbruik/, /^Klassement/, /^Badges\s*\d+ van 12 verdiend/, /^Geschiedenis/, /^Nodig iemand uit/]) assert.equal(await page.locator("main").getByRole("button", { name: row }).count(), 1, `${row} on Profile`);
@@ -1523,7 +1527,9 @@ await step("admin: sign once, then every wallet with how far it got, without sig
   };
   const openAdmin = async () => {
     await page.locator(".bnav button").nth(3).click(); await wait(800);
-    await page.getByRole("button", { name: /Adminpaneel/i }).first().click(); await wait(2500);
+    const adminRow = page.getByRole("button", { name: /Adminpaneel/i }).first();
+    assert.equal(await adminRow.locator("svg").first().getAttribute("stroke"), "#6b5bb5", "the admin row in the account's colour");
+    await adminRow.click(); await wait(2500);
   };
   const calls = (path) => api.filter((c) => c.path === path);
   APP_ADMIN.addr = "0x" + "cd".repeat(20);
@@ -2085,7 +2091,14 @@ await step("go-live: the same phone on the mainnet app, everything carried over"
     assert.equal(await page.locator("[data-register]").count(), 0, "no new registration");
     assert.equal(await page.locator("[data-week]").count(), 1, "Home is open");
     assert.equal(await page.evaluate(() => document.documentElement.lang), "nl", "the language came along");
-    assert.doesNotMatch(t, /TESTNET/, "the mainnet build");
+    // Nothing in the live app says testnet (the owner, 1 January), on any tab.
+    assert.doesNotMatch(t, /testnet/i, "the mainnet build");
+    for (const [i, tab] of [[1, "Meter"], [2, "Profile"], [3, "Settings"]]) {
+      await page.locator(".bnav button").nth(i).click(); await wait(600);
+      assert.doesNotMatch(await text(), /testnet/i, `${tab} on mainnet`);
+    }
+    assert.match(await text(), /VeChain Mainnet/, "Settings names the network");
+    await shot("14b-mainnet-settings");
     // The reader: the token installed on testnet sends to mainnet as it is, and the app
     // shows that reading (it holds the same token).
     const { token } = JSON.parse(lastCall("/meter/pair").body);
@@ -2100,6 +2113,12 @@ await step("go-live: the same phone on the mainnet app, everything carried over"
     await page.reload({ waitUntil: "networkidle" }); await wait(2000);
     await page.getByRole("button", { name: /^(Help|Hulp)/ }).first().click(); await wait(1000);
     assert.match(await text(), /Hulp & veelgestelde vragen/);
+    // Every answer opened in turn: none of them is the testnet one.
+    const faqs = page.locator('[role="dialog"] button[aria-expanded]');
+    for (let i = 0, n = await faqs.count(); i < n; i++) {
+      if ((await faqs.nth(i).getAttribute("aria-expanded")) === "false") { await faqs.nth(i).click(); await wait(60); }
+      assert.doesNotMatch(await text(), /testnet/i, `Help on mainnet, question ${i + 1}`);
+    }
     assert.equal(await page.locator("[data-ask], [data-explain], [data-gate-ask]").count(), 0, "no question box");
     await shot("16-mainnet-help");
     // A computer shows what a phone shows (the owner, 26 December): Help is as wide as

@@ -39,10 +39,10 @@ export const DARK = {
 // Soft colour per subject: [stroke, light background]; dark mode tints the stroke.
 export const TINTS = {
   green: ["#2f7a52", "#dff0e4"], amber: ["#b7791f", "#f8ecd2"], orange: ["#c2552d", "#f9e2d8"],
-  blue: ["#2f6fa8", "#dfeaf7"], purple: ["#6b5bb5", "#ebe6f8"], teal: ["#1f7f86", "#dbeff0"], grey: ["#7d8781", "#ebe7e0"],
+  blue: ["#2f6fa8", "#dfeaf7"], purple: ["#6b5bb5", "#ebe6f8"], teal: ["#1f7f86", "#dbeff0"], grey: ["#7d8781", "#ebe7e0"], red: ["#b3352b", "#f8dfdb"],
 };
 export const TINTS_DARK = {
-  green: ["#7fd1a2"], amber: ["#e8b85c"], orange: ["#ee9572"], blue: ["#86b6e6"], purple: ["#b2a5ee"], teal: ["#6cc6cc"], grey: ["#9aa39e"],
+  green: ["#7fd1a2"], amber: ["#e8b85c"], orange: ["#ee9572"], blue: ["#86b6e6"], purple: ["#b2a5ee"], teal: ["#6cc6cc"], grey: ["#9aa39e"], red: ["#f0897e"],
 };
 
 // The first three places on the leaderboard: [number, disc], in light and dark.

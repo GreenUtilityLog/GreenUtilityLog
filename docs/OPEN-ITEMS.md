@@ -4,7 +4,7 @@ De vaste lijst van wat nog moet, uit de audits (code, ontwerp, server) en uit
 gesprekken. Bijgewerkt bij elke PR die een punt afrondt: afgevinkt = klaar, met
 het PR-nummer erbij. Nieuwe punten komen onderaan hun groep.
 
-Laatst bijgewerkt: 2026-12-30.
+Laatst bijgewerkt: 2027-01-01.
 
 ## Ronde 1 — vóór mainnet (veiligheid en geld) ✅
 - [x] Opslag in delen, zodat één grote waarde niet alle uitbetalingen stillegt; invoer begrensd (#144)
@@ -354,9 +354,10 @@ Een gebruiker (wallet 0x9ac7…f9e2) zag "❌ Submission failed: Failed to fetch
 - [x] Extra voor zuinige huishoudens van 1 naar 2 B3TR per dag (keuze eigenaar, 29-12: 1 per dag was erg weinig bij ongeveer 3 kWh per dag). Voor iedereen gelijk; de grens van 5 kWh, de ondergrens van 1 kWh en het maximum van 4 per stand blijven. De ronde van 28-12 bracht 13.030 B3TR op. Let op voor de grant: VeChain vond het een punt dat een klein huishouden verdient zonder te besparen; noem deze extra dus eerlijk in de volgende mail (#341)
 - [x] Meternummer verplicht op elke foto (eis eigenaar, 29-12): zonder het nummer wordt de foto geweigerd en is er niets verbruikt; de app zegt het bij het aanmelden, vóór de foto en als hij het nummer niet kan lezen. Eén verkeerd gelezen teken mag. In het beheerpaneel kan één meter zonder nummer worden toegelaten (wallet → Acties), en weer terug. `METER_NO_CHECK` in Render: `strict` (standaard), `flag` of `off` (#342). De uitleg bij "startpunt" verwijst niet meer naar de energierekening (#343)
 - [x] Eén van twee standen (vraag eigenaar, 29-12: een Belgische meter kreeg 4 B3TR voor 0,76 kWh, want 1.8.2 was niet ingevuld): toont de foto 1.8.1, 1.8.2, T1 of T2 en is er één stand ingevuld, dan vraagt de app eerst de andere. Wie echt één stand heeft, zegt dat één keer; dat geeft een melding in het beheerpaneel. De uitleg klopt nu ook voor België (1.8.1 hoog, 1.8.2 laag) (#342)
+- [x] Instellingen: één kleur per groep (vraag eigenaar, 1-1: "niet allemaal verschillende kleuren"; gekozen uit een voorbeeld). App blauw, meter groen, account paars; de maan en de zon blijven geel, ook in de lijst, en "Vergeet deze telefoon" is rood. De menubalk en Profiel blijven zoals ze zijn. De app-test controleert ook dat in de live app nergens "testnet" staat (#346)
 
 ## Bewust zo gelaten
 - Tijdverschuiving bij automatische standen: geaccepteerd risico (zie `docs/MAINNET.md`)
 - Captcha staat uit
 - Twee app-versies delen één domein
-- Iconen met kleur, geen grijze: keuze van de eigenaar (2026-11-01, opnieuw 23-12), zonder kleur voelt het te eentonig. Het zijn getekende iconen, geen emoji (sinds 4-12, overal sinds #327, ook in het beheerpaneel sinds #331); alleen het plaatje dat iemand zelf voor het profiel kiest is er een, en een korte melding begint in de code met een teken dat de app als icoon tekent
+- Iconen met kleur, geen grijze: keuze van de eigenaar (2026-11-01, opnieuw 23-12), zonder kleur voelt het te eentonig. Het zijn getekende iconen, geen emoji (sinds 4-12, overal sinds #327, ook in het beheerpaneel sinds #331); alleen het plaatje dat iemand zelf voor het profiel kiest is er een, en een korte melding begint in de code met een teken dat de app als icoon tekent. In Instellingen één kleur per groep (1-1-2027).

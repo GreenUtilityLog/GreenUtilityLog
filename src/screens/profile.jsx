@@ -224,7 +224,9 @@ export function SettingsScreen({ lang, onLang, wallet, setShowWallet, dark, setD
         <h1 className="sub-title">{t("pr.settings")}</h1>
       </div>
 
-      {/* Three groups: the app, the meter, the account (the owner, 26 December: "a bit busy"). */}
+      {/* Three groups: the app, the meter, the account (the owner, 26 December: "a bit busy").
+          One colour per group (1 January): blue, green, purple. Two exceptions: the moon is
+          amber, as in the header, and what wipes something is red. */}
       {group(t("set.app"))}
       <div style={listCard(T)}>
         {/* One row with a dropdown, like the other settings: twenty buttons in a
@@ -245,22 +247,22 @@ export function SettingsScreen({ lang, onLang, wallet, setShowWallet, dark, setD
             </select>
           </span>
         </label>
-        <RowButton T={T} icon="moon" tint="blue" label={t("set.dark")} sub={dark ? t("set.on") : t("set.off")} onClick={() => setDark(d => !d)}
+        <RowButton T={T} icon="moon" tint="amber" label={t("set.dark")} sub={dark ? t("set.on") : t("set.off")} onClick={() => setDark(d => !d)}
           right={<span aria-hidden="true" className={`toggle ${dark ? "on" : ""}`} style={{display:"inline-block"}}><span className="toggle-dot"/></span>} />
-        <RowButton T={T} icon="help" tint="amber" label={t("pr.help")} sub={t("pr.help.sub")} onClick={onOpenHelp} last />
+        <RowButton T={T} icon="help" tint="blue" label={t("pr.help")} sub={t("pr.help.sub")} onClick={onOpenHelp} last />
       </div>
 
       {group(t("set.meter"))}
       <div style={listCard(T)}>
-        <RowButton T={T} icon="hash" tint="teal" label={t("set.meterStart")} sub={meterNo || t("set.register")} onClick={onEditMeters} />
-        {SOLAR_UTILS.length > 0 && <RowButton T={T} icon="sun" tint="amber" label={t("set.solar")} sub={(meters?.solar || "").trim() ? `Meter #${meters.solar}` : t("set.solar.add")} onClick={onEditSolar} />}
+        <RowButton T={T} icon="hash" tint="green" label={t("set.meterStart")} sub={meterNo || t("set.register")} onClick={onEditMeters} />
+        {SOLAR_UTILS.length > 0 && <RowButton T={T} icon="sun" tint="green" label={t("set.solar")} sub={(meters?.solar || "").trim() ? `Meter #${meters.solar}` : t("set.solar.add")} onClick={onEditSolar} />}
         <RowButton T={T} icon="plug" tint="green" label={t("today.reader")} sub={reader?.paired ? readerText(reader) : t("set.auto.sub")} onClick={onOpenReader} last />
       </div>
 
       {group(t("set.account"))}
       <div style={listCard(T)}>
         <RowButton T={T} icon="wallet" tint="purple" label={t("set.wallet")} sub={wallet ? t("set.wallet.switch", { addr: shortAddr(wallet) }) : t("set.wallet.connect")} onClick={() => setShowWallet(true)} />
-        {isAdmin && <RowButton T={T} icon="shield" tint="grey" label="Adminpaneel" sub="Deelnemers, rollen en de pot" onClick={onOpenAdmin} />}
+        {isAdmin && <RowButton T={T} icon="shield" tint="purple" label="Adminpaneel" sub="Deelnemers, rollen en de pot" onClick={onOpenAdmin} />}
         {/* For everyone: on a shared phone the reader's device token and the history
             stayed behind, and only an admin could clear them. */}
         <RowButton T={T} icon="trash" label={t("set.forget")} sub={t("set.forget.sub")} danger last
