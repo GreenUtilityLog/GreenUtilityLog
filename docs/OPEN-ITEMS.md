@@ -189,7 +189,7 @@ VeChain reageerde op 11-12 met vragen en wijzigingen; het antwoord is dezelfde d
 - [ ] Later (na de dagregel): extra beloning als boost op de besparing, per GM NFT-niveau (keuze eigenaar, 11-12), uit de post extra beloningen
 - [x] Voorstel op Discourse geplaatst (30-12), na het akkoord van VeChain van 29-12 en de goedkeuring van het forumaccount: https://vechain.discourse.group/t/vebetterdao-proposal-grant-proposal-preview-green-utility-log/950 (#344)
 - [x] Grant: nieuwe stappen op Discourse (keuze eigenaar, 1-1-2027; door de eigenaar geplaatst). Nog steeds $15.000, nu in vijf stappen met een planning; elk deel wordt pas betaald als het resultaat er is (#347):
-  1. bij goedkeuring, $4.000: de app is live en elk huishouden heeft een eigen norm
+  1. Q4 2026 en Q1 2027, $4.000 bij goedkeuring: de app is live sinds november 2026, met stroom via P1-uitlezers
   2. Q2 2027, $4.000: meters uit meer landen, 100 actieve gebruikers, eerste basislijnrapport, interne audit 1
   3. Q3 2027, $2.500: gas via Home Assistant en P1-uitlezers, interne audit 2
   4. Q4 2027, $2.500: water via Home Assistant, en via P1 waar de watermeter daarop is aangesloten
