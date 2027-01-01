@@ -117,5 +117,5 @@ touch the money path or fraud checks:
 A full internal audit, with its report added here, before each major step:
 
 1. before the push to 100 active users;
-2. before the push to 250 active users;
-3. before gas and water meters go live.
+2. before gas meters go live, and again before water if it changes the checks;
+3. before the push to 250 active users.
