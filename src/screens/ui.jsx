@@ -81,7 +81,7 @@ export function RowButton({ icon, tint = "green", label, sub, right, danger, onC
   return (
     <button type="button" onClick={onClick} aria-expanded={open}
       style={{display:"flex",alignItems:"center",gap:12,width:"100%",minHeight:56,padding:"8px 14px",border:"none",borderBottom:last?"none":`1px solid ${T.border}`,background:"transparent",textAlign:"left",cursor:"pointer",color:T.text,font:"inherit"}}>
-      {ICONS[icon] ? <IconTile name={icon} tint={danger ? "orange" : tint} T={T} /> : <span aria-hidden="true" style={{width:32,height:32,flexShrink:0,borderRadius:6,background:T.bgAlt,display:"flex",alignItems:"center",justifyContent:"center",fontSize:FONT.md}}>{icon}</span>}
+      {ICONS[icon] ? <IconTile name={icon} tint={danger ? "red" : tint} T={T} /> : <span aria-hidden="true" style={{width:32,height:32,flexShrink:0,borderRadius:6,background:T.bgAlt,display:"flex",alignItems:"center",justifyContent:"center",fontSize:FONT.md}}>{icon}</span>}
       <span style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:1}}>
         <span style={{fontSize:FONT.sm,fontWeight:700,color:danger?T.gas:T.text}}>{label}</span>
         {sub && <span style={{fontSize:FONT.xs,color:T.textSoft,lineHeight:1.35}}>{sub}</span>}
